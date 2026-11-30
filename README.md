@@ -4,9 +4,9 @@ Web tĩnh một file (`index.html`), không cần build, không cần backend. T
 
 ## Lộ trình v2 (từ T3 6/10/2026)
 
-### Bắt đầu lại từ hôm nay
+### Sprint bù backlog 1–30/12/2026
 
-Khi mở app, lộ trình tự lấy ngày hiện tại làm điểm học tiếp: việc chưa hoàn thành được xếp lại từ phần cũ nhất, rồi rải theo số ô học mỗi ngày. Không cần học bù dồn hoặc sửa ngày bằng tay. Mọi mục đã tích và ngày hoàn thành được giữ nguyên; mục đã hoàn thành không quay lại hàng đợi. Dự kiến kết thúc được tính theo nhịp học mới, không so với hạn cũ 8/1/2027.
+Việc chưa làm trong ngày 30/11 được chuyển sang 1/12. Từ 1/12 đến 30/12, học thứ Hai–thứ Sáu từ 7:00 đến 11:00; thứ Bảy và Chủ Nhật nghỉ. Thứ Hai và thứ Sáu có 4 task backend, thứ Ba đến thứ Năm có 3; DSA được xếp ở giờ cuối, thứ Năm dùng cho Codility. Backend, DSA và Codility đều lấy phần tồn cũ nhất trước. Những gì đã tích, ngày hoàn thành và lượt ôn được giữ nguyên. Nếu nghỉ hoặc phần tồn chưa xong trước 30/12, lịch cuộn tiếp tục tự lùi sang các ngày sau.
 
 ### Bản cập nhật theo tiến độ 14/10/2026
 
