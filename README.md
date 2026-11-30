@@ -6,7 +6,7 @@ Web tĩnh một file (`index.html`), không cần build, không cần backend. T
 
 ### Sprint bù backlog 1–30/12/2026
 
-Việc chưa làm trong ngày 30/11 được chuyển sang 1/12. Từ 1/12 đến 30/12, học thứ Hai–thứ Sáu từ 7:00 đến 11:00; thứ Bảy và Chủ Nhật nghỉ. Thứ Hai và thứ Sáu có 4 task backend, thứ Ba đến thứ Năm có 3; DSA được xếp ở giờ cuối, thứ Năm dùng cho Codility. Backend, DSA và Codility đều lấy phần tồn cũ nhất trước. Những gì đã tích, ngày hoàn thành và lượt ôn được giữ nguyên. Nếu nghỉ hoặc phần tồn chưa xong trước 30/12, lịch cuộn tiếp tục tự lùi sang các ngày sau.
+Việc chưa làm trong ngày 30/11 được chuyển sang 1/12. Từ 1/12 đến 30/12, thứ Hai–thứ Sáu 7:00–11:00 là giờ học trên trường; backend xếp 13:30–17:15, DSA/Codility 19:15–21:15. Thứ Hai và thứ Sáu có 4 task backend, thứ Ba đến thứ Năm có 3; thứ Năm dùng cho Codility. Backend, DSA và Codility đều lấy phần tồn cũ nhất trước. Thứ Bảy và Chủ Nhật nghỉ. Những gì đã tích, ngày hoàn thành và lượt ôn được giữ nguyên. Nếu nghỉ hoặc phần tồn chưa xong trước 30/12, lịch cuộn tiếp tục tự lùi sang các ngày sau.
 
 ### Bản cập nhật theo tiến độ 14/10/2026
 
