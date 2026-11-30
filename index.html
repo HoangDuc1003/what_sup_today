@@ -1938,11 +1938,10 @@ function renderBanners(day,t){
   const iso=isoOf(t);
   if(data.migratedFromV1&&!data.snapshotImportedAt&&!bannerHidden()) h+='<div class="banner info">Đã chuyển tiến độ sang dữ liệu v2 (lộ trình mới từ 6/10). Dữ liệu v1 vẫn còn nguyên trong trình duyệt này.'+
     '<div class="btnrow"><button class="btn" type="button" data-act="backup-v1">Tải bản sao lưu v1</button><button class="btn" type="button" data-act="hide-banner">Ẩn</button></div></div>';
-  if(day&&day.w===4&&day.v2) h+='<div class="banner info">Lịch cuộn: việc chưa làm tự sang ngày hôm sau, mỗi ngày chỉ nhận đủ số ô của ngày đó, cả lịch lùi theo (kéo qua 8/1 nếu cần). Ngày ôn thi thì bấm “Nghỉ backend” ở mục Hàng đợi. Đọc thẻ “Cách học” một lần trước khi bắt đầu.</div>';
+  if(day&&day.t===todayUTC()&&day.roll) h+='<div class="banner info"><strong>Bắt đầu lại từ hôm nay.</strong> Việc chưa học được xếp lại từ phần cũ nhất; mỗi ngày chỉ nhận đủ số ô, nên lịch tự giãn theo thời gian bạn học. Những phần đã tích vẫn được giữ nguyên và không phải làm lại. Ngày ôn thi thì bấm “Nghỉ backend” ở mục Hàng đợi.</div>';
   if(HOLIDAYS[iso]) h+='<div class="banner">'+esc(HOLIDAYS[iso])+'. Lịch trên lớp có thể nghỉ.</div>';
   if(day&&day.off) h+='<div class="banner info">Ngày '+esc(dm(day.t))+' đã đánh dấu nghỉ backend (ôn thi): không nhận việc mới, việc tự lùi sang ngày sau, chuỗi ngày không bị đứt.</div>';
   if(day&&day.wd.exam) h+='<div class="banner">Chế độ tuần thi: không nhận task backend mới, việc còn lại tự lùi sang sau kỳ thi. Ngày thi là ước lượng; khi FAP có lịch thật, ưu tiên lịch thi.</div>';
-  if(day&&day.t===todayUTC()&&day.roll){const lg=lagCounts();if(lg.be>=5) h+='<div class="banner">Đang chậm '+lg.be+' task backend so với kế hoạch gốc. Không cần dời tay: lịch đã tự lùi, dự kiến xong backend '+esc(beFinishDate()?dm(beFinishDate())+"/"+new Date(beFinishDate()).getUTCFullYear():"—")+'. Muốn rút ngắn thì cắt task tuỳ chọn ở mục Hàng đợi.</div>';}
   if(day&&(day.w==="B"||day.w>=17)) h+='<div class="banner info">Học kỳ Spring 2027 có thể đã bắt đầu. Nếu lịch học đổi, giữ nội dung, dời khung giờ.</div>';
   if(!storageOK) h+='<div class="banner info">Tiến độ chỉ được giữ trong phiên này vì trình duyệt không có bộ nhớ lưu.</div>';
   el.innerHTML=h;
@@ -1979,7 +1978,7 @@ function retroHTML(day){
     ta("a","Tuần này đã chứng minh được gì? (dán link commit / PR / note)")+
     ta("b","Kẹt ở đâu, vì sao?")+
     ta("c","Tuần sau cắt gì hoặc đổi gì?")+
-    '<div class="small">Số liệu tuần: backend '+st.beD+'/'+st.be+' · DSA '+st.dsD+'/'+st.ds+' · thẻ ôn đã chấm '+st.rv+' · chậm so với kế hoạch gốc '+lagCounts().be+' task</div></div>';
+    '<div class="small">Số liệu tuần: backend '+st.beD+'/'+st.be+' · DSA '+st.dsD+'/'+st.ds+' · thẻ ôn đã chấm '+st.rv+'</div></div>';
 }
 
 function renderTimeline(day){
@@ -2024,13 +2023,12 @@ function archiveList(){
 function fullDate(t){return DOW_SHORT[dow(t)]+" "+dm(t)+"/"+new Date(t).getUTCFullYear();}
 function renderQueue(){
   const el=document.getElementById("debt");
-  const today=todayUTC(), lag=lagCounts(), fin=beFinishDate();
+  const today=todayUTC(), fin=beFinishDate();
   const v=Math.max(state.view,today), vOff=!!data.off[isoOf(v)];
   let h='<p class="stat-line" style="margin-top:0">Lịch cuộn: việc chưa làm tự sang ngày hôm sau, mỗi ngày chỉ nhận đủ số ô của ngày đó, cả lịch lùi theo. Đã tích là xong hẳn, không phải tích lại.</p>';
-  h+=(lag.be||lag.lc)
-    ?'<p class="stat-line">So với kế hoạch gốc: chậm <strong>'+lag.be+' task backend</strong> · <strong>'+lag.lc+' bài DSA</strong>.</p>'
-    :'<p class="stat-line">Đang đúng hoặc nhanh hơn kế hoạch gốc.</p>';
-  if(fin) h+='<p class="stat-line">Dự kiến xong hàng đợi backend: <strong>'+esc(fullDate(fin))+'</strong>'+(fin>BUFEND?' (muộn hơn kế hoạch gốc 8/1)':'')+'.</p>';
+  const remaining=SEQ.filter(s=>!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!SUPERSEDED[s.task.id]).length;
+  h+='<p class="stat-line">Còn <strong>'+remaining+' task backend</strong> trong hàng đợi. Việc tiếp theo luôn là phần chưa học cũ nhất; lịch bắt đầu tính từ hôm nay và tự giãn theo nhịp học.</p>';
+  if(fin) h+='<p class="stat-line">Dự kiến hoàn thành hàng đợi backend: <strong>'+esc(fullDate(fin))+'</strong>.</p>';
   else if(!ROLL_LEFT.be.length) h+='<p class="stat-line">Hàng đợi backend đã xong.</p>';
   if(ROLL_LEFT.be.length) h+='<p class="stat-line"><strong>'+ROLL_LEFT.be.length+' task</strong> vượt quá '+esc(dm(HORIZON))+'/2027: cắt task tuỳ chọn hoặc làm bản tối thiểu của từng task.</p>';
   // Ngày nghỉ (ôn thi): áp cho ngày đang xem nếu là hôm nay hoặc ngày tới
@@ -2099,7 +2097,7 @@ function renderResume(){
   if(s.next) h+='<p class="resume-next"><strong>Tiếp tục với:</strong> '+esc(s.next.t)+'</p>';
   else h+='<p class="resume-next">Bạn đã xong hàng đợi backend đang chọn.</p>';
   if(s.overdue) h+='<p class="stat-line">Ôn từ thẻ cũ nhất, tối đa '+RV_MAX+' thẻ trong một ngày. Còn '+s.overdue+' thẻ quá hạn; không cần học dồn.</p>';
-  h+='<p class="stat-line">'+(data.snapshotImportedAt?'Đã nạp bản tiến độ 14/10/2026. Các số trên cập nhật theo việc bạn làm tiếp.':'Đang dùng tiến độ lưu trong trình duyệt. Bạn có thể gộp bản 14/10/2026 ở mục Sao lưu tiến độ.')+'</p>';
+  h+='<p class="stat-line">'+(data.snapshotImportedAt?'Đã nạp tiến độ lưu trước đây. Phần đã hoàn thành được giữ lại; các việc còn lại tiếp tục từ hôm nay.':'Đang dùng tiến độ lưu trong trình duyệt. Bạn có thể gộp bản tiến độ 14/10/2026 ở mục Sao lưu tiến độ.')+'</p>';
   document.getElementById("resume").innerHTML=h;
 }
 

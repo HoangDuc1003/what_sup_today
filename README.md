@@ -4,6 +4,10 @@ Web tĩnh một file (`index.html`), không cần build, không cần backend. T
 
 ## Lộ trình v2 (từ T3 6/10/2026)
 
+### Bắt đầu lại từ hôm nay
+
+Khi mở app, lộ trình tự lấy ngày hiện tại làm điểm học tiếp: việc chưa hoàn thành được xếp lại từ phần cũ nhất, rồi rải theo số ô học mỗi ngày. Không cần học bù dồn hoặc sửa ngày bằng tay. Mọi mục đã tích và ngày hoàn thành được giữ nguyên; mục đã hoàn thành không quay lại hàng đợi. Dự kiến kết thúc được tính theo nhịp học mới, không so với hạn cũ 8/1/2027.
+
 ### Bản cập nhật theo tiến độ 14/10/2026
 
 `index.html` có sẵn bản tiến độ đã xuất ngày 14/10: 19 task backend, 29 bài LeetCode, 2 lesson Codility và 8 lượt ôn đã chấm. Tại ngày 14/10 có 6 thẻ ôn quá hạn; phần **Tiến độ hiện tại** tính lại các số này từ dữ liệu đang dùng, và chỉ ra task tiếp theo.
@@ -43,8 +47,7 @@ Không cần dời lịch bằng tay. Áp dụng cho mọi ngày, kể cả trư
 - **Ngày đã qua** hiện những gì đã làm hôm đó. Phần còn thiếu so với số ô vẫn tính vào bản đồ tiến độ và chuỗi ngày.
 - **Ngày ôn thi:** nút "Nghỉ backend ngày …" / "Nghỉ tới hết CN" ở mục Hàng đợi. Ngày nghỉ không nhận việc mới, việc tự lùi, chuỗi ngày không đứt. Đặt trước được cho ngày tới bằng cách chọn ngày đó rồi bấm.
 - **Mục Hàng đợi:**
-  - Độ chậm so với kế hoạch gốc.
-  - Ngày dự kiến xong backend.
+  - Số task backend còn lại và ngày dự kiến hoàn thành theo nhịp học hiện tại.
   - "Rảnh thì làm trước" 5 task kế tiếp.
   - Nút cắt task tuỳ chọn (P4/P5) để rút ngắn lịch, có khôi phục.
   - Lưu trữ.
