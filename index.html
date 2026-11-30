@@ -316,7 +316,7 @@ kbd{font:inherit;font-size:12.5px;border:1px solid var(--line);border-bottom-wid
       </div>
     </section>
     <section class="notes" id="notes">
-      <p>Lộ trình v2 từ T3 6/10/2026: nội dung từ Tuần 4 làm lại theo chuẩn 2026 (Java 25, Spring Boot 4.1) và theo cổng tuyển NAB (Codility, tiếng Anh, Java/JVM/DB). MiniPay bắt đầu ở Tuần 6, mỗi tuần một mốc M0–M8. Thứ Bảy là Buffer, không nhận task mới. Lịch trước 6/10 giữ nguyên để xem lại; task cũ chưa làm nằm trong Lưu trữ.</p>
+      <p>Lộ trình v2 từ T3 6/10/2026: nội dung từ Tuần 4 làm lại theo chuẩn 2026 (Java 25, Spring Boot 4.1) và theo cổng tuyển NAB (Codility, tiếng Anh, Java/JVM/DB). MiniPay bắt đầu ở Tuần 6, mỗi tuần một mốc M0–M8. Trong sprint 1–30/12, thứ Bảy học buổi sáng; ngoài sprint, thứ Bảy là Buffer. Lịch trước 6/10 giữ nguyên để xem lại; task cũ chưa làm nằm trong Lưu trữ.</p>
       <p>Lịch tuần đã bỏ các khung học môn và ôn thi trên trường. Các buổi backend, DSA, tiếng Anh và giờ tự do giữ theo nhịp hiện tại.</p>
       <p>Link LeetCode mở thẳng bài. “Tìm nguồn” mở Google với tên nguồn chính xác, để tránh link sai. 7 bài Premium của NeetCode 150 không nằm trong danh sách (143 bài miễn phí). Từ 6/10 lịch chỉ xếp bài Easy/Medium; 20 bài Hard nằm trong Kho Hard ở mục Giai đoạn 2.</p>
       <p>Lịch cuộn: task backend, bài NeetCode và lesson Codility chưa làm của mọi ngày trước tự sang hôm nay, cũ nhất trước (Codility sang thứ Năm kế tiếp). Mỗi ngày chỉ nhận đủ số ô của ngày đó nên không dồn; cả lịch lùi theo và kéo qua 8/1 nếu cần. Ngày đã qua chỉ hiện những gì bạn đã làm hôm đó. Task cũ mà nội dung đã có trong task mới nằm ở Lưu trữ để khỏi học lặp. Task backend cần link bằng chứng (hoặc lý do) khi tích.</p>
@@ -418,7 +418,7 @@ const SPRINT_TPL={
   3:[T("07:00","11:00","class","Đi học trên trường"),T("11:00","12:00","free","Nghỉ hoặc di chuyển"),LUNCH,T("13:30","14:30","be","Backend #1","be1"),T("14:30","15:30","be","Backend #2","be2"),T("15:45","17:15","be","Backend #3","be3"),DINNER,GYM,T("19:15","21:15","dsa","DSA: 2 bài theo hàng đợi","dsa"),WIND],
   4:[T("07:00","11:00","class","Đi học trên trường"),T("11:00","12:00","free","Nghỉ hoặc di chuyển"),LUNCH,T("13:30","14:30","be","Backend #1","be1"),T("14:30","15:30","be","Backend #2","be2"),T("15:45","17:15","be","Backend #3","be3"),DINNER,GYM,T("19:15","21:15","dsa","Codility: lesson bù","dsa"),WIND],
   5:[T("07:00","11:00","class","Đi học trên trường"),T("11:00","12:00","free","Nghỉ hoặc di chuyển"),LUNCH,T("13:30","14:30","be","Backend #1","be1"),T("14:30","15:30","be","Backend #2","be2"),T("15:45","16:30","be","Backend #3","be3"),T("16:30","17:15","be","Backend #4","be4"),DINNER,GYM,T("19:15","21:15","dsa","DSA: 2 bài theo hàng đợi","dsa"),WIND],
-  6:[T("07:00","11:00","free","Nghỉ cuối tuần, không nhận task mới")],
+  6:[T("07:00","07:45","be","Backend #1","be1"),T("07:45","08:30","be","Backend #2","be2"),T("08:30","09:15","be","Backend #3","be3"),T("09:15","10:00","be","Backend #4","be4"),T("10:00","11:00","dsa","DSA: 2 bài theo hàng đợi","dsa"),T("11:00","12:00","free","Thời gian tự do"),LUNCH,T("13:30","17:15","free","Nghỉ hoặc tự do"),DINNER,GYM,T("19:15","21:15","free","Thời gian tự do"),WIND],
   0:[T("07:00","11:00","free","Nghỉ cuối tuần, không nhận task mới")]
 };
 const HANDOFF_TPL={1:[T("07:00","11:00","class","Đi học trên trường"),T("11:00","12:00","free","Nghỉ hoặc di chuyển"),LUNCH,T("13:30","17:15","free","Hôm nay chuyển backlog sang ngày mai"),DINNER,GYM,T("19:15","21:15","free","Lịch học backlog bắt đầu ngày mai"),WIND]};
@@ -1075,7 +1075,7 @@ function inSprint(t){return t>=SPRINT_START&&t<=SPRINT_END;}
 function beCap(t){
   if(!rollDay(t)||HOLIDAYS[isoOf(t)]) return 0;
   if(t===SPRINT_HANDOFF) return 0;
-  if(inSprint(t)) return isOff(t)?0:({1:4,2:3,3:3,4:3,5:4}[dow(t)]||0);
+  if(inSprint(t)) return isOff(t)?0:({1:4,2:3,3:3,4:3,5:4,6:4}[dow(t)]||0);
   if(t<REBASE) return weekOf(t)===0?(BE_W0[dow(t)]||[]).length:(V1CAP[isoOf(t)]||0);
   if(isOff(t)||dow(t)===6) return 0;
   return (BE_STD[dow(t)]||[]).length;
@@ -1083,7 +1083,7 @@ function beCap(t){
 function lcCap(t){
   if(!rollDay(t)||HOLIDAYS[isoOf(t)]) return 0;
   if(t===SPRINT_HANDOFF) return 0;
-  if(inSprint(t)) return isOff(t)?0:({1:2,2:2,3:2,5:2}[dow(t)]||0);
+  if(inSprint(t)) return isOff(t)?0:({1:2,2:2,3:2,5:2,6:2}[dow(t)]||0);
   if(t<REBASE) return (DSA_MAP[isoOf(t)]||[]).length;
   if(isOff(t)) return 0;
   const d=dow(t); return weekOf(t)===4?([2,3,5].includes(d)?2:0):([1,2,3,5].includes(d)?1:0);
@@ -1774,7 +1774,7 @@ function buildDay(t){
       blk.beSlot=true;
       if(off){blk.cat="free";blk.title=b.slot==="be1"?"Nghỉ backend":"Nghỉ";blk.slot="";return blk;}
       if(HOLIDAYS[iso]){blk.cat="free";blk.title="Nghỉ lễ";blk.note=b.slot==="be1"?HOLIDAYS[iso]:"";blk.slot="";return blk;}
-      if(dw===6&&v2){blk.cat="free";blk.title="Buffer: nghỉ, ôn lại hoặc làm trước";blk.slot="buffer";return blk;}
+      if(dw===6&&v2&&!inSprint(t)){blk.cat="free";blk.title="Buffer: nghỉ, ôn lại hoặc làm trước";blk.slot="buffer";return blk;}
       blk.cat="be";
       return blk;
     }
@@ -1936,8 +1936,8 @@ function renderBanners(day,t){
   const iso=isoOf(t);
   if(data.migratedFromV1&&!data.snapshotImportedAt&&!bannerHidden()) h+='<div class="banner info">Đã chuyển tiến độ sang dữ liệu v2 (lộ trình mới từ 6/10). Dữ liệu v1 vẫn còn nguyên trong trình duyệt này.'+
     '<div class="btnrow"><button class="btn" type="button" data-act="backup-v1">Tải bản sao lưu v1</button><button class="btn" type="button" data-act="hide-banner">Ẩn</button></div></div>';
-  if(day&&day.t===todayUTC()&&day.t===SPRINT_HANDOFF) h+='<div class="banner info"><strong>Hôm nay chuyển lịch.</strong> Việc chưa làm hôm nay được dồn sang ngày mai. Từ 1/12 đến 30/12, 7:00–11:00 là giờ học trên trường; backend xếp sau giờ học, DSA/Codility vào buổi tối.</div>';
-  else if(day&&day.t===todayUTC()&&inSprint(day.t)) h+='<div class="banner info"><strong>Sprint bù backlog đến 30/12.</strong> 7:00–11:00 là giờ học trên trường; backend xếp sau giờ học, DSA/Codility vào buổi tối. Phần đã tích vẫn được giữ; việc chưa làm tự lùi sang ngày kế tiếp. Ngày bận thì bấm “Nghỉ backend” ở mục Hàng đợi.</div>';
+  if(day&&day.t===todayUTC()&&day.t===SPRINT_HANDOFF) h+='<div class="banner info"><strong>Hôm nay chuyển lịch.</strong> Việc chưa làm hôm nay được dồn sang ngày mai. Từ 1/12 đến 30/12, 7:00–11:00 thứ Hai–thứ Sáu là giờ học trên trường; thứ Bảy học buổi sáng, Chủ Nhật nghỉ.</div>';
+  else if(day&&day.t===todayUTC()&&inSprint(day.t)) h+='<div class="banner info"><strong>Sprint bù backlog đến 30/12.</strong> Thứ Hai–thứ Sáu 7:00–11:00 là giờ học trên trường; backend xếp sau giờ học, DSA/Codility vào buổi tối. Thứ Bảy học 7:00–11:00, Chủ Nhật nghỉ. Phần đã tích vẫn được giữ; việc chưa làm tự lùi sang ngày kế tiếp. Ngày bận thì bấm “Nghỉ backend” ở mục Hàng đợi.</div>';
   if(HOLIDAYS[iso]) h+='<div class="banner">'+esc(HOLIDAYS[iso])+'.</div>';
   if(day&&day.off) h+='<div class="banner info">Ngày '+esc(dm(day.t))+' đã đánh dấu nghỉ backend: không nhận việc mới, việc tự lùi sang ngày sau, chuỗi ngày không bị đứt.</div>';
   if(!storageOK) h+='<div class="banner info">Tiến độ chỉ được giữ trong phiên này vì trình duyệt không có bộ nhớ lưu.</div>';
@@ -2024,7 +2024,7 @@ function renderQueue(){
   const v=Math.max(state.view,today), vOff=!!data.off[isoOf(v)];
   let h='<p class="stat-line" style="margin-top:0">Lịch cuộn: việc chưa làm tự sang ngày hôm sau, mỗi ngày chỉ nhận đủ số ô của ngày đó, cả lịch lùi theo. Đã tích là xong hẳn, không phải tích lại.</p>';
   const remaining=SEQ.filter(s=>!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!SUPERSEDED[s.task.id]).length;
-  h+='<p class="stat-line">Sprint bù backlog: <strong>1–30/12, thứ Hai–thứ Sáu</strong>. 7:00–11:00 đi học trên trường; backend xếp 13:30–17:15, DSA/Codility 19:15–21:15. Còn <strong>'+remaining+' task backend cho toàn lộ trình</strong>; việc cũ nhất lên trước. Nếu nghỉ ngày nào, lịch tự lùi và phần còn lại tiếp tục sau 30/12.</p>';
+  h+='<p class="stat-line">Sprint bù backlog: <strong>1–30/12, thứ Hai–thứ Bảy</strong>. Thứ Hai–thứ Sáu 7:00–11:00 đi học trên trường; backend xếp sau giờ học, DSA/Codility buổi tối. Thứ Bảy học 7:00–11:00; Chủ Nhật nghỉ. Còn <strong>'+remaining+' task backend cho toàn lộ trình</strong>; việc cũ nhất lên trước. Nếu nghỉ ngày nào, lịch tự lùi và phần còn lại tiếp tục sau 30/12.</p>';
   if(fin) h+='<p class="stat-line">Dự kiến xong toàn bộ hàng đợi backend: <strong>'+esc(fullDate(fin))+'</strong>. Sprint tháng 12 ưu tiên dọn phần tồn trước.</p>';
   else if(!ROLL_LEFT.be.length) h+='<p class="stat-line">Hàng đợi backend đã xong.</p>';
   if(ROLL_LEFT.be.length) h+='<p class="stat-line"><strong>'+ROLL_LEFT.be.length+' task</strong> vượt quá '+esc(dm(HORIZON))+'/2027: cắt task tuỳ chọn hoặc làm bản tối thiểu của từng task.</p>';

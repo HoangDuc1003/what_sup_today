@@ -6,7 +6,7 @@ Web tĩnh một file (`index.html`), không cần build, không cần backend. T
 
 ### Sprint bù backlog 1–30/12/2026
 
-Việc chưa làm trong ngày 30/11 được chuyển sang 1/12. Từ 1/12 đến 30/12, thứ Hai–thứ Sáu 7:00–11:00 là giờ học trên trường; backend xếp 13:30–17:15, DSA/Codility 19:15–21:15. Thứ Hai và thứ Sáu có 4 task backend, thứ Ba đến thứ Năm có 3; thứ Năm dùng cho Codility. Backend, DSA và Codility đều lấy phần tồn cũ nhất trước. Thứ Bảy và Chủ Nhật nghỉ. Những gì đã tích, ngày hoàn thành và lượt ôn được giữ nguyên. Nếu nghỉ hoặc phần tồn chưa xong trước 30/12, lịch cuộn tiếp tục tự lùi sang các ngày sau.
+Việc chưa làm trong ngày 30/11 được chuyển sang 1/12. Từ 1/12 đến 30/12, thứ Hai–thứ Sáu 7:00–11:00 là giờ học trên trường; backend xếp 13:30–17:15, DSA/Codility 19:15–21:15. Thứ Hai, thứ Sáu và thứ Bảy có 4 task backend; thứ Ba đến thứ Năm có 3. Thứ Năm dùng cho Codility. Thứ Bảy học 7:00–11:00, không có giờ lên trường; Chủ Nhật nghỉ. Backend, DSA và Codility đều lấy phần tồn cũ nhất trước. Những gì đã tích, ngày hoàn thành và lượt ôn được giữ nguyên. Nếu nghỉ hoặc phần tồn chưa xong trước 30/12, lịch cuộn tiếp tục tự lùi sang các ngày sau.
 
 ### Bản cập nhật theo tiến độ 14/10/2026
 
@@ -31,7 +31,7 @@ Từ 6/10, nội dung từ Tuần 4 được làm lại theo chuẩn 2026 và th
   - M7: observability, reconciliation.
 - **Tuần 14–15:** tiếp tục lộ trình backend, DSA và tiếng Anh theo lịch cuộn.
 - **Tuần 16 + tuần đệm:** M8 (k6, flame graph, JMH, PIT), CV, STAR, final mock, hỏi lịch OJT/StarCamp.
-- **Thứ Bảy là Buffer:** không nhận task mới.
+- **Thứ Bảy:** trong sprint 1–30/12 học 7:00–11:00; ngoài sprint là Buffer, không nhận task mới.
 - **DSA từ 6/10:** chỉ xếp bài Easy/Medium (Codility ra đề Easy–Medium), 1 bài/ngày, thứ Năm làm Codility lesson, thứ Bảy làm lại bài ☆. 20 bài Hard nằm trong Kho Hard (tuỳ chọn).
 
 Lịch trước 6/10 giữ nguyên để xem lại. Task v1 chưa làm được gộp vào v2, vẫn xem được trong mục Lưu trữ.
