@@ -198,6 +198,29 @@ dialog.help dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0
 dialog.help dt{font-weight:700}
 kbd{font:inherit;font-size:12.5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--box-bg)}
 
+/* Luồng học backend */
+.task-summary{display:block;font-size:14.5px;min-width:0;overflow-wrap:anywhere}
+.task-guide-btn{display:inline-flex;align-items:center;gap:5px;margin:5px 0 0 30px;padding:0;border:0;background:none;color:var(--link);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.task-guide-btn:hover{text-decoration:underline}
+dialog.study{border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);padding:0;max-width:720px;width:calc(100% - 28px);max-height:88vh;overflow:auto;box-shadow:0 24px 80px rgba(0,0,0,.28)}
+dialog.study::backdrop{background:rgba(8,13,24,.68)}
+.study-head{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+.study-head h2{font-size:19px;line-height:1.35;margin:0}
+.study-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.study-body{padding:16px 20px 20px}
+.study-context{padding:12px 14px;border-left:4px solid var(--c-be);border-radius:8px;background:color-mix(in srgb,var(--c-be) 8%,var(--surface));margin-bottom:14px}
+.study-context strong,.study-section h3{display:block;margin:0 0 5px;font-size:14px}
+.study-context p,.study-section p{margin:0;font-size:14px;color:var(--muted)}
+.study-section{padding:12px 0;border-top:1px solid var(--line)}
+.study-section:first-of-type{border-top:0}
+.study-section ul,.study-section ol{margin:6px 0 0;padding-left:21px;font-size:14px}
+.study-section li{margin:5px 0}
+.study-section a{color:var(--link);font-weight:600;overflow-wrap:anywhere}
+.study-step{padding-left:4px}
+.study-step b{color:var(--ink)}
+.study-close{flex:0 0 auto}
+@media(max-width:520px){.study-head{padding:15px}.study-body{padding:12px 15px 16px}.study-head h2{font-size:17px}}
+
 .layout section{scroll-margin-top:12px}
 
 /* Máy tính bảng */
@@ -335,6 +358,9 @@ kbd{font:inherit;font-size:12.5px;border:1px solid var(--line);border-bottom-wid
     <dt><kbd>?</kbd></dt><dd>Mở bảng này</dd>
   </dl>
   <form method="dialog"><button class="btn primary" type="submit">Đóng</button></form>
+</dialog>
+<dialog class="study" id="studyDlg" aria-labelledby="studyTitle">
+  <div id="studyContent"></div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1877,12 +1903,81 @@ function proofForm(id){
       :'<button class="btn primary" type="button" data-pf="save">Lưu & tích</button><button class="btn" type="button" data-pf="nolink">Không có link…</button>')+
     '<button class="btn" type="button" data-pf="cancel">Huỷ</button></div></div>';
 }
+const STUDY_GUIDES={
+  "w02-map-comparison":{
+    title:"Chọn Map cho tình huống backend MiniPay",
+    context:"MiniPay có cache tỷ giá trong bộ nhớ của từng tiến trình, nhiều request cùng đọc/ghi cache và cần giới hạn kích thước cache. Số dư và lịch sử chuyển tiền vẫn phải nằm trong PostgreSQL; Map trong JVM không thay transaction hay dữ liệu bền vững.",
+    learn:[
+      "HashMap: tra cứu theo key, không cam kết thứ tự; dùng cho dữ liệu tạm trong một luồng hoặc map cục bộ.",
+      "ConcurrentHashMap: map dùng chung giữa các request thread trong một tiến trình; thao tác nguyên tử theo key không biến nhiều bước nghiệp vụ thành một transaction.",
+      "LinkedHashMap: giữ thứ tự chèn hoặc thứ tự truy cập; access-order + removeEldestEntry tạo LRU giới hạn kích thước.",
+      "TreeMap: giữ thứ tự key, hỗ trợ truy vấn khoảng; Hashtable là lựa chọn cũ, thường không dùng trong code mới.",
+      "Iterator fail-fast chỉ là phát hiện lỗi best-effort. ConcurrentHashMap dùng weakly consistent iterator; không dựa vào iterator để đồng bộ dữ liệu."
+    ],
+    readings:[
+      ["Map contract — Java 21 API","https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html"],
+      ["HashMap — Java 21 API","https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html"],
+      ["ConcurrentHashMap — Java 21 API","https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html"],
+      ["LinkedHashMap — Java 21 API","https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html"],
+      ["TreeMap — Java 21 API","https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeMap.html"]
+    ],
+    steps:[
+      ["0–5 phút · Chốt bài toán","Viết ba dòng: dữ liệu có cần lưu qua lần restart không, có nhiều request thread không, có cần thứ tự/LRU không. Dự đoán Map nào phù hợp cho cache tỷ giá local."],
+      ["5–15 phút · Đọc đúng phần","Đọc phần mô tả và concurrency/ordering của Map, HashMap, ConcurrentHashMap, LinkedHashMap, TreeMap. Không đọc hết API; ghi mỗi loại một ưu điểm và một giới hạn."],
+      ["15–25 phút · Tự quyết định","Lập bảng 5 Map theo thứ tự, null, concurrent access, chi phí tra cứu và use case MiniPay. Đánh dấu rõ điều nào là bảo đảm API và điều nào chỉ là best-effort."],
+      ["25–45 phút · Viết thí nghiệm","Viết JUnit: sửa cấu trúc HashMap sau khi lấy iterator để quan sát CME; cập nhật ConcurrentHashMap khi duyệt mà không giả định iterator thấy mọi cập nhật; tạo LinkedHashMap access-order và loại entry cũ nhất."],
+      ["45–55 phút · Kiểm tra lựa chọn","Giải thích vì sao cache dùng chung trong một tiến trình có thể cần ConcurrentHashMap, vì sao cache LRU cần đồng bộ riêng nếu dùng LinkedHashMap, và vì sao chuyển tiền vẫn phải dùng transaction PostgreSQL."],
+      ["55–60 phút · Nhớ lại","Đóng tài liệu, trả lời ba câu: khi nào chọn TreeMap; fail-fast có phải thread-safety không; ConcurrentHashMap có làm atomic cả chuỗi đọc-sửa-ghi không? Ghi lại câu trả lời sai để ôn lại." ]
+    ]
+  }
+};
+function studyContext(id){
+  for(const [w,entry] of Object.entries(WEEKS)) if(entry.be.some(t=>t.id===id)) return {when:weekName(Number(w)),theme:entry.theme,goal:entry.goal};
+  if(BUF.be.some(t=>t.id===id)) return {when:"Tuần đệm",theme:BUF.theme,goal:BUF.goal};
+  for(const g of PHASE2){if(g.items.some(t=>t.id===id)) return {when:g.when,theme:"Lộ trình sau MiniPay",goal:"Chuẩn bị OJT / StarCamp NAB bằng năng lực và bằng chứng thực tế."};}
+  return {when:"Backend",theme:"Bài học trong lộ trình",goal:"Hoàn thành bằng hiểu biết có thể giải thích và sản phẩm kiểm chứng."};
+}
+function compactTaskText(text,id){
+  if(id==="w02-map-comparison") return "MiniPay: chọn Map cho cache local; hiểu ordering, truy cập đồng thời và LRU";
+  let s=String(text).replace(/^\[Tuỳ chọn P\d\]\s*/,""), cuts=[s.indexOf(";"),s.indexOf(". "),s.indexOf(" — ")].filter(x=>x>25);
+  if(cuts.length)s=s.slice(0,Math.min(...cuts));
+  if(s.length>112)s=s.slice(0,109).replace(/\s+\S*$/,"…");
+  return s;
+}
+function openStudyGuide(id){
+  const task=TASKS[id]; if(!task)return;
+  const custom=STUDY_GUIDES[id],ctx=studyContext(id),dlg=document.getElementById("studyDlg");
+  const title=custom?custom.title:compactTaskText(task.t,id);
+  const context=custom?custom.context:(ctx.when+" · "+ctx.theme+". Đích của tuần: "+ctx.goal);
+  const focus=custom?custom.learn:[task.t];
+  const source=task.src||String(task.t).replace(/^\[Tuỳ chọn P\d\]\s*/,"").split(/[;.!?]/)[0].slice(0,120);
+  const readings=custom?custom.readings:[[task.src&&isUrl(task.src)?"Tài liệu được gắn với bài":"Tìm đúng chủ đề để đọc (ưu tiên tài liệu chính thức)",linkOf(source).href]];
+  const steps=custom?custom.steps:[
+    ["Bước 1 · Xác định vấn đề","Trước khi mở tài liệu, viết một câu: bài này giúp ngăn lỗi hoặc giải quyết nhu cầu nào? Gắn nó với mục tiêu tuần ở phía trên."],
+    ["Bước 2 · Đọc có câu hỏi","Mở nguồn bên dưới. Chỉ đọc phần định nghĩa, hành vi và giới hạn liên quan trực tiếp tới bài; ghi 3 ý chính và 1 điều chưa rõ."],
+    ["Bước 3 · Tự làm lab","Đóng tài liệu rồi thực hiện yêu cầu trong phần “Việc cần làm”. Dùng ví dụ nhỏ nhất có thể; nếu là code, viết test trước hoặc ghi dự đoán trước khi chạy."],
+    ["Bước 4 · Thử phá lời giải","Thử ít nhất một trường hợp biên hoặc lỗi. Đối chiếu với tiêu chí hoàn thành bên dưới; chưa đạt thì ghi lại lỗi và tiếp tục ở buổi sau, chưa tích bài."],
+    ["Bước 5 · Giải thích lại","Không nhìn note, giải thích trong 2 phút: vấn đề là gì, bạn chọn cách nào, vì sao, giới hạn nào còn lại. Lưu commit, test, sơ đồ hoặc note làm bằng chứng."]
+  ];
+  const html='<div class="study-head"><div><h2 id="studyTitle">'+esc(title)+'</h2><p>'+esc(ctx.when+' · P'+task.pri)+'</p></div><button class="btn study-close" type="button" data-study-close>Đóng</button></div>'+
+    '<div class="study-body"><div class="study-context"><strong>Bài này nằm ở đâu?</strong><p>'+esc(context)+'</p></div>'+
+    '<div class="study-section"><h3>Học gì</h3><ul>'+focus.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>'+
+    '<div class="study-section"><h3>Đọc gì</h3><ul>'+readings.map(r=>'<li><a href="'+esc(r[1])+'" target="_blank" rel="noopener">'+esc(r[0])+' ↗</a></li>').join("")+'</ul><p class="small">Đọc để trả lời câu hỏi của bài; không cần đọc cả chương hoặc ghi chép lại nguyên văn.</p></div>'+
+    '<div class="study-section"><h3>Luồng học</h3><ol>'+steps.map(s=>'<li class="study-step"><b>'+esc(s[0])+'</b><br>'+esc(s[1])+'</li>').join("")+'</ol></div>'+
+    '<div class="study-section"><h3>Việc cần làm</h3><p>'+esc(task.t)+'</p></div>'+
+    (task.dod?'<div class="study-section"><h3>Chỉ tích khi đạt</h3><p>'+esc(task.dod)+'</p></div>':'<div class="study-section"><h3>Chỉ tích khi đạt</h3><p>Hoàn thành sản phẩm nêu trong bài và tự trình bày lại được mà không nhìn tài liệu.</p></div>')+
+    '<div class="btnrow"><button class="btn primary" type="button" data-study-close>Đã rõ, quay lại lịch</button></div></div>';
+  document.getElementById("studyContent").innerHTML=html;
+  if(dlg.showModal)dlg.showModal();else alert(title+"\n\n"+context);
+}
 function itemHTML(it){
   const chk=isDone(it.id)?"checked":"";
-  let h='<label class="task"><input type="checkbox" data-id="'+esc(it.id)+'" data-kind="'+esc(it.kind||"")+'" '+chk+'><span class="box" aria-hidden="true"></span><span class="txt">'+esc(it.text)+
+  const backend=it.kind==="be";
+  let h='<label class="task"><input type="checkbox" data-id="'+esc(it.id)+'" data-kind="'+esc(it.kind||"")+'" '+chk+'><span class="box" aria-hidden="true"></span><span class="'+(backend?"task-summary":"txt")+'">'+esc(backend?compactTaskText(it.text,it.id):it.text)+
     (it.diff?'<span class="diff '+it.diff+'">'+DIFF_LABEL[it.diff]+'</span>':"")+
     (it.pri?'<span class="pri p'+it.pri+'" title="Ưu tiên khi thiếu giờ (P1 cao nhất)">P'+it.pri+'</span>':"")+'</span></label>';
-  if(it.sub) h+='<div class="sub">'+esc(it.sub)+'</div>';
+  if(backend) h+='<button class="task-guide-btn" type="button" data-study="'+esc(it.id)+'">Mở luồng học ↗</button>';
+  if(it.sub&&!backend) h+='<div class="sub">'+esc(it.sub)+'</div>';
   const links=[it.link,it.alt].filter(Boolean);
   const pf=it.kind==="be"&&data.proof[it.id];
   if(pf&&isDone(it.id)&&isUrl(pf.url)) links.push({href:pf.url,label:"Bằng chứng"});
@@ -2528,7 +2623,9 @@ async function init(){
   });
   document.addEventListener("click",async e=>{
     const b=e.target.closest("button"); if(!b) return;
-    if(b.dataset.pf) proofAction(b);
+    if(b.dataset.study) openStudyGuide(b.dataset.study);
+    else if(b.hasAttribute("data-study-close")) document.getElementById("studyDlg").close();
+    else if(b.dataset.pf) proofAction(b);
     else if(b.dataset.score!==undefined) scoreAction(b);
     else if(b.dataset.copy){const ok=await copyText(PROMPTS[b.dataset.copy].text);toast(ok?"Đã sao chép "+PROMPTS[b.dataset.copy].label:"Không sao chép được, hãy chọn tay");}
     else if(b.dataset.act==="backup-v1") backupV1();
