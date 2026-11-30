@@ -317,7 +317,7 @@ kbd{font:inherit;font-size:12.5px;border:1px solid var(--line);border-bottom-wid
     </section>
     <section class="notes" id="notes">
       <p>Lộ trình v2 từ T3 6/10/2026: nội dung từ Tuần 4 làm lại theo chuẩn 2026 (Java 25, Spring Boot 4.1) và theo cổng tuyển NAB (Codility, tiếng Anh, Java/JVM/DB). MiniPay bắt đầu ở Tuần 6, mỗi tuần một mốc M0–M8. Thứ Bảy là Buffer, không nhận task mới. Lịch trước 6/10 giữ nguyên để xem lại; task cũ chưa làm nằm trong Lưu trữ.</p>
-      <p>Tuần 14–15 là tuần thi cuối kỳ Fall 2026 theo ước lượng. Khi FAP có lịch thi thật, ưu tiên lịch thi và dời việc backend sang ô Buffer thứ Bảy.</p>
+      <p>Lịch tuần đã bỏ các khung học môn và ôn thi trên trường. Các buổi backend, DSA, tiếng Anh và giờ tự do giữ theo nhịp hiện tại.</p>
       <p>Link LeetCode mở thẳng bài. “Tìm nguồn” mở Google với tên nguồn chính xác, để tránh link sai. 7 bài Premium của NeetCode 150 không nằm trong danh sách (143 bài miễn phí). Từ 6/10 lịch chỉ xếp bài Easy/Medium; 20 bài Hard nằm trong Kho Hard ở mục Giai đoạn 2.</p>
       <p>Lịch cuộn: task backend, bài NeetCode và lesson Codility chưa làm của mọi ngày trước tự sang hôm nay, cũ nhất trước (Codility sang thứ Năm kế tiếp). Mỗi ngày chỉ nhận đủ số ô của ngày đó nên không dồn; cả lịch lùi theo và kéo qua 8/1 nếu cần. Ngày đã qua chỉ hiện những gì bạn đã làm hôm đó. Task cũ mà nội dung đã có trong task mới nằm ở Lưu trữ để khỏi học lặp. Task backend cần link bằng chứng (hoặc lý do) khi tích.</p>
     </section>
@@ -373,45 +373,42 @@ function weekRange(w){
   if(w==="B") return [BUFSTART,EXT1-DAY];
   const s=w>=17?EXT1+(w-17)*7*DAY:W1+(w-1)*7*DAY; return [s,s+6*DAY];
 }
-function isExam(w){return w===14||w===15;}
 function mondayOfT(t){return t-((dow(t)+6)%7)*DAY;}
 const DOW_LONG=["Chủ Nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
 const DOW_SHORT=["CN","T2","T3","T4","T5","T6","T7"];
-const DAYTYPE={1:"Ngày bận, 2 tiết",2:"1 tiết ở NVH",3:"Ngày bận, 2 tiết",4:"1 tiết ở campus",5:"1 tiết ở NVH",6:"Ngày bận, 2 tiết",0:"Trống cả ngày"};
+const DAYTYPE={1:"Ngày thường",2:"Ngày thường",3:"Ngày thường",4:"Ngày thường",5:"Ngày thường",6:"Ngày thường",0:"Ngày nghỉ"};
 
 /* ============ KHUNG GIỜ LẶP HẰNG TUẦN ============ */
 function T(s,e,cat,title,slot){return {s,e,cat,title,slot};}
-const WAKE=T("05:30","06:30","rest","Dậy, flashcard JPD123 15 phút");
-const WAKE_NVH=T("05:30","06:30","rest","Dậy, 6:00 đi NVH khu ĐHQG");
+const WAKE=T("05:30","06:30","rest","Dậy, ăn sáng, chuẩn bị ngày mới");
 const LUNCH=T("12:00","13:30","rest","Nghỉ trưa, không code");
-const LUNCH_LONG=T("12:00","14:00","rest","Nghỉ trưa dài, bù di chuyển");
 const DINNER=T("17:15","18:30","rest","Nghỉ, ăn tối");
 const GYM=T("18:30","19:15","rest","Tập thể dục");
 const WIND=T("21:15","22:45","wind","Wind down, nghe tiếng Anh 15 phút, ngủ trước 23:00");
 const TPL={
-  1:[WAKE,T("07:00","09:15","class","Học JPD123 (P.004)"),T("09:30","11:45","class","Học IOT102 (P.133)"),LUNCH,
-     T("13:30","15:30","be","Backend #1","be1"),T("15:45","17:15","school","Ôn IOT102: lab, bài tập","sch"),DINNER,GYM,
-     T("19:15","20:00","dsa","DSA: NeetCode","dsa"),T("20:15","21:15","school","Ôn JPD123","sch"),WIND],
-  2:[WAKE_NVH,T("07:00","09:15","class","Học SWR302 tại NVH khu ĐHQG"),T("10:15","11:45","school","Ôn SWR302 ngay sau lớp: UML, assignment","sch"),LUNCH_LONG,
+  1:[WAKE,T("07:00","09:15","free","Thời gian tự do"),T("09:30","11:45","free","Thời gian tự do"),LUNCH,
+     T("13:30","15:30","be","Backend #1","be1"),T("15:45","17:15","free","Nghỉ hoặc tự chọn hoạt động"),DINNER,GYM,
+     T("19:15","20:00","dsa","DSA: NeetCode","dsa"),T("20:15","21:15","free","Thời gian tự do"),WIND],
+  2:[WAKE,T("07:00","09:15","free","Thời gian tự do"),T("10:15","11:45","free","Thời gian tự do"),LUNCH,
      T("14:00","15:30","be","Backend #1","be1"),T("15:45","17:15","free","Nghỉ, tự do"),DINNER,GYM,
      T("19:15","20:00","dsa","DSA: NeetCode","dsa"),T("20:15","21:15","en","Tiếng Anh: speaking","en"),WIND],
-  3:[WAKE,T("07:00","09:15","class","Học CSD201"),T("09:30","11:45","class","Học PRJ301 (P.133)"),LUNCH,
-     T("13:30","15:30","be","Backend #1","be1"),T("15:45","17:15","school","Ôn CSD201 + PRJ301 (cộng hưởng DSA và Java)","sch"),DINNER,GYM,
-     T("19:15","20:00","dsa","DSA: NeetCode","dsa"),T("20:15","21:15","school","Ôn JPD123","sch"),WIND],
-  4:[WAKE,T("07:00","09:15","class","Học JPD123 (P.004)"),T("09:30","11:45","be","Backend #1, việc khó nhất tuần","be1"),LUNCH,
-     T("13:30","15:30","be","Backend #2","be2"),T("15:45","17:15","school","Ôn IOT102 + JPD123","sch"),DINNER,GYM,
+  3:[WAKE,T("07:00","09:15","free","Thời gian tự do"),T("09:30","11:45","free","Thời gian tự do"),LUNCH,
+     T("13:30","15:30","be","Backend #1","be1"),T("15:45","17:15","free","Nghỉ hoặc tự chọn hoạt động"),DINNER,GYM,
+     T("19:15","20:00","dsa","DSA: NeetCode","dsa"),T("20:15","21:15","free","Thời gian tự do"),WIND],
+  4:[WAKE,T("07:00","09:15","free","Thời gian tự do"),T("09:30","11:45","be","Backend #1, việc khó nhất tuần","be1"),LUNCH,
+     T("13:30","15:30","be","Backend #2","be2"),T("15:45","17:15","free","Nghỉ hoặc tự chọn hoạt động"),DINNER,GYM,
      T("19:15","20:00","dsa","DSA: Codility","dsa"),T("20:15","21:15","en","Tiếng Anh: mock interview","en"),WIND],
-  5:[WAKE_NVH,T("07:00","09:15","class","Học SWR302 tại NVH khu ĐHQG"),T("10:15","11:45","be","Backend #1","be1"),LUNCH_LONG,
-     T("14:00","15:30","be","Backend #2","be2"),T("15:45","17:15","school","Ôn JPD123 + SWR302","sch"),DINNER,GYM,
+  5:[WAKE,T("07:00","09:15","free","Thời gian tự do"),T("10:15","11:45","be","Backend #1","be1"),LUNCH,
+     T("14:00","15:30","be","Backend #2","be2"),T("15:45","17:15","free","Nghỉ hoặc tự chọn hoạt động"),DINNER,GYM,
      T("19:15","20:00","dsa","DSA: NeetCode","dsa"),T("20:15","21:15","free","Tự do, thư giãn"),WIND],
-  6:[WAKE,T("07:00","09:15","class","Học CSD201"),T("09:30","11:45","class","Học PRJ301 (P.133)"),LUNCH,
+  6:[WAKE,T("07:00","09:15","free","Thời gian tự do"),T("09:30","11:45","free","Thời gian tự do"),LUNCH,
      T("13:30","15:30","be","Backend #1","be1"),T("15:45","17:15","free","Buffer: bù việc còn nợ","buffer"),DINNER,GYM,
      T("19:15","20:00","dsa","DSA: NeetCode","dsa"),T("20:15","21:15","en","Tiếng Anh: system design","en"),WIND],
   0:[T("05:30","06:30","rest","Dậy, ăn sáng"),T("07:00","09:15","free","Tự do, đọc sách"),T("09:30","11:45","be","Backend #1: deep dive","be1"),LUNCH,
      T("13:30","15:30","be","Backend #2","be2"),T("15:45","17:15","en","Mock OA hoặc mock interview","mock"),DINNER,GYM,
      T("19:15","20:00","gold","Review tuần, chấm 0–5","review"),T("20:15","21:15","gold","Lập kế hoạch tuần tới","plan"),WIND]
 };
-// Vị trí task backend trong mảng be[] theo thứ trong tuần (tuần 0, 14, 15 xếp cố định theo vị trí)
+// Vị trí task backend trong mảng be[] theo thứ trong tuần.
 const BE_STD={1:[0],2:[1],3:[2],4:[3,4],5:[5,6],6:[7],0:[8,9]};
 const BE_W0={5:[0,1],6:[2],0:[3,4]};
 const BE_BUF={1:[0],2:[1],3:[2],4:[3,4],5:[5,6]};
@@ -546,7 +543,7 @@ const WEEKS={
      K("w06-beans",2,"Bean: @Component vs @Bean + @Configuration (proxyBeanMethods, CGLIB: gọi @Bean method 2 lần ra mấy instance?), scope, lifecycle, constructor injection; JSpecify @NullMarked/@Nullable",
        "Spring Framework 7 JSpecify null safety",
        "Đạt khi: test chứng minh full mode vs lite mode, đã ghi dự đoán trước"),
-     K("w06-autoconfig-mvc",2,"Auto-configuration Boot 4 (@AutoConfiguration, @Conditional…, condition report bằng --debug) + đi hết 1 request bằng breakpoint: DispatcherServlet → HandlerMapping → HandlerAdapter → argument resolver → HttpMessageConverter (Jackson 3); so với Servlet/JSP của PRJ301",
+     K("w06-autoconfig-mvc",2,"Auto-configuration Boot 4 (@AutoConfiguration, @Conditional…, condition report bằng --debug) + đi hết 1 request bằng breakpoint: DispatcherServlet → HandlerMapping → HandlerAdapter → argument resolver → HttpMessageConverter (Jackson 3); so với Servlet/JSP truyền thống",
        "Spring Boot auto-configuration condition evaluation report",
        "Đạt khi: sơ đồ luồng request tự vẽ + giải thích vì sao thêm starter JPA là có DataSource"),
      K("w06-m0-db",1,"M0: PostgreSQL (17/18 tương thích Flyway) + Flyway (V1__accounts.sql) + Docker Compose support của Boot; ddl-auto=validate",
@@ -741,7 +738,7 @@ const WEEKS={
      K("w12-aws-readme",2,"README Deployment: hướng dẫn chạy local 1 lệnh (docker compose up) và kiến trúc triển khai đám mây (ECS + RDS + SQS)",
        "",
        "Đạt khi: người khác làm theo README dựng lại được ngay trên máy local"),
-     K("w12-terraform-base",4,"[Tuỳ chọn P4 - Hoãn sau kỳ thi nếu bận] Terraform cơ bản: provider, state, plan / apply / destroy; tạo ECR + SQS/DLQ + Secrets Manager",
+     K("w12-terraform-base",4,"[Tuỳ chọn P4] Terraform cơ bản: provider, state, plan / apply / destroy; tạo ECR + SQS/DLQ + Secrets Manager",
        "Terraform AWS getting started tutorial",
        "Đạt khi: terraform destroy xoá sạch, không còn tài nguyên mồ côi"),
      K("w12-terraform-ecs-rds",4,"[Tuỳ chọn P4] Terraform RDS PostgreSQL (t4g.micro) + ECS Fargate / ECS Express Mode (App Runner đã ngừng nhận khách mới từ 30/4/2026) + ALB health check",
@@ -776,7 +773,7 @@ const WEEKS={
      K("w13-video-readme",1,"Video demo 3 phút tiếng Anh + README kể chuyện: vấn đề, kiến trúc, ADR, bằng chứng đúng (test), số liệu, security, AI đã dùng thế nào",
        "",
        "Đạt khi: video công khai + README đủ mục"),
-     K("w13-tag-v1",1,"Tag v1.0 + retro tháng 3: đóng băng tính năng cốt lõi trước kỳ thi cuối kỳ",
+     K("w13-tag-v1",1,"Tag v1.0 + retro tháng 3: đóng băng tính năng cốt lõi trước giai đoạn hoàn thiện",
        "",
        "Đạt khi: release v1.0 trên GitHub"),
      K("w13-m7-tracing",4,"[Tuỳ chọn P4] Tracing OpenTelemetry → grafana/otel-lgtm chạy local; trace 1 lệnh chuyển xuyên HTTP → DB → SQS → consumer",
@@ -792,32 +789,10 @@ const WEEKS={
      "Mock F3 30 phút: system design payment",
      "Tập video demo 3 phút trước gương, sửa 5 lỗi"],
  mock:"Mock interview F3 60 phút: system design “payment system” + MiniPay end-to-end"},
-14:{theme:"Tuần thi: PE PRJ301, PE CSD201",dsa:"Làm lại bài ☆ (1 bài/ngày)",goal:"Sẵn sàng PE PRJ301 và CSD201",exam:true,
- be:[K("w14-1",2,"Ôn PE PRJ301: làm 1 đề PE mẫu (Servlet/JSP + SQL Server), bấm giờ 85 phút"),
-     K("w14-2",2,"Ôn CSD201: tự cài đặt lại BST, heap, BFS/DFS, sorting bằng Java không nhìn tài liệu"),
-     K("w14-3",2,"Ôn PE CSD201: 1 đề mẫu, bấm giờ"),
-     K("w14-4",2,"Ôn SWR302: requirements, use case, UML theo đề cương"),
-     K("w14-5",2,"Ôn IOT102 và JPD123 theo đề cương"),
-     K("w14-6",2,"PE PRJ301 mẫu thứ 2"),
-     K("w14-7",2,"MiniPay: chỉ fix bug nhỏ, tối đa 1 giờ"),
-     K("w14-8",2,"Ôn JPD123 (kanji, ngữ pháp) và IOT102"),
-     K("w14-9",2,"Ôn tổng hợp môn có lịch thi sớm nhất"),
-     K("w14-10",2,"Nghỉ nhẹ hoặc ôn tiếp nếu cần")],
- en:["Shadowing 15 phút","Mock với AI 20 phút: Java Core","Shadowing 15 phút"],
- mock:"Ôn thi (tuần thi, bỏ mock)"},
-15:{theme:"Thi cuối kỳ",dsa:"Làm lại bài ☆ (1 bài/ngày)",goal:"Giữ mục tiêu ≥9.0, DSA không đứt nhịp",exam:true,
- be:[K("w15-1",2,"Ôn thi môn có lịch gần nhất (xem lịch thi trên FAP)"),
-     K("w15-2",2,"Ôn thi môn có lịch gần nhất"),
-     K("w15-3",2,"Ôn thi môn có lịch gần nhất"),
-     K("w15-4",2,"Ôn thi môn có lịch gần nhất"),
-     K("w15-5",2,"Đọc lại note Java Core 30 phút để giữ nhịp"),
-     K("w15-6",2,"Ôn thi hoặc đi thi"),
-     K("w15-7",2,"Nghỉ"),
-     K("w15-8",2,"Ôn thi môn có lịch gần nhất"),
-     K("w15-9",2,"Ôn thi môn có lịch gần nhất"),
-     K("w15-10",2,"Nghỉ")],
- en:["","Shadowing 15 phút",""],
- mock:"Ôn thi (tuần thi, bỏ mock)"},
+14:{theme:"Tiếp tục lộ trình backend",dsa:"DSA Easy/Medium theo hàng đợi",goal:"Giữ nhịp học backend và DSA",
+ be:[],en:["Shadowing 15 phút","Mock với AI 20 phút: Java Core","Shadowing 15 phút"],mock:"Mock interview tiếng Anh"},
+15:{theme:"Tiếp tục lộ trình backend",dsa:"DSA Easy/Medium theo hàng đợi",goal:"Tiến thêm một mốc trong MiniPay",
+ be:[],en:["","Shadowing 15 phút",""],mock:"Mock interview tiếng Anh"},
 16:{theme:"MiniPay M8: hiệu năng + CV",goal:"Báo cáo hiệu năng (k6 hot account vs phân tán), CV tiếng Anh 1 trang và bộ 5 câu chuyện STAR xong",
  be:[K("w16-m8-k6",1,"M8: k6 từ 50 → 200 RPS, kịch bản hot account vs phân tán; ghi rõ CPU/RAM, HikariCP pool size, p50 / p95 / p99, error rate và xác nhận lệch sổ cái = 0",
        "https://grafana.com/docs/k6/latest/",
@@ -969,7 +944,7 @@ const DSA_MAP={};
 
 /* Lịch DSA v2 (từ 6/10): chỉ bài Easy/Medium (Codility ra đề Easy–Medium), bài Hard vào Kho Hard tuỳ chọn.
    Tuần 4 trả nợ 2 bài/ngày (T3, T4, T6); từ Tuần 5: 1 bài vào T2, T3, T4, T6; T5 là Codility; T7 làm lại bài ☆;
-   tuần thi chỉ làm lại bài ☆. Thứ tự: nợ → Linked List → Trees → Heap → Graphs → 1-D DP → các nhóm còn lại. */
+   tuần tải nhẹ chỉ làm lại bài ☆. Thứ tự: nợ → Linked List → Trees → Heap → Graphs → 1-D DP → các nhóm còn lại. */
 const DSA_DEBT=[153,33,981,206,21,141];
 const DSA_ORDER=["Linked List","Trees","Heap","Graphs","1-D DP","Backtracking","Greedy","Intervals","Tries","2-D DP","Advanced Graphs","Math","Bit"];
 const DSA_Q=(function(){
@@ -989,7 +964,7 @@ const DSA2={};
     DSA2[iso]=DSA_Q.slice(p,p+n); p+=n;
   }
 })();
-// Codility từ 8/10: mỗi thứ Năm (trừ tuần thi) 1 lesson theo thứ tự này, chưa làm thì sang thứ Năm kế tiếp
+// Codility từ 8/10: mỗi thứ Năm 1 lesson theo thứ tự này, chưa làm thì sang thứ Năm kế tiếp
 const COD_ORDER=[3,4,5,6,7,8,9,10,15,16,17,11,12,13,14];
 // Lesson của thứ Năm theo lịch v1 (chỉ dùng cho ngày trước 6/10)
 function codOf(t){
@@ -1011,7 +986,7 @@ const REV_TEXT="Làm lại 1–2 bài ☆ (bài từng kẹt hoặc sai), không
 const OA_TEXT="Codility timed set: 3 bài trong 90 phút, chỉ nộp 1 lần, bằng Java. Trước khi nộp: tự test biên (rỗng, 1 phần tử, âm, trùng, tràn int) và N = 100.000. Mục tiêu ≥ 70%";
 
 /* ============ HÀNG ĐỢI TASK BACKEND ============
-   Task backend của Tuần 1–13, 16 và tuần đệm xếp thành một hàng đợi (SEQ). Tuần thi 14–15 và Tuần 0 đứng ngoài hàng đợi.
+   Task backend từ Tuần 1 trở đi xếp thành một hàng đợi (SEQ). Tuần 0 đứng ngoài hàng đợi.
    Lịch gốc (SLOTS/SLOTMAP) rải hàng đợi vào các ô Backend theo kế hoạch; dùng để vẽ lịch sử trước 6/10 và để đo
    độ chậm so với kế hoạch. Từ 6/10, lịch thật là lịch cuộn (xem LỊCH CUỘN bên dưới). */
 const FLEX_WEEKS=[1,2,3,4,5,6,7,8,9,10,11,12,13,16,"B"];
@@ -1063,12 +1038,12 @@ function buildPlan(){
 function slotIdx(iso,slot){const k=SLOTMAP[iso+"|"+slot];return k==null?-1:k;}
 
 /* ============ LỊCH CUỘN ============
-   Áp dụng cho mọi ngày (trừ tuần thi 14–15). Việc chưa làm tự sang ngày kế tiếp, cũ nhất trước, không cần dời tay
+   Áp dụng cho mọi ngày trong lịch. Việc chưa làm tự sang ngày kế tiếp, cũ nhất trước, không cần dời tay
    và không dồn: mỗi ngày chỉ nhận đúng số ô của ngày đó, phần sau lùi theo (kéo qua 8/1 nếu cần, tối đa tới HORIZON).
    - Ngày đã qua: chỉ hiện việc đã làm trong ngày đó (theo ngày tích).
    - Hôm nay: việc đã làm hôm nay + việc chưa làm cũ nhất trong hàng đợi cho đủ số ô.
    - Ngày tới: rải tiếp phần còn lại.
-   Ngày đánh dấu nghỉ (ôn thi) không nhận việc mới. Đã tích là xong hẳn (lưu theo id), không quay lại, không phải tích lại.
+   Ngày đánh dấu nghỉ không nhận việc mới. Đã tích là xong hẳn (lưu theo id), không quay lại, không phải tích lại.
    Ba hàng đợi chạy song song: task backend, bài NeetCode, lesson Codility (chỉ thứ Năm). */
 // Task v1 (Tuần 2–3) chưa làm mà nội dung đã nằm trong task v2: không đưa vào hàng đợi để khỏi học lặp (xem ở Lưu trữ)
 const SUPERSEDED={
@@ -1080,7 +1055,7 @@ const SUPERSEDED={
 };
 let ROLL={be:{},w0:{},lc:{},cod:{}}, ROLL_LEFT={be:[],lc:[],cod:[]}, END_T=BUFEND, V1CAP={};
 function isOff(t){return !!data.off[isoOf(t)];}
-function rollDay(t){const w=weekOf(t);return w!==null&&!isExam(w);}
+function rollDay(t){return weekOf(t)!==null;}
 // Số ô mỗi ngày: trước 6/10 theo lịch v1 (để tính phần thiếu của ngày đã qua), từ 6/10 theo lịch v2
 function beCap(t){
   if(!rollDay(t)||HOLIDAYS[isoOf(t)]) return 0;
@@ -1173,7 +1148,7 @@ function cutLowPriority(){
   saveData(); render(); toast("Đã cắt "+pick.length+" task tuỳ chọn vào Lưu trữ");
 }
 function restoreCut(){data.cut=[];saveData();render();toast("Đã đưa các task đã cắt trở lại hàng đợi");}
-// Đánh dấu nghỉ (ôn thi) cho ngày t, hoặc từ t tới hết Chủ nhật
+// Đánh dấu ngày nghỉ cho ngày t, hoặc từ t tới hết Chủ nhật
 function setOff(t,toSunday,on){
   const end=toSunday?t+((7-dow(t))%7)*DAY:t;
   for(let x=t;x<=end;x+=DAY){if(on)data.off[isoOf(x)]=1;else delete data.off[isoOf(x)];}
@@ -1756,7 +1731,7 @@ function beItem(task){return {id:task.id,kind:"be",text:task.t,link:linkOf(task.
 function lcItem(pi){const p=LC[pi];return {id:"lc-"+p[0],kind:"lc",text:p[0]+". "+p[2],diff:p[3],link:{href:"https://leetcode.com/problems/"+p[1]+"/",label:"Mở trên LeetCode"},alt:{href:srch("NeetCode "+p[2]+" solution"),label:"Video NeetCode"}};}
 function codItem(n){const c=COD[n-1];return {id:"cod-"+n,kind:"cod",text:"Lesson "+n+": "+c[1],sub:"Bài: "+c[2],link:{href:srch("Codility Lesson "+n+" "+c[1]),label:"Tìm lesson trên Codility"}};}
 // Loại buổi mock CN: từ 6/10, tuần chẵn là Codility timed set; trước đó theo lịch v1 (tuần chẵn là mock OA)
-function mockKind(t){const w=weekOf(t);if(w===14||w===15) return "";return typeof w==="number"&&w>0&&w%2===0?"oa":"enmock";}
+function mockKind(t){const w=weekOf(t);return typeof w==="number"&&w>0&&w%2===0?"oa":"enmock";}
 
 function buildDay(t){
   const w=weekOf(t); if(w===null) return null;
@@ -1770,36 +1745,34 @@ function buildDay(t){
   const wk=weekData(cw);
   const idxMap=w===0?BE_W0:(w==="B"?BE_BUF:BE_STD);
   const beIdx=idxMap[dw]||[];
-  const newTerm=w==="B"||w>=17; // học kỳ Spring 2027: chưa có thời khoá biểu thật
   const blocks=TPL[dw].map(b=>{
     const blk={s:b.s,e:b.e,cat:b.cat,title:b.title,items:[],note:"",slot:b.slot||"",rv:b.slot==="be1"};
     if(roll&&(b.slot==="be1"||b.slot==="be2")){
       // Lịch cuộn: khối backend nhận việc của ngày (đổ vào sau khi dựng xong các khối)
       blk.beSlot=true;
-      if(off){blk.cat="free";blk.title=b.slot==="be1"?"Nghỉ backend (ôn thi)":"Nghỉ";blk.slot="";return blk;}
+      if(off){blk.cat="free";blk.title=b.slot==="be1"?"Nghỉ backend":"Nghỉ";blk.slot="";return blk;}
       if(HOLIDAYS[iso]){blk.cat="free";blk.title="Nghỉ lễ";blk.note=b.slot==="be1"?HOLIDAYS[iso]:"";blk.slot="";return blk;}
       if(dw===6&&v2){blk.cat="free";blk.title="Buffer: nghỉ, ôn lại hoặc làm trước";blk.slot="buffer";return blk;}
       blk.cat="be";
       return blk;
     }
     if(roll&&b.slot==="buffer"){blk.title="Nghỉ hoặc ôn lại";return blk;}
-    if(newTerm&&(b.cat==="class"||b.slot==="sch")){blk.cat="class";blk.title="Lịch học kỳ mới (cập nhật khi có thời khoá biểu)";blk.slot="";return blk;}
     if(b.slot==="be1"||b.slot==="be2"){
-      // Tuần thi: việc ôn thi cố định theo ngày
+      // Các task backend được phân vào những ô học theo lịch cuộn.
       const i=beIdx[b.slot==="be1"?0:1];
       if(i===undefined){blk.cat="free";blk.title="Tự do";blk.slot="";return blk;}
       const task=wd.be[i];
       if(isRest(task)){blk.cat="free";blk.title="Nghỉ";blk.note=task.t;blk.slot="";return blk;}
-      blk.cat="school";blk.title="Ôn thi (thay backend)";
+      blk.cat="be";blk.title="Backend";
       blk.items.push(beItem(task));
     } else if(b.slot==="dsa"){
-      // Bài đã làm trong ngày + bài cũ nhất chưa làm cho đủ số bài; thứ Bảy (từ 6/10) và tuần thi làm lại bài ☆
+      // Bài đã làm trong ngày + bài cũ nhất chưa làm cho đủ số bài; thứ Bảy làm lại bài ☆
       (ROLL.cod[iso]||[]).forEach(n=>blk.items.push(codItem(n)));
       (ROLL.lc[iso]||[]).forEach(pi=>blk.items.push(lcItem(pi)));
       if(!blk.items.length){
         if(HOLIDAYS[iso]) blk.note="Nghỉ lễ";
-        else if(off){blk.cat="free";blk.title="Nghỉ DSA (ôn thi)";}
-        else if((dw===6&&v2)||isExam(w)) blk.items.push({id:iso+"|dsarev",kind:"rev",text:REV_TEXT});
+        else if(off){blk.cat="free";blk.title="Nghỉ DSA";}
+        else if(dw===6&&v2) blk.items.push({id:iso+"|dsarev",kind:"rev",text:REV_TEXT});
         else if(t<today) blk.note=lcCap(t)+codCap(t)?"Không làm bài DSA":"Không có bài hôm này";
         else blk.note="Không có bài hôm nay";
       }
@@ -1819,9 +1792,6 @@ function buildDay(t){
       if(nw===14||nw===15) nx=WEEKS[nw];
       else if(nw!==null){const c=contentWeekFrom(t+DAY);nx=c!==null?weekData(c):weekData(nw);}
       blk.items.push({id:iso+"|plan",kind:"plan",text:nx?"Xem trước tuần tới: "+nx.theme:"Hết lộ trình"});
-    } else if(b.slot==="sch"){
-      blk.items.push({id:iso+"|sch-"+b.s,kind:"sch",text:b.title});
-      blk.title="Ôn môn trên trường";
     }
     return blk;
   });
@@ -1844,7 +1814,7 @@ function buildDay(t){
       } else {b.cat="free";b.title=cap>j?"Buffer":"Tự do";b.note=cap>j&&j===0?"Hàng đợi backend đã hết: ôn lại hoặc nghỉ":"";}
     });
   } else {
-    // Tuần thi: task backend làm thêm trong ngày gắn vào khối backend đầu tiên
+    // Nếu lịch tĩnh không có ô riêng, gắn task vào khối backend đầu tiên trong ngày.
     const b=blocks.find(x=>x.slot==="be1"||x.slot==="be2"||x.rv);
     if(b) beList.forEach(k=>b.items.push(beItem(SEQ[k].task)));
   }
@@ -1938,11 +1908,9 @@ function renderBanners(day,t){
   const iso=isoOf(t);
   if(data.migratedFromV1&&!data.snapshotImportedAt&&!bannerHidden()) h+='<div class="banner info">Đã chuyển tiến độ sang dữ liệu v2 (lộ trình mới từ 6/10). Dữ liệu v1 vẫn còn nguyên trong trình duyệt này.'+
     '<div class="btnrow"><button class="btn" type="button" data-act="backup-v1">Tải bản sao lưu v1</button><button class="btn" type="button" data-act="hide-banner">Ẩn</button></div></div>';
-  if(day&&day.t===todayUTC()&&day.roll) h+='<div class="banner info"><strong>Bắt đầu lại từ hôm nay.</strong> Việc chưa học được xếp lại từ phần cũ nhất; mỗi ngày chỉ nhận đủ số ô, nên lịch tự giãn theo thời gian bạn học. Những phần đã tích vẫn được giữ nguyên và không phải làm lại. Ngày ôn thi thì bấm “Nghỉ backend” ở mục Hàng đợi.</div>';
-  if(HOLIDAYS[iso]) h+='<div class="banner">'+esc(HOLIDAYS[iso])+'. Lịch trên lớp có thể nghỉ.</div>';
-  if(day&&day.off) h+='<div class="banner info">Ngày '+esc(dm(day.t))+' đã đánh dấu nghỉ backend (ôn thi): không nhận việc mới, việc tự lùi sang ngày sau, chuỗi ngày không bị đứt.</div>';
-  if(day&&day.wd.exam) h+='<div class="banner">Chế độ tuần thi: không nhận task backend mới, việc còn lại tự lùi sang sau kỳ thi. Ngày thi là ước lượng; khi FAP có lịch thật, ưu tiên lịch thi.</div>';
-  if(day&&(day.w==="B"||day.w>=17)) h+='<div class="banner info">Học kỳ Spring 2027 có thể đã bắt đầu. Nếu lịch học đổi, giữ nội dung, dời khung giờ.</div>';
+  if(day&&day.t===todayUTC()&&day.roll) h+='<div class="banner info"><strong>Bắt đầu lại từ hôm nay.</strong> Việc chưa học được xếp lại từ phần cũ nhất; mỗi ngày chỉ nhận đủ số ô, nên lịch tự giãn theo thời gian bạn học. Những phần đã tích vẫn được giữ nguyên và không phải làm lại. Ngày bận thì bấm “Nghỉ backend” ở mục Hàng đợi.</div>';
+  if(HOLIDAYS[iso]) h+='<div class="banner">'+esc(HOLIDAYS[iso])+'.</div>';
+  if(day&&day.off) h+='<div class="banner info">Ngày '+esc(dm(day.t))+' đã đánh dấu nghỉ backend: không nhận việc mới, việc tự lùi sang ngày sau, chuỗi ngày không bị đứt.</div>';
   if(!storageOK) h+='<div class="banner info">Tiến độ chỉ được giữ trong phiên này vì trình duyệt không có bộ nhớ lưu.</div>';
   el.innerHTML=h;
 }
@@ -2031,8 +1999,8 @@ function renderQueue(){
   if(fin) h+='<p class="stat-line">Dự kiến hoàn thành hàng đợi backend: <strong>'+esc(fullDate(fin))+'</strong>.</p>';
   else if(!ROLL_LEFT.be.length) h+='<p class="stat-line">Hàng đợi backend đã xong.</p>';
   if(ROLL_LEFT.be.length) h+='<p class="stat-line"><strong>'+ROLL_LEFT.be.length+' task</strong> vượt quá '+esc(dm(HORIZON))+'/2027: cắt task tuỳ chọn hoặc làm bản tối thiểu của từng task.</p>';
-  // Ngày nghỉ (ôn thi): áp cho ngày đang xem nếu là hôm nay hoặc ngày tới
-  h+='<div class="stat-line"><strong>Ngày ôn thi?</strong> Đánh dấu nghỉ thì ngày đó không nhận việc mới, việc tự lùi sang ngày sau, chuỗi ngày không đứt.<div class="btnrow">'+
+  // Ngày nghỉ: áp cho ngày đang xem nếu là hôm nay hoặc ngày tới
+  h+='<div class="stat-line"><strong>Cần nghỉ ngày nào?</strong> Đánh dấu nghỉ thì ngày đó không nhận việc mới, việc tự lùi sang ngày sau, chuỗi ngày không đứt.<div class="btnrow">'+
     (vOff?'<button class="btn" type="button" data-q="on">Học lại backend ngày '+esc(dm(v))+'</button><button class="btn" type="button" data-q="onall">Bỏ mọi ngày nghỉ từ '+esc(dm(v))+'</button>'
          :'<button class="btn" type="button" data-q="off">Nghỉ backend ngày '+esc(dm(v))+'</button><button class="btn" type="button" data-q="offweek">Nghỉ tới hết CN</button>')+
     '</div></div>';
@@ -2125,7 +2093,7 @@ function renderProgress(day){
   }
   el.innerHTML='<div class="card prog">'+
     (ds?row("gold",(day.t===todayUTC()?"Việc hôm nay":"Việc ngày "+dm(day.t)),ds.dn,ds.tot):"")+
-    (day?row(day.wd.exam?"school":"be",day.wd.exam?"Ôn thi tuần này":"Backend tuần này",beDone,beTot):"")+
+    (day?row("be","Backend tuần này",beDone,beTot):"")+
     row("be","Backend cả lộ trình",all.dn,all.tot)+
     row("dsa","NeetCode 150 (bản miễn phí)",lcDone,LC.length)+
     row("dsa","Codility Lessons",codDone,COD.length)+
@@ -2142,10 +2110,10 @@ function renderWeek(day){
     const lis=[], past=t<todayUTC();
     d.blocks.forEach(b=>b.items.forEach(it=>{
       if(past&&!isDone(it.id)) return; // ngày đã qua chỉ hiện việc đã làm
-      if(it.kind==="be") lis.push('<li class="'+(d.wd.exam?"ex":"be")+(isDone(it.id)?" dn":"")+'">'+esc(it.text)+'</li>');
+      if(it.kind==="be") lis.push('<li class="be'+(isDone(it.id)?" dn":"")+'">'+esc(it.text)+'</li>');
       if(it.kind==="lc"||it.kind==="cod") lis.push('<li class="dsa'+(isDone(it.id)?" dn":"")+'">'+esc(it.kind==="cod"?"Codility "+it.text:it.text)+'</li>');
     }));
-    if(!lis.length) lis.push(d.off?'<li>Nghỉ backend (ôn thi)</li>':(d.blocks.some(b=>b.slot==="buffer"&&b.s==="13:30")?'<li>Buffer: không nhận việc mới</li>':(past&&d.beCap+d.dsCap?'<li>Không làm</li>':'<li>Nghỉ</li>')));
+    if(!lis.length) lis.push(d.off?'<li>Nghỉ backend</li>':(d.blocks.some(b=>b.slot==="buffer"&&b.s==="13:30")?'<li>Buffer: không nhận việc mới</li>':(past&&d.beCap+d.dsCap?'<li>Không làm</li>':'<li>Nghỉ</li>')));
     h+='<button type="button" class="weekday'+(t===day.t?" sel":"")+'" data-go="'+isoOf(t)+'"><div class="wd">'+DOW_SHORT[dow(t)]+" "+dm(t)+'<small>'+esc(DAYTYPE[dow(t)])+'</small></div><ul>'+lis.join("")+'</ul></button>';
   }
   el.innerHTML=h;

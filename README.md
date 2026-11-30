@@ -29,7 +29,7 @@ Từ 6/10, nội dung từ Tuần 4 được làm lại theo chuẩn 2026 và th
   - M5: outbox → SQS (ElasticMQ), consumer idempotent, DLQ.
   - M6: AWS (Terraform, ECS, RDS, OIDC).
   - M7: observability, reconciliation.
-- **Tuần 14–15:** thi, lịch cố định.
+- **Tuần 14–15:** tiếp tục lộ trình backend, DSA và tiếng Anh theo lịch cuộn.
 - **Tuần 16 + tuần đệm:** M8 (k6, flame graph, JMH, PIT), CV, STAR, final mock, hỏi lịch OJT/StarCamp.
 - **Thứ Bảy là Buffer:** không nhận task mới.
 - **DSA từ 6/10:** chỉ xếp bài Easy/Medium (Codility ra đề Easy–Medium), 1 bài/ngày, thứ Năm làm Codility lesson, thứ Bảy làm lại bài ☆. 20 bài Hard nằm trong Kho Hard (tuỳ chọn).
@@ -45,7 +45,7 @@ Không cần dời lịch bằng tay. Áp dụng cho mọi ngày, kể cả trư
 - **Không dồn:** mỗi ngày chỉ nhận đủ số ô của ngày đó. Ví dụ hôm qua bỏ cả ngày thì hôm nay hiện việc của hôm qua, việc của hôm nay lùi sang mai, cả lịch lùi theo và **kéo dài qua 8/1 nếu cần** (Tuần 17, 18… "nối dài", tối đa tới 29/8/2027).
 - **Đã tích là xong hẳn:** lưu theo id, không quay lại, không phải tích lại. Tích sớm task của ngày sau thì nó hiện ở hôm nay, ngày sau nhận task kế tiếp.
 - **Ngày đã qua** hiện những gì đã làm hôm đó. Phần còn thiếu so với số ô vẫn tính vào bản đồ tiến độ và chuỗi ngày.
-- **Ngày ôn thi:** nút "Nghỉ backend ngày …" / "Nghỉ tới hết CN" ở mục Hàng đợi. Ngày nghỉ không nhận việc mới, việc tự lùi, chuỗi ngày không đứt. Đặt trước được cho ngày tới bằng cách chọn ngày đó rồi bấm.
+- **Ngày cần nghỉ:** nút "Nghỉ backend ngày …" / "Nghỉ tới hết CN" ở mục Hàng đợi. Ngày nghỉ không nhận việc mới, việc tự lùi, chuỗi ngày không đứt. Đặt trước được cho ngày tới bằng cách chọn ngày đó rồi bấm.
 - **Mục Hàng đợi:**
   - Số task backend còn lại và ngày dự kiến hoàn thành theo nhịp học hiện tại.
   - "Rảnh thì làm trước" 5 task kế tiếp.
