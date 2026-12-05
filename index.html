@@ -2658,21 +2658,20 @@ function openHelp(){const d=document.getElementById("helpDlg");if(d.showModal){i
 async function migrateLegacySkillProgress(){
   if(data.skillGraph.legacyMigration?.completedAt) return;
   const legacy=await readStore(SKILL_KEY);
+  if(!isObj(legacy)||!isObj(legacy.nodes)) return;
   const graph=data.skillGraph;
   let imported=0;
-  if(isObj(legacy)&&isObj(legacy.nodes)){
-    Object.entries(legacy.nodes).forEach(([id,n])=>{
-      if(!isObj(n)||graph.nodes[id]) return;
-      const status=["available","current","done"].includes(n.status)?n.status:"available";
-      graph.nodes[id]={status,note:typeof n.note==="string"?n.note:"",updatedAt:typeof n.updatedAt==="string"?n.updatedAt:null};
-      imported++;
-    });
-    if(typeof legacy.current==="string") graph.current=legacy.current;
-  }
+  Object.entries(legacy.nodes).forEach(([id,n])=>{
+    if(!isObj(n)||graph.nodes[id]) return;
+    const status=["available","current","done"].includes(n.status)?n.status:"available";
+    graph.nodes[id]={status,note:typeof n.note==="string"?n.note:"",updatedAt:typeof n.updatedAt==="string"?n.updatedAt:null};
+    imported++;
+  });
+  if(typeof legacy.current==="string") graph.current=legacy.current;
   const at=new Date().toISOString();
-  graph.legacyMigration={completedAt:at,found:!!legacy,importedNodes:imported};
+  graph.legacyMigration={completedAt:at,found:true,importedNodes:imported};
   graph.updatedAt=at;
-  if(legacy) recordActivity("migration.skill-graph","skill-graph","legacy","migration",{importedNodes:imported});
+  recordActivity("migration.skill-graph","skill-graph","legacy","migration",{importedNodes:imported});
   await saveData();
 }
 async function loadData(){
