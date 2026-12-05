@@ -297,7 +297,7 @@ function renderTodo(n){
   h+='<div class="todo-row"><input type="checkbox" data-task-check="'+esc(id)+'" '+(done?"checked":"")+' aria-label="Complete '+esc(id)+'"><div><div class="todo-title">'+esc(taskLabel(id))+'</div><code class="todo-id">'+esc(id)+'</code><div class="todo-meta"><span>'+(required?'Bắt buộc':'Tuỳ chọn')+'</span><span>'+(done?'Hoàn thành':'Chưa làm')+'</span>'+(data.proof[id]?' · evidence saved':'')+'</div></div>'+(EMBED_MODE?'':'<button class="tiny-btn" data-plan-task="'+esc(id)+'" type="button">+ Lịch</button>');
   if(proofTargetMatch&&!done)h+='<form class="proof-form" data-proof-form="'+esc(id)+'"><input name="proofUrl" placeholder="Link commit / PR / note (không bắt buộc nếu có lý do)"><textarea name="proofReason" placeholder="Lý do / mô tả bằng chứng nếu không có link"></textarea><input name="q1" placeholder="Câu hỏi ôn 1 (tuỳ chọn)"><input name="q2" placeholder="Câu hỏi ôn 2 (tuỳ chọn)"><div><button class="primary tiny-btn" type="submit">Lưu evidence & hoàn thành</button> <button class="tiny-btn" type="button" data-cancel-proof>Huỷ</button></div></form>';
   h+='</div>';
-);
+ });
  h+='</div>';
  document.getElementById("todoMount").innerHTML=h;
  document.querySelectorAll("[data-task-check]").forEach(el=>el.addEventListener("change",()=>{
