@@ -490,3 +490,25 @@ test("ôn ngắt quãng: +1/+3/+7/+21, chấm dưới 2 thì ôn lại hôm sau"
   app.data.reviews["x#0"] = { task: "x", step: 0, due: "2026-10-07" };
   assert.ok(!J(app.dueCards(t("2026-10-30"))).includes("x#0"), "task bị bỏ tích thì thẻ ôn không hiện");
 });
+
+
+test("single-page dashboard combines map, schedule, progress and task queue", () => {
+  assert.match(INDEX_HTML, /id="skillMapFrame"[^>]+skill-universe\.html\?embed=1/);
+  assert.match(INDEX_HTML, /id="timeline"/);
+  assert.match(INDEX_HTML, /id="overallPercent"/);
+  assert.match(INDEX_HTML, /id="dashboardTasks"/);
+  assert.match(INDEX_HTML, /function renderDashboardStats/);
+  assert.match(INDEX_HTML, /function renderDashboardNext/);
+  assert.match(INDEX_HTML, /\.legacy-workspace\{display:none!important\}/);
+  assert.doesNotMatch(INDEX_HTML, /href="\.\/skill-universe\.html"/);
+  const timeline = INDEX_HTML.match(/function renderTimeline\(day\)\{([\s\S]*?)\n\}/)?.[1] || "";
+  assert.doesNotMatch(timeline, /reviewHTML|retroHTML|Tự chấm|Giải thích từ trí nhớ/);
+});
+test("embedded Skill Universe opens topic branches and task lists on the same dashboard", () => {
+  assert.match(SKILL_SRC, /const EMBED_MODE/);
+  assert.match(SKILL_SRC, /function selectModule/);
+  assert.match(SKILL_SRC, /topic-branches/);
+  assert.match(SKILL_SRC, /data-mobile-node/);
+  assert.match(SKILL_SRC, /Đặt làm module đang học/);
+  assert.doesNotMatch(SKILL_SRC, /Ghi chú \/ bằng chứng làm chủ/);
+});

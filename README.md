@@ -73,7 +73,7 @@ Không cần dời lịch bằng tay. Áp dụng cho mọi ngày, kể cả trư
 
 ## Unified learning progress
 
-The Skill Universe and Daily Schedule now read/write one canonical local record:
+The app now presents the Skill Universe and Daily Schedule together on one full-width dashboard. The radial map opens a compact module drawer with topic branches and its existing TODO checklist; the old standalone Skill Universe route redirects back to the dashboard. Both now read/write one canonical local record:
 
 - `hoang-backend-tracker-v2` remains the primary storage key; existing task IDs and v2 fields are preserved.
 - The same record also contains `skillGraph`, `planner.entries`, and a capped `activity` event log.

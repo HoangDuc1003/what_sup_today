@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1F3A5F">
 <meta name="color-scheme" content="light dark">
-<script>try{var th=localStorage.getItem("hoang-theme");if(th==="dark"||th==="light")document.documentElement.dataset.theme=th;}catch(e){}</script>
+<script>try{var th=localStorage.getItem("hoang-theme");document.documentElement.dataset.theme=(th==="light"||th==="dark")?th:"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -291,62 +291,204 @@ dialog.study::backdrop{background:rgba(8,13,24,.68)}
 .resume-next{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
 .resume .stat-line{margin-bottom:0}
 @media(max-width:440px){.resume-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Unified single-page learning dashboard */
+html{scroll-behavior:smooth}
+body{min-height:100vh;background:var(--paper);color:var(--ink)}
+.app-shell{width:100%;max-width:none;margin:0;padding:0 clamp(10px,2vw,28px) 32px}
+.topbar{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:minmax(210px,1fr) auto minmax(190px,1fr);align-items:center;gap:16px;min-height:70px;padding:9px 0;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;min-width:0}
+.brand-icon{display:grid;place-items:center;width:41px;height:41px;border-radius:13px;background:linear-gradient(145deg,#8b5cf6,#5b4b9a);color:#fff;font-size:24px;font-weight:800}
+.brand strong{display:block;font-size:15px;letter-spacing:.025em;white-space:nowrap}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.11em;font-weight:700}
+.date-controls{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+.nav-btn{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:8px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.nav-btn:hover{border-color:var(--accent)}
+.nav-btn.today{background:var(--navy);border-color:var(--navy);color:#fff}
+.date-controls input{width:142px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 8px;background:var(--surface);color:var(--ink);font:inherit;font-size:11px;color-scheme:light dark}
+.date-label{font-size:11px;color:var(--muted);white-space:nowrap}
+.top-actions{display:flex;justify-content:flex-end;gap:6px}
+.top-actions .icon-btn{min-width:36px;padding:7px}
+.dashboard-banners{display:grid;gap:8px;margin-top:12px}
+.dashboard-banners:empty{display:none}
+.dashboard-banners .banner{margin:0}
+.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:17px 0}
+.metric-card{position:relative;display:flex;align-items:center;gap:12px;min-width:0;min-height:106px;padding:16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,var(--surface),color-mix(in srgb,var(--surface) 86%,var(--navy)))}
+.metric-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:50%;background:#282558;color:#a78bfa;font-size:24px;font-weight:800}
+.metric-icon.green{background:#16483c;color:#34d399}
+.metric-icon.purple{background:#32265f;color:#b49aff}
+.metric-icon.amber{background:#51401c;color:#fbbf24}
+.metric-copy{display:grid;gap:1px;min-width:0}
+.metric-label{color:var(--muted);font-size:11px;font-weight:600}
+.metric-copy strong{display:block;color:var(--ink);font-size:clamp(17px,1.6vw,24px);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.metric-copy small{color:var(--muted);font-size:10px}
+.metric-progress{padding-bottom:24px}
+.metric-bar{position:absolute;left:16px;right:16px;bottom:11px;height:7px;border-radius:99px;background:var(--bar-bg);overflow:hidden}
+.metric-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8b5cf6,#b48cff);transition:width .2s}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(340px,.92fr);gap:14px;align-items:stretch}
+.panel{min-width:0;padding:14px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(155deg,var(--surface),color-mix(in srgb,var(--surface) 92%,var(--navy)))}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.panel-heading h2{margin:0;color:var(--ink);font-size:17px;font-weight:800}
+.panel-heading p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.panel-hint{flex:0 0 auto;color:var(--c-be);font-size:9px;font-weight:800;letter-spacing:.1em}
+.skill-map-frame{display:block;width:100%;height:700px;border:0;border-radius:12px;background:#0d1422}
+.schedule-panel{display:flex;flex-direction:column;min-height:590px}
+.schedule-panel .tl{border:0;border-radius:0;background:transparent;overflow:visible}
+.schedule-panel .row{grid-template-columns:49px 4px minmax(0,1fr);gap:9px;padding:10px 8px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:color-mix(in srgb,var(--surface) 84%,var(--paper))}
+.schedule-panel .row.is-now{background:color-mix(in srgb,var(--c-be) 12%,var(--surface));border-color:color-mix(in srgb,var(--c-be) 42%,var(--line))}
+.schedule-panel .row .time{font-size:11px;color:var(--ink)}
+.schedule-panel .row .ttl{font-size:12px;line-height:1.45}
+.schedule-panel .task{gap:7px;margin-top:6px}
+.schedule-panel .task-summary,.schedule-panel .txt{font-size:11.5px;line-height:1.45}
+.schedule-panel .task-guide-btn{font-size:10.5px;margin:4px 0 0 27px}
+.schedule-panel .links{margin-left:27px;font-size:10.5px}
+.schedule-panel .tag{font-size:9px}
+.schedule-panel .empty{padding:15px}
+#manualPlan .card{background:transparent;border:1px solid var(--line);padding:9px}
+#manualPlan .btnrow .btn{font-size:10.5px}
+.next-panel{margin-top:14px}
+.dashboard-task-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dashboard-task{min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--surface) 82%,var(--paper))}
+.dashboard-task .task-summary,.dashboard-task .txt{font-size:12px}
+.dashboard-task .task-guide-btn{font-size:10.5px;margin-top:4px}
+.dashboard-task .links{font-size:10.5px}
+.dashboard-empty{font-size:12px;color:var(--muted);padding:9px 0}
+.dashboard-footer{padding:14px 2px 0;color:var(--muted);font-size:10px;text-align:center}
+.legacy-workspace{display:none!important}
+@media(max-width:1180px){
+ .topbar{grid-template-columns:1fr auto;row-gap:7px}
+ .date-controls{grid-column:1/-1;grid-row:2;justify-content:flex-start}
+ .top-actions{grid-column:2;grid-row:1}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-grid{grid-template-columns:minmax(0,1.25fr) minmax(310px,1fr)}
+ .skill-map-frame{height:660px}
+}
+@media(max-width:850px){
+ .dashboard-grid{grid-template-columns:1fr}
+ .schedule-panel{min-height:0}
+ .skill-map-frame{height:650px}
+ .dashboard-task-list{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+ .app-shell{padding:0 8px 22px}
+ .topbar{gap:7px;min-height:60px}
+ .brand-icon{width:34px;height:34px;font-size:20px}
+ .brand strong{font-size:11px}
+ .brand small{font-size:7px}
+ .top-actions{gap:4px}
+ .top-actions .nav-btn{font-size:10px;padding:6px 7px}
+ .top-actions .icon-btn{min-width:30px;padding:5px}
+ .date-controls{gap:4px;flex-wrap:wrap}
+ .date-controls .nav-btn{padding:6px 8px;font-size:10px}
+ .date-controls input{width:126px;font-size:10px}
+ .date-label{font-size:9px}
+ .stats-grid{gap:6px;margin:10px 0}
+ .metric-card{min-height:80px;padding:9px;gap:7px;border-radius:12px}
+ .metric-icon{width:32px;height:32px;flex-basis:32px;font-size:17px}
+ .metric-copy strong{font-size:15px}
+ .metric-copy small{font-size:8px}
+ .metric-label{font-size:9px}
+ .metric-progress{padding-bottom:20px}
+ .metric-bar{left:9px;right:9px;bottom:8px}
+ .panel{padding:9px;border-radius:13px}
+ .panel-heading h2{font-size:14px}
+ .panel-heading p{font-size:9px}
+ .panel-hint{font-size:7px}
+ .skill-map-frame{height:620px}
+ .schedule-panel .row{grid-template-columns:43px 4px minmax(0,1fr);gap:6px;padding:8px 6px}
+ .schedule-panel .row .ttl{font-size:11px}
+ .schedule-panel .task-summary,.schedule-panel .txt{font-size:10.5px}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="hero" id="hero"><p class="loading">Đang tải tiến độ…</p></header>
-  <nav class="daynav" aria-label="Chọn ngày">
-    <button id="prev" type="button" title="Phím ←">‹ Hôm trước</button>
-    <button id="today" class="today" type="button" title="Phím T">Hôm nay</button>
-    <button id="next" type="button" title="Phím →">Hôm sau ›</button>
-    <input id="pick" type="date" min="2026-09-11" max="2027-01-08" aria-label="Chọn ngày cụ thể">
-    <div class="tools">
-      <button id="themeBtn" class="icon-btn" type="button" aria-label="Đổi giao diện sáng / tối" title="Sáng / tối (phím D)">◐</button>
-      <button id="helpBtn" class="icon-btn" type="button" aria-label="Xem phím tắt" title="Phím tắt (phím ?)">?</button>
-      <a class="skill-link" href="./skill-universe.html" aria-label="Mở bản đồ mạng lưới kiến thức Backend">Skill Universe ↗</a>
+<div class="app-shell" id="top">
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="What's Up Today - Trang chủ">
+      <span class="brand-icon">⌘</span>
+      <span><strong>WHAT'S UP TODAY</strong><small>BACKEND · MINIPAY ROADMAP</small></span>
+    </a>
+    <div class="date-controls" aria-label="Điều hướng lịch">
+      <button id="prev" class="nav-btn" type="button" title="Ngày trước">‹</button>
+      <button id="today" class="nav-btn today" type="button" title="Về hôm nay">Hôm nay</button>
+      <button id="next" class="nav-btn" type="button" title="Ngày sau">›</button>
+      <input id="pick" type="date" min="2026-09-11" max="2027-08-29" aria-label="Chọn ngày cụ thể">
+      <span id="scheduleDate" class="date-label"></span>
     </div>
-  </nav>
-  <div id="banners"></div>
-  <main class="layout">
-    <section class="span-all" aria-labelledby="h-resume"><h2 id="h-resume">Tiến độ hiện tại</h2><div id="resume" class="card resume"></div></section>
-    <div class="split span-all">
-    <div class="col-main">
-      <section aria-labelledby="h-day"><h2 id="h-day">Lịch trong ngày</h2><div id="timeline"></div><div id="manualPlan"></div></section>
-      <section aria-labelledby="h-note"><h2 id="h-note">Ghi chú trong ngày</h2>
-        <div class="card"><textarea id="dayNote" class="daynote" aria-labelledby="h-note" placeholder="Dự đoán trước khi chạy, chỗ sai, chỗ kẹt, điểm đề kiểm tra…"></textarea><div class="note-meta" id="noteMeta"></div></div>
-      </section>
-      <section aria-labelledby="h-method"><h2 id="h-method">Cách học</h2><div id="method" class="card method"></div></section>
+    <div class="top-actions">
+      <button id="themeBtn" class="nav-btn icon-btn" type="button" aria-label="Đổi giao diện sáng tối" title="Sáng / tối (D)">◐</button>
+      <button id="helpBtn" class="nav-btn icon-btn" type="button" aria-label="Phím tắt" title="Phím tắt (?)">?</button>
+      <button id="exportBtn" class="nav-btn" type="button">Xuất</button>
+      <button id="importBtn" class="nav-btn" type="button">Nhập</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
     </div>
-    <aside class="col-side">
-      <section aria-labelledby="h-timer"><h2 id="h-timer">Hẹn giờ tập trung</h2><div id="timer" class="card tm"></div></section>
-      <section aria-labelledby="h-debt"><h2 id="h-debt">Hàng đợi</h2><div id="debt"></div></section>
-      <section aria-labelledby="h-prog"><h2 id="h-prog">Tiến độ</h2><div id="progress"></div></section>
-    </aside>
-    </div>
-    <section class="span-all" aria-labelledby="h-week"><h2 id="h-week">Cả tuần</h2><div id="week"></div></section>
-    <section class="span-all" aria-labelledby="h-heat"><h2 id="h-heat">Bản đồ tiến độ</h2><div id="heat" class="card"></div></section>
-    <section aria-labelledby="h-p2"><h2 id="h-p2">Giai đoạn 2: kỳ 5 → OJT / StarCamp NAB</h2><div id="phase2" class="card"></div></section>
-    <section aria-labelledby="h-bak"><h2 id="h-bak">Sao lưu tiến độ</h2>
-      <div class="card">
-        <p class="empty">Tiến độ chỉ nằm trong trình duyệt này. Xuất file JSON (định dạng v2) để lưu dự phòng hoặc chuyển sang máy khác (PC ↔ điện thoại). Nhập được cả file v1 cũ: app tự chuyển sang v2 rồi gộp (việc đã làm thắng, ghi chú nối không trùng).</p>
-        <p class="stat-line">Bản mới có sẵn tiến độ bạn xuất ngày 14/10/2026. Trình duyệt chưa có dữ liệu sẽ tự nạp; trình duyệt đã có dữ liệu giữ nguyên. Nút gộp bên dưới bổ sung việc đã xong, có thể đánh dấu lại việc bạn từng bỏ tích.</p>
-        <div class="btnrow">
-          <button id="exportBtn" class="btn primary" type="button">Xuất file tiến độ</button>
-          <button id="importBtn" class="btn" type="button">Nhập file (gộp)</button>
-          <button class="btn" type="button" data-act="restore-snapshot">Gộp bản tiến độ 14/10/2026</button>
-          <button class="btn" type="button" data-act="backup-v1">Tải bản sao lưu v1</button>
-          <input id="importFile" type="file" accept="application/json,.json" hidden>
-        </div>
+  </header>
+
+  <div id="banners" class="dashboard-banners"></div>
+
+  <section class="stats-grid" aria-label="Tổng quan tiến độ">
+    <article class="metric-card metric-progress">
+      <div class="metric-icon">◔</div>
+      <div class="metric-copy"><span class="metric-label">Tổng tiến độ</span><strong id="overallPercent">0%</strong><small>Backend + DSA + Codility</small></div>
+      <div class="metric-bar"><i id="overallBar" style="width:0%"></i></div>
+    </article>
+    <article class="metric-card">
+      <div class="metric-icon green">✓</div>
+      <div class="metric-copy"><span class="metric-label">Task hoàn thành</span><strong id="taskCount">0 / 0</strong><small>Tính từ task đã tích</small></div>
+    </article>
+    <article class="metric-card">
+      <div class="metric-icon purple">▣</div>
+      <div class="metric-copy"><span class="metric-label">Đang học</span><strong id="activeModule">Java Core</strong><small>Module hiện tại</small></div>
+    </article>
+    <article class="metric-card">
+      <div class="metric-icon amber">★</div>
+      <div class="metric-copy"><span class="metric-label">Task kế tiếp</span><strong id="nextMilestone">Đang tính…</strong><small id="nextMilestoneMeta">Theo hàng đợi hiện tại</small></div>
+    </article>
+  </section>
+
+  <main class="dashboard-grid">
+    <section class="panel map-panel" id="map" aria-labelledby="mapTitle">
+      <div class="panel-heading">
+        <div><h2 id="mapTitle">Bản đồ kỹ năng</h2><p>Chọn module để mở nhánh kiến thức và các task cần hoàn thành.</p></div>
+        <span class="panel-hint">SKILL UNIVERSE</span>
       </div>
+      <iframe id="skillMapFrame" class="skill-map-frame" src="./skill-universe.html?embed=1" title="Bản đồ kỹ năng tương tác" loading="eager"></iframe>
     </section>
-    <section class="notes" id="notes">
-      <p>Lộ trình v2 từ T3 6/10/2026: nội dung từ Tuần 4 làm lại theo chuẩn 2026 (Java 25, Spring Boot 4.1) và theo cổng tuyển NAB (Codility, tiếng Anh, Java/JVM/DB). MiniPay bắt đầu ở Tuần 6, mỗi tuần một mốc M0–M8. Trong sprint 1–30/12, thứ Bảy học buổi sáng; ngoài sprint, thứ Bảy là Buffer. Lịch trước 6/10 giữ nguyên để xem lại; task cũ chưa làm nằm trong Lưu trữ.</p>
-      <p>Lịch tuần đã bỏ các khung học môn và ôn thi trên trường. Các buổi backend, DSA, tiếng Anh và giờ tự do giữ theo nhịp hiện tại.</p>
-      <p>Link LeetCode mở thẳng bài. “Tìm nguồn” mở Google với tên nguồn chính xác, để tránh link sai. 7 bài Premium của NeetCode 150 không nằm trong danh sách (143 bài miễn phí). Từ 6/10 lịch chỉ xếp bài Easy/Medium; 20 bài Hard nằm trong Kho Hard ở mục Giai đoạn 2.</p>
-      <p>Lịch cuộn: task backend, bài NeetCode và lesson Codility chưa làm của mọi ngày trước tự sang hôm nay, cũ nhất trước (Codility sang thứ Năm kế tiếp). Mỗi ngày chỉ nhận đủ số ô của ngày đó nên không dồn; cả lịch lùi theo và kéo qua 8/1 nếu cần. Ngày đã qua chỉ hiện những gì bạn đã làm hôm đó. Task cũ mà nội dung đã có trong task mới nằm ở Lưu trữ để khỏi học lặp. Task backend cần link bằng chứng (hoặc lý do) khi tích.</p>
+
+    <section class="panel schedule-panel" aria-labelledby="scheduleTitle">
+      <div class="panel-heading">
+        <div><h2 id="scheduleTitle">Lịch học trong ngày</h2><p>Chỉ hiển thị các buổi có task thực tế.</p></div>
+        <span class="panel-hint">DAILY PLAN</span>
+      </div>
+      <div id="timeline" class="dashboard-timeline"><p class="empty">Đang tải lịch…</p></div>
+      <div id="manualPlan"></div>
     </section>
   </main>
+
+  <section class="panel next-panel" aria-labelledby="nextTasksTitle">
+    <div class="panel-heading">
+      <div><h2 id="nextTasksTitle">Task tiếp theo</h2><p>Các task backend chưa hoàn thành theo thứ tự lộ trình.</p></div>
+      <span class="panel-hint">NEXT UP</span>
+    </div>
+    <div id="dashboardTasks" class="dashboard-task-list"></div>
+  </section>
+
+  <footer class="dashboard-footer">Lịch và bản đồ kỹ năng cùng dùng một nguồn tiến độ. Task đã tích được giữ nguyên trên thiết bị.</footer>
+</div>
+
+<div class="legacy-workspace" aria-hidden="true">
+  <header class="hero" id="hero"><p class="loading">Đang tải tiến độ…</p></header>
+  <h2 id="h-note">Ghi chú ngày</h2>
+  <div id="resume" class="card resume"></div>
+  <textarea id="dayNote"></textarea><div id="noteMeta"></div>
+  <div id="method" class="card method"></div>
+  <div id="timer" class="card tm"></div>
+  <div id="debt" class="card"></div>
+  <div id="progress"></div>
+  <div id="week"></div>
+  <div id="heat" class="card"></div>
+  <div id="phase2" class="card"></div>
+  <section class="notes" id="notes"></section>
 </div>
 <div class="heat-tip" id="heatTip" role="tooltip"></div>
 <dialog class="help" id="helpDlg" aria-labelledby="h-help">
@@ -2136,30 +2278,51 @@ function retroHTML(day){
 
 function renderTimeline(day){
   const el=document.getElementById("timeline");
-  if(!day){el.innerHTML='<p class="empty">Chọn một ngày trong khoảng 11/9/2026 – '+esc(endLabel())+'.</p>';return;}
-  const ci=currentIndex(day);
-  const isToday=day.t===todayUTC(), past=day.t<todayUTC();
-  el.innerHTML='<div class="tl">'+day.blocks.map((b,i)=>{
-    // Ngày đã qua chỉ hiện việc đã làm; việc chưa làm của hàng đợi đã tự sang ngày sau
-    const items=past?b.items.filter(it=>isDone(it.id)):b.items;
-    const isStatic=!items.length&&b.slot!=="buffer"&&!(b.rv&&isToday&&dueCards(day.t).length);
+  const dateLabel=document.getElementById("scheduleDate");
+  if(!day){
+    if(dateLabel)dateLabel.textContent="";
+    el.innerHTML='<p class="empty dashboard-empty">Ngày đã chọn nằm ngoài lịch học.</p>';
+    return;
+  }
+  if(dateLabel)dateLabel.textContent=DOW_SHORT[dow(day.t)]+" · "+dm(day.t)+"/"+new Date(day.t).getUTCFullYear();
+  const ci=currentIndex(day),isToday=day.t===todayUTC(),past=day.t<todayUTC();
+  const blocks=day.blocks.map((b,i)=>({b,i,items:past?b.items.filter(it=>isDone(it.id)):b.items}))
+    .filter(x=>x.items.length>0);
+  if(!blocks.length){
+    el.innerHTML='<p class="empty dashboard-empty">Không có task trong lịch ngày này.</p>';
+    return;
+  }
+  el.innerHTML='<div class="tl">'+blocks.map(({b,i,items})=>{
     let tag="";
-    if(i===ci.now) tag='<span class="tag">Đang diễn ra</span>';
-    else if(i===ci.next) tag='<span class="tag next">Tiếp theo</span>';
-    let body='<div class="ttl">'+esc(b.title)+tag+'</div>';
-    if(b.note) body+='<div class="note">'+esc(b.note)+'</div>';
-    if(b.rv&&isToday) body+=reviewHTML(day.t);
-    if(b.slot==="buffer"&&day.roll){
-      // Thứ Bảy không nhận việc mới; hôm nay thì gợi ý làm trước 1 task kế tiếp nếu rảnh
-      const nx=isToday?aheadTasks(1)[0]:null;
-      body+='<div class="note">Không nhận việc mới.'+(isToday?(nx?" Rảnh thì làm trước:":" Hàng đợi backend đã hết."):"")+'</div>';
-      if(nx) body+=itemHTML(beItem(SEQ[nx.i].task));
-    } else if(b.slot==="buffer") body+='<div class="note">Dùng giờ này để bù việc, ôn hoặc nghỉ.</div>';
-    if(past&&b.items.length&&!items.length&&!b.note) body+='<div class="note">Không làm</div>';
-    body+=items.map(itemHTML).join("");
-    if(b.slot==="review"&&day.v2) body+=retroHTML(day);
-    return '<div class="row c-'+b.cat+(isStatic?" static":"")+(i===ci.now?" is-now":"")+'"><div class="time">'+b.s+'<span class="end">'+b.e+'</span></div><div class="rail"></div><div class="body">'+body+'</div></div>';
+    if(isToday&&i===ci.now)tag='<span class="tag">Đang học</span>';
+    else if(isToday&&i===ci.next)tag='<span class="tag next">Tiếp theo</span>';
+    const body='<div class="ttl">'+esc(b.title)+tag+'</div>'+items.map(itemHTML).join("");
+    return '<div class="row c-'+b.cat+(i===ci.now?" is-now":"")+'"><div class="time">'+b.s+'<span class="end">'+b.e+'</span></div><div class="rail"></div><div class="body">'+body+'</div></div>';
   }).join("")+'</div>';
+}
+
+function renderDashboardStats(){
+  const be=beTotals();
+  const lcDone=LC.filter(p=>isDone("lc-"+p[0])).length;
+  const codDone=COD.filter(c=>isDone("cod-"+c[0])).length;
+  const done=be.dn+lcDone+codDone,total=be.tot+LC.length+COD.length;
+  const pct=total?Math.round(done/total*100):0;
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+  set("overallPercent",pct+"%");
+  set("taskCount",done.toLocaleString("vi-VN")+" / "+total.toLocaleString("vi-VN"));
+  const bar=document.getElementById("overallBar");if(bar)bar.style.width=pct+"%";
+  const modules={java:"Java Core",concurrency:"Concurrency",spring:"Spring Boot",ledger:"Ledger",security:"API Security",reliability:"Idempotency",payments:"Payments",messaging:"Outbox · SQS",cloud:"Docker · AWS",observability:"Observability",performance:"Performance",m9:"Distributed Systems",career:"Career · OJT",dsa:"DSA · Codility",english:"English · Interview"};
+  const current=data.skillGraph&&data.skillGraph.current||"java";
+  set("activeModule",modules[current]||"Java Core");
+  const next=SEQ.find(s=>!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!SUPERSEDED[s.task.id]);
+  set("nextMilestone",next?compactTaskText(next.task.t,next.task.id):"Hoàn thành");
+  set("nextMilestoneMeta",next?"Tuần "+next.w+" · task backend kế tiếp":"Đã xong hàng đợi backend");
+}
+function renderDashboardNext(){
+  const el=document.getElementById("dashboardTasks");if(!el)return;
+  const next=SEQ.filter(s=>!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!SUPERSEDED[s.task.id]).slice(0,4);
+  if(!next.length){el.innerHTML='<p class="dashboard-empty">Bạn đã hoàn thành toàn bộ task backend đang có trong hàng đợi.</p>';return;}
+  el.innerHTML=next.map((s,i)=>'<article class="dashboard-task"><div class="small">#'+(i+1)+' · Tuần '+esc(s.w)+' · P'+s.task.pri+'</div>'+itemHTML(beItem(s.task))+'</article>').join("");
 }
 
 function plannerTaskLabel(id){
@@ -2178,7 +2341,7 @@ function renderManualPlan(day){
   const rows=entries.map(e=>{
     const id=e.taskId,kind=/^lc-/.test(id)?"lc":/^cod-/.test(id)?"cod":/^\\d{4}-\\d{2}-\\d{2}\\|(en|mock)$/.test(id)?id.split("|")[1]:"be";
     const proofFormHtml=kind==="be"&&state.proofFor===id&&!isDone(id)?proofForm(id):"";
-    return '<div class="debt-item"><div><label class="task"><input type="checkbox" data-id="'+esc(id)+'" data-kind="'+kind+'" '+(isDone(id)?"checked":"")+'><span class="box" aria-hidden="true"></span><span class="txt">'+esc(plannerTaskLabel(id))+'</span></label><div class="small">'+esc(e.time||"Chưa đặt giờ")+' · '+esc(id)+'</div>'+proofFormHtml+'<div class="btnrow"><button class="btn" type="button" data-act="remove-plan" data-plan="'+esc(e.id)+'">Bỏ khỏi lịch</button><a class="btn" href="./skill-universe.html">Mở Skill Universe</a></div></div></div>';
+    return '<div class="debt-item"><div><label class="task"><input type="checkbox" data-id="'+esc(id)+'" data-kind="'+kind+'" '+(isDone(id)?"checked":"")+'><span class="box" aria-hidden="true"></span><span class="txt">'+esc(plannerTaskLabel(id))+'</span></label><div class="small">'+esc(e.time||"Chưa đặt giờ")+' · '+esc(id)+'</div>'+proofFormHtml+'<div class="btnrow"><button class="btn" type="button" data-act="remove-plan" data-plan="'+esc(e.id)+'">Bỏ khỏi lịch</button></div></div></div>';
   }).join("");
   el.innerHTML='<div class="card" style="margin-top:12px"><strong>Task tự chọn · '+esc(day.iso)+'</strong><p class="small">Đây là task bổ sung do bạn chọn từ Skill Universe; có thể tích hoàn thành ngay tại lịch. Task bổ sung không làm thay đổi thứ tự hàng đợi tự động.</p>'+rows+'</div>';
 }
@@ -2666,6 +2829,8 @@ function render(){
   renderQueue();
   renderProgress(day);
   renderResume();
+  renderDashboardStats();
+  renderDashboardNext();
   renderWeek(day);
   renderHeat(day);
   renderPhase2();
