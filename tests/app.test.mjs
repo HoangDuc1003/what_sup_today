@@ -520,6 +520,8 @@ test("Skill Universe renders an expandable horizontal mind map with viewport con
   assert.match(SKILL_HTML, /function branchSlices\(n\)/);
   assert.match(SKILL_HTML, /function expandMapLevel\(\)/);
   assert.match(SKILL_HTML, /class:"mind-node /);
+  assert.match(SKILL_HTML, /@keyframes mind-node-in\{from\{opacity:0\}to\{opacity:1\}\}/);
+  assert.doesNotMatch(SKILL_HTML, /@keyframes mind-node-in\{[^}]*transform:/);
   assert.match(SKILL_HTML, /class:"mind-edge level-"/);
   assert.match(SKILL_HTML, /class:"mind-toggle"/);
   assert.match(SKILL_HTML, /mapExpandNext/);
