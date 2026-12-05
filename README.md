@@ -71,6 +71,27 @@ Không cần dời lịch bằng tay. Áp dụng cho mọi ngày, kể cả trư
 
 **Rollback:** revert commit lộ trình v2 rồi deploy lại. Bản cũ vẫn đọc khoá v1 còn nguyên. Những gì tích sau khi lên v2 chỉ nằm trong khoá v2.
 
+## Unified learning progress
+
+The Skill Universe and Daily Schedule now read/write one canonical local record:
+
+- `hoang-backend-tracker-v2` remains the primary storage key; existing task IDs and v2 fields are preserved.
+- The same record also contains `skillGraph`, `planner.entries`, and a capped `activity` event log.
+- `skill-universe.html` derives module progress from required task IDs; optional tasks are shown separately. A task linked to multiple nodes is counted once in overall progress.
+- Skill mastery is stored separately from task completion; marking a node as mastered does not silently complete its TODOs.
+- Completing or reopening a task in either page updates the canonical task state. The latest `task.completed` / `task.reopened` event resolves lifecycle conflicts during merge.
+- The radial graph uses typed prerequisite, related, and applied-to-MiniPay edges. Expanding a node reveals TODOs and preserves the evidence requirement for backend tasks.
+- Hybrid planner entries reference existing task IDs and appear below the selected day's timetable. They are additional items and do not alter the existing automatic queue or roll-forward behavior.
+- The old `hoang-skill-universe-v1` localStorage key is read once when present and is never deleted. Its old graph-only Supabase row is imported into `skillGraph` on first cloud sync.
+
+### Device sync
+
+Local persistence works without a network connection. For PC ↔ iPhone sync, configure the existing Supabase project under **Skill Universe → Đồng bộ PC ↔ iPhone** and run the SQL shown there once. The current sync stores the whole unified v2 record in the existing `skill_universe_progress.progress` JSONB column. Use the same Supabase project and account on each device.
+
+Sync runs when Skill Universe opens if a session is already authenticated, or when the user selects **Đồng bộ ngay**. Timetable edits are saved locally immediately and uploaded on the next Skill Universe sync. Never put a service-role key in the browser.
+
+Legacy graph-only rows are accepted and migrated into `skillGraph`; the original legacy localStorage key and database rows are not deleted. Sync is explicit/foreground, not realtime or background.
+
 ## Test
 
 Logic (chuyển v1 → v2, lịch cuộn, ngày nghỉ, lịch nối dài, DSA, thẻ ôn, gộp file) được test bằng Node, không cần cài gói nào:

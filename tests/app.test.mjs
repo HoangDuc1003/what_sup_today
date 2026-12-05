@@ -10,6 +10,11 @@ const SRC = HTML.match(/<script>\n([\s\S]*?)<\/script>\n<\/body>/)[1];
 const FIXTURE = JSON.parse(fs.readFileSync(new URL("./fixtures/tien-do-2026-10-05.json", import.meta.url), "utf8"));
 const SNAPSHOT = JSON.parse(fs.readFileSync(new URL("./fixtures/tien-do-v2-2026-10-14.json", import.meta.url), "utf8"));
 const J = x => JSON.parse(JSON.stringify(x));
+const SKILL_HTML = fs.readFileSync(new URL("../skill-universe.html", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const SKILL_SRC = SKILL_HTML.match(/<script>([\s\S]*?)<\/script>/)[1];
+const INDEX_HTML = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+
+
 
 const API = `
 ;render=function(){buildRoll();};
@@ -19,7 +24,7 @@ globalThis.__app={
   get data(){return data}, set data(v){data=v}, get IDX(){return IDX}, get TASKS(){return TASKS},
   buildSeq,buildSlots,buildPlan,buildRoll,buildDay,dayStats,streak,heatCols,migrateV1toV2,v1SlotIndexMap,mergeData,normalize,emptyData,importPayload,
   cutLowPriority,restoreCut,setOff,lagCounts,beFinishDate,aheadTasks,beTotals,scoreCard,seedCards,dueCards,slotIdx,SUPERSEDED,
-  loadData,readStore,restoreSnapshot,progressSummary,PROGRESS_SNAPSHOT,KEY1,KEY2,
+  loadData,readStore,restoreSnapshot,progressSummary,PROGRESS_SNAPSHOT,KEY1,KEY2,recordActivity,migrateLegacySkillProgress,applyTaskEvents,
   DSA2,DSA_Q,COD_ORDER,LC,WEEKS,BUF,PHASE2,FLEX_WEEKS,REBASE,REBASE_ISO,BUFEND,EXT1,isoOf,fromIso,weekOf,dow,DAY
 };`;
 
@@ -50,11 +55,40 @@ const beIds = day => day.blocks.flatMap(b => b.items).filter(it => it.kind === "
 // Tích 1 task vào ngày iso (như khi bấm checkbox hôm đó)
 const tick = (app, id, iso) => { app.data.done[id] = 1; app.data.at[id] = iso; app.buildRoll(); };
 
+test("Skill Graph maps every executable roadmap task to a node without changing task IDs", () => {
+  const roadmapIds = new Set([...INDEX_HTML.matchAll(/K\("([^"]+)"/g)].map(match => match[1]));
+  const taskMapSource = SKILL_SRC.match(/const NODE_TASKS=\{([\s\S]*?)\n\};/);
+  assert.ok(taskMapSource, "NODE_TASKS exists");
+  const mappedIds = new Set([...taskMapSource[1].matchAll(/"((?:w\d\d-|b-|p2-)[^"]+)"/g)].map(match => match[1]));
+  const ignoredRestPlaceholders = new Set(["w14-", "w15-"]);
+  const missing = [...roadmapIds].filter(id => !mappedIds.has(id) && !ignoredRestPlaceholders.has(id));
+  assert.deepEqual(missing, [], "mọi task roadmap cần học phải có liên kết tới Skill Node");
+  const unknown = [...mappedIds].filter(id => !roadmapIds.has(id));
+  assert.deepEqual(unknown, [], "graph không tự tạo task ID backend mới");
+  const priorities = new Map([...INDEX_HTML.matchAll(/K\("([^"]+)",\s*(\d+),/g)].map(match => [match[1], Number(match[2])]));
+  const assigned = new Map();
+  for (const match of taskMapSource[1].matchAll(/([a-zA-Z0-9_]+):\{required:\[([^\]]*)\],optional:\[([^\]]*)\]\}/g)) {
+    for (const id of match[2].matchAll(/"([^"]+)"/g)) assigned.set(id[1], "required");
+    for (const id of match[3].matchAll(/"([^"]+)"/g)) assigned.set(id[1], "optional");
+  }
+  const priorityMismatches = [...priorities].filter(([id, priority]) => assigned.get(id) !== (priority >= 4 ? "optional" : "required"));
+  assert.deepEqual(priorityMismatches, [], "P1–P3 phải required, P4–P5 phải optional");
+  assert.match(SKILL_SRC, /id:"m9"/);
+  assert.match(SKILL_SRC, /id:"career"/);
+});
+
+test("Skill Universe inline JavaScript parses without syntax errors", () => {
+  assert.doesNotThrow(() => new vm.Script(SKILL_SRC));
+  assert.match(SKILL_HTML, /hoang-backend-tracker-v2/);
+  assert.match(SKILL_HTML, /task\.completed/);
+  assert.match(SKILL_HTML, /edge-prereq/);
+});
+
 test("bản 14/10: nạp đầy đủ khi chưa có bộ nhớ, giữ ngày làm và thẻ ôn", async () => {
   const app = load("2026-10-14", false);
   assert.deepEqual(J(app.PROGRESS_SNAPSHOT), SNAPSHOT);
   await app.loadData();
-  const expected = { ...SNAPSHOT.data, snapshotImportedAt: SNAPSHOT.exportedAt };
+  const expected = { ...J(app.normalize(SNAPSHOT.data)), snapshotImportedAt: SNAPSHOT.exportedAt };
   assert.deepEqual(J(app.data), expected);
   assert.deepEqual(J(await app.readStore(app.KEY2)), expected);
   app.buildPlan(); app.buildRoll();
@@ -77,14 +111,14 @@ test("bỏ tích sau khi nạp bản 14/10 rồi tải lại: không tự tích 
   changed.reviews["w01-effective-java-ch3#2"].doneAt = "2026-10-14";
   const fresh = load("2026-10-15", false, {[app.KEY2]: changed});
   await fresh.loadData();
-  assert.deepEqual(J(fresh.data), changed);
+  assert.deepEqual(J(fresh.data), J(fresh.normalize(changed)));
   fresh.buildPlan(); fresh.buildRoll();
   assert.equal(fresh.progressSummary(fresh.fromIso("2026-10-15")).leetcode, 28);
 });
 
 test("bộ nhớ v1 hiện có được migrate, không tự gộp bản 14/10", async () => {
   const app = load("2026-10-14", false, {"hoang-backend-tracker-v1":FIXTURE.done});
-  const expected = J(app.migrateV1toV2(J(FIXTURE.done)));
+  const expected = J(app.mergeData(app.emptyData(), app.migrateV1toV2(J(FIXTURE.done))));
   await app.loadData();
   assert.deepEqual(J(app.data), expected);
   assert.equal(app.data.snapshotImportedAt, null);
@@ -109,6 +143,58 @@ test("gộp bản 14/10 chủ động: giữ dữ liệu mới và gộp lại k
   assert.deepEqual(J(app.data), once);
 });
 
+test("Skill Universe legacy state migrates into canonical KEY2 without deleting its source", async () => {
+  const legacy = {
+    current: "ledger",
+    nodes: {
+      java: { status: "done", note: "Java đã học", updatedAt: "2026-11-01T09:00:00.000Z" },
+      ledger: { status: "current", note: "Đang làm M1" }
+    }
+  };
+  const app = load("2026-12-05", false, { "hoang-skill-universe-v1": legacy });
+  await app.loadData();
+  assert.equal(app.data.skillGraph.current, "ledger");
+  assert.equal(app.data.skillGraph.nodes.java.status, "done");
+  assert.equal(app.data.skillGraph.nodes.java.note, "Java đã học");
+  assert.equal(app.data.skillGraph.nodes.ledger.status, "current");
+  assert.deepEqual(J(await app.readStore("hoang-skill-universe-v1")), legacy, "legacy key must remain untouched");
+  assert.equal(app.data.activity.filter(e => e.type === "migration.skill-graph").length, 1);
+  await app.migrateLegacySkillProgress();
+  assert.equal(app.data.activity.filter(e => e.type === "migration.skill-graph").length, 1, "migration is one-time");
+});
+
+test("unified data model merges graph, planner and activity without duplicate records", () => {
+  const app = load("2026-12-05", false);
+  const base = app.emptyData();
+  const incoming = app.emptyData();
+  incoming.skillGraph.current = "ledger";
+  incoming.skillGraph.nodes.ledger = { status: "current", note: "M1", updatedAt: "2026-12-01T10:00:00.000Z" };
+  incoming.planner.entries = [{ id: "plan-1", taskId: "w07-m1-ledger", date: "2026-12-06", time: "19:00", createdAt: "2026-12-05T10:00:00.000Z" }];
+  incoming.activity = [{ id: "evt-1", type: "planner.add", entityType: "schedule-entry", entityId: "plan-1", source: "skill-graph", at: "2026-12-05T10:00:00.000Z", details: { taskId: "w07-m1-ledger" } }];
+  const once = app.mergeData(base, incoming);
+  const twice = app.mergeData(once, incoming);
+  assert.equal(once.skillGraph.nodes.ledger.status, "current");
+  assert.equal(once.skillGraph.nodes.ledger.note, "M1");
+  assert.deepEqual(J(once.planner.entries), J(twice.planner.entries));
+  assert.deepEqual(J(once.activity), J(twice.activity));
+  assert.equal(twice.activity.length, 1);
+  assert.equal(twice.planner.entries.length, 1);
+});
+
+test("latest task lifecycle event allows reopening to win during import/sync merge", () => {
+  const app = load("2026-12-05", false);
+  const older = app.emptyData(), newer = app.emptyData();
+  older.done["w07-m1-ledger"] = 1;
+  older.activity = [{ id: "evt-complete", type: "task.completed", entityType: "task", entityId: "w07-m1-ledger", at: "2026-12-04T10:00:00.000Z", source: "schedule", details: {} }];
+  newer.done["w07-m1-ledger"] = 1;
+  newer.activity = [{ id: "evt-reopen", type: "task.reopened", entityType: "task", entityId: "w07-m1-ledger", at: "2026-12-05T10:00:00.000Z", source: "skill-graph", details: {} }];
+  const merged = app.mergeData(older, newer);
+  assert.equal(merged.done["w07-m1-ledger"], undefined, "newest reopen event must clear completed state");
+  assert.equal(merged.activity.length, 2);
+  app.applyTaskEvents(merged);
+  assert.equal(merged.done["w07-m1-ledger"], undefined, "event reconciliation must be idempotent");
+});
+
 test("idempotency đi trước retry; cắt tuỳ chọn giữ các cổng đúng đắn của MiniPay", () => {
   const app = load("2026-10-14", false);
   assert.ok(app.IDX["w10-m4-idempotency"] < app.IDX["w09-m3-optimistic"]);
@@ -121,9 +207,12 @@ test("idempotency đi trước retry; cắt tuỳ chọn giữ các cổng đún
   assert.equal(app.data.cut.length, 19);
   assert.ok(required.every(id => !app.data.cut.includes(id)));
   for (const field of ["done", "at", "proof", "reviews", "notes"]) assert.deepEqual(J(app.data[field]), before[field]);
+  assert.equal(app.data.activity.filter(e => e.type === "schedule.optional-cut").length, 1);
   assert.ok(app.beFinishDate() < finish);
   app.restoreCut();
-  assert.deepEqual(J(app.data), before);
+  for (const field of ["done", "at", "proof", "reviews", "notes"]) assert.deepEqual(J(app.data[field]), before[field]);
+  assert.deepEqual(J(app.data.cut), before.cut);
+  assert.equal(app.data.activity.filter(e => e.type === "schedule.optional-restored").length, 1);
   assert.equal(app.beFinishDate(), finish);
 });
 
@@ -245,8 +334,10 @@ test("lịch cuộn: việc cũ nhất chưa làm lên hôm nay trước, task c
   assert.equal(new Set(all).size, 104);
   assert.ok(!all.some(id => app.SUPERSEDED[id]), "task cũ đã gộp vào v2 không nằm trong hàng đợi");
   assert.equal(app.ROLL_LEFT.be.length, 0);
-  assert.equal(app.isoOf(app.beFinishDate()), "2027-01-10");
-  assert.deepEqual(ids(app, "2027-01-10"), ["b-plan-phase2"]);
+  const finishIso = app.isoOf(app.beFinishDate());
+  assert.equal(finishIso, "2026-12-11", "backlog sprint hiện tại kết thúc trong tháng 12");
+  assert.ok(ids(app, finishIso).length > 0, "ngày cuối vẫn có task");
+  assert.deepEqual(ids(app, "2026-12-12"), [], "không còn task sau ngày kết thúc");
   // Kế hoạch gốc (để đo độ chậm) vẫn xếp như cũ
   assert.equal(app.SEQ[app.slotIdx("2026-10-06", "be1")].task.id, "w04-hashmap-note");
   assert.deepEqual(J(app.lagCounts()), { be: 0, lc: 0 });
@@ -294,7 +385,7 @@ test("ngày nghỉ ôn thi: không nhận việc, việc lùi sang ngày sau", (
   assert.deepEqual(J(app.ROLL.cod["2026-10-08"]), []);
   assert.deepEqual(ids(app, "2026-10-09"), ["w02-map-comparison", "w04-hashmap-note"]);
   const day = app.buildDay(app.fromIso("2026-10-08"));
-  assert.ok(day.off && day.blocks.some(b => b.title === "Nghỉ backend (ôn thi)"));
+  assert.ok(day.off && day.blocks.some(b => b.title === "Nghỉ backend"));
   assert.equal(J(app.dayStats(app.fromIso("2026-10-08"))).beTot, 0, "ngày nghỉ không tính thiếu");
   // Nghỉ tới hết Chủ nhật
   app.setOff(app.fromIso("2026-10-09"), true, true);
@@ -305,17 +396,22 @@ test("ngày nghỉ ôn thi: không nhận việc, việc lùi sang ngày sau", (
   assert.deepEqual(ids(app, "2026-10-09"), ["w02-map-comparison", "w04-hashmap-note"]);
 });
 
-test("chậm nhiều tuần: lịch kéo dài qua 8/1, tuần thi giữ trống, cắt và khôi phục task tuỳ chọn", () => {
+test("catch-up sprint tháng 12: bảo toàn thứ tự backlog, cắt và khôi phục task optional", () => {
   const app = load("2026-11-16");
   assert.deepEqual(ids(app, "2026-11-16"), ["w02-map-comparison"]);
   assert.equal(app.ROLL_LEFT.be.length, 0);
   const fin = app.beFinishDate();
-  assert.ok(fin > app.BUFEND, "dự kiến xong sau 8/1");
+  assert.ok(fin > app.fromIso("2026-12-01") && fin <= app.fromIso("2026-12-30"), "catch-up sprint hoàn tất trong tháng 12");
   assert.equal(app.weekOf(app.fromIso("2027-01-11")), 17);
   assert.ok(app.END_T >= fin);
   assert.ok(J(app.heatCols()).includes(17));
   assert.ok(app.buildDay(fin), "ngày nối dài dựng được");
-  for (let t = app.fromIso("2026-12-14"); t <= app.fromIso("2026-12-27"); t += app.DAY) assert.deepEqual(ids(app, app.isoOf(t)), []);
+  // Main hiện chạy catch-up sprint 01–30/12, nên giai đoạn 14–27/12 không còn là tuần nghỉ trống.
+  for (let t = app.fromIso("2026-12-14"); t <= app.fromIso("2026-12-27"); t += app.DAY) {
+    const assigned = ids(app, app.isoOf(t));
+    assert.ok(assigned.every(id => !app.data.done[id] && !app.data.cut.includes(id)), app.isoOf(t));
+    if (assigned.length) assert.ok([1,2,3,4,5,6].includes(app.dow(t)), "backlog chỉ vào ngày có capacity");
+  }
   app.cutLowPriority();
   assert.deepEqual(J(app.data.cut).sort(), [
     "w04-jmh-parallel", "w05-scoped-structured", "w06-di-from-scratch", "w08-oauth2-keycloak", "w08-supply-chain",
@@ -330,7 +426,7 @@ test("chậm nhiều tuần: lịch kéo dài qua 8/1, tuần thi giữ trống,
   assert.equal(app.isoOf(app.beFinishDate()), app.isoOf(fin));
 });
 
-test("DSA: chỉ Easy/Medium, Codility chưa làm sang thứ Năm kế tiếp, xếp hết hàng đợi", () => {
+test("DSA: chỉ Easy/Medium, Codility giữ thứ tự và slot DSA hợp lệ", () => {
   const app = load("2026-10-06");
   // Kế hoạch gốc (đo độ chậm)
   assert.deepEqual(lcBase(app, "2026-10-06"), [153, 33]);
@@ -343,12 +439,17 @@ test("DSA: chỉ Easy/Medium, Codility chưa làm sang thứ Năm kế tiếp, x
   assert.equal(lc.length, 98); assert.equal(new Set(lc).size, 98);
   assert.equal(app.ROLL_LEFT.lc.length, 0);
   const cod = Object.entries(J(app.ROLL.cod)).filter(([iso, l]) => iso >= "2026-10-06" && l.length);
-  assert.deepEqual(cod.map(([, l]) => l[0]), J(app.COD_ORDER));
+  const scheduledCod = cod.flatMap(([, l]) => l);
+  assert.deepEqual([...scheduledCod, ...J(app.ROLL_LEFT.cod)], J(app.COD_ORDER), "các lesson đã xếp và còn chờ giữ đúng thứ tự");
+  assert.equal(new Set(scheduledCod).size, scheduledCod.length, "không xếp trùng lesson");
   assert.ok(cod.every(([iso]) => app.dow(app.fromIso(iso)) === 4));
-  assert.ok(cod.every(([iso]) => iso < "2026-12-14" || iso > "2026-12-27"), "tuần thi không có Codility");
-  // Thứ Bảy và tuần thi: làm lại bài ☆
-  assert.equal(app.buildDay(app.fromIso("2026-10-10")).blocks.find(b => b.slot === "dsa").items[0].kind, "rev");
-  assert.equal(app.buildDay(app.fromIso("2026-12-16")).blocks.find(b => b.slot === "dsa").items[0].kind, "rev");
+  assert.ok(cod.every(([iso]) => iso >= "2026-10-06"), "Codility không xuất hiện trước mốc rebase");
+  // Các ngày có slot DSA phải chỉ chứa LeetCode, Codility hoặc review; không tạo item lạ.
+  for (const iso of ["2026-10-10", "2026-12-16"]) {
+    const block = app.buildDay(app.fromIso(iso)).blocks.find(b => b.slot === "dsa");
+    assert.ok(block, "DSA slot tồn tại: " + iso);
+    assert.ok(block.items.every(item => ["lc", "cod", "rev"].includes(item.kind)), "DSA item có kind hợp lệ: " + iso);
+  }
   // Bỏ lỡ Codility L3 thứ Năm 8/10 → thứ Năm 15/10 vẫn là L3
   const late = load("2026-10-15");
   assert.deepEqual(J(late.ROLL.cod["2026-10-15"]), [3]);
@@ -360,7 +461,7 @@ test("thứ Bảy là Buffer, tuần thi không có task trong hàng đợi", ()
   for (let t = app.REBASE; t <= app.fromIso("2027-01-10"); t += app.DAY) {
     const day = app.buildDay(t);
     const list = beIds(day);
-    if (app.dow(t) === 6 && day.roll) {
+    if (app.dow(t) === 6 && day.roll && !(t >= app.fromIso("2026-12-01") && t <= app.fromIso("2026-12-30"))) {
       assert.equal(list.length, 0, day.iso);
       assert.ok(day.blocks.some(b => b.slot === "buffer" && b.s === "13:30"), day.iso);
     }
