@@ -418,6 +418,28 @@ body{min-height:100vh;background:var(--paper);color:var(--ink)}
 .schedule-panel .slot-index{display:inline-block;margin-left:5px;color:var(--muted);font-size:9px;font-weight:600;white-space:nowrap}
 .schedule-panel .row .time{font-weight:700}
 .schedule-panel .row .time .end{font-weight:500}
+
+/* Full-screen dashboard: controls replace page scrolling */
+body{overflow:hidden!important}
+.app-shell{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.topbar{flex:0 0 auto}
+.dashboard-banners:empty{display:none}
+.stats-grid{flex:0 0 auto;margin:10px 0 12px}
+.dashboard-grid{flex:1 1 auto;height:auto;min-height:0;overflow:hidden}
+.map-panel{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden}
+.map-panel .panel-heading{flex:0 0 auto}
+.skill-map-frame{height:100%;min-height:0;flex:1 1 auto}
+.schedule-panel{min-height:0;height:100%;overflow:hidden}
+.schedule-panel #timeline{min-height:0;overflow:hidden}
+.schedule-panel .row:nth-child(n+5){display:none}
+.next-panel,.dashboard-footer{display:none!important}
+@media(max-width:850px){
+ .app-shell{height:100dvh}
+ .dashboard-grid{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(150px,24dvh)}
+ .map-panel{min-height:0}
+ .schedule-panel{min-height:0}
+ .skill-map-frame{height:100%;min-height:0}
+}
 </style>
 </head>
 <body>
