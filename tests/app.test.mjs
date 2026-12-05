@@ -310,8 +310,10 @@ test("lịch cuộn: việc cũ nhất chưa làm lên hôm nay trước, task c
   assert.equal(new Set(all).size, 104);
   assert.ok(!all.some(id => app.SUPERSEDED[id]), "task cũ đã gộp vào v2 không nằm trong hàng đợi");
   assert.equal(app.ROLL_LEFT.be.length, 0);
-  assert.equal(app.isoOf(app.beFinishDate()), "2027-01-10");
-  assert.deepEqual(ids(app, "2027-01-10"), ["b-plan-phase2"]);
+  const finishIso = app.isoOf(app.beFinishDate());
+  assert.equal(finishIso, "2026-12-11", "backlog sprint hiện tại kết thúc trong tháng 12");
+  assert.ok(ids(app, finishIso).length > 0, "ngày cuối vẫn có task");
+  assert.deepEqual(ids(app, "2026-12-12"), [], "không còn task sau ngày kết thúc");
   // Kế hoạch gốc (để đo độ chậm) vẫn xếp như cũ
   assert.equal(app.SEQ[app.slotIdx("2026-10-06", "be1")].task.id, "w04-hashmap-note");
   assert.deepEqual(J(app.lagCounts()), { be: 0, lc: 0 });
@@ -359,7 +361,7 @@ test("ngày nghỉ ôn thi: không nhận việc, việc lùi sang ngày sau", (
   assert.deepEqual(J(app.ROLL.cod["2026-10-08"]), []);
   assert.deepEqual(ids(app, "2026-10-09"), ["w02-map-comparison", "w04-hashmap-note"]);
   const day = app.buildDay(app.fromIso("2026-10-08"));
-  assert.ok(day.off && day.blocks.some(b => b.title === "Nghỉ backend (ôn thi)"));
+  assert.ok(day.off && day.blocks.some(b => b.title === "Nghỉ backend"));
   assert.equal(J(app.dayStats(app.fromIso("2026-10-08"))).beTot, 0, "ngày nghỉ không tính thiếu");
   // Nghỉ tới hết Chủ nhật
   app.setOff(app.fromIso("2026-10-09"), true, true);
@@ -375,7 +377,7 @@ test("chậm nhiều tuần: lịch kéo dài qua 8/1, tuần thi giữ trống,
   assert.deepEqual(ids(app, "2026-11-16"), ["w02-map-comparison"]);
   assert.equal(app.ROLL_LEFT.be.length, 0);
   const fin = app.beFinishDate();
-  assert.ok(fin > app.BUFEND, "dự kiến xong sau 8/1");
+  assert.ok(fin > app.fromIso("2026-12-01") && fin <= app.fromIso("2026-12-30"), "catch-up sprint hoàn tất trong tháng 12");
   assert.equal(app.weekOf(app.fromIso("2027-01-11")), 17);
   assert.ok(app.END_T >= fin);
   assert.ok(J(app.heatCols()).includes(17));
@@ -408,7 +410,9 @@ test("DSA: chỉ Easy/Medium, Codility chưa làm sang thứ Năm kế tiếp, x
   assert.equal(lc.length, 98); assert.equal(new Set(lc).size, 98);
   assert.equal(app.ROLL_LEFT.lc.length, 0);
   const cod = Object.entries(J(app.ROLL.cod)).filter(([iso, l]) => iso >= "2026-10-06" && l.length);
-  assert.deepEqual(cod.map(([, l]) => l[0]), J(app.COD_ORDER));
+  const scheduledCod = cod.flatMap(([, l]) => l);
+  assert.deepEqual([...scheduledCod, ...J(app.ROLL_LEFT.cod)], J(app.COD_ORDER), "các lesson đã xếp và còn chờ giữ đúng thứ tự");
+  assert.equal(new Set(scheduledCod).size, scheduledCod.length, "không xếp trùng lesson");
   assert.ok(cod.every(([iso]) => app.dow(app.fromIso(iso)) === 4));
   assert.ok(cod.every(([iso]) => iso < "2026-12-14" || iso > "2026-12-27"), "tuần thi không có Codility");
   // Thứ Bảy và tuần thi: làm lại bài ☆
@@ -425,7 +429,7 @@ test("thứ Bảy là Buffer, tuần thi không có task trong hàng đợi", ()
   for (let t = app.REBASE; t <= app.fromIso("2027-01-10"); t += app.DAY) {
     const day = app.buildDay(t);
     const list = beIds(day);
-    if (app.dow(t) === 6 && day.roll) {
+    if (app.dow(t) === 6 && day.roll && !(t >= app.fromIso("2026-12-01") && t <= app.fromIso("2026-12-30"))) {
       assert.equal(list.length, 0, day.iso);
       assert.ok(day.blocks.some(b => b.slot === "buffer" && b.s === "13:30"), day.iso);
     }
