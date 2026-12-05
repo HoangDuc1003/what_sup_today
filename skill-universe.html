@@ -18,12 +18,53 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr}.todo-row{grid-template-columns:18px minmax(0,1fr) auto}}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.mapcard{order:0}.side{grid-template-columns:1fr}.wrap{padding:14px 10px 40px}}
 @media(max-width:440px){.mapcard{padding:2px}.legend{gap:7px;font-size:10px}.card{padding:12px}.actions button{padding:8px 10px}}
-</style>
+
+/* Embedded single-page skill map */
+body.embed-mode{background:radial-gradient(ellipse at 50% 0,#202c47 0,#0d1422 65%);overflow-x:hidden}
+body.embed-mode .wrap{max-width:none;margin:0;padding:0}
+body.embed-mode .head,body.embed-mode .stat,body.embed-mode .progressbar{display:none!important}
+body.embed-mode .layout{display:block}
+body.embed-mode .mapcard{padding:2px;background:transparent;border:0;border-radius:0;overflow:visible}
+body.embed-mode .legend{padding:4px 6px 8px;gap:10px}
+body.embed-mode .map{width:100%;height:auto;display:block}
+body.embed-mode .footer{display:none}
+body.embed-mode .side{display:block;position:static}
+body.embed-mode #planner,body.embed-mode #history,body.embed-mode #storage,body.embed-mode #cloudSync{display:none!important}
+body.embed-mode #detail{display:none}
+body.embed-mode #detail.open{display:block;position:fixed;z-index:1000;top:10px;right:10px;bottom:10px;width:min(455px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;margin:0;padding:15px;background:linear-gradient(155deg,#19253b,#111b2c);border:1px solid #596889;border-radius:17px;box-shadow:0 22px 80px rgba(0,0,0,.56)}
+body.embed-mode .detail-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+body.embed-mode .detail-close{flex:0 0 33px;width:33px;height:33px;padding:0;font-size:20px;line-height:1}
+body.embed-mode .topic-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:11px 0}
+body.embed-mode .topic-branch{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:9px;border:1px solid #354563;border-radius:10px;background:#111b2c;font-size:11.5px;line-height:1.45}
+body.embed-mode .topic-branch b{flex:0 0 21px;color:#a78bfa;font-size:10px}
+body.embed-mode .detail-actions{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0}
+body.embed-mode .detail-actions button{font-size:11.5px}
+body.embed-mode .todo-row{grid-template-columns:19px minmax(0,1fr)!important}
+body.embed-mode .todo-row [data-plan-task]{display:none}
+body.embed-mode .todo-list{gap:6px}
+body.embed-mode .todo-row{padding:8px}
+body.embed-mode .todo-title{font-size:12px;line-height:1.45}
+body.embed-mode .todo-meta{font-size:10px}
+body.embed-mode .progressline{margin:6px 0 10px}
+body.embed-mode .module-progress{font-size:12px;color:var(--muted);margin:4px 0}
+body.embed-mode .mobile-modules{display:none}
+@media(max-width:640px){
+ body.embed-mode .map{display:none}
+ body.embed-mode .mobile-modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:4px}
+ body.embed-mode .mobile-module{display:block;text-align:left;width:100%;min-width:0;padding:9px;border:1px solid #354563;border-radius:10px;background:#172238;color:#e6ebf5;font:inherit}
+ body.embed-mode .mobile-module.selected{border-color:#a78bfa;box-shadow:0 0 0 1px #a78bfa}
+ body.embed-mode .mobile-module strong{display:block;font-size:11px;line-height:1.35}
+ body.embed-mode .mobile-module span{display:block;margin-top:4px;color:#9eabc2;font-size:9.5px}
+ body.embed-mode .mobile-module i{display:block;height:4px;margin-top:7px;background:#2b3850;border-radius:99px;overflow:hidden}
+ body.embed-mode .mobile-module i b{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#34d399)}
+ body.embed-mode .topic-branches{grid-template-columns:1fr}
+ body.embed-mode #detail.open{top:6px;right:6px;bottom:6px;width:calc(100vw - 12px);max-height:calc(100vh - 12px);padding:11px}
+}</style>
 </head>
 <body><div class="wrap">
 <header class="head"><div><div class="eyebrow">WHATSUPTODAY · LEARNING GRAPH</div><h1>Skill Universe</h1><p class="sub">Bản đồ năng lực Backend theo mạng lưới. Nhìn từ nền tảng đến chuyên sâu, tự chọn nhánh học; node chỉ cảnh báo prerequisite, không ép theo lịch tuyến tính.</p></div><div class="actions"><a class="btn" href="./index.html">← Thời khóa biểu</a><button id="exportTop" class="primary">Xuất tiến độ</button></div></header>
 <div class="stat"><div><strong id="doneCount">0</strong><small>Required tasks đã xong</small></div><div><strong id="currentCount">1</strong><small>Module đang học</small></div><div><strong id="pct">0%</strong><small>Tiến độ required</small></div></div><div class="progressbar"><i id="bar" style="width:0%"></i></div>
-<div class="layout"><section class="card mapcard"><div class="legend"><span><i class="dot" style="background:#34d399"></i>Prerequisite · liền</span><span><i class="dot" style="background:#fbbf24"></i>Related · nét đứt</span><span><i class="dot" style="background:#a78bfa"></i>Applied to MiniPay · chấm</span><span><i class="dot" style="background:#60a5fa"></i>Task progress</span></div><svg id="graph" class="map" viewBox="0 0 1000 720" role="img" aria-label="Mạng lưới kiến thức Backend"></svg><div class="footer">Bố cục radial. Chọn một node rồi mở rộng để xem required/optional TODO, evidence và prerequisite. Tiến độ node được tính từ task ID, không dựa vào nhãn mastery thủ công.</div></section>
+<div class="layout"><section class="card mapcard"><div class="legend"><span><i class="dot" style="background:#34d399"></i>Prerequisite · liền</span><span><i class="dot" style="background:#fbbf24"></i>Related · nét đứt</span><span><i class="dot" style="background:#a78bfa"></i>Applied to MiniPay · chấm</span><span><i class="dot" style="background:#60a5fa"></i>Task progress</span></div><svg id="graph" class="map" viewBox="0 0 1000 720" role="img" aria-label="Mạng lưới kiến thức Backend"></svg><div id="mobileModules" class="mobile-modules" aria-label="Danh sách module"></div><div class="footer">Bố cục radial. Chọn một node rồi mở rộng để xem required/optional TODO, evidence và prerequisite. Tiến độ node được tính từ task ID, không dựa vào nhãn mastery thủ công.</div></section>
 <aside class="side">
 <section class="card" id="detail" aria-live="polite"></section>
 <section class="card" id="planner">
@@ -68,7 +109,7 @@ with check (auth.uid() = user_id);</pre><button id="copySql" class="tiny-btn">Co
 </section>
 </aside></div>
 </div>
-<script>const NODES=[
+<script>const EMBED_MODE=new URLSearchParams(location.search).get("embed")==="1";if(!EMBED_MODE)window.location.replace("./index.html#map");document.body.classList.toggle("embed-mode",EMBED_MODE);let detailOpen=false;const NODES=[
 {id:"java",name:"Java Core",week:"W1–W4",level:1,angle:-90,prereq:[],related:["dsa"],miniPay:true,theme:"OOP, Collections, Stream API, JVM & memory",goal:"Xây nền ngôn ngữ và hiểu cách dữ liệu/object vận hành trong JVM.",topics:["OOP · equals/hashCode · immutable Money","Collections · HashMap/HashSet · Generics","Stream API · exception · Optional","JVM heap/stack · GC · class loading"]},
 {id:"concurrency",name:"Concurrency",week:"W5",level:2,angle:-62,prereq:["java"],related:["dsa"],miniPay:true,theme:"Thread safety, race condition, locking, CompletableFuture, virtual threads",goal:"Giữ correctness khi nhiều request chuyển tiền chạy đồng thời.",topics:["Race condition · atomicity","synchronized · Lock · deadlock · lock ordering","ThreadPoolExecutor · virtual threads","CompletableFuture · executor riêng"]},
 {id:"spring",name:"Spring Boot · M0",week:"W6",level:2,angle:-34,prereq:["java"],related:[],miniPay:true,theme:"Spring Boot 4, dependency injection, modular monolith, CI",goal:"Dựng bộ khung MiniPay có cấu trúc module và kiểm thử được.",topics:["DI · Bean lifecycle · proxy/AOP","Spring MVC request flow","PostgreSQL · Flyway · DTO/ProblemDetail","JUnit · Testcontainers · GitHub Actions CI"]},
@@ -212,9 +253,20 @@ function svgEl(svg,tag,attrs,parent){
  const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
  Object.entries(attrs||{}).forEach(([k,v])=>el.setAttribute(k,v));(parent||svg).appendChild(el);return el
 }
+function selectModule(id){
+ selected=id;expanded=true;proofTarget=null;detailOpen=true;renderAll();
+}
+function renderMobileModules(){
+ const mount=document.getElementById("mobileModules");if(!mount)return;
+ mount.innerHTML=NODES.map(n=>{
+  const p=progress(n);
+  return '<button class="mobile-module '+(selected===n.id?'selected':'')+'" type="button" data-mobile-node="'+esc(n.id)+'"><strong>'+esc(n.name)+'</strong><span>'+esc(n.week)+' · '+p.done+'/'+p.total+' task</span><i><b style="width:'+p.pct+'%"></b></i></button>';
+ }).join("");
+ mount.querySelectorAll("[data-mobile-node]").forEach(b=>b.addEventListener("click",()=>selectModule(b.dataset.mobileNode)));
+}
 function renderGraph(){
  const svg=document.getElementById("graph");svg.innerHTML="";
- const defs=svgEl(svg,"defs",{});const marker=svgEl(svg,"marker",{id:"arrow-prereq",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"5",markerHeight:"5",orient:"auto-start-reverse"},defs);
+ const defs=svgEl(svg,"defs",{}),marker=svgEl(svg,"marker",{id:"arrow-prereq",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"5",markerHeight:"5",orient:"auto-start-reverse"},defs);
  svgEl(svg,"path",{d:"M 0 0 L 10 5 L 0 10 z",fill:"#34d399"},marker);
  const pos=coords();
  [90,170,250,335].forEach(r=>svgEl(svg,"circle",{cx:500,cy:360,r,fill:"none",stroke:"#64748b","stroke-opacity":".18","stroke-dasharray":"3 8"}));
@@ -227,13 +279,14 @@ function renderGraph(){
   const t=svgEl(svg,"text",{y:-7},g);t.textContent=n.name.length>20?n.name.slice(0,18)+"…":n.name;
   const wk=svgEl(svg,"text",{y:12,class:"week"},g);wk.textContent=n.week;
   const pct=svgEl(svg,"text",{y:29,class:"progress-label"},g);pct.textContent=pr.total?pr.pct+"% tasks":(st==="done"?"mastered":"explore");
-  g.addEventListener("click",()=>{selected=n.id;expanded=false;proofTarget=null;renderAll()});
-  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selected=n.id;expanded=false;proofTarget=null;renderAll()}});
+  g.addEventListener("click",()=>selectModule(n.id));
+  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectModule(n.id)}});
  });
  const center=svgEl(svg,"g",{class:"center"});
  svgEl(svg,"circle",{cx:500,cy:360,r:64},center);
  const a=svgEl(svg,"text",{x:500,y:353},center);a.textContent="MINIPAY";
  const b=svgEl(svg,"text",{x:500,y:375,class:"small"},center);b.textContent="LEARNING CORE";
+ renderMobileModules();
 }
 function renderTodo(n){
  const lists=taskLists(n),all=lists.required.concat(lists.optional),p=progress(n);
@@ -241,10 +294,10 @@ function renderTodo(n){
  h+='<div class="progressline"><i style="width:'+p.pct+'%"></i></div><div class="todo-list">';
  all.forEach(id=>{
   const done=isDone(id),required=lists.required.includes(id),proofTargetMatch=proofTarget===id;
-  h+='<div class="todo-row"><input type="checkbox" data-task-check="'+esc(id)+'" '+(done?"checked":"")+' aria-label="Complete '+esc(id)+'"><div><div class="todo-title">'+esc(taskLabel(id))+'</div><code class="todo-id">'+esc(id)+'</code><div class="todo-meta"><span>'+(required?'Required':'Optional')+'</span><span>'+(done?'Completed':'Pending')+'</span>'+(data.proof[id]?' · evidence saved':'')+'</div></div><button class="tiny-btn" data-plan-task="'+esc(id)+'" type="button">+ Lịch</button>';
+  h+='<div class="todo-row"><input type="checkbox" data-task-check="'+esc(id)+'" '+(done?"checked":"")+' aria-label="Complete '+esc(id)+'"><div><div class="todo-title">'+esc(taskLabel(id))+'</div><code class="todo-id">'+esc(id)+'</code><div class="todo-meta"><span>'+(required?'Bắt buộc':'Tuỳ chọn')+'</span><span>'+(done?'Hoàn thành':'Chưa làm')+'</span>'+(data.proof[id]?' · evidence saved':'')+'</div></div>'+(EMBED_MODE?'':'<button class="tiny-btn" data-plan-task="'+esc(id)+'" type="button">+ Lịch</button>');
   if(proofTargetMatch&&!done)h+='<form class="proof-form" data-proof-form="'+esc(id)+'"><input name="proofUrl" placeholder="Link commit / PR / note (không bắt buộc nếu có lý do)"><textarea name="proofReason" placeholder="Lý do / mô tả bằng chứng nếu không có link"></textarea><input name="q1" placeholder="Câu hỏi ôn 1 (tuỳ chọn)"><input name="q2" placeholder="Câu hỏi ôn 2 (tuỳ chọn)"><div><button class="primary tiny-btn" type="submit">Lưu evidence & hoàn thành</button> <button class="tiny-btn" type="button" data-cancel-proof>Huỷ</button></div></form>';
   h+='</div>';
- });
+);
  h+='</div>';
  document.getElementById("todoMount").innerHTML=h;
  document.querySelectorAll("[data-task-check]").forEach(el=>el.addEventListener("change",()=>{
@@ -265,21 +318,18 @@ function renderTodo(n){
 }
 function renderDetail(){
  const n=NODES.find(x=>x.id===selected)||NODES[0],st=nodeState(n.id),p=progress(n);
- const incomplete=n.prereq.filter(id=>progress(NODES.find(x=>x.id===id)).pct<100&&nodeState(id)!=="done");
- let h='<div class="selected-title"><h2>'+esc(n.name)+'</h2><span class="pill">'+esc(n.week)+'</span></div>';
- h+='<p class="meta">Level '+n.level+' · '+(st==="done"?"Mastery đã xác nhận":st==="current"?"Đang học":"Có thể khám phá")+' · '+p.pct+'% required tasks</p><p>'+esc(n.theme)+'</p><div class="goal"><b>Mục đích</b><br>'+esc(n.goal)+'</div>';
- h+='<div class="progressline"><i style="width:'+p.pct+'%"></i></div><b>Node con / nội dung chính</b><ul class="detail-list">'+n.topics.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul>';
- h+='<b>Prerequisite</b><div class="prereq">'+(n.prereq.length?n.prereq.map(id=>'<span>'+esc(NODES.find(x=>x.id===id).name)+' · '+progress(NODES.find(x=>x.id===id)).pct+'%</span>').join(""):"<span>Không có prerequisite bắt buộc</span>")+'</div>';
- if(incomplete.length)h+='<p class="notice">Còn nền tảng chưa hoàn tất: '+incomplete.map(id=>esc(NODES.find(x=>x.id===id).name)).join(", ")+'. Bạn vẫn có thể mở node và tự chọn task.</p>';
- h+='<div class="actions"><button id="toggleExpand" class="primary">'+(expanded?'Thu gọn TODO':'Mở rộng TODO ('+(taskLists(n).required.length+taskLists(n).optional.length)+')')+'</button><button id="markCurrent" '+(st==="current"?'disabled':'')+'>Đặt làm module hiện tại</button><button id="markDone" class="good" '+(st==="done"?'disabled':'')+'>Xác nhận mastery</button><button id="resetNode">Đặt lại mastery</button></div>';
- h+='<div class="field"><label for="personalNote">Ghi chú / bằng chứng làm chủ</label><input id="personalNote" value="'+esc(data.skillGraph.nodes[n.id]?.note||"")+'" placeholder="Link commit, test, README, hoặc ghi chú"></div><button id="saveNote" class="tiny-btn">Lưu ghi chú</button>';
+ let h='<div class="detail-top"><div><div class="selected-title"><h2>'+esc(n.name)+'</h2><span class="pill">'+esc(n.week)+'</span></div><p class="meta">'+p.done+'/'+p.total+' task bắt buộc · '+p.pct+'% hoàn thành</p></div><button id="closeDetail" class="detail-close" type="button" aria-label="Đóng">×</button></div>';
+ h+='<p>'+esc(n.theme)+'</p><div class="progressline"><i style="width:'+p.pct+'%"></i></div>';
+ h+='<div class="module-progress">'+esc(n.goal)+'</div><h3 class="subhead">Các nhánh kiến thức</h3><div class="topic-branches">'+n.topics.map((topic,i)=>'<div class="topic-branch"><b>'+(i+1<10?'0':'')+(i+1)+'</b><span>'+esc(topic)+'</span></div>').join('')+'</div>';
+ h+='<div class="meta">Tiên quyết: '+(n.prereq.length?n.prereq.map(id=>esc(NODES.find(x=>x.id===id).name)).join(' · '):'Không yêu cầu module trước')+'</div>';
+ h+='<div class="detail-actions"><button id="toggleExpand" class="primary">'+(expanded?'Thu gọn task':'Xem task ('+(taskLists(n).required.length+taskLists(n).optional.length)+')')+'</button><button id="markCurrent" '+(st==="current"?'disabled':'')+'>Đặt làm module đang học</button></div>';
  if(expanded)h+='<div id="todoMount"></div>';
- document.getElementById("detail").innerHTML=h;
- document.getElementById("toggleExpand").onclick=()=>{expanded=!expanded;proofTarget=null;renderAll()};
+ const detail=document.getElementById("detail");
+ detail.innerHTML=h;
+ detail.classList.toggle("open",EMBED_MODE&&detailOpen);
+ document.getElementById("closeDetail").onclick=()=>{detailOpen=false;detail.classList.remove("open")};
+ document.getElementById("toggleExpand").onclick=()=>{expanded=!expanded;detailOpen=true;renderAll()};
  document.getElementById("markCurrent").onclick=()=>setNodeStatus(n.id,"current");
- document.getElementById("markDone").onclick=()=>setNodeStatus(n.id,"done");
- document.getElementById("resetNode").onclick=()=>setNodeStatus(n.id,"available");
- document.getElementById("saveNote").onclick=()=>saveNote(n.id,document.getElementById("personalNote").value);
  if(expanded)renderTodo(n);
 }
 function renderStats(){
@@ -455,7 +505,7 @@ window.addEventListener("storage",e=>{
 });
 data=readRoot();
 ready=!!data;
-if(data){migrateLocalGraph();if(ready)persist();}
+if(data){migrateLocalGraph();selected=data.skillGraph.current||"java";if(ready)persist();}
 else{
  data=emptyRoot();
  document.getElementById("legacyNotice").hidden=false;
