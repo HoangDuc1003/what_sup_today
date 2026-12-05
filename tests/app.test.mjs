@@ -566,3 +566,47 @@ test("non-learning calendar markers do not show irrelevant YouTube lessons", () 
   assert.deepEqual(J(ctx.learningResourcesForTask("2026-12-07|review","Weekly review","review")), []);
   assert.deepEqual(J(ctx.learningResourcesForTask("2026-12-07|plan","Plan next week","plan")), []);
 });
+
+
+test("video resources use researched YouTube courses for Java, Spring Boot 4, PostgreSQL, idempotency and DSA", () => {
+  const RESOURCE_SRC = fs.readFileSync(new URL("../learning-resources.js", import.meta.url), "utf8");
+  const ctx = vm.createContext({});
+  vm.runInContext(RESOURCE_SRC, ctx);
+  const java = J(ctx.learningResourcesForTask("w01-oop","OOP, equals/hashCode and Java object references","be"));
+  assert.match(java[0].url, /7ky-sSkSXbk/);
+  assert.match(java[0].title, /Java Programming Full Course/);
+  const spring = J(ctx.learningResourcesForTask("w06-m0-init","Create a Spring Boot 4 project and configure the application","be"));
+  assert.match(spring[0].url, /ABEEqNEGc7w/);
+  const security = J(ctx.learningResourcesForTask("w08-m2-resource-server","Spring Security 7 JWT OAuth2 Resource Server","be"));
+  assert.match(security[0].url, /IqW6NVxPaTc/);
+  const postgres = J(ctx.learningResourcesForTask("w07-pg-mvcc-isolation","PostgreSQL MVCC and transaction isolation","be"));
+  assert.match(postgres[0].url, /Q56kljmIN14/);
+  const idem = J(ctx.learningResourcesForTask("w10-m4-idempotency","Implement idempotency keys for duplicate payment retries","be"));
+  assert.match(idem[0].url, /m6DtqSb1BDM/);
+  const saga = J(ctx.learningResourcesForTask("w10-m4-saga","Implement Saga compensation for payment failure","be"));
+  assert.match(saga[0].url, /d2z78guUR4g/);
+  const outbox = J(ctx.learningResourcesForTask("w11-m5-outbox","Implement Transactional Outbox and solve dual-write","be"));
+  assert.match(outbox[0].url, /5YLpjPmsPCA/);
+  const dsa = J(ctx.learningResourcesForTask("lc-1","Two Sum","lc"));
+  assert.match(dsa[0].url, /ADWPbock-7U/);
+  assert.match(dsa[1].url,/youtube.com\/results\?search_query=/);
+});
+test("Terraform tasks receive Terraform resources rather than generic ECS resources", () => {
+  const RESOURCE_SRC = fs.readFileSync(new URL("../learning-resources.js", import.meta.url), "utf8");
+  const ctx = vm.createContext({});
+  vm.runInContext(RESOURCE_SRC, ctx);
+  assert.equal(ctx.learningResourceCategoryForTask("w12-terraform-base","Terraform AWS infrastructure as code","be"),"terraform");
+  const result = J(ctx.learningResourcesForTask("w12-terraform-base","Terraform base infrastructure provider state plan apply","be"));
+  assert.match(result[1].url,/terraform/i);
+  assert.equal(ctx.learningResourceCategoryForTask("p2-m9","Distributed Systems notification service contract tests","be"),"systems");
+});
+test("video cards label the ordered lesson path and disclose YouTube search fallbacks", () => {
+  const RESOURCE_SRC = fs.readFileSync(new URL("../learning-resources.js", import.meta.url), "utf8");
+  const ctx = vm.createContext({});
+  vm.runInContext(RESOURCE_SRC, ctx);
+  const html = ctx.learningResourcesHtml("w01-oop","Java OOP, equals and reference semantics","be");
+  assert.match(html,/Lộ trình video cho task/);
+  assert.match(html,/Bước 1/);
+  assert.match(html,/Bước 2/);
+  assert.match(html,/Tìm đúng video theo task/);
+});
