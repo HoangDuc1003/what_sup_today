@@ -1662,7 +1662,7 @@ function normalize(x){
   });
   if(isObj(x.skillGraph)){
     const g=x.skillGraph;
-    o.skillGraph={schemaVersion:1,current:typeof g.current==="string"?g.current:"java",nodes:{},legacyMigration:isObj(g.legacyMigration)?g.legacyMigration:null};
+    o.skillGraph={schemaVersion:1,current:typeof g.current==="string"?g.current:"java",nodes:{},legacyMigration:isObj(g.legacyMigration)?g.legacyMigration:null,updatedAt:typeof g.updatedAt==="string"?g.updatedAt:null};
     if(isObj(g.nodes)) Object.entries(g.nodes).forEach(([id,n])=>{
       if(!isObj(n)) return;
       const node={};
@@ -1719,7 +1719,8 @@ function mergeSkillGraph(a,b){
     nodes[id]={...old,...chosen};
     if(old.note&&incoming.note&&old.note!==incoming.note) nodes[id].note=mergeText(old.note,incoming.note);
   });
-  return {schemaVersion:1,current:(y.current&&(!x.updatedAt||y.updatedAt>=x.updatedAt))?y.current:(x.current||y.current||"java"),nodes,legacyMigration:x.legacyMigration||y.legacyMigration||null,updatedAt:Math.max(Date.parse(x.updatedAt||0)||0,Date.parse(y.updatedAt||0)||0)?new Date(Math.max(Date.parse(x.updatedAt||0)||0,Date.parse(y.updatedAt||0)||0)).toISOString():null};
+  const xa=typeof x.updatedAt==="string"?Date.parse(x.updatedAt)||0:0, ya=typeof y.updatedAt==="string"?Date.parse(y.updatedAt)||0:0, latest=Math.max(xa,ya);
+  return {schemaVersion:1,current:(y.current&&ya>=xa&&ya>0)?y.current:(x.current||y.current||"java"),nodes,legacyMigration:x.legacyMigration||y.legacyMigration||null,updatedAt:latest?new Date(latest).toISOString():null};
 }
 // Gộp b vào a (không sửa a): giữ chính sách legacy cho v1/v2; progress thống nhất nằm trong KEY2.
 function mergeData(a,b){
