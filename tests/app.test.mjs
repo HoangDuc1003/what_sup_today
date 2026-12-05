@@ -19,7 +19,7 @@ globalThis.__app={
   get data(){return data}, set data(v){data=v}, get IDX(){return IDX}, get TASKS(){return TASKS},
   buildSeq,buildSlots,buildPlan,buildRoll,buildDay,dayStats,streak,heatCols,migrateV1toV2,v1SlotIndexMap,mergeData,normalize,emptyData,importPayload,
   cutLowPriority,restoreCut,setOff,lagCounts,beFinishDate,aheadTasks,beTotals,scoreCard,seedCards,dueCards,slotIdx,SUPERSEDED,
-  loadData,readStore,restoreSnapshot,progressSummary,PROGRESS_SNAPSHOT,KEY1,KEY2,
+  loadData,readStore,restoreSnapshot,progressSummary,PROGRESS_SNAPSHOT,KEY1,KEY2,recordActivity,migrateLegacySkillProgress,applyTaskEvents,
   DSA2,DSA_Q,COD_ORDER,LC,WEEKS,BUF,PHASE2,FLEX_WEEKS,REBASE,REBASE_ISO,BUFEND,EXT1,isoOf,fromIso,weekOf,dow,DAY
 };`;
 
@@ -54,7 +54,7 @@ test("bản 14/10: nạp đầy đủ khi chưa có bộ nhớ, giữ ngày làm
   const app = load("2026-10-14", false);
   assert.deepEqual(J(app.PROGRESS_SNAPSHOT), SNAPSHOT);
   await app.loadData();
-  const expected = { ...SNAPSHOT.data, snapshotImportedAt: SNAPSHOT.exportedAt };
+  const expected = { ...app.normalize(SNAPSHOT.data), snapshotImportedAt: SNAPSHOT.exportedAt };
   assert.deepEqual(J(app.data), expected);
   assert.deepEqual(J(await app.readStore(app.KEY2)), expected);
   app.buildPlan(); app.buildRoll();
@@ -107,6 +107,58 @@ test("gộp bản 14/10 chủ động: giữ dữ liệu mới và gộp lại k
   assert.equal(once.snapshotImportedAt, SNAPSHOT.exportedAt);
   await app.restoreSnapshot();
   assert.deepEqual(J(app.data), once);
+});
+
+test("Skill Universe legacy state migrates into canonical KEY2 without deleting its source", async () => {
+  const legacy = {
+    current: "ledger",
+    nodes: {
+      java: { status: "done", note: "Java đã học", updatedAt: "2026-11-01T09:00:00.000Z" },
+      ledger: { status: "current", note: "Đang làm M1" }
+    }
+  };
+  const app = load("2026-12-05", false, { "hoang-skill-universe-v1": legacy });
+  await app.loadData();
+  assert.equal(app.data.skillGraph.current, "ledger");
+  assert.equal(app.data.skillGraph.nodes.java.status, "done");
+  assert.equal(app.data.skillGraph.nodes.java.note, "Java đã học");
+  assert.equal(app.data.skillGraph.nodes.ledger.status, "current");
+  assert.deepEqual(J(await app.readStore("hoang-skill-universe-v1")), legacy, "legacy key must remain untouched");
+  assert.equal(app.data.activity.filter(e => e.type === "migration.skill-graph").length, 1);
+  await app.migrateLegacySkillProgress();
+  assert.equal(app.data.activity.filter(e => e.type === "migration.skill-graph").length, 1, "migration is one-time");
+});
+
+test("unified data model merges graph, planner and activity without duplicate records", () => {
+  const app = load("2026-12-05", false);
+  const base = app.emptyData();
+  const incoming = app.emptyData();
+  incoming.skillGraph.current = "ledger";
+  incoming.skillGraph.nodes.ledger = { status: "current", note: "M1", updatedAt: "2026-12-01T10:00:00.000Z" };
+  incoming.planner.entries = [{ id: "plan-1", taskId: "w07-m1-ledger", date: "2026-12-06", time: "19:00", createdAt: "2026-12-05T10:00:00.000Z" }];
+  incoming.activity = [{ id: "evt-1", type: "planner.add", entityType: "schedule-entry", entityId: "plan-1", source: "skill-graph", at: "2026-12-05T10:00:00.000Z", details: { taskId: "w07-m1-ledger" } }];
+  const once = app.mergeData(base, incoming);
+  const twice = app.mergeData(once, incoming);
+  assert.equal(once.skillGraph.nodes.ledger.status, "current");
+  assert.equal(once.skillGraph.nodes.ledger.note, "M1");
+  assert.deepEqual(J(once.planner.entries), J(twice.planner.entries));
+  assert.deepEqual(J(once.activity), J(twice.activity));
+  assert.equal(twice.activity.length, 1);
+  assert.equal(twice.planner.entries.length, 1);
+});
+
+test("latest task lifecycle event allows reopening to win during import/sync merge", () => {
+  const app = load("2026-12-05", false);
+  const older = app.emptyData(), newer = app.emptyData();
+  older.done["w07-m1-ledger"] = 1;
+  older.activity = [{ id: "evt-complete", type: "task.completed", entityType: "task", entityId: "w07-m1-ledger", at: "2026-12-04T10:00:00.000Z", source: "schedule", details: {} }];
+  newer.done["w07-m1-ledger"] = 1;
+  newer.activity = [{ id: "evt-reopen", type: "task.reopened", entityType: "task", entityId: "w07-m1-ledger", at: "2026-12-05T10:00:00.000Z", source: "skill-graph", details: {} }];
+  const merged = app.mergeData(older, newer);
+  assert.equal(merged.done["w07-m1-ledger"], undefined, "newest reopen event must clear completed state");
+  assert.equal(merged.activity.length, 2);
+  app.applyTaskEvents(merged);
+  assert.equal(merged.done["w07-m1-ledger"], undefined, "event reconciliation must be idempotent");
 });
 
 test("idempotency đi trước retry; cắt tuỳ chọn giữ các cổng đúng đắn của MiniPay", () => {
