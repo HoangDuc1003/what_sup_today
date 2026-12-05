@@ -99,9 +99,11 @@ function readRoot(){
  try{const raw=localStorage.getItem(KEY);if(!raw)return null;const parsed=JSON.parse(raw);if(!parsed||parsed.schemaVersion!==2)return null;return normalizeRoot(parsed)}catch{return null}
 }
 function recordActivity(type,entityType,entityId,source,details){
- data.activity=Array.isArray(data.activity)?data.activity:[];
- data.activity.push({id:"evt-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9),type,entityType,entityId,source,at:new Date().toISOString(),details:details||{}});
- if(data.activity.length>MAX_ACTIVITY)data.activity=data.activity.slice(-MAX_ACTIVITY);
+ if(x.skillGraph.updatedAt&&(!data.skillGraph.updatedAt||x.skillGraph.updatedAt>data.skillGraph.updatedAt)){data.skillGraph.current=x.skillGraph.current;data.skillGraph.updatedAt=x.skillGraph.updatedAt}
+ x.planner.entries.forEach(e=>{if(!data.planner.entries.some(a=>a.id===e.id))data.planner.entries.push(e)});
+ const latest=new Map();data.activity.forEach(e=>{if(e.entityType==="task"&&["task.completed","task.reopened"].includes(e.type)){const old=latest.get(e.entityId);if(!old||e.at>old.at)latest.set(e.entityId,e)}});
+ latest.forEach((e,id)=>{if(e.type==="task.reopened")delete data.done[id];else data.done[id]=1});
+ data.activity=data.activity.slice(-MAX_ACTIVITY);
 }
 function migrateLocalGraph(){
  const graph=data.skillGraph;
@@ -126,7 +128,7 @@ function persist(){
 }
 function isDone(id){return !!(data&&data.done&&data.done[id])}
 function nodeState(id){return data.skillGraph.nodes[id]?.status||"available"}
-function taskLists(n){const m=NODE_TASKS[n.id]||{required:[],optional:[]};return {required:[...m.required],optional:[...m.optional]}}
+function taskLists(n){const m=NODE_TASKS[n.id]||{required:[],optional:[]};const extra=n.id==="english"?Object.keys(data.done||{}).filter(id=>/^\\d{4}-\\d{2}-\\d{2}\\|(en|mock)$/.test(id)):[];return {required:[...m.required],optional:[...m.optional,...extra]}}
 function requiredUnique(){
  const ids=new Set();NODES.forEach(n=>taskLists(n).required.forEach(id=>ids.add(id)));return [...ids]
 }
@@ -141,7 +143,8 @@ function totalProgress(){
 function taskLabel(id){
  if(/^lc-/.test(id))return "LeetCode #"+id.slice(3);
  if(/^cod-/.test(id))return "Codility Lesson "+id.slice(4);
- return id.replace(/^w\d\d-/,"").replace(/^p2-/,"Phase 2 · ").replace(/^b-/,"Backlog · ").replace(/-/g," ");
+ const session=id.match(/^(\\d{4}-\\d{2}-\\d{2})\\|(en|mock)$/);if(session)return (session[2]==="en"?"Speaking":"Mock interview")+" · "+session[1];
+ return id.replace(/^w\\d\\d-/,"").replace(/^p2-/,"Phase 2 · ").replace(/^b-/,"Backlog · ").replace(/-/g," ");
 }
 function taskNodeIds(n){return taskLists(n).required.concat(taskLists(n).optional)}
 function prerequisitesReady(n){return n.prereq.every(id=>progress(NODES.find(x=>x.id===id)).pct===100||nodeState(id)==="done")}
@@ -201,7 +204,7 @@ function renderGraph(){
   const t=svgEl(svg,"text",{y:-7},g);t.textContent=n.name.length>20?n.name.slice(0,18)+"…":n.name;
   const wk=svgEl(svg,"text",{y:12,class:"week"},g);wk.textContent=n.week;
   const pct=svgEl(svg,"text",{y:29,class:"progress-label"},g);pct.textContent=pr.total?pr.pct+"% tasks":(st==="done"?"mastered":"explore");
-  g.addEventListener("click",()=>{selected=n.id;expanded=false;renderAll()});
+  g.addEventListener("click",()=>{selected=n.id;expanded=false;proofTarget=null;renderAll()});
   g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selected=n.id;expanded=false;renderAll()}});
  });
  const center=svgEl(svg,"g",{class:"center"});
