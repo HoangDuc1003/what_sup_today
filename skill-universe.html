@@ -142,7 +142,7 @@ function taskLabel(id){
  if(/^lc-/.test(id))return "LeetCode #"+id.slice(3);
  if(/^cod-/.test(id))return "Codility Lesson "+id.slice(4);
  const session=id.match(/^(\d{4}-\d{2}-\d{2})\|(en|mock)$/);if(session)return (session[2]==="en"?"Speaking":"Mock interview")+" · "+session[1];
- return id.replace(/^w\\d\\d-/,"").replace(/^p2-/,"Phase 2 · ").replace(/^b-/,"Backlog · ").replace(/-/g," ");
+ return id.replace(/^w\d\d-/,"").replace(/^p2-/,"Phase 2 · ").replace(/^b-/,"Backlog · ").replace(/-/g," ");
 }
 function taskNodeIds(n){return taskLists(n).required.concat(taskLists(n).optional)}
 function prerequisitesReady(n){return n.prereq.every(id=>progress(NODES.find(x=>x.id===id)).pct===100||nodeState(id)==="done")}
@@ -203,7 +203,7 @@ function renderGraph(){
   const wk=svgEl(svg,"text",{y:12,class:"week"},g);wk.textContent=n.week;
   const pct=svgEl(svg,"text",{y:29,class:"progress-label"},g);pct.textContent=pr.total?pr.pct+"% tasks":(st==="done"?"mastered":"explore");
   g.addEventListener("click",()=>{selected=n.id;expanded=false;proofTarget=null;renderAll()});
-  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selected=n.id;expanded=false;renderAll()}});
+  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selected=n.id;expanded=false;proofTarget=null;renderAll()}});
  });
  const center=svgEl(svg,"g",{class:"center"});
  svgEl(svg,"circle",{cx:500,cy:360,r:64},center);
