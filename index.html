@@ -2162,13 +2162,25 @@ function renderTimeline(day){
   }).join("")+'</div>';
 }
 
+function plannerTaskLabel(id){
+  if(TASKS[id]) return TASKS[id].t;
+  if(/^lc-/.test(id)){const p=LC.find(x=>String(x[0])===id.slice(3));return p?p[2]:id;}
+  if(/^cod-/.test(id)){const n=Number(id.slice(4)),p=COD[n-1];return p?"Lesson "+n+": "+p[1]:id;}
+  const session=id.match(/^(\\d{4}-\\d{2}-\\d{2})\\|(en|mock)$/);
+  if(session)return (session[2]==="en"?"Speaking":"Mock interview")+" · "+session[1];
+  return id;
+}
 function renderManualPlan(day){
   const el=document.getElementById("manualPlan");if(!el)return;
   if(!day){el.innerHTML="";return;}
   const entries=(data.planner?.entries||[]).filter(e=>e.date===day.iso).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
   if(!entries.length){el.innerHTML="";return;}
-  const rows=entries.map(e=>'<div class="debt-item"><div><strong>'+esc(TASKS[e.taskId]?.t||e.taskId)+'</strong><div class="small">'+esc(e.time||"Chưa đặt giờ")+' · '+esc(e.taskId)+'</div><div class="btnrow"><button class="btn" type="button" data-act="remove-plan" data-plan="'+esc(e.id)+'">Bỏ khỏi lịch</button><a class="btn" href="./skill-universe.html">Mở Skill Universe</a></div></div></div>').join("");
-  el.innerHTML='<div class="card" style="margin-top:12px"><strong>Task tự chọn · '+esc(day.iso)+'</strong><p class="small">Đây là task bổ sung do bạn chọn từ Skill Universe; không thay thế hay xáo trộn hàng đợi tự động.</p>'+rows+'</div>';
+  const rows=entries.map(e=>{
+    const id=e.taskId,kind=/^lc-/.test(id)?"lc":/^cod-/.test(id)?"cod":/^\\d{4}-\\d{2}-\\d{2}\\|(en|mock)$/.test(id)?id.split("|")[1]:"be";
+    const proofFormHtml=kind==="be"&&state.proofFor===id&&!isDone(id)?proofForm(id):"";
+    return '<div class="debt-item"><div><label class="task"><input type="checkbox" data-id="'+esc(id)+'" data-kind="'+kind+'" '+(isDone(id)?"checked":"")+'><span class="box" aria-hidden="true"></span><span class="txt">'+esc(plannerTaskLabel(id))+'</span></label><div class="small">'+esc(e.time||"Chưa đặt giờ")+' · '+esc(id)+'</div>'+proofFormHtml+'<div class="btnrow"><button class="btn" type="button" data-act="remove-plan" data-plan="'+esc(e.id)+'">Bỏ khỏi lịch</button><a class="btn" href="./skill-universe.html">Mở Skill Universe</a></div></div></div>';
+  }).join("");
+  el.innerHTML='<div class="card" style="margin-top:12px"><strong>Task tự chọn · '+esc(day.iso)+'</strong><p class="small">Đây là task bổ sung do bạn chọn từ Skill Universe; có thể tích hoàn thành ngay tại lịch. Task bổ sung không làm thay đổi thứ tự hàng đợi tự động.</p>'+rows+'</div>';
 }
 function archiveList(){
   const out=[];
