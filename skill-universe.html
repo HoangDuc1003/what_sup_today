@@ -26,12 +26,12 @@ body.embed-mode .head,body.embed-mode .stat,body.embed-mode .progressbar{display
 body.embed-mode .layout{display:block}
 body.embed-mode .mapcard{padding:2px;background:transparent;border:0;border-radius:0;overflow:visible}
 body.embed-mode .legend{padding:4px 6px 8px;gap:10px}
-body.embed-mode .map{width:100%;height:auto;display:block}
+body.embed-mode .map{width:100%;height:auto;max-height:calc(100vh - 120px);display:block;overflow:hidden}
 body.embed-mode .footer{display:none}
 body.embed-mode .side{display:block;position:static}
 body.embed-mode #planner,body.embed-mode #history,body.embed-mode #storage,body.embed-mode #cloudSync{display:none!important}
 body.embed-mode #detail{display:none}
-body.embed-mode #detail.open{display:block;position:fixed;z-index:1000;top:10px;right:10px;bottom:10px;width:min(455px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;margin:0;padding:15px;background:linear-gradient(155deg,#19253b,#111b2c);border:1px solid #596889;border-radius:17px;box-shadow:0 22px 80px rgba(0,0,0,.56)}
+body.embed-mode #detail.open{display:block;position:fixed;z-index:1000;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 28px));max-height:min(82vh,calc(100vh - 28px));overflow:auto;margin:0;padding:20px;background:linear-gradient(155deg,#19253b,#111b2c);border:1px solid #7665b8;border-radius:20px;box-shadow:0 0 0 100vmax rgba(3,7,15,.72),0 28px 100px rgba(0,0,0,.7);animation:popup-in .22s cubic-bezier(.2,.8,.2,1)}
 body.embed-mode .detail-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 body.embed-mode .detail-close{flex:0 0 33px;width:33px;height:33px;padding:0;font-size:20px;line-height:1}
 body.embed-mode .topic-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:11px 0}
@@ -58,7 +58,7 @@ body.embed-mode .mobile-modules{display:none}
  body.embed-mode .mobile-module i{display:block;height:4px;margin-top:7px;background:#2b3850;border-radius:99px;overflow:hidden}
  body.embed-mode .mobile-module i b{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#34d399)}
  body.embed-mode .topic-branches{grid-template-columns:1fr}
- body.embed-mode #detail.open{top:6px;right:6px;bottom:6px;width:calc(100vw - 12px);max-height:calc(100vh - 12px);padding:11px}
+ body.embed-mode #detail.open{top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:calc(100vw - 16px);max-height:84vh;padding:12px}
 }
 /* Task-level video resources in the embedded module checklist */
 .todo-row .video-links{grid-column:2/-1;margin:3px 0 1px;gap:5px}
@@ -72,7 +72,7 @@ body.embed-mode .mobile-modules{display:none}
 <body><div class="wrap">
 <header class="head"><div><div class="eyebrow">WHATSUPTODAY · LEARNING GRAPH</div><h1>Skill Universe</h1><p class="sub">Bản đồ năng lực Backend theo mạng lưới. Nhìn từ nền tảng đến chuyên sâu, tự chọn nhánh học; node chỉ cảnh báo prerequisite, không ép theo lịch tuyến tính.</p></div><div class="actions"><a class="btn" href="./index.html">← Thời khóa biểu</a><button id="exportTop" class="primary">Xuất tiến độ</button></div></header>
 <div class="stat"><div><strong id="doneCount">0</strong><small>Required tasks đã xong</small></div><div><strong id="currentCount">1</strong><small>Module đang học</small></div><div><strong id="pct">0%</strong><small>Tiến độ required</small></div></div><div class="progressbar"><i id="bar" style="width:0%"></i></div>
-<div class="layout"><section class="card mapcard"><div class="legend"><span><i class="dot" style="background:#34d399"></i>Prerequisite · liền</span><span><i class="dot" style="background:#fbbf24"></i>Related · nét đứt</span><span><i class="dot" style="background:#a78bfa"></i>Applied to MiniPay · chấm</span><span><i class="dot" style="background:#60a5fa"></i>Task progress</span></div><svg id="graph" class="map" viewBox="0 0 1000 720" role="img" aria-label="Mạng lưới kiến thức Backend"></svg><div id="mobileModules" class="mobile-modules" aria-label="Danh sách module"></div><div class="footer">Bố cục radial. Chọn một node rồi mở rộng để xem required/optional TODO, evidence và prerequisite. Tiến độ node được tính từ task ID, không dựa vào nhãn mastery thủ công.</div></section>
+<div class="layout"><section class="card mapcard"><div class="legend"><span><i class="dot" style="background:#34d399"></i>Prerequisite · liền</span><span><i class="dot" style="background:#fbbf24"></i>Related · nét đứt</span><span><i class="dot" style="background:#a78bfa"></i>Applied to MiniPay · chấm</span><span><i class="dot" style="background:#60a5fa"></i>Task progress</span></div><svg id="graph" class="map" viewBox="0 0 1000 560" role="img" aria-label="Bản đồ phó bản Backend tương tác"></svg><div id="mobileModules" class="mobile-modules" aria-label="Danh sách module"></div><div class="footer">Bố cục radial. Chọn một node rồi mở rộng để xem required/optional TODO, evidence và prerequisite. Tiến độ node được tính từ task ID, không dựa vào nhãn mastery thủ công.</div></section>
 <aside class="side">
 <section class="card" id="detail" aria-live="polite"></section>
 <section class="card" id="planner">
@@ -118,7 +118,7 @@ with check (auth.uid() = user_id);</pre><button id="copySql" class="tiny-btn">Co
 </aside></div>
 </div>
 <script src="./learning-resources.js"></script>
-<script>const EMBED_MODE=new URLSearchParams(location.search).get("embed")==="1";if(!EMBED_MODE)window.location.replace("./index.html#map");document.body.classList.toggle("embed-mode",EMBED_MODE);let detailOpen=false;const NODES=[
+<script>const EMBED_MODE=new URLSearchParams(location.search).get("embed")==="1";if(!EMBED_MODE)window.location.replace("./index.html#map");document.body.classList.toggle("embed-mode",EMBED_MODE);let detailOpen=false,focusTopic=-1;const NODES=[
 {id:"java",name:"Java Core",week:"W1–W4",level:1,angle:-90,prereq:[],related:["dsa"],miniPay:true,theme:"OOP, Collections, Stream API, JVM & memory",goal:"Xây nền ngôn ngữ và hiểu cách dữ liệu/object vận hành trong JVM.",topics:["OOP · equals/hashCode · immutable Money","Collections · HashMap/HashSet · Generics","Stream API · exception · Optional","JVM heap/stack · GC · class loading"]},
 {id:"concurrency",name:"Concurrency",week:"W5",level:2,angle:-62,prereq:["java"],related:["dsa"],miniPay:true,theme:"Thread safety, race condition, locking, CompletableFuture, virtual threads",goal:"Giữ correctness khi nhiều request chuyển tiền chạy đồng thời.",topics:["Race condition · atomicity","synchronized · Lock · deadlock · lock ordering","ThreadPoolExecutor · virtual threads","CompletableFuture · executor riêng"]},
 {id:"spring",name:"Spring Boot · M0",week:"W6",level:2,angle:-34,prereq:["java"],related:[],miniPay:true,theme:"Spring Boot 4, dependency injection, modular monolith, CI",goal:"Dựng bộ khung MiniPay có cấu trúc module và kiểm thử được.",topics:["DI · Bean lifecycle · proxy/AOP","Spring MVC request flow","PostgreSQL · Flyway · DTO/ProblemDetail","JUnit · Testcontainers · GitHub Actions CI"]},
@@ -256,20 +256,7 @@ function saveNote(id,note){
  persist();renderAll();
 }
 function coords(){
- const p={};NODES.forEach((n,i)=>{const a=(-90+i*360/NODES.length)*Math.PI/180;p[n.id]={x:500+Math.cos(a)*355,y:360+Math.sin(a)*255}});return p
-}
-function svgEl(svg,tag,attrs,parent){
- const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
- Object.entries(attrs||{}).forEach(([k,v])=>el.setAttribute(k,v));(parent||svg).appendChild(el);return el
-}
-function selectModule(id){
- selected=id;expanded=true;proofTarget=null;detailOpen=true;renderAll();
-}
-function renderMobileModules(){
- const mount=document.getElementById("mobileModules");if(!mount)return;
- mount.innerHTML=NODES.map(n=>{
-  const p=progress(n);
-  return '<button class="mobile-module '+(selected===n.id?'selected':'')+'" type="button" data-mobile-node="'+esc(n.id)+'"><strong>'+esc(n.name)+'</strong><span>'+esc(n.week)+' · '+p.done+'/'+p.total+' task</span><i><b style="width:'+p.pct+'%"></b></i></button>';
+  const p={};NODES.forEach((n,i)=>{const a=(-90+i*360/NODES.length)*Math.PI/180;p[n.id]={x:500+Math.cos(a)*340,y:280+Math.sin(a)*205}});return p
  }).join("");
  mount.querySelectorAll("[data-mobile-node]").forEach(b=>b.addEventListener("click",()=>selectModule(b.dataset.mobileNode)));
 }
