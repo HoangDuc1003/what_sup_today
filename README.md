@@ -128,10 +128,11 @@ npx vercel --prod
 | `.vercelignore` | Không deploy thư mục test |
 
 
-## Video learning and timetable sub-slots
+## Video learning and timetable time slots
 
-- Tasks in the daily schedule and Skill Universe checklist show a focused YouTube video, playlist, or a clearly labelled YouTube search directly underneath the task.
-- The shared learning-resources.js catalogue classifies stable task IDs and maps them to curated lessons. Direct videos and playlists are preferred; a YouTube search is used only when a unique lesson-specific video could not be verified (especially one-off Codility lessons and individual LeetCode problems).
-- Learning sequences include Java fundamentals, Collections/Streams, JVM/GC, concurrency, Spring/Security/testing, PostgreSQL, payment reliability, Outbox/SQS, Docker/AWS, observability/performance, DSA patterns and interview preparation.
-- When a scheduled time block contains multiple tasks, the UI divides the block evenly into visible sub-slots. This is a display-only change: scheduler capacity, assignment order, task IDs, completion state, evidence and saved progress are not modified.
-- Use videos as guided introductions, then pause and complete the actual lab/acceptance criteria. Passive watching does not count as task completion.
+- Mỗi task trên lịch ngày và checklist Skill Universe hiển thị **Lộ trình video cho task** ngay bên dưới.
+- **Bước 1** là video/playlist nền tảng đã chọn theo chủ đề và kênh; **Bước 2** là video thứ hai hoặc truy vấn YouTube tạo từ đúng tên task hiện tại để tìm phần code/demo sát hơn. Link tìm kiếm được ghi rõ, không giả làm link video cụ thể.
+- Nguồn được ưu tiên theo chuyên môn: Oracle/Inside Java cho JVM và JDK; Java Brains và Coding with John cho Java; Dan Vega (Java Champion/Spring Developer Advocate) và Amigoscode cho Spring; Hussein Nasser cho PostgreSQL/backend; Confluent cho Outbox; Docker/AWS/Grafana cho công cụ tương ứng; ByteMonk cho Saga; Arpit Bhayani cho payment idempotency; DSA-pattern courses cho coding interviews.
+- Với Java Core, Collections/Streams, Generics, JVM/GC, Concurrency, Spring Boot 4/Security/Testing, PostgreSQL, Idempotency/Saga, Outbox/SQS, Docker/AWS, Observability/Performance, DSA/Codility và interview, catalog phân loại dựa trên task ID **và** nội dung task, không chỉ dùng một link chung cho toàn bộ roadmap.
+- Khung giờ nhiều task được tách thành các slot có **giờ bắt đầu, giờ kết thúc và số phút riêng** cho từng task. Đây là lớp hiển thị; không đổi capacity, thứ tự backlog, task ID, trạng thái hoàn thành, evidence hay kho tiến độ.
+- Video là hướng dẫn trước khi thực hành. Chỉ đánh dấu task hoàn thành khi đạt acceptance criteria/lab đã ghi trong task; xem video không tự động tính là xong.
