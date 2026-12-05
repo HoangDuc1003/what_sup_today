@@ -312,7 +312,7 @@ dialog.study::backdrop{background:rgba(8,13,24,.68)}
     <section class="span-all" aria-labelledby="h-resume"><h2 id="h-resume">Tiến độ hiện tại</h2><div id="resume" class="card resume"></div></section>
     <div class="split span-all">
     <div class="col-main">
-      <section aria-labelledby="h-day"><h2 id="h-day">Lịch trong ngày</h2><div id="timeline"></div></section>
+      <section aria-labelledby="h-day"><h2 id="h-day">Lịch trong ngày</h2><div id="timeline"></div><div id="manualPlan"></div></section>
       <section aria-labelledby="h-note"><h2 id="h-note">Ghi chú trong ngày</h2>
         <div class="card"><textarea id="dayNote" class="daynote" aria-labelledby="h-note" placeholder="Dự đoán trước khi chạy, chỗ sai, chỗ kẹt, điểm đề kiểm tra…"></textarea><div class="note-meta" id="noteMeta"></div></div>
       </section>
@@ -1193,13 +1193,15 @@ function cutLowPriority(){
   const pick=SEQ.filter(s=>isV2Week(s.w)&&s.task.pri>=4&&!isDone(s.task.id)&&!CUTSET.has(s.task.id)).map(s=>s.task.id);
   if(!pick.length){toast("Không còn task P4/P5 để cắt: làm bản tối thiểu của từng task để đuổi kịp");return;}
   data.cut=data.cut.concat(pick);
+  recordActivity("schedule.optional-cut","schedule","optional-tasks","schedule",{taskIds:pick});
   saveData(); render(); toast("Đã cắt "+pick.length+" task tuỳ chọn vào Lưu trữ");
 }
-function restoreCut(){data.cut=[];saveData();render();toast("Đã đưa các task đã cắt trở lại hàng đợi");}
+function restoreCut(){const count=data.cut.length;data.cut=[];recordActivity("schedule.optional-restored","schedule","optional-tasks","schedule",{count});saveData();render();toast("Đã đưa các task đã cắt trở lại hàng đợi");}
 // Đánh dấu ngày nghỉ cho ngày t, hoặc từ t tới hết Chủ nhật
 function setOff(t,toSunday,on){
   const end=toSunday?t+((7-dow(t))%7)*DAY:t;
   for(let x=t;x<=end;x+=DAY){if(on)data.off[isoOf(x)]=1;else delete data.off[isoOf(x)];}
+  recordActivity(on?"schedule.day-off":"schedule.day-on","schedule",isoOf(t),"schedule",{toSunday,on});
   saveData(); render();
   toast(on?(toSunday?"Đã nghỉ backend tới hết Chủ nhật: việc tự lùi sang ngày sau":"Đã nghỉ backend ngày "+dm(t)+": việc tự lùi sang ngày sau"):"Đã bỏ đánh dấu nghỉ");
 }
@@ -2149,6 +2151,14 @@ function renderTimeline(day){
   }).join("")+'</div>';
 }
 
+function renderManualPlan(day){
+  const el=document.getElementById("manualPlan");if(!el)return;
+  if(!day){el.innerHTML="";return;}
+  const entries=(data.planner?.entries||[]).filter(e=>e.date===day.iso).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  if(!entries.length){el.innerHTML="";return;}
+  const rows=entries.map(e=>'<div class="debt-item"><div><strong>'+esc(TASKS[e.taskId]?.t||e.taskId)+'</strong><div class="small">'+esc(e.time||"Chưa đặt giờ")+' · '+esc(e.taskId)+'</div><div class="btnrow"><button class="btn" type="button" data-act="remove-plan" data-plan="'+esc(e.id)+'">Bỏ khỏi lịch</button><a class="btn" href="./skill-universe.html">Mở Skill Universe</a></div></div></div>').join("");
+  el.innerHTML='<div class="card" style="margin-top:12px"><strong>Task tự chọn · '+esc(day.iso)+'</strong><p class="small">Đây là task bổ sung do bạn chọn từ Skill Universe; không thay thế hay xáo trộn hàng đợi tự động.</p>'+rows+'</div>';
+}
 function archiveList(){
   const out=[];
   SEQ.forEach(s=>{
@@ -2629,6 +2639,7 @@ function render(){
   renderHero(day,t);
   renderBanners(day,t);
   renderTimeline(day);
+  renderManualPlan(day);
   renderQueue();
   renderProgress(day);
   renderResume();
@@ -2708,6 +2719,12 @@ async function init(){
     else if(b.dataset.act==="backup-v1") backupV1();
     else if(b.dataset.act==="restore-snapshot") await restoreSnapshot();
     else if(b.dataset.act==="hide-banner"){try{localStorage.setItem("hoang-v2-banner","1");}catch(err){/* bị chặn */}render();}
+    else if(b.dataset.act==="remove-plan"){
+      const id=b.dataset.plan,entry=data.planner.entries.find(x=>x.id===id);
+      data.planner.entries=data.planner.entries.filter(x=>x.id!==id);
+      if(entry)recordActivity("planner.remove","schedule-entry",id,"schedule",{taskId:entry.taskId,date:entry.date});
+      saveData();render();
+    }
     else if(b.dataset.act==="mvd-on"){data.mvd[isoOf(todayUTC())]=1;saveData();render();toast("Đã đánh dấu Ngày tối thiểu");}
     else if(b.dataset.act==="mvd-off"){delete data.mvd[isoOf(todayUTC())];saveData();render();}
   });
