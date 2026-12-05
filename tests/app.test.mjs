@@ -12,6 +12,8 @@ const SNAPSHOT = JSON.parse(fs.readFileSync(new URL("./fixtures/tien-do-v2-2026-
 const J = x => JSON.parse(JSON.stringify(x));
 const SKILL_HTML = fs.readFileSync(new URL("../skill-universe.html", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const SKILL_SRC = SKILL_HTML.match(/<script>([\s\S]*?)<\/script>/)[1];
+const INDEX_HTML = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+
 
 
 const API = `
@@ -52,6 +54,20 @@ const lcBase = (app, iso) => J(app.DSA2[iso] || []).map(i => app.LC[i][0]);
 const beIds = day => day.blocks.flatMap(b => b.items).filter(it => it.kind === "be").map(it => it.id);
 // Tích 1 task vào ngày iso (như khi bấm checkbox hôm đó)
 const tick = (app, id, iso) => { app.data.done[id] = 1; app.data.at[id] = iso; app.buildRoll(); };
+
+test("Skill Graph maps every executable roadmap task to a node without changing task IDs", () => {
+  const roadmapIds = new Set([...INDEX_HTML.matchAll(/K\("([^"]+)"/g)].map(match => match[1]));
+  const taskMapSource = SKILL_SRC.match(/const NODE_TASKS=\{([\s\S]*?)\n\};/);
+  assert.ok(taskMapSource, "NODE_TASKS exists");
+  const mappedIds = new Set([...taskMapSource[1].matchAll(/"((?:w\d\d-|b-|p2-)[^"]+)"/g)].map(match => match[1]));
+  const ignoredRestPlaceholders = new Set(["w14-", "w15-"]);
+  const missing = [...roadmapIds].filter(id => !mappedIds.has(id) && !ignoredRestPlaceholders.has(id));
+  assert.deepEqual(missing, [], "mọi task roadmap cần học phải có liên kết tới Skill Node");
+  const unknown = [...mappedIds].filter(id => !roadmapIds.has(id));
+  assert.deepEqual(unknown, [], "graph không tự tạo task ID backend mới");
+  assert.match(SKILL_SRC, /id:"m9"/);
+  assert.match(SKILL_SRC, /id:"career"/);
+});
 
 test("Skill Universe inline JavaScript parses without syntax errors", () => {
   assert.doesNotThrow(() => new vm.Script(SKILL_SRC));
