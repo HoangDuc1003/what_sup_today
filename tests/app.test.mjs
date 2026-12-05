@@ -10,8 +10,7 @@ const SRC = HTML.match(/<script>\n([\s\S]*?)<\/script>\n<\/body>/)[1];
 const FIXTURE = JSON.parse(fs.readFileSync(new URL("./fixtures/tien-do-2026-10-05.json", import.meta.url), "utf8"));
 const SNAPSHOT = JSON.parse(fs.readFileSync(new URL("./fixtures/tien-do-v2-2026-10-14.json", import.meta.url), "utf8"));
 const J = x => JSON.parse(JSON.stringify(x));
-const SKILL_HTML = fs.readFileSync(new URL("../skill-universe.html", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-const SKILL_SRC = SKILL_HTML.match(/<script>([\s\S]*?)<\/script>/)[1];
+const SKILL_SRC = fs.readFileSync(new URL("../skill-data.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const INDEX_HTML = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
 
@@ -25,6 +24,7 @@ globalThis.__app={
   buildSeq,buildSlots,buildPlan,buildRoll,buildDay,dayStats,streak,heatCols,migrateV1toV2,v1SlotIndexMap,mergeData,normalize,emptyData,importPayload,
   cutLowPriority,restoreCut,setOff,lagCounts,beFinishDate,aheadTasks,beTotals,scoreCard,seedCards,dueCards,slotIdx,splitTaskTime,SUPERSEDED,
   loadData,readStore,restoreSnapshot,progressSummary,PROGRESS_SNAPSHOT,KEY1,KEY2,recordActivity,migrateLegacySkillProgress,applyTaskEvents,
+  itemFor,planetTasks,planetProgress,planetBranches,plannedDates,xpInfo,planetOf,NODES,NODE_TASKS,
   DSA2,DSA_Q,COD_ORDER,LC,WEEKS,BUF,PHASE2,FLEX_WEEKS,REBASE,REBASE_ISO,BUFEND,EXT1,isoOf,fromIso,weekOf,dow,DAY
 };`;
 
@@ -39,6 +39,7 @@ function load(todayIso, withFixture = true, initialStores = {}) {
     removeItem: k => stores.delete(k)
   }});
   vm.runInContext(`(()=>{const R=Date;const F=${fixed};class D extends R{constructor(...a){if(a.length)super(...a);else super(F);}static now(){return F;}}globalThis.Date=D;})();`, ctx);
+  vm.runInContext(SKILL_SRC, ctx);
   vm.runInContext(SRC + API, ctx);
   const app = ctx.__app;
   app.buildSeq();
@@ -75,13 +76,6 @@ test("Skill Graph maps every executable roadmap task to a node without changing 
   assert.deepEqual(priorityMismatches, [], "P1–P3 phải required, P4–P5 phải optional");
   assert.match(SKILL_SRC, /id:"m9"/);
   assert.match(SKILL_SRC, /id:"career"/);
-});
-
-test("Skill Universe inline JavaScript parses without syntax errors", () => {
-  assert.doesNotThrow(() => new vm.Script(SKILL_SRC));
-  assert.match(SKILL_HTML, /hoang-backend-tracker-v2/);
-  assert.match(SKILL_HTML, /task\.completed/);
-  assert.match(SKILL_HTML, /edge-prereq/);
 });
 
 test("bản 14/10: nạp đầy đủ khi chưa có bộ nhớ, giữ ngày làm và thẻ ôn", async () => {
@@ -493,7 +487,9 @@ test("ôn ngắt quãng: +1/+3/+7/+21, chấm dưới 2 thì ôn lại hôm sau"
 
 
 test("single-page dashboard combines map, schedule, progress and task queue", () => {
-  assert.match(INDEX_HTML, /id="skillMapFrame"[^>]+skill-universe\.html\?embed=1/);
+  assert.match(INDEX_HTML, /<svg id="orbit"/);
+  assert.match(INDEX_HTML, /<script src="\.\/skill-data\.js"><\/script>/);
+  assert.doesNotMatch(INDEX_HTML, /<iframe/);
   assert.match(INDEX_HTML, /id="timeline"/);
   assert.match(INDEX_HTML, /id="overallPercent"/);
   assert.match(INDEX_HTML, /id="dashboardTasks"/);
@@ -504,37 +500,6 @@ test("single-page dashboard combines map, schedule, progress and task queue", ()
   const timeline = INDEX_HTML.match(/function renderTimeline\(day\)\{([\s\S]*?)\n\}/)?.[1] || "";
   assert.doesNotMatch(timeline, /reviewHTML|retroHTML|Tự chấm|Giải thích từ trí nhớ/);
 });
-test("embedded Skill Universe opens topic branches and task lists on the same dashboard", () => {
-  assert.match(SKILL_SRC, /const EMBED_MODE/);
-  assert.match(SKILL_SRC, /function selectModule/);
-  assert.match(SKILL_SRC, /topic-branches/);
-  assert.match(SKILL_SRC, /data-mobile-node/);
-  assert.match(SKILL_SRC, /Đặt làm module đang học/);
-  assert.doesNotMatch(SKILL_SRC, /Ghi chú \/ bằng chứng làm chủ/);
-});
-
-
-test("Skill Universe renders an expandable horizontal mind map with viewport controls", () => {
-  assert.match(SKILL_HTML, /viewBox="0 0 1500 650"/);
-  assert.match(SKILL_HTML, /function buildMindTree\(\)/);
-  assert.match(SKILL_HTML, /function branchSlices\(n\)/);
-  assert.match(SKILL_HTML, /function expandMapLevel\(\)/);
-  assert.match(SKILL_HTML, /class:"mind-node /);
-  assert.match(SKILL_HTML, /@keyframes mind-node-in\{from\{opacity:0\}to\{opacity:1\}\}/);
-  assert.doesNotMatch(SKILL_HTML, /@keyframes mind-node-in\{[^}]*transform:/);
-  assert.match(SKILL_HTML, /class:"mind-edge level-"/);
-  assert.match(SKILL_HTML, /class:"mind-toggle"/);
-  assert.match(SKILL_HTML, /mapExpandNext/);
-  assert.match(SKILL_HTML, /mapZoomIn/);
-  assert.match(SKILL_HTML, /mapZoomOut/);
-  assert.match(SKILL_HTML, /mapFit/);
-  assert.match(SKILL_HTML, /mapCollapse/);
-  assert.match(SKILL_HTML, /Math\.round\(b\.done\/b\.tasks\.length\*100\)/);
-  assert.match(SKILL_HTML, /body\.embed-mode\{position:fixed;inset:0;overflow:hidden!important\}/);
-  assert.match(INDEX_HTML, /height:100dvh;min-height:0;overflow:hidden/);
-  assert.match(INDEX_HTML, /next-panel,.dashboard-footer\{display:none!important\}/);
-});
-
 test("curated learning resources cover existing task IDs with YouTube destinations", () => {
   const RESOURCE_SRC = fs.readFileSync(new URL("../learning-resources.js", import.meta.url), "utf8");
   assert.doesNotThrow(() => new vm.Script(RESOURCE_SRC));
@@ -557,10 +522,7 @@ test("curated learning resources cover existing task IDs with YouTube destinatio
 test("learning resources render under schedule tasks and Skill Universe TODOs", () => {
   assert.match(INDEX_HTML, /learning-resources\.js/);
   assert.match(INDEX_HTML, /learningResourcesHtml\(it\.id,it\.text,it\.kind\)/);
-  assert.match(SKILL_HTML, /learning-resources\.js/);
-  assert.match(SKILL_HTML, /learningResourcesHtml\(id,taskLabel\(id\),'be'\)/);
   assert.match(INDEX_HTML, /\.video-links/);
-  assert.match(SKILL_HTML, /\.video-links/);
 });
 test("daily timetable divides a block into explicit task sub-slots", () => {
   assert.match(INDEX_HTML, /function splitTaskTime\(start,end,count\)/);
@@ -646,10 +608,30 @@ test("Collections and Streams no longer link to member-only Engineering Digest m
   assert.doesNotMatch(RESOURCE_SRC,/Engineering Digest|PLA3GkZPtsafZZsLj0Tybu3y0HVl-hp1ea|92k5uokmW9o/);
 });
 
-test("Skill Graph splits every module into branches without losing or crashing on any task", () => {
-  const data = SKILL_SRC.slice(SKILL_SRC.indexOf("const NODES=["), SKILL_SRC.indexOf('const KEY="hoang'));
-  const split = SKILL_SRC.slice(SKILL_SRC.indexOf("const TOPIC_ID_RULES"), SKILL_SRC.indexOf("function svgEl"));
-  const bad = vm.runInNewContext(`const isDone=()=>false,taskLists=n=>NODE_TASKS[n.id];${data}${split}
-    NODES.filter(n=>branchSlices(n).reduce((s,b)=>s+b.tasks.length,0)!==NODE_TASKS[n.id].required.length).map(n=>n.id)`);
-  assert.equal(bad.length, 0);
+test("orbit planets split every task into exactly one branch and resolve to a real task", () => {
+  const app = load("2026-12-05", false);
+  for (const n of app.NODES) {
+    const { required, optional } = app.planetTasks(n);
+    assert.deepEqual(required, app.NODE_TASKS[n.id].required.filter(id => !app.SUPERSEDED[id]), n.id + ": only merged v1 tasks are left out");
+    const ids = app.planetBranches(n).flatMap(b => b.ids);
+    assert.deepEqual([...ids].sort(), [...required, ...optional].sort(), n.id);
+    assert.equal(new Set(ids).size, ids.length, n.id + ": no task in two branches");
+    assert.ok(ids.every(id => app.itemFor(id)), n.id + ": every moon opens a real task");
+  }
+});
+
+test("planet progress, suggested dates and XP read only from data.done", () => {
+  const app = load("2026-12-05", false);
+  const java = app.NODES.find(n => n.id === "java");
+  const before = app.planetProgress(java), xp0 = app.xpInfo();
+  const id = app.planetTasks(java).required.find(x => !app.data.done[x]);
+  const dates = app.plannedDates();
+  const next = app.SEQ.find(s => !app.data.done[s.task.id] && !app.CUTSET.has(s.task.id) && !app.SUPERSEDED[s.task.id]);
+  assert.equal(dates[next.task.id], "2026-12-05", "oldest backlog task is suggested for today");
+  assert.ok(Object.values(dates).every(iso => iso >= "2026-12-05"), "suggestions never point to the past");
+  app.data.done[id] = 1;
+  assert.equal(app.planetProgress(java).done, before.done + 1);
+  assert.equal(app.xpInfo().xp, xp0.xp + 40);
+  assert.ok(app.xpInfo().level >= xp0.level);
+  assert.equal(app.planetOf(id).id, "java");
 });

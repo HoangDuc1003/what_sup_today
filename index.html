@@ -331,7 +331,6 @@ body{min-height:100vh;background:var(--paper);color:var(--ink)}
 .panel-heading h2{margin:0;color:var(--ink);font-size:17px;font-weight:800}
 .panel-heading p{margin:3px 0 0;color:var(--muted);font-size:11px}
 .panel-hint{flex:0 0 auto;color:var(--c-be);font-size:9px;font-weight:800;letter-spacing:.1em}
-.skill-map-frame{display:block;width:100%;height:min(78vh,760px);min-height:560px;border:0;border-radius:12px;background:#0d1422;overflow:hidden}
 .schedule-panel{display:flex;flex-direction:column;min-height:590px}
 .schedule-panel .tl{border:0;border-radius:0;background:transparent;overflow:visible}
 .schedule-panel .row{grid-template-columns:49px 4px minmax(0,1fr);gap:9px;padding:10px 8px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:color-mix(in srgb,var(--surface) 84%,var(--paper))}
@@ -361,12 +360,10 @@ body{min-height:100vh;background:var(--paper);color:var(--ink)}
  .top-actions{grid-column:2;grid-row:1}
  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .dashboard-grid{grid-template-columns:minmax(0,1.25fr) minmax(310px,1fr)}
- .skill-map-frame{height:min(78vh,760px)}
 }
 @media(max-width:850px){
  .dashboard-grid{grid-template-columns:1fr}
  .schedule-panel{min-height:0}
- .skill-map-frame{height:min(78vh,760px)}
  .dashboard-task-list{grid-template-columns:1fr}
 }
 @media(max-width:560px){
@@ -394,7 +391,6 @@ body{min-height:100vh;background:var(--paper);color:var(--ink)}
  .panel-heading h2{font-size:14px}
  .panel-heading p{font-size:9px}
  .panel-hint{font-size:7px}
- .skill-map-frame{height:min(78vh,760px)}
  .schedule-panel .row{grid-template-columns:43px 4px minmax(0,1fr);gap:6px;padding:8px 6px}
  .schedule-panel .row .ttl{font-size:11px}
  .schedule-panel .task-summary,.schedule-panel .txt{font-size:10.5px}
@@ -428,7 +424,6 @@ body{overflow:hidden!important}
 .dashboard-grid{flex:1 1 auto;height:auto;min-height:0;overflow:hidden}
 .map-panel{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden}
 .map-panel .panel-heading{flex:0 0 auto}
-.skill-map-frame{height:100%;min-height:0;flex:1 1 auto}
 .schedule-panel{min-height:0;height:100%;overflow:hidden}
 .schedule-panel #timeline{min-height:0;overflow:auto}
 .next-panel,.dashboard-footer{display:none!important}
@@ -438,8 +433,118 @@ body{overflow:hidden!important}
  .app-shell{height:auto;overflow:visible}
  .dashboard-grid{grid-template-columns:1fr;overflow:visible}
  .map-panel,.schedule-panel{height:auto}
- .skill-map-frame{height:60dvh;min-height:360px;flex:none}
 }
+/* ===== Orbit Universe: deep-space dark theme, HUD, planets ===== */
+:root[data-theme="dark"]{--paper:#03050b;--surface:#0a0f1d;--ink:#e9edf7;--muted:#8a94ab;--line:#182036;--bar-bg:#182036;--navy:#15204a;--box-bg:#060a15;--info-bg:#0c1730;--info-bd:#1b2f55;--c-be:#a78bfa}
+:root[data-theme="dark"] body{background:radial-gradient(1100px 650px at 78% -12%,#1d1450 0,transparent 60%),radial-gradient(900px 600px at -12% 112%,#062a36 0,transparent 55%),var(--paper)}
+:root[data-theme="dark"] .panel{background:linear-gradient(160deg,rgba(14,19,38,.86),rgba(6,9,20,.9));border-color:rgba(140,150,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 20px 60px rgba(0,0,0,.35)}
+:root[data-theme="dark"] .topbar{background:rgba(3,5,11,.72)}
+.topbar{grid-template-columns:auto auto minmax(0,1fr)}
+.date-controls{justify-content:flex-start}
+.banner-mini{padding:7px 12px;font-size:12px}
+.banner-mini summary{cursor:pointer;list-style:none}.banner-mini summary::-webkit-details-marker{display:none}
+.banner-mini summary::after{content:" ▾";opacity:.6}.banner-mini[open] summary::after{content:" ▴"}
+.banner-mini p{margin:6px 0 0}
+.hud{flex:0 0 auto;display:grid;grid-template-columns:1.1fr .8fr .8fr 1.1fr 1.7fr;gap:10px;margin:10px 0 12px}
+.hud-item{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;text-align:left}
+:root[data-theme="dark"] .hud-item{background:rgba(12,17,34,.8);border-color:rgba(140,150,255,.12)}
+.hud-copy{display:grid;gap:2px;min-width:0;flex:1}
+.hud-copy strong{font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-copy .metric-bar{position:static;height:5px;margin-top:3px}
+.hud-ico{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:rgba(167,139,250,.14);font-size:16px}
+.hud-badge{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;font-weight:800;font-size:16px;color:#fff;background:conic-gradient(from 210deg,#8b5cf6,#22d3ee,#34d399,#8b5cf6);box-shadow:0 0 18px rgba(139,92,246,.55)}
+.hud-next{cursor:pointer}.hud-next:hover{border-color:var(--c-be)}
+.hud-next strong{font-size:13px}
+.hud.levelup .hud-badge{animation:lvl 1s cubic-bezier(.2,1.6,.4,1)}
+@keyframes lvl{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.dashboard-grid>.schedule-panel,.dashboard-grid>.planet-panel{grid-column:2;grid-row:1}
+.panel[hidden]{display:none!important}
+.orbit-stage{position:relative;flex:1 1 auto;min-height:0;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 50%,#1a1340 0,#0a0b1f 42%,#010208 100%)}
+#orbit{display:block;width:100%;height:100%;user-select:none}
+#orbit .cam{transform-origin:0 0;transition:transform .9s cubic-bezier(.65,0,.25,1)}
+#orbit .ring{fill:none;stroke:rgba(165,160,255,.16);stroke-width:1;stroke-dasharray:2 6}
+#orbit .star{fill:#fff}
+#orbit .twinkle{animation:twinkle 3.4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.15}to{opacity:.9}}
+#orbit .sun-core{fill:url(#sunGrad);filter:url(#glow)}
+#orbit .sun-text{fill:#fff7e0;font:800 17px "Be Vietnam Pro",sans-serif;text-anchor:middle}
+#orbit .sun-sub{fill:#ffe7a3;font:700 11px "Be Vietnam Pro",sans-serif;text-anchor:middle}
+#orbit .planet{cursor:pointer;outline:none}
+#orbit .planet-body{transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .4s}
+#orbit .planet:hover .planet-body,#orbit .planet:focus-visible .planet-body{transform:scale(1.18)}
+#orbit .planet:focus-visible .p-track{stroke:#fff}
+#orbit .p-core{filter:url(#glow)}
+#orbit .p-track{fill:none;stroke:rgba(255,255,255,.12);stroke-width:3}
+#orbit .p-ring{fill:none;stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,1,.3,1)}
+#orbit .p-label{fill:#eef1fb;font:700 16px "Be Vietnam Pro",sans-serif;text-anchor:middle;paint-order:stroke;stroke:#02030a;stroke-width:3px;pointer-events:none}
+#orbit .p-meta{fill:#9aa6c4;font:600 12px "Be Vietnam Pro",sans-serif;text-anchor:middle;paint-order:stroke;stroke:#02030a;stroke-width:3px;pointer-events:none}
+#orbit .planet.done .p-meta{fill:#6ee7b7}
+#orbit .p-halo{fill:none;stroke-width:1.5;opacity:0}
+#orbit .planet.current .p-halo{opacity:.9;animation:halo 2.2s ease-in-out infinite}
+@keyframes halo{0%,100%{stroke-opacity:.25}50%{stroke-opacity:.95}}
+#orbit.focused .planet:not(.selected) .planet-body{opacity:.16}
+#orbit.focused .ring,#orbit.focused .sun{opacity:.25;transition:opacity .6s}
+#orbit .shock{fill:none;stroke:#fff;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:shock .9s ease-out forwards}
+@keyframes shock{from{transform:scale(.6);opacity:1}to{transform:scale(3.2);opacity:0}}
+#orbit .moon{cursor:pointer;transform:translate(0px,0px) scale(.1);opacity:0;transition:transform .75s cubic-bezier(.16,1.35,.3,1),opacity .35s;transition-delay:calc(var(--i)*9ms)}
+#orbit .moons.open .moon{transform:translate(var(--dx),var(--dy)) scale(1);opacity:1}
+#orbit .moon circle{stroke-width:1.6;transition:r .2s}
+#orbit .moon:hover circle,#orbit .moon.focus circle{r:7.5;stroke:#fff}
+#orbit .moon-link{stroke:rgba(255,255,255,.08);stroke-width:1}
+.planet-dock{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:thin}
+.dock-chip{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);font:600 11px "Be Vietnam Pro",sans-serif;cursor:pointer;white-space:nowrap}
+.dock-chip:hover,.dock-chip[aria-pressed="true"]{border-color:var(--chip);box-shadow:0 0 0 1px var(--chip) inset}
+.dock-chip i{width:14px;height:14px;border-radius:50%;background:conic-gradient(var(--chip) calc(var(--p)*1%),rgba(255,255,255,.12) 0)}
+.dock-chip small{color:var(--muted);font-weight:700}
+.planet-panel{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden;animation:panel-in .45s cubic-bezier(.2,1,.3,1)}
+@keyframes panel-in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.pp-scroll{min-height:0;overflow:auto;padding-right:3px}
+.pp-head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.pp-back{flex:0 0 auto}
+.pp-orb{flex:0 0 52px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:conic-gradient(var(--chip) calc(var(--p)*1%),rgba(255,255,255,.1) 0);position:relative}
+.pp-orb::before{content:"";position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--chip) 70%,#fff),color-mix(in srgb,var(--chip) 35%,#000));z-index:0}
+.pp-orb span{position:relative}
+.pp-head h2{margin:0;font-size:18px}.pp-head p{margin:2px 0 0;color:var(--muted);font-size:11px}
+.pp-goal{margin:0 0 10px;padding:9px 11px;border-left:3px solid var(--chip);border-radius:8px;background:rgba(255,255,255,.03);font-size:12px;color:var(--ink)}
+.pp-actions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pp-actions .btn{font-size:11.5px;padding:6px 10px}
+.btn.glow{border-color:var(--chip);background:color-mix(in srgb,var(--chip) 22%,var(--surface))}
+.pp-box{margin:0 0 12px;padding:10px;border:1px solid var(--line);border-radius:12px}
+.pp-box h3{margin:0 0 7px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pp-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}
+.pp-day{display:grid;justify-items:center;gap:3px;padding:5px 0;border-radius:8px;background:rgba(255,255,255,.03);font-size:10px;color:var(--muted)}
+.pp-day b{color:var(--ink);font-size:12px}
+.pp-day.has{background:color-mix(in srgb,var(--chip) 20%,transparent);color:var(--ink)}
+.pp-next{display:grid;gap:5px;margin:0;padding:0;list-style:none;font-size:11.5px}
+.pp-next li{display:flex;gap:8px;align-items:baseline}
+.date-chip{flex:0 0 auto;margin-left:auto;padding:1px 7px;border-radius:99px;border:1px solid var(--line);font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap}
+.date-chip.today{color:#fde68a;border-color:#a16207}.date-chip.done{color:#6ee7b7;border-color:#065f46}
+:root[data-theme="light"] .date-chip.today{color:#92400e;border-color:#f59e0b}:root[data-theme="light"] .date-chip.done{color:#047857;border-color:#6ee7b7}
+.pp-branch{margin:0 0 10px}
+.pp-branch-head{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin:0 0 5px}
+.pp-branch-head small{margin-left:auto;color:var(--muted);font-weight:700}
+.moon-row{border:1px solid var(--line);border-radius:10px;margin-bottom:5px;background:rgba(255,255,255,.015);transition:border-color .2s,background .2s}
+.moon-row[open],.moon-row.flash{border-color:var(--chip);background:color-mix(in srgb,var(--chip) 8%,transparent)}
+.moon-row summary{display:flex;align-items:center;gap:8px;padding:7px 9px;cursor:pointer;list-style:none;font-size:12px;line-height:1.4}
+.moon-row summary::-webkit-details-marker{display:none}
+.moon-row[open] summary span{visibility:hidden}
+.moon-row.done summary span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+.moon-dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%;border:2px solid var(--t);background:transparent}
+.moon-row.done .moon-dot{background:var(--t)}
+.moon-body{padding:0 9px 9px}
+.moon-body .task-summary,.moon-body .txt{font-size:12px}
+.queue-drawer{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;font-size:12px}
+.queue-drawer summary{cursor:pointer;color:var(--muted);font-weight:700}
+.queue-drawer #debt{margin-top:8px;font-size:12px}
+.t0{--t:#a78bfa}.t1{--t:#60a5fa}.t2{--t:#34d399}.t3{--t:#fbbf24}.t4{--t:#f472b6}.t5{--t:#94a3b8}
+@media(max-width:1180px){.hud{grid-template-columns:repeat(4,minmax(0,1fr))}.hud-next{grid-column:1/-1}}
+@media(max-width:850px){
+ .dashboard-grid>.schedule-panel,.dashboard-grid>.planet-panel{grid-column:1;grid-row:auto}
+ .orbit-stage{flex:none;height:auto;aspect-ratio:12/7}
+ .planet-panel{height:auto;overflow:visible}.pp-scroll{overflow:visible}
+}
+@media(max-width:560px){.hud{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.hud-item{padding:7px 8px}.hud-copy strong{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#orbit .cam,#orbit .moon,#orbit .planet-body,.planet-panel{transition:none;animation:none}#orbit .twinkle,#orbit .planet.current .p-halo,#orbit .shock{animation:none}}
 </style>
 </head>
 <body>
@@ -467,43 +572,38 @@ body{overflow:hidden!important}
 
   <div id="banners" class="dashboard-banners"></div>
 
-  <section class="stats-grid" aria-label="Tổng quan tiến độ">
-    <article class="metric-card metric-progress">
-      <div class="metric-icon">◔</div>
-      <div class="metric-copy"><span class="metric-label">Tổng tiến độ</span><strong id="overallPercent">0%</strong><small>Backend + DSA + Codility</small></div>
-      <div class="metric-bar"><i id="overallBar" style="width:0%"></i></div>
-    </article>
-    <article class="metric-card">
-      <div class="metric-icon green">✓</div>
-      <div class="metric-copy"><span class="metric-label">Task hoàn thành</span><strong id="taskCount">0 / 0</strong><small>Tính từ task đã tích</small></div>
-    </article>
-    <article class="metric-card">
-      <div class="metric-icon purple">▣</div>
-      <div class="metric-copy"><span class="metric-label">Đang học</span><strong id="activeModule">Java Core</strong><small>Module hiện tại</small></div>
-    </article>
-    <article class="metric-card">
-      <div class="metric-icon amber">★</div>
-      <div class="metric-copy"><span class="metric-label">Task kế tiếp</span><strong id="nextMilestone">Đang tính…</strong><small id="nextMilestoneMeta">Theo hàng đợi hiện tại</small></div>
-    </article>
+  <section class="hud" aria-label="Tổng quan tiến độ">
+    <div class="hud-item hud-level" title="XP: backend 40 · Codility 30 · LeetCode 25 · thẻ ôn 5">
+      <span class="hud-badge" id="hudLevel">1</span>
+      <div class="hud-copy"><span class="metric-label">Cấp độ</span><strong id="hudXp">0 XP</strong><div class="metric-bar"><i id="xpBar" style="width:0%"></i></div></div>
+    </div>
+    <div class="hud-item"><span class="hud-ico" aria-hidden="true">🔥</span><div class="hud-copy"><span class="metric-label">Chuỗi ngày</span><strong id="hudStreak">0 ngày</strong></div></div>
+    <div class="hud-item"><span class="hud-ico" aria-hidden="true">◎</span><div class="hud-copy"><span class="metric-label">Hôm nay</span><strong id="hudToday">0 / 0</strong></div></div>
+    <div class="hud-item"><span class="hud-ico" aria-hidden="true">◔</span><div class="hud-copy"><span class="metric-label">Tổng tiến độ · <span id="taskCount">0 / 0</span></span><strong id="overallPercent">0%</strong><div class="metric-bar"><i id="overallBar" style="width:0%"></i></div></div></div>
+    <button class="hud-item hud-next" id="hudNext" type="button"><span class="hud-ico" aria-hidden="true">★</span><div class="hud-copy"><span class="metric-label">Task kế tiếp · <span id="nextMilestoneMeta">Theo hàng đợi</span></span><strong id="nextMilestone">Đang tính…</strong></div></button>
   </section>
 
   <main class="dashboard-grid">
     <section class="panel map-panel" id="map" aria-labelledby="mapTitle">
       <div class="panel-heading">
-        <div><h2 id="mapTitle">Bản đồ kỹ năng</h2><p>Chọn module để mở nhánh kiến thức và các task cần hoàn thành.</p></div>
-        <span class="panel-hint">SKILL UNIVERSE</span>
+        <div><h2 id="mapTitle">Vũ trụ kỹ năng</h2><p>Bấm một hành tinh để bung các task nhỏ. Esc để quay lại quỹ đạo.</p></div>
+        <button id="orbitPause" class="nav-btn" type="button" aria-pressed="false">Dừng quay</button>
       </div>
-      <iframe id="skillMapFrame" class="skill-map-frame" src="./skill-universe.html?embed=1" title="Bản đồ kỹ năng tương tác" loading="eager"></iframe>
+      <div class="orbit-stage"><svg id="orbit" viewBox="0 0 1200 700" role="group" aria-label="Vũ trụ kỹ năng: mỗi hành tinh là một module, vòng sáng là tiến độ"></svg></div>
+      <div id="planetDock" class="planet-dock" aria-label="Danh sách hành tinh"></div>
     </section>
 
-    <section class="panel schedule-panel" aria-labelledby="scheduleTitle">
+    <section class="panel schedule-panel" id="schedulePanel" aria-labelledby="scheduleTitle">
       <div class="panel-heading">
         <div><h2 id="scheduleTitle">Lịch học trong ngày</h2><p>Chỉ hiển thị các buổi có task thực tế.</p></div>
         <span class="panel-hint">DAILY PLAN</span>
       </div>
       <div id="timeline" class="dashboard-timeline"><p class="empty">Đang tải lịch…</p></div>
       <div id="manualPlan"></div>
+      <details class="queue-drawer"><summary>Hàng đợi · nghỉ backend · cắt task</summary><div id="debt"></div></details>
     </section>
+
+    <section class="panel planet-panel" id="planetPanel" aria-live="polite" hidden></section>
   </main>
 
   <section class="panel next-panel" aria-labelledby="nextTasksTitle">
@@ -524,7 +624,6 @@ body{overflow:hidden!important}
   <textarea id="dayNote"></textarea><div id="noteMeta"></div>
   <div id="method" class="card method"></div>
   <div id="timer" class="card tm"></div>
-  <div id="debt" class="card"></div>
   <div id="progress"></div>
   <div id="week"></div>
   <div id="heat" class="card"></div>
@@ -550,6 +649,7 @@ body{overflow:hidden!important}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="./learning-resources.js"></script>
+<script src="./skill-data.js"></script>
 <script>
 /* ============ LỊCH & MỐC THỜI GIAN ============ */
 const DAY = 86400000;
@@ -763,7 +863,7 @@ const WEEKS={
  be:[K("w06-di-from-scratch",4,"[Tuỳ chọn P4] Tự viết DI container khoảng 60 dòng bằng reflection (constructor injection theo type, singleton) để hiểu vì sao cần IoC",
        "Java reflection simple dependency injection container",
        "Đạt khi: test container dựng được đồ thị 3 tầng; giải thích được vòng tròn phụ thuộc gây lỗi gì"),
-     K("w06-m0-init",1,"M0 khởi tạo MiniPay: Java 25, Spring Boot 4.1.x, Gradle; khởi tạo trước 4 module cốt lõi (account, ledger, transfer, shared; các module payment, notification, audit thêm dần ở M2–M5); ADR-001 “modular monolith”",
+     K("w06-m0-init",1,"M0 khởi tạo MiniPay: Java 25, Spring Boot 4.2.x, Gradle; khởi tạo trước 4 module cốt lõi (account, ledger, transfer, shared; các module payment, notification, audit thêm dần ở M2–M5); ADR-001 “modular monolith”",
        "https://start.spring.io",
        "Đạt khi: repo public có cây thư mục code thật trên nhánh main, ADR-001 theo mẫu Context / Decision / Consequences"),
      K("w06-beans",2,"Bean: @Component vs @Bean + @Configuration (proxyBeanMethods, CGLIB: gọi @Bean method 2 lần ra mấy instance?), scope, lifecycle, constructor injection; JSpecify @NullMarked/@Nullable",
@@ -2124,7 +2224,7 @@ function buildDay(t){
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function toMin(hm){const [h,m]=hm.split(":").map(Number);return h*60+m;}
 function nowMin(){const n=new Date();return n.getHours()*60+n.getMinutes();}
-let state={view:null,proofFor:null,noProof:null,drafts:{}};
+let state={view:null,proofFor:null,noProof:null,drafts:{},planet:null,focusTask:null};
 let toastTimer=null;
 function toast(msg){
   if(typeof document==="undefined") return;
@@ -2278,7 +2378,7 @@ function renderBanners(day,t){
   if(data.migratedFromV1&&!data.snapshotImportedAt&&!bannerHidden()) h+='<div class="banner info">Đã chuyển tiến độ sang dữ liệu v2 (lộ trình mới từ 6/10). Dữ liệu v1 vẫn còn nguyên trong trình duyệt này.'+
     '<div class="btnrow"><button class="btn" type="button" data-act="backup-v1">Tải bản sao lưu v1</button><button class="btn" type="button" data-act="hide-banner">Ẩn</button></div></div>';
   if(day&&day.t===todayUTC()&&day.t===SPRINT_HANDOFF) h+='<div class="banner info"><strong>Hôm nay chuyển lịch.</strong> Việc chưa làm hôm nay được dồn sang ngày mai. Từ 1/12 đến 30/12, 7:00–11:00 thứ Hai–thứ Sáu là giờ học trên trường; thứ Bảy học buổi sáng, Chủ Nhật nghỉ.</div>';
-  else if(day&&day.t===todayUTC()&&inSprint(day.t)) h+='<div class="banner info"><strong>Sprint bù backlog đến 30/12.</strong> Thứ Hai–thứ Sáu 7:00–11:00 là giờ học trên trường; backend xếp sau giờ học, DSA/Codility vào buổi tối. Thứ Bảy học 7:00–11:00, Chủ Nhật nghỉ. Phần đã tích vẫn được giữ; việc chưa làm tự lùi sang ngày kế tiếp. Ngày bận thì bấm “Nghỉ backend” ở mục Hàng đợi.</div>';
+  else if(day&&day.t===todayUTC()&&inSprint(day.t)) h+='<details class="banner info banner-mini"><summary><strong>Sprint bù backlog đến 30/12</strong> · T2–T6 học trường 7:00–11:00, backend sau giờ học</summary><p>Thứ Hai–thứ Sáu 7:00–11:00 là giờ học trên trường; backend xếp sau giờ học, DSA/Codility vào buổi tối. Thứ Bảy học 7:00–11:00, Chủ Nhật nghỉ. Phần đã tích vẫn được giữ; việc chưa làm tự lùi sang ngày kế tiếp. Ngày bận thì mở “Hàng đợi · nghỉ backend” ở cuối Lịch học trong ngày.</p></details>';
   if(HOLIDAYS[iso]) h+='<div class="banner">'+esc(HOLIDAYS[iso])+'.</div>';
   if(day&&day.off) h+='<div class="banner info">Ngày '+esc(dm(day.t))+' đã đánh dấu nghỉ backend: không nhận việc mới, việc tự lùi sang ngày sau, chuỗi ngày không bị đứt.</div>';
   if(!storageOK) h+='<div class="banner info">Tiến độ chỉ được giữ trong phiên này vì trình duyệt không có bộ nhớ lưu.</div>';
@@ -2373,12 +2473,19 @@ function renderDashboardStats(){
   set("overallPercent",pct+"%");
   set("taskCount",done.toLocaleString("vi-VN")+" / "+total.toLocaleString("vi-VN"));
   const bar=document.getElementById("overallBar");if(bar)bar.style.width=pct+"%";
-  const modules={java:"Java Core",concurrency:"Concurrency",spring:"Spring Boot",ledger:"Ledger",security:"API Security",reliability:"Idempotency",payments:"Payments",messaging:"Outbox · SQS",cloud:"Docker · AWS",observability:"Observability",performance:"Performance",m9:"Distributed Systems",career:"Career · OJT",dsa:"DSA · Codility",english:"English · Interview"};
-  const current=data.skillGraph&&data.skillGraph.current||"java";
-  set("activeModule",modules[current]||"Java Core");
+  const xp=xpInfo(),st=dayStats(todayUTC()),days=streak();
+  set("hudLevel",xp.level);
+  set("hudXp",xp.into+" / "+xp.need+" XP");
+  const xb=document.getElementById("xpBar");if(xb)xb.style.width=Math.round(xp.into/xp.need*100)+"%";
+  set("hudStreak",days+" ngày");
+  set("hudToday",st?st.dn+" / "+st.tot:"—");
+  const hud=document.querySelector(".hud");
+  if(hud&&lastLevel&&xp.level>lastLevel){hud.classList.remove("levelup");void hud.offsetWidth;hud.classList.add("levelup");toast("Lên cấp "+xp.level+"! Giữ nhịp này nhé");}
+  lastLevel=xp.level;
   const next=SEQ.find(s=>!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!SUPERSEDED[s.task.id]);
   set("nextMilestone",next?compactTaskText(next.task.t,next.task.id):"Hoàn thành");
-  set("nextMilestoneMeta",next?"Tuần "+next.w+" · task backend kế tiếp":"Đã xong hàng đợi backend");
+  set("nextMilestoneMeta",next?"Tuần "+next.w:"Đã xong hàng đợi");
+  const hn=document.getElementById("hudNext");if(hn)hn.dataset.task=next?next.task.id:"";
 }
 function renderDashboardNext(){
   const el=document.getElementById("dashboardTasks");if(!el)return;
@@ -2391,7 +2498,7 @@ function plannerTaskLabel(id){
   if(TASKS[id]) return TASKS[id].t;
   if(/^lc-/.test(id)){const p=LC.find(x=>String(x[0])===id.slice(3));return p?p[2]:id;}
   if(/^cod-/.test(id)){const n=Number(id.slice(4)),p=COD[n-1];return p?"Lesson "+n+": "+p[1]:id;}
-  const session=id.match(/^(\\d{4}-\\d{2}-\\d{2})\\|(en|mock)$/);
+  const session=id.match(/^(\d{4}-\d{2}-\d{2})\|(en|mock)$/);
   if(session)return (session[2]==="en"?"Speaking":"Mock interview")+" · "+session[1];
   return id;
 }
@@ -2401,11 +2508,11 @@ function renderManualPlan(day){
   const entries=(data.planner?.entries||[]).filter(e=>e.date===day.iso).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
   if(!entries.length){el.innerHTML="";return;}
   const rows=entries.map(e=>{
-    const id=e.taskId,kind=/^lc-/.test(id)?"lc":/^cod-/.test(id)?"cod":/^\\d{4}-\\d{2}-\\d{2}\\|(en|mock)$/.test(id)?id.split("|")[1]:"be";
+    const id=e.taskId,kind=/^lc-/.test(id)?"lc":/^cod-/.test(id)?"cod":/^\d{4}-\d{2}-\d{2}\|(en|mock)$/.test(id)?id.split("|")[1]:"be";
     const proofFormHtml=kind==="be"&&state.proofFor===id&&!isDone(id)?proofForm(id):"";
     return '<div class="debt-item"><div><label class="task"><input type="checkbox" data-id="'+esc(id)+'" data-kind="'+kind+'" '+(isDone(id)?"checked":"")+'><span class="box" aria-hidden="true"></span><span class="txt">'+esc(plannerTaskLabel(id))+'</span></label><div class="small">'+esc(e.time||"Chưa đặt giờ")+' · '+esc(id)+'</div>'+proofFormHtml+'<div class="btnrow"><button class="btn" type="button" data-act="remove-plan" data-plan="'+esc(e.id)+'">Bỏ khỏi lịch</button></div></div></div>';
   }).join("");
-  el.innerHTML='<div class="card" style="margin-top:12px"><strong>Task tự chọn · '+esc(day.iso)+'</strong><p class="small">Đây là task bổ sung do bạn chọn từ Skill Universe; có thể tích hoàn thành ngay tại lịch. Task bổ sung không làm thay đổi thứ tự hàng đợi tự động.</p>'+rows+'</div>';
+  el.innerHTML='<div class="card" style="margin-top:12px"><strong>Task tự chọn · '+esc(day.iso)+'</strong><p class="small">Đây là task bổ sung bạn chọn từ Vũ trụ kỹ năng; có thể tích hoàn thành ngay tại lịch. Task bổ sung không làm thay đổi thứ tự hàng đợi tự động.</p>'+rows+'</div>';
 }
 function archiveList(){
   const out=[];
@@ -2647,7 +2754,7 @@ Luật: (1) Bắt đầu bằng 5 câu quiz chẩn đoán từ dễ đến khó,
 3) Spring Boot/JPA/transactions (isolation, locking, @Transactional pitfalls) and one mini system design: "design an idempotent money-transfer API".
 4) One behavioral question mapped to NAB values (Accountable deliverers, Collaborative Team Players, Proactive and Eager Learners, Analytical Problem Solvers, Outside the box Innovators); require STAR.
 Rules: do not give answers during the interview. Afterwards, give: a score 1–5 for technical depth, communication clarity, structure, English fluency; my 3 weakest answers rewritten as model answers; a list of grammar/pronunciation-prone phrases I used; and 3 drills for next week.`},
- f4:{label:"F4 · Review PR kiểu ngân hàng",text:`You are a senior backend engineer at a bank reviewing a pull request for MiniPay (Java 25, Spring Boot 4.1, PostgreSQL, modular monolith with Spring Modulith). Review the diff below with this checklist and cite file:line:
+ f4:{label:"F4 · Review PR kiểu ngân hàng",text:`You are a senior backend engineer at a bank reviewing a pull request for MiniPay (Java 25, Spring Boot 4.2, PostgreSQL, modular monolith with Spring Modulith). Review the diff below with this checklist and cite file:line:
 - Money correctness: minor units/currency, rounding, no double/float, ledger entries balance to zero, immutability (no UPDATE/DELETE on postings).
 - Concurrency: lock ordering, isolation level, lost update/write skew risks, retries only on SQLSTATE 40001/40P01 with idempotency.
 - Idempotency & messaging: Idempotency-Key handling (same key different body → 422), transactional outbox, idempotent consumers, no "exactly-once" assumptions.
@@ -2682,7 +2789,7 @@ function renderMethod(){
    '<li>Spring + DB: Spring Boot 4.1 / Framework 7 reference, Spring Security OAuth2 Resource Server, PostgreSQL Transaction Isolation và Explicit Locking.</li>'+
    '<li>Payments: Stripe idempotent requests, Airbnb “Avoiding Double Payments”, microservices.io (outbox, saga, idempotent consumer), OWASP API Top 10 2023, ADR của bạn.</li>'+
    '<li>NAB: các JD, trang careers NAB Vietnam, bộ STAR của bạn → câu hỏi behavioral theo 5 giá trị.</li></ul>'+
-  '<h3>Stack 2026</h3><p class="small">Java 25 LTS · Spring Boot 4.1 (Framework 7, Security 7, Jackson 3) · PostgreSQL 18 · JUnit 6 · Testcontainers 2 · Spring Modulith · Spring Cloud AWS 4 + ElasticMQ · Keycloak · OpenTelemetry + grafana/otel-lgtm · k6 · Terraform. Spring Boot 3.5 đã hết hỗ trợ OSS từ 30/6/2026; LocalStack từ 3/2026 cần tài khoản.</p>'+
+  '<h3>Stack 2026</h3><p class="small">Java 25 LTS · Spring Boot 4.2 (Framework 7.1, Security 7.2, Jackson 3) · PostgreSQL 18 · JUnit 6 · Testcontainers 2 · Spring Modulith · Spring Cloud AWS 4 + ElasticMQ · Keycloak · OpenTelemetry + grafana/otel-lgtm · k6 · Terraform. Spring Boot 3.5 đã hết hỗ trợ OSS từ 30/6/2026; LocalStack từ 3/2026 cần tài khoản.</p>'+
   '</details>';
 }
 async function copyText(s){
@@ -2843,7 +2950,8 @@ function onCheck(el){
   const id=el.dataset.id, kind=el.dataset.kind, t=todayUTC();
   if(el.checked&&kind==="be"&&!data.proof[id]){
     el.checked=false; state.proofFor=id; state.noProof=null; render();
-    const f=document.querySelector('[data-pf-box="'+CSS.escape(id)+'"] input');
+    // Cùng một task có thể nằm ở lịch (đang ẩn) và ở bảng hành tinh: chọn ô đang hiện
+    const f=[...document.querySelectorAll('[data-pf-box="'+CSS.escape(id)+'"] input')].find(x=>x.offsetParent);
     if(f) f.focus();
     return;
   }
@@ -2851,6 +2959,7 @@ function onCheck(el){
   if(el.checked){data.done[id]=1;data.at[id]=isoOf(t);if(kind==="be")seedCards(id,t);recordActivity("task.completed","task",id,"schedule",{kind});}
   else {delete data.done[id];if(wasDone)recordActivity("task.reopened","task",id,"schedule",{kind});}
   saveData(); render();
+  if(el.checked&&!wasDone) celebrate(id);
 }
 function proofAction(btn){
   const box=btn.closest("[data-pf-box]"), id=box.dataset.pfBox, act=btn.dataset.pf;
@@ -2869,7 +2978,7 @@ function proofAction(btn){
   if(!wasDone) recordActivity("task.completed","task",id,"schedule",{kind:"be",proof:!!(url||reason)});
   ["pf-url","pf-reason","pf-q1","pf-q2"].forEach(k=>delete state.drafts[k+"|"+id]);
   state.proofFor=null; state.noProof=null;
-  saveData(); render(); toast("Đã tích. Thẻ ôn đầu tiên vào ngày mai");
+  saveData(); render(); celebrate(id);
 }
 function scoreAction(btn){
   const card=btn.closest("[data-card]"), cid=card.dataset.card;
@@ -2877,6 +2986,237 @@ function scoreAction(btn){
   delete state.drafts["rv|"+cid];
   recordActivity("review.scored","review",cid,"schedule",{score:Number(btn.dataset.score)});
   saveData(); render();
+}
+/* ============ VŨ TRỤ KỸ NĂNG: hành tinh quay quanh MiniPay ============
+   Dữ liệu module ở skill-data.js (NODES, NODE_TASKS, TOPIC_ID_RULES). Tiến độ luôn đọc từ data.done. */
+const ORBIT_C={x:600,y:350};
+const ORBIT_RINGS=[
+  {ids:["java","concurrency","dsa","english"],rx:235,ry:118,speed:.05},
+  {ids:["spring","ledger","security","reliability","payments"],rx:390,ry:198,speed:.032},
+  {ids:["messaging","cloud","observability","performance","m9","career"],rx:545,ry:282,speed:.02}
+];
+const PLANET_HUE={java:"#f59e0b",concurrency:"#fb923c",dsa:"#22d3ee",english:"#38bdf8",spring:"#4ade80",ledger:"#a78bfa",security:"#f43f5e",reliability:"#c084fc",payments:"#facc15",messaging:"#2dd4bf",cloud:"#60a5fa",observability:"#e879f9",performance:"#fb7185",m9:"#818cf8",career:"#fbbf24"};
+const SVGNS="http://www.w3.org/2000/svg";
+let orbitT=0,orbitLast=0,orbitRAF=0,orbitPaused=false,orbitHover=false,orbitBuilt=false,lastLevel=0;
+const reduceMotion=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function itemFor(id){
+  if(TASKS[id]) return beItem(TASKS[id]);
+  const lc=/^lc-(\d+)$/.exec(id); if(lc){const i=LC.findIndex(p=>String(p[0])===lc[1]);return i<0?null:lcItem(i);}
+  const cod=/^cod-(\d+)$/.exec(id); if(cod&&COD[Number(cod[1])-1]) return codItem(Number(cod[1]));
+  return null;
+}
+function planetTasks(n){
+  // Task cũ đã gộp vào task v2 (SUPERSEDED) không phải học lại nên không thành vệ tinh
+  const m=NODE_TASKS[n.id]||{required:[],optional:[]},keep=id=>!SUPERSEDED[id]&&!!itemFor(id);
+  return {required:m.required.filter(keep),optional:m.optional.filter(keep)};
+}
+function planetProgress(n){
+  const {required,optional}=planetTasks(n),done=required.filter(isDone).length;
+  return {done,total:required.length,pct:required.length?Math.round(done/required.length*100):0,optDone:optional.filter(isDone).length,optTotal:optional.length};
+}
+// Chia task bắt buộc theo nhánh chủ đề (mỗi task đúng một nhánh), task tuỳ chọn thành nhánh riêng
+function planetBranches(n){
+  const {required,optional}=planetTasks(n),rules=TOPIC_ID_RULES[n.id]||[];
+  const buckets=(n.topics&&n.topics.length?n.topics:[n.name]).map(topic=>({topic,ids:[]}));
+  required.forEach(id=>{let i=rules.findIndex(rx=>rx.test(id));if(i<0||i>=buckets.length)i=buckets.length-1;buckets[i].ids.push(id);});
+  if(optional.length) buckets.push({topic:"Tuỳ chọn · đào sâu thêm",ids:optional,optional:true});
+  return buckets.filter(b=>b.ids.length).map(b=>Object.assign(b,{done:b.ids.filter(isDone).length}));
+}
+// Ngày lịch cuộn xếp cho từng task chưa làm, tính từ hôm nay
+function plannedDates(){
+  const out={},from=isoOf(todayUTC()),add=(iso,id)=>{if(iso>=from&&!out[id])out[id]=iso;};
+  Object.keys(ROLL.be).sort().forEach(iso=>ROLL.be[iso].forEach(i=>add(iso,SEQ[i].task.id)));
+  Object.keys(ROLL.lc).sort().forEach(iso=>ROLL.lc[iso].forEach(i=>add(iso,"lc-"+LC[i][0])));
+  Object.keys(ROLL.cod).sort().forEach(iso=>ROLL.cod[iso].forEach(n=>add(iso,"cod-"+n)));
+  return out;
+}
+function xpInfo(){
+  let xp=0;
+  Object.keys(data.done).forEach(id=>{if(data.done[id])xp+=TASKS[id]?40:/^cod-/.test(id)?30:/^lc-/.test(id)?25:10;});
+  xp+=Object.values(data.reviews).filter(c=>c&&c.doneAt).length*5;
+  let level=1,floor=0,need=120;
+  while(xp>=floor+need){floor+=need;level++;need=Math.round(need*1.12);}
+  return {xp,level,into:xp-floor,need};
+}
+function planetOf(id){return NODES.find(n=>{const m=NODE_TASKS[n.id];return m&&(m.required.includes(id)||m.optional.includes(id));});}
+
+function svgNode(tag,attrs,parent){const el=document.createElementNS(SVGNS,tag);for(const k in attrs)el.setAttribute(k,attrs[k]);if(parent)parent.appendChild(el);return el;}
+function planetRadius(n){return 19+Math.min(13,planetTasks(n).required.length/4);}
+function buildOrbit(){
+  const svg=document.getElementById("orbit"); if(!svg||orbitBuilt) return;
+  orbitBuilt=true; svg.innerHTML="";
+  const defs=svgNode("defs",{},svg);
+  defs.innerHTML='<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
+    '<radialGradient id="sunGrad" cx="40%" cy="38%"><stop offset="0" stop-color="#fff8d6"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></radialGradient>'+
+    NODES.map(n=>'<radialGradient id="pg-'+n.id+'" cx="35%" cy="30%"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".25" stop-color="'+PLANET_HUE[n.id]+'"/><stop offset="1" stop-color="#05060d"/></radialGradient>').join("");
+  // Sao: vị trí cố định (seed) để không nhảy khi tải lại
+  const stars=svgNode("g",{"aria-hidden":"true"},svg); let seed=7;
+  const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<150;i++) svgNode("circle",{class:"star"+(i%5===0?" twinkle":""),cx:(rnd()*1200).toFixed(1),cy:(rnd()*700).toFixed(1),r:(rnd()*1.3+.2).toFixed(2),opacity:(rnd()*.6+.15).toFixed(2),style:"animation-delay:"+(rnd()*3).toFixed(2)+"s"},stars);
+  const cam=svgNode("g",{class:"cam",id:"orbitCam"},svg);
+  ORBIT_RINGS.forEach(r=>svgNode("ellipse",{class:"ring",cx:ORBIT_C.x,cy:ORBIT_C.y,rx:r.rx,ry:r.ry},cam));
+  const sun=svgNode("g",{class:"sun","aria-hidden":"true"},cam);
+  svgNode("circle",{class:"sun-core",cx:ORBIT_C.x,cy:ORBIT_C.y,r:50},sun);
+  svgNode("text",{class:"sun-text",x:ORBIT_C.x,y:ORBIT_C.y-2},sun).textContent="MiniPay";
+  svgNode("text",{class:"sun-sub",x:ORBIT_C.x,y:ORBIT_C.y+15,id:"sunPct"},sun).textContent="0%";
+  ORBIT_RINGS.forEach(ring=>ring.ids.forEach(id=>{
+    const n=NODES.find(x=>x.id===id); if(!n) return;
+    const r=planetRadius(n),C=2*Math.PI*(r+6);
+    const g=svgNode("g",{class:"planet","data-planet":id,tabindex:"0",role:"button"},cam);
+    const body=svgNode("g",{class:"planet-body"},g);
+    svgNode("circle",{class:"p-halo",r:r+13,stroke:PLANET_HUE[id]},body);
+    svgNode("circle",{class:"p-core",r,fill:"url(#pg-"+id+")"},body);
+    svgNode("circle",{class:"p-track",r:r+6},body);
+    svgNode("circle",{class:"p-ring",r:r+6,stroke:PLANET_HUE[id],"stroke-dasharray":C.toFixed(1),"stroke-dashoffset":C.toFixed(1),transform:"rotate(-90)"},body);
+    svgNode("text",{class:"p-label",y:r+25},body).textContent=n.name;
+    svgNode("text",{class:"p-meta",y:r+40},body);
+  }));
+  svgNode("g",{class:"moons",id:"orbitMoons"},cam);
+  placePlanets();
+}
+function planetPos(id){
+  for(const ring of ORBIT_RINGS){
+    const i=ring.ids.indexOf(id); if(i<0) continue;
+    const a=-Math.PI/2+i*2*Math.PI/ring.ids.length+(ORBIT_RINGS.indexOf(ring)*.6)+ring.speed*orbitT;
+    return {x:ORBIT_C.x+ring.rx*Math.cos(a),y:ORBIT_C.y+ring.ry*Math.sin(a),depth:(Math.sin(a)+1)/2};
+  }
+  return {x:ORBIT_C.x,y:ORBIT_C.y,depth:1};
+}
+function placePlanets(){
+  document.querySelectorAll("#orbit [data-planet]").forEach(g=>{
+    const p=planetPos(g.dataset.planet),s=.82+.24*p.depth;
+    g.setAttribute("transform","translate("+p.x.toFixed(1)+" "+p.y.toFixed(1)+") scale("+s.toFixed(3)+")");
+  });
+}
+function orbitSpinning(){return !orbitPaused&&!orbitHover&&!state.planet&&!reduceMotion&&!document.hidden;}
+function orbitFrame(ts){
+  if(!orbitSpinning()){orbitRAF=0;return;}
+  if(orbitLast) orbitT+=Math.min(.1,(ts-orbitLast)/1000);
+  orbitLast=ts; placePlanets(); orbitRAF=requestAnimationFrame(orbitFrame);
+}
+function orbitKick(){if(!orbitRAF&&orbitSpinning()){orbitLast=0;orbitRAF=requestAnimationFrame(orbitFrame);}}
+
+function renderOrbit(){
+  const svg=document.getElementById("orbit"); if(!svg||typeof NODES==="undefined") return;
+  buildOrbit();
+  const current=data.skillGraph&&data.skillGraph.current;
+  svg.querySelectorAll("[data-planet]").forEach(g=>{
+    const n=NODES.find(x=>x.id===g.dataset.planet),p=planetProgress(n),ring=g.querySelector(".p-ring");
+    ring.setAttribute("stroke-dashoffset",(ring.getAttribute("stroke-dasharray")*(1-p.pct/100)).toFixed(1));
+    g.querySelector(".p-meta").textContent=p.pct+"% · "+p.done+"/"+p.total;
+    g.setAttribute("aria-label",n.name+", "+p.pct+"% hoàn thành, "+p.done+" trên "+p.total+" task bắt buộc"+(current===n.id?", đang học":""));
+    g.classList.toggle("done",p.total>0&&p.done===p.total);
+    g.classList.toggle("current",current===n.id);
+    g.classList.toggle("selected",state.planet===n.id);
+  });
+  const pct=document.getElementById("overallPercent"); document.getElementById("sunPct").textContent=pct?pct.textContent:"";
+  svg.classList.toggle("focused",!!state.planet);
+  const cam=document.getElementById("orbitCam"),moons=document.getElementById("orbitMoons");
+  if(!state.planet){cam.style.transform="";moons.innerHTML="";moons.removeAttribute("data-for");orbitKick();return;}
+  const p=planetPos(state.planet),s=1.75;
+  cam.style.transform="translate("+(ORBIT_C.x-p.x*s).toFixed(1)+"px,"+(ORBIT_C.y-p.y*s).toFixed(1)+"px) scale("+s+")";
+  renderMoons(moons,p);
+}
+// Bung task thành vệ tinh: các vòng đồng tâm quanh hành tinh, mỗi nhánh một màu
+function renderMoons(layer,p){
+  const n=NODES.find(x=>x.id===state.planet),fresh=layer.dataset.for!==n.id,r0=planetRadius(n)*(.82+.24*p.depth)+46;
+  const all=[];planetBranches(n).forEach((b,bi)=>b.ids.forEach(id=>all.push({id,t:b.optional?5:bi%5,label:b.topic})));
+  let ring=0,slot=0,cap=0,radius=0,h="";
+  const next=()=>{radius=r0+ring*17;cap=Math.max(8,Math.floor(2*Math.PI*radius/13));slot=0;};next();
+  all.forEach((m,k)=>{
+    if(slot>=cap){ring++;next();}
+    const left=all.length-k,count=Math.min(cap,left+slot),a=-Math.PI/2+slot*2*Math.PI/count+ring*.25;slot++;
+    const it=itemFor(m.id),done=isDone(m.id),title=(it.kind==="be"?compactTaskText(it.text,m.id):it.text);
+    h+='<g class="moon t'+m.t+(state.focusTask===m.id?" focus":"")+'" data-moon="'+esc(m.id)+'" style="--dx:'+(Math.cos(a)*radius).toFixed(1)+'px;--dy:'+(Math.sin(a)*radius).toFixed(1)+'px;--i:'+k+'"><title>'+esc(title+" · "+m.label+(done?" · đã xong":""))+'</title><circle r="5" fill="'+(done?"var(--t)":"rgba(5,6,13,.85)")+'" stroke="var(--t)"/></g>';
+  });
+  layer.setAttribute("transform","translate("+p.x.toFixed(1)+" "+p.y.toFixed(1)+")");
+  layer.dataset.for=n.id;
+  layer.classList.toggle("open",!fresh);
+  layer.innerHTML=h;
+  if(fresh){layer.getBoundingClientRect();requestAnimationFrame(()=>layer.classList.add("open"));}
+}
+function renderPlanetDock(){
+  const el=document.getElementById("planetDock"); if(!el||typeof NODES==="undefined") return;
+  el.innerHTML=ORBIT_RINGS.flatMap(r=>r.ids).map(id=>{
+    const n=NODES.find(x=>x.id===id),p=planetProgress(n);
+    return '<button class="dock-chip" type="button" data-planet="'+id+'" aria-pressed="'+(state.planet===id)+'" style="--chip:'+PLANET_HUE[id]+';--p:'+p.pct+'"><i aria-hidden="true"></i>'+esc(n.name)+' <small>'+p.pct+'%</small></button>';
+  }).join("");
+}
+function dateChip(iso,done,id){
+  if(done) return '<span class="date-chip done">✓ xong</span>';
+  if(!iso) return '<span class="date-chip">'+(/^p2-/.test(id)?"giai đoạn 2":"chưa xếp")+'</span>';
+  if(iso===isoOf(todayUTC())) return '<span class="date-chip today">hôm nay</span>';
+  const t=fromIso(iso); return '<span class="date-chip">'+DOW_SHORT[dow(t)]+' '+dm(t)+'</span>';
+}
+function plannedToday(id){const iso=isoOf(todayUTC());return (data.planner.entries||[]).some(e=>e.taskId===id&&e.date===iso);}
+function renderPlanetPanel(){
+  const panel=document.getElementById("planetPanel"),sched=document.getElementById("schedulePanel"); if(!panel) return;
+  const n=state.planet&&NODES.find(x=>x.id===state.planet);
+  panel.hidden=!n; sched.hidden=!!n;
+  if(!n){panel.innerHTML="";return;}
+  const keep=panel.querySelector(".pp-scroll"),scroll=keep&&panel.dataset.for===n.id?keep.scrollTop:0;
+  const p=planetProgress(n),branches=planetBranches(n),dates=plannedDates(),today=todayUTC(),todayIso=isoOf(today);
+  const isCurrent=data.skillGraph&&data.skillGraph.current===n.id;
+  const todo=branches.flatMap(b=>b.ids).filter(id=>!isDone(id));
+  const upcoming=todo.map(id=>({id,iso:dates[id]||""})).sort((a,b)=>(a.iso||"9").localeCompare(b.iso||"9")).slice(0,4);
+  const deep=todo.filter(id=>dates[id]!==todayIso&&!plannedToday(id)).slice(0,2);
+  const week=Array.from({length:7},(_,i)=>{const t=today+i*DAY,iso=isoOf(t),c=todo.filter(id=>dates[id]===iso).length;return '<div class="pp-day'+(c?" has":"")+'">'+DOW_SHORT[dow(t)]+'<b>'+(c||"·")+'</b></div>';}).join("");
+  const row=(id,t)=>{
+    const it=itemFor(id),done=isDone(id),open=state.focusTask===id||state.proofFor===id;
+    const plan=!done&&dates[id]!==todayIso&&!plannedToday(id)?'<div class="btnrow"><button class="btn" type="button" data-act="plan-today" data-task="'+esc(id)+'">＋ Học thêm hôm nay</button></div>':(plannedToday(id)&&!done?'<p class="small">Đã thêm vào lịch hôm nay.</p>':"");
+    return '<details class="moon-row t'+t+(done?" done":"")+'" data-task-row="'+esc(id)+'"'+(open?" open":"")+'><summary><i class="moon-dot" aria-hidden="true"></i><span>'+esc(it.kind==="be"?compactTaskText(it.text,id):it.text)+'</span>'+dateChip(dates[id],done,id)+'</summary><div class="moon-body">'+(open?itemHTML(it)+plan:"")+'</div></details>';
+  };
+  panel.dataset.for=n.id;
+  panel.style.setProperty("--chip",PLANET_HUE[n.id]);
+  panel.innerHTML='<div class="pp-head"><button class="nav-btn pp-back" type="button" data-act="planet-close" title="Quay lại lịch (Esc)">←</button><div class="pp-orb" style="--p:'+p.pct+'"><span>'+p.pct+'%</span></div><div><h2>'+esc(n.name)+'</h2><p>'+esc(n.week+" · "+p.done+"/"+p.total+" task bắt buộc"+(p.optTotal?" · tuỳ chọn "+p.optDone+"/"+p.optTotal:""))+'</p></div></div>'+
+    '<div class="pp-scroll"><p class="pp-goal">'+esc(n.goal)+'</p>'+
+    '<div class="pp-actions">'+(deep.length?'<button class="btn glow" type="button" data-act="plan-deep" data-task="'+esc(deep.join(","))+'">＋ Đào sâu: thêm '+deep.length+' task vào hôm nay</button>':"")+
+      (isCurrent?'<span class="date-chip today">★ Hành tinh đang học</span>':'<button class="btn" type="button" data-act="planet-current">★ Đặt làm hành tinh đang học</button>')+'</div>'+
+    '<div class="pp-box"><h3>Lịch đề xuất 7 ngày tới</h3><div class="pp-week">'+week+'</div>'+
+      (upcoming.length?'<ul class="pp-next">'+upcoming.map(u=>'<li><span>'+esc(compactTaskText(itemFor(u.id).text,u.id))+'</span>'+dateChip(u.iso,false,u.id)+'</li>').join("")+'</ul>':'<p class="small">Hành tinh này đã chinh phục xong. Chọn hành tinh khác để học tiếp.</p>')+'</div>'+
+    branches.map((b,bi)=>{const t=b.optional?5:bi%5;return '<section class="pp-branch"><div class="pp-branch-head"><i class="moon-dot t'+t+'" style="background:var(--t)"></i>'+esc(b.topic)+'<small>'+b.done+'/'+b.ids.length+'</small></div>'+b.ids.map(id=>row(id,t)).join("")+'</section>';}).join("")+'</div>';
+  panel.querySelector(".pp-scroll").scrollTop=scroll;
+}
+function openPlanet(id){
+  if(!NODES.some(n=>n.id===id)) return;
+  state.planet=id; state.focusTask=null; renderOrbit(); renderPlanetPanel(); renderPlanetDock();
+  // Điện thoại: bảng task nằm dưới bản đồ, xem vệ tinh bung xong thì cuộn xuống
+  if(matchMedia("(max-width:850px)").matches) setTimeout(()=>document.getElementById("planetPanel").scrollIntoView({behavior:reduceMotion?"auto":"smooth"}),reduceMotion?0:700);
+}
+function closePlanet(){state.planet=null;state.focusTask=null;renderOrbit();renderPlanetPanel();renderPlanetDock();}
+function focusTask(id){
+  const n=planetOf(id); if(!n) return;
+  if(state.planet!==n.id) openPlanet(n.id);
+  state.focusTask=id; renderPlanetPanel();
+  document.querySelectorAll("#orbitMoons .moon").forEach(m=>m.classList.toggle("focus",m.dataset.moon===id));
+  const row=document.querySelector('[data-task-row="'+CSS.escape(id)+'"]');
+  if(row){row.scrollIntoView({block:"nearest",behavior:reduceMotion?"auto":"smooth"});row.classList.add("flash");setTimeout(()=>row.classList.remove("flash"),900);}
+}
+function addPlanToday(ids){
+  const iso=isoOf(todayUTC()); let added=0;
+  ids.forEach(id=>{
+    if(!itemFor(id)||plannedToday(id)) return;
+    const entry={id:"plan-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),taskId:id,date:iso,time:"",createdAt:new Date().toISOString()};
+    data.planner.entries.push(entry); recordActivity("planner.add","schedule-entry",entry.id,"orbit",{taskId:id,date:iso}); added++;
+  });
+  if(!added) return;
+  saveData(); render(); toast("Đã thêm "+added+" task vào lịch hôm nay. Xem ở cuối Lịch học trong ngày");
+}
+function setCurrentPlanet(id){
+  const at=new Date().toISOString(),g=data.skillGraph;
+  Object.keys(g.nodes).forEach(k=>{if(g.nodes[k].status==="current")g.nodes[k]=Object.assign({},g.nodes[k],{status:"available",updatedAt:at});});
+  g.nodes[id]=Object.assign({},g.nodes[id],{status:"current",updatedAt:at}); g.current=id; g.updatedAt=at;
+  recordActivity("skill.status","skill",id,"orbit",{status:"current"});
+  saveData(); render(); toast("Đã chọn "+NODES.find(n=>n.id===id).name+" làm hành tinh đang học");
+}
+// Thưởng ngay khi tích: sóng sáng trên hành tinh, cộng XP, lên cấp
+function celebrate(id){
+  if(typeof document==="undefined"||!isDone(id)) return;
+  const n=planetOf(id), g=n&&document.querySelector('#orbit [data-planet="'+n.id+'"] .planet-body');
+  if(g&&!reduceMotion){const c=svgNode("circle",{class:"shock",r:planetRadius(n),stroke:PLANET_HUE[n.id]},g);setTimeout(()=>c.remove(),950);}
+  const gain=TASKS[id]?40:/^cod-/.test(id)?30:/^lc-/.test(id)?25:10;
+  toast("+"+gain+" XP"+(n?" · "+n.name+" "+planetProgress(n).pct+"%":"")+(TASKS[id]?" · thẻ ôn đầu tiên vào ngày mai":""));
 }
 
 function render(){
@@ -2893,6 +3233,9 @@ function render(){
   renderResume();
   renderDashboardStats();
   renderDashboardNext();
+  renderOrbit();
+  renderPlanetDock();
+  renderPlanetPanel();
   renderWeek(day);
   renderHeat(day);
   renderPhase2();
@@ -2974,9 +3317,34 @@ async function init(){
       if(entry)recordActivity("planner.remove","schedule-entry",id,"schedule",{taskId:entry.taskId,date:entry.date});
       saveData();render();
     }
+    else if(b.dataset.act==="planet-close") closePlanet();
+    else if(b.dataset.act==="planet-current") setCurrentPlanet(state.planet);
+    else if(b.dataset.act==="plan-today"||b.dataset.act==="plan-deep"){state.view=clampView(todayUTC());addPlanToday(b.dataset.task.split(","));}
+    else if(b.id==="hudNext"&&b.dataset.task) focusTask(b.dataset.task);
+    else if(b.id==="orbitPause"){orbitPaused=!orbitPaused;b.setAttribute("aria-pressed",orbitPaused);b.textContent=orbitPaused?"Cho quay":"Dừng quay";orbitKick();}
+    else if(b.dataset.planet) openPlanet(b.dataset.planet);
     else if(b.dataset.act==="mvd-on"){data.mvd[isoOf(todayUTC())]=1;saveData();render();toast("Đã đánh dấu Ngày tối thiểu");}
     else if(b.dataset.act==="mvd-off"){delete data.mvd[isoOf(todayUTC())];saveData();render();}
   });
+  const orbit=document.getElementById("orbit");
+  const orbitPick=e=>{const m=e.target.closest("[data-moon]");if(m)return focusTask(m.dataset.moon);const p=e.target.closest("[data-planet]");if(p)return state.planet===p.dataset.planet?closePlanet():openPlanet(p.dataset.planet);if(state.planet&&e.type==="click")closePlanet();};
+  orbit.addEventListener("click",orbitPick);
+  orbit.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();orbitPick(e);}});
+  orbit.addEventListener("pointerover",e=>{orbitHover=!!e.target.closest("[data-planet]");if(!orbitHover)orbitKick();});
+  orbit.addEventListener("pointerleave",()=>{orbitHover=false;orbitKick();});
+  orbit.addEventListener("focusin",()=>{orbitHover=true;});
+  orbit.addEventListener("focusout",()=>{orbitHover=false;orbitKick();});
+  document.addEventListener("visibilitychange",orbitKick);
+  // shortcut: đồng bộ Supabase PC↔iPhone vẫn nằm trong skill-universe.html; chỉ nạp ẩn khi đã cấu hình, bỏ khi chuyển sync sang trang chính
+  try{if(localStorage.getItem("hoang-skill-supabase-config-v1")){const f=document.createElement("iframe");f.src="./skill-universe.html?embed=1";f.hidden=true;f.title="Đồng bộ nền";document.body.appendChild(f);}}catch(err){/* bị chặn */}
+  // Nội dung task (video, bằng chứng) chỉ dựng khi mở để danh sách dài vẫn nhẹ
+  document.getElementById("planetPanel").addEventListener("toggle",e=>{
+    const id=e.target.dataset&&e.target.dataset.taskRow; if(!id) return;
+    if(!e.target.open){if(state.focusTask===id&&state.proofFor!==id)state.focusTask=null;return;}
+    if(state.focusTask===id) return;
+    state.focusTask=id; renderPlanetPanel();
+    document.querySelectorAll("#orbitMoons .moon").forEach(m=>m.classList.toggle("focus",m.dataset.moon===state.focusTask));
+  },true);
   document.getElementById("prev").onclick=()=>go(-1);
   document.getElementById("next").onclick=()=>go(1);
   document.getElementById("today").onclick=()=>{state.view=clampView(todayUTC());render();};
@@ -3014,9 +3382,10 @@ async function init(){
     if(e.ctrlKey||e.metaKey||e.altKey) return;
     const tg=e.target;
     if(tg&&((tg.tagName==="INPUT"&&tg.type!=="checkbox")||tg.tagName==="TEXTAREA"||tg.isContentEditable)){if(e.key==="Escape")tg.blur();return;}
-    if(document.getElementById("helpDlg").open) return;
+    if(document.getElementById("helpDlg").open||document.getElementById("studyDlg").open) return;
     const k=e.key; let hit=true;
-    if(k==="ArrowLeft") go(-1);
+    if(k==="Escape"&&state.planet) closePlanet();
+    else if(k==="ArrowLeft") go(-1);
     else if(k==="ArrowRight") go(1);
     else if(k==="t"||k==="T"){state.view=clampView(todayUTC());render();}
     else if(k==="f"||k==="F") timerAction("toggle");

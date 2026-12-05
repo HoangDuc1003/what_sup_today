@@ -20,7 +20,7 @@ Việc chưa làm trong ngày 30/11 được chuyển sang 1/12. Từ 1/12 đế
 Từ 6/10, nội dung từ Tuần 4 được làm lại theo chuẩn 2026 và theo các cổng tuyển của NAB (Codility, tiếng Anh, Java/JVM/DB):
 
 - **Tuần 4–5:** Java Core III thành 3 sản phẩm (Stream lab, note HashMap, note JVM có 3 lệnh docker), Concurrency gồm 3 lab (race, deadlock chuyển tiền + virtual threads sau JEP 491, CompletableFuture).
-- **Tuần 6–13:** MiniPay, một modular monolith (Java 25, Spring Boot 4.1, Spring Modulith). Mỗi tuần một mốc:
+- **Tuần 6–13:** MiniPay, một modular monolith (Java 25, Spring Boot 4.2, Spring Modulith). Mỗi tuần một mốc:
   - M0: khung dự án, CI.
   - M1: ledger kép bất biến.
   - M2: security, BOLA.
@@ -73,11 +73,20 @@ Không cần dời lịch bằng tay. Áp dụng cho mọi ngày, kể cả trư
 
 ## Unified learning progress
 
-The app now presents the Skill Universe and Daily Schedule together on one full-width dashboard. The radial map opens a compact module drawer with topic branches and its existing TODO checklist; the old standalone Skill Universe route redirects back to the dashboard. Both now read/write one canonical local record:
+Trang chính là một dashboard tối: **Vũ trụ kỹ năng** bên trái, **Lịch học trong ngày** bên phải, thanh HUD ở trên (cấp độ/XP, chuỗi ngày, việc hôm nay, tổng tiến độ, task kế tiếp).
+
+- 15 module là 15 hành tinh quay trên 3 quỹ đạo quanh MiniPay; vòng sáng quanh hành tinh là % task bắt buộc đã xong. Dữ liệu module nằm ở `skill-data.js` (`NODES`, `NODE_TASKS`, `TOPIC_ID_RULES`).
+- Bấm hành tinh (hoặc chip ở thanh dưới bản đồ): camera zoom vào, mỗi task bung ra thành một vệ tinh, màu theo nhánh chủ đề; vệ tinh đặc là đã xong. Bảng bên phải đổi sang task của hành tinh, chia theo nhánh, mỗi task có ngày lịch cuộn đã xếp. Esc hoặc ← để quay lại lịch.
+- **Lịch đề xuất 7 ngày tới** đọc thẳng từ lịch cuộn. **Đào sâu** thêm 2 task chưa xếp hôm nay vào lịch hôm nay (task tự chọn, không đổi hàng đợi).
+- Tích task ở đâu cũng là một trạng thái: XP cộng ngay (backend 40, Codility 30, LeetCode 25, thẻ ôn 5), hành tinh phát sóng sáng. Task v1 đã gộp vào v2 không tính trên hành tinh.
+- Hàng đợi, nghỉ backend và cắt task tuỳ chọn ở mục **Hàng đợi · nghỉ backend · cắt task** cuối lịch.
+- Tắt chuyển động trong hệ điều hành (reduced motion) thì hành tinh đứng yên, không có hiệu ứng.
+
+Dữ liệu:
 
 - `hoang-backend-tracker-v2` remains the primary storage key; existing task IDs and v2 fields are preserved.
 - The same record also contains `skillGraph`, `planner.entries`, and a capped `activity` event log.
-- `skill-universe.html` derives module progress from required task IDs; optional tasks are shown separately. A task linked to multiple nodes is counted once in overall progress.
+- Planet progress counts required task IDs from `skill-data.js`; optional tasks are shown separately.
 - Skill mastery is stored separately from task completion; marking a node as mastered does not silently complete its TODOs.
 - Completing or reopening a task in either page updates the canonical task state. The latest `task.completed` / `task.reopened` event resolves lifecycle conflicts during merge.
 - The radial graph uses typed prerequisite, related, and applied-to-MiniPay edges. Expanding a node reveals TODOs and preserves the evidence requirement for backend tasks.
@@ -86,7 +95,7 @@ The app now presents the Skill Universe and Daily Schedule together on one full-
 
 ### Device sync
 
-Local persistence works without a network connection. For PC ↔ iPhone sync, configure the existing Supabase project under **Skill Universe → Đồng bộ PC ↔ iPhone** and run the SQL shown there once. The current sync stores the whole unified v2 record in the existing `skill_universe_progress.progress` JSONB column. Use the same Supabase project and account on each device.
+Local persistence works without a network connection. `skill-universe.html` is no longer shown; it only loads as a hidden frame when a Supabase config already exists in this browser, so existing sync keeps running. For PC ↔ iPhone sync, configure the existing Supabase project under **Skill Universe → Đồng bộ PC ↔ iPhone** and run the SQL shown there once. The current sync stores the whole unified v2 record in the existing `skill_universe_progress.progress` JSONB column. Use the same Supabase project and account on each device.
 
 Sync runs when Skill Universe opens if a session is already authenticated, or when the user selects **Đồng bộ ngay**. Timetable edits are saved locally immediately and uploaded on the next Skill Universe sync. Never put a service-role key in the browser.
 
@@ -130,7 +139,7 @@ npx vercel --prod
 
 ## Video learning and timetable time slots
 
-- Mỗi task trên lịch ngày và checklist Skill Universe hiển thị **Lộ trình video cho task** ngay bên dưới.
+- Mỗi task trên lịch ngày và bảng task của hành tinh hiển thị **Lộ trình video cho task** ngay bên dưới.
 - **Bước 1** là video/playlist nền tảng đã chọn theo chủ đề và kênh; **Bước 2** là video thứ hai hoặc truy vấn YouTube tạo từ đúng tên task hiện tại để tìm phần code/demo sát hơn. Link tìm kiếm được ghi rõ, không giả làm link video cụ thể.
 - Nguồn được ưu tiên theo chuyên môn: Oracle/Inside Java cho JVM và JDK; Java Brains và Coding with John cho Java; Dan Vega (Java Champion/Spring Developer Advocate) và Amigoscode cho Spring; Hussein Nasser cho PostgreSQL/backend; Confluent cho Outbox; Docker/AWS/Grafana cho công cụ tương ứng; ByteMonk cho Saga; Arpit Bhayani cho payment idempotency; DSA-pattern courses cho coding interviews.
 - Với Java Core, Collections/Streams, Generics, JVM/GC, Concurrency, Spring Boot 4/Security/Testing, PostgreSQL, Idempotency/Saga, Outbox/SQS, Docker/AWS, Observability/Performance, DSA/Codility và interview, catalog phân loại dựa trên task ID **và** nội dung task, không chỉ dùng một link chung cho toàn bộ roadmap.

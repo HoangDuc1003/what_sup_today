@@ -59,7 +59,7 @@
       video("Spring Authorization and Resource Servers in Separate Applications","Coding with Nam","https://www.youtube.com/watch?v=xEkzWRcxMl8","Đi sâu OAuth2 Resource Server, JWT/JWKS, RSA và client credentials; khớp phần Resource Server.")
     ],
     payment:[
-      video("How to Make Payment APIs Safe for Retries","Arpit Bhayani","https://www.youtube.com/watch?v=m6DtqSb1BDM","Video sát idempotency payment API: retry khi response bị mất, dùng payment ID và kiểm tra trạng thái trước khi gửi lại để tránh debit/credit hai lần."),
+      video("Build a robust Payments service using Idempotency Keys","Arpit Bhayani","https://www.youtube.com/watch?v=m6DtqSb1BDM","Video sát idempotency payment API: retry khi response bị mất, dùng payment ID và kiểm tra trạng thái trước khi gửi lại để tránh debit/credit hai lần."),
       video("Saga Pattern · Distributed Transactions · Microservices","ByteMonk · Verified","https://www.youtube.com/watch?v=d2z78guUR4g","Dùng cho task saga/compensation: 2PC 1:38; Saga 5:52; orchestration 7:41; choreography 8:55. Saga không thay thế transaction trong cùng PostgreSQL database.")
     ],
     saga:[
