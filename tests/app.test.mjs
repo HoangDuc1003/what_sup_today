@@ -10,6 +10,9 @@ const SRC = HTML.match(/<script>\n([\s\S]*?)<\/script>\n<\/body>/)[1];
 const FIXTURE = JSON.parse(fs.readFileSync(new URL("./fixtures/tien-do-2026-10-05.json", import.meta.url), "utf8"));
 const SNAPSHOT = JSON.parse(fs.readFileSync(new URL("./fixtures/tien-do-v2-2026-10-14.json", import.meta.url), "utf8"));
 const J = x => JSON.parse(JSON.stringify(x));
+const SKILL_HTML = fs.readFileSync(new URL("../skill-universe.html", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const SKILL_SRC = SKILL_HTML.match(/<script>([\s\S]*?)<\/script>/)[1];
+
 
 const API = `
 ;render=function(){buildRoll();};
@@ -49,6 +52,13 @@ const lcBase = (app, iso) => J(app.DSA2[iso] || []).map(i => app.LC[i][0]);
 const beIds = day => day.blocks.flatMap(b => b.items).filter(it => it.kind === "be").map(it => it.id);
 // Tích 1 task vào ngày iso (như khi bấm checkbox hôm đó)
 const tick = (app, id, iso) => { app.data.done[id] = 1; app.data.at[id] = iso; app.buildRoll(); };
+
+test("Skill Universe inline JavaScript parses without syntax errors", () => {
+  assert.doesNotThrow(() => new vm.Script(SKILL_SRC));
+  assert.match(SKILL_HTML, /hoang-backend-tracker-v2/);
+  assert.match(SKILL_HTML, /task\.completed/);
+  assert.match(SKILL_HTML, /edge-prereq/);
+});
 
 test("bản 14/10: nạp đầy đủ khi chưa có bộ nhớ, giữ ngày làm và thẻ ôn", async () => {
   const app = load("2026-10-14", false);
