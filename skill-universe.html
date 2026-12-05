@@ -59,7 +59,7 @@ function save(){localStorage.setItem(STORE,JSON.stringify(state));render();updat
 function nodeState(id){return state.nodes[id]?.status||"available"}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function polar(angle,r){const a=angle*Math.PI/180;return{x:500+Math.cos(a)*r,y:360+Math.sin(a)*r}}
-function coords(n){const r=n.level===1?145:n.level===2?240:n.level===3?315:n.level===4?365:n.level===5?300:n.level===6?230:165;return polar(n.angle,r)}
+function coords(n){const layout={java:[500,190],concurrency:[690,180],spring:[790,320],ledger:[760,500],security:[520,610],reliability:[320,590],payments:[160,420],messaging:[220,220],cloud:[500,75],observability:[700,75],performance:[870,320],dsa:[90,190],english:[90,550]};const p=layout[n.id];return p?{x:p[0],y:p[1]}:polar(n.angle,220)}
 function renderGraph(){const svg=document.getElementById("graph");svg.innerHTML="";const ns="http://www.w3.org/2000/svg";
 const el=(tag,attrs,parent=svg)=>{const e=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e};
 [95,185,275,355].forEach(r=>el("circle",{cx:500,cy:360,r,class:"ring"}));
