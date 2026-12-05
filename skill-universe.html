@@ -11,87 +11,341 @@
 button,a.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}button:hover,a.btn:hover{border-color:var(--violet)}button.primary{background:#5b4b9a;border-color:#8b78d7}button.good{background:#16483c;border-color:#287b63}button:disabled{opacity:.4;cursor:not-allowed}
 .layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,.85fr);gap:14px}.card{background:linear-gradient(155deg,#19253b,#141e30);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0}.card h2{font-size:16px;margin:0 0 8px}.mapcard{padding:8px;overflow:hidden}.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:8px 10px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.map{width:100%;height:auto;display:block;touch-action:pan-y}.ring{fill:none;stroke:#64748b;stroke-opacity:.25;stroke-dasharray:3 8}.edge{stroke:#65738d;stroke-opacity:.55;stroke-width:2;fill:none}.edge.done{stroke:var(--green);stroke-opacity:.85}.node{cursor:pointer;outline:none}.node circle{stroke-width:2.5;transition:filter .15s,stroke-width .15s}.node text{fill:#e8edf8;font-family:inherit;font-size:13px;font-weight:700;text-anchor:middle;pointer-events:none}.node .week{font-size:10px;fill:#b7c4db;font-weight:500}.node:hover circle,.node.selected circle{stroke-width:4;filter:drop-shadow(0 0 8px currentColor)}.node.done circle{fill:#123d36;stroke:var(--green)}.node.current circle{fill:#342b56;stroke:var(--violet)}.node.available circle{fill:#20344c;stroke:var(--blue)}.node.locked circle{fill:#222d40;stroke:#64748b;stroke-dasharray:4 3}.center circle{fill:#263655;stroke:var(--violet);stroke-width:3}.center text{fill:white;font-size:17px;font-weight:800;text-anchor:middle}.center .small{font-size:10px;fill:#c7d2e6;font-weight:500}
 .side{display:grid;gap:14px;align-content:start}.selected-title{display:flex;justify-content:space-between;align-items:center;gap:8px}.selected-title h2{font-size:20px}.pill{border:1px solid #4d5c77;border-radius:99px;padding:2px 9px;font-size:11px;color:var(--muted);white-space:nowrap}.meta{color:var(--muted);font-size:12px}.goal{border-left:3px solid var(--violet);padding:9px 11px;background:#202a41;border-radius:0 9px 9px 0;margin:10px 0}.detail-list{padding-left:18px;margin:8px 0}.detail-list li{margin:5px 0}.prereq{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:12px}.prereq span{background:#26334b;border:1px solid #43516c;border-radius:8px;padding:3px 7px}.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.stat div{background:#202b41;border-radius:10px;padding:9px}.stat strong{display:block;font-size:20px}.stat small{color:var(--muted);font-size:11px}.progressbar{height:7px;border-radius:99px;background:#2b3850;overflow:hidden;margin:8px 0}.progressbar i{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#34d399)}.field{display:grid;gap:5px;margin:8px 0}.field label{font-size:12px;color:var(--muted)}input{background:#0e1727;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:inherit;width:100%}.notice{font-size:12px;color:var(--muted);padding:9px;background:#111b2c;border-radius:9px;overflow-wrap:anywhere}.sql{white-space:pre-wrap;word-break:break-word;background:#0b1220;border:1px solid var(--line);border-radius:9px;padding:10px;font:11px/1.5 ui-monospace,monospace;max-height:160px;overflow:auto}.footer{font-size:12px;color:var(--muted);margin-top:14px}
+.subhead{font-size:13px;margin:15px 0 7px;color:var(--text)}
+.progressline{height:7px;border-radius:99px;background:#2b3850;overflow:hidden;margin:8px 0}.progressline i{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#34d399)}
+.todo-list{display:grid;gap:7px;margin-top:10px}.todo-row{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:start;padding:9px;background:#111b2c;border:1px solid var(--line);border-radius:10px}.todo-row input{width:17px;height:17px;margin:3px 0 0;accent-color:#8b5cf6}.todo-title{font-size:13px;font-weight:600;overflow-wrap:anywhere}.todo-id{display:block;color:var(--muted);font-size:10px;font-family:ui-monospace,monospace}.todo-meta{display:flex;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-top:3px}.tiny-btn{padding:5px 7px;font-size:11px}.proof-form{grid-column:2 / -1;display:grid;gap:6px;margin-top:4px}.proof-form input,.proof-form textarea,.field select{width:100%;background:#0e1727;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:12px}.proof-form textarea{min-height:55px;resize:vertical}.plan-row,.activity-row{padding:8px 0;border-top:1px solid var(--line);font-size:12px}.plan-row:first-child,.activity-row:first-child{border-top:0}.plan-row strong,.activity-row strong{display:block;font-size:13px}.empty-state{font-size:12px;color:var(--muted);padding:8px 0}.edge-prereq{stroke:#34d399;stroke-width:2.2;opacity:.8;fill:none;marker-end:url(#arrow-prereq)}.edge-related{stroke:#fbbf24;stroke-width:2;stroke-dasharray:7 6;opacity:.8;fill:none}.edge-applied{stroke:#a78bfa;stroke-width:1.8;stroke-dasharray:2 7;opacity:.7;fill:none}.node.in-progress circle{stroke:#60a5fa;stroke-width:3}.node.mastered circle{stroke:#34d399}.node .progress-label{font-size:10px;fill:#cbd5e1;font-weight:500}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr}.todo-row{grid-template-columns:18px minmax(0,1fr) auto}}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.mapcard{order:0}.side{grid-template-columns:1fr}.wrap{padding:14px 10px 40px}}
 @media(max-width:440px){.mapcard{padding:2px}.legend{gap:7px;font-size:10px}.card{padding:12px}.actions button{padding:8px 10px}}
 </style>
 </head>
 <body><div class="wrap">
-<header class="head"><div><div class="eyebrow">WHATSUPTODAY · LEARNING GRAPH</div><h1>Skill Universe</h1><p class="sub">Bản đồ năng lực Backend theo mạng lưới. Nhìn từ nền tảng đến chuyên sâu, tự chọn nhánh học; node chỉ cảnh báo prerequisite, không ép theo lịch tuyến tính.</p></div><div class="actions"><a class="btn" href="./index.html">← Thời khóa biểu</a><button id="syncOpen" class="primary">Đồng bộ PC ↔ iPhone</button></div></header>
-<div class="stat"><div><strong id="doneCount">0</strong><small>Node đã làm chủ</small></div><div><strong id="currentCount">1</strong><small>Node đang học</small></div><div><strong id="pct">0%</strong><small>Tiến độ mạng lưới</small></div></div><div class="progressbar"><i id="bar" style="width:0%"></i></div>
-<div class="layout"><section class="card mapcard"><div class="legend"><span><i class="dot" style="background:#34d399"></i>Đã làm chủ</span><span><i class="dot" style="background:#a78bfa"></i>Đang học</span><span><i class="dot" style="background:#60a5fa"></i>Có thể chọn</span><span><i class="dot" style="background:#64748b"></i>Chưa mở nền tảng</span></div><svg id="graph" class="map" viewBox="0 0 1000 720" role="img" aria-label="Mạng lưới kiến thức Backend"></svg><div class="footer">Zoom bằng pinch trên mobile / browser. Chọn node để xem mục tiêu, prerequisites và các nội dung roadmap liên quan.</div></section>
-<aside class="side"><section class="card" id="detail" aria-live="polite"></section><section class="card"><h2>Chọn hướng học</h2><p class="meta">Bạn có thể chọn nhánh bất kỳ. Nếu còn prerequisite chưa hoàn thành, app hiển thị cảnh báo chứ không khóa lựa chọn.</p><div class="actions"><button id="markCurrent" class="primary">Đặt làm node hiện tại</button><button id="markDone" class="good">Đánh dấu đã làm chủ</button><button id="resetNode">Đặt lại node</button></div><div class="field"><label for="personalNote">Ghi chú / bằng chứng làm chủ</label><input id="personalNote" placeholder="Link commit, test, README, hoặc ghi chú"></div><button id="saveNote">Lưu ghi chú</button></section><section class="card"><h2>Tiến độ & đồng bộ</h2><p class="meta" id="syncStatus">Tiến độ bản đồ đang lưu trên thiết bị này.</p><div class="actions"><button id="syncNow" class="primary">Đồng bộ ngay</button><button id="export">Xuất JSON</button><button id="import">Nhập JSON</button><input type="file" id="file" accept="application/json" hidden></div><p class="notice">PC và iPhone sẽ đồng bộ tiến độ khi bạn cấu hình Supabase và đăng nhập cùng email ở cả hai thiết bị. Chưa cấu hình backend thì dữ liệu vẫn lưu cục bộ.</p></section><section class="card" id="setup" hidden><h2>Thiết lập đồng bộ Supabase</h2><p class="meta">Cần một Supabase project, URL và anon/public key. Không nhập service_role key.</p><div class="field"><label>Project URL</label><input id="sbUrl" placeholder="https://xxxx.supabase.co"></div><div class="field"><label>Anon / publishable key</label><input id="sbKey" placeholder="sb_publishable_... hoặc anon key"></div><div class="field"><label>Email đăng nhập (magic link)</label><input id="sbEmail" type="email" placeholder="email của bạn"></div><div class="actions"><button id="saveConfig" class="primary">Lưu cấu hình</button><button id="sendLink">Gửi link đăng nhập</button><button id="hideSetup">Đóng</button></div><p id="authMsg" class="notice"></p><h3 style="font-size:13px;margin-bottom:6px">SQL một lần trong Supabase → SQL Editor</h3><pre class="sql" id="sql">create table if not exists public.skill_universe_progress (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  progress jsonb not null default '{}'::jsonb,
-  updated_at timestamptz not null default now()
-);
-alter table public.skill_universe_progress enable row level security;
-create policy "owner reads own skill progress"
-on public.skill_universe_progress for select
-using (auth.uid() = user_id);
-create policy "owner inserts own skill progress"
-on public.skill_universe_progress for insert
-with check (auth.uid() = user_id);
-create policy "owner updates own skill progress"
-on public.skill_universe_progress for update
-using (auth.uid() = user_id)
-with check (auth.uid() = user_id);</pre><button id="copySql">Copy SQL</button></section></aside></div>
+<header class="head"><div><div class="eyebrow">WHATSUPTODAY · LEARNING GRAPH</div><h1>Skill Universe</h1><p class="sub">Bản đồ năng lực Backend theo mạng lưới. Nhìn từ nền tảng đến chuyên sâu, tự chọn nhánh học; node chỉ cảnh báo prerequisite, không ép theo lịch tuyến tính.</p></div><div class="actions"><a class="btn" href="./index.html">← Thời khóa biểu</a><button id="exportTop" class="primary">Xuất tiến độ</button></div></header>
+<div class="stat"><div><strong id="doneCount">0</strong><small>Required tasks đã xong</small></div><div><strong id="currentCount">1</strong><small>Module đang học</small></div><div><strong id="pct">0%</strong><small>Tiến độ required</small></div></div><div class="progressbar"><i id="bar" style="width:0%"></i></div>
+<div class="layout"><section class="card mapcard"><div class="legend"><span><i class="dot" style="background:#34d399"></i>Prerequisite · liền</span><span><i class="dot" style="background:#fbbf24"></i>Related · nét đứt</span><span><i class="dot" style="background:#a78bfa"></i>Applied to MiniPay · chấm</span><span><i class="dot" style="background:#60a5fa"></i>Task progress</span></div><svg id="graph" class="map" viewBox="0 0 1000 720" role="img" aria-label="Mạng lưới kiến thức Backend"></svg><div class="footer">Bố cục radial. Chọn một node rồi mở rộng để xem required/optional TODO, evidence và prerequisite. Tiến độ node được tính từ task ID, không dựa vào nhãn mastery thủ công.</div></section>
+<aside class="side">
+<section class="card" id="detail" aria-live="polite"></section>
+<section class="card" id="planner">
+  <div class="selected-title"><h2>Học hôm nay · Hybrid Planner</h2><span class="pill">Gợi ý + tự chọn</span></div>
+  <p class="meta">Gợi ý ưu tiên task required chưa hoàn thành ở nhánh hiện tại và những nhánh đã đủ nền tảng. Bạn vẫn có thể tự chọn task khác và thêm vào lịch.</p>
+  <div id="suggestions"></div>
+  <div class="field"><label for="planDate">Ngày dự kiến</label><input type="date" id="planDate"></div>
+  <div class="field"><label for="planTime">Giờ dự kiến (không bắt buộc)</label><input type="time" id="planTime"></div>
+  <div class="field"><label for="manualTask">Chọn task thủ công</label><select id="manualTask"></select></div>
+  <button id="addManualTask" class="primary">Thêm task vào lịch</button>
+  <h3 class="subhead">Task đã chọn trong ngày</h3><div id="plannedToday"></div>
+</section>
+<section class="card" id="history">
+  <h2>Lịch sử học tập thống nhất</h2><p class="meta">Ghi nhận từ thời khóa biểu, TODO, Skill Graph và planner.</p><div id="activityList"></div>
+</section>
+<section class="card" id="storage">
+  <h2>Dữ liệu & sao lưu</h2>
+  <p class="meta" id="syncStatus">Đang kiểm tra kho tiến độ…</p>
+  <div class="actions"><button id="export" class="primary">Xuất toàn bộ tiến độ</button><button id="import">Nhập / gộp JSON</button><input type="file" id="file" accept="application/json" hidden></div>
+  <p class="notice">Task progress, Skill Graph, planner và activity cùng nằm trong <code>hoang-backend-tracker-v2</code>. Dữ liệu vẫn lưu trên từng thiết bị; muốn chuyển PC ↔ iPhone, dùng xuất/nhập JSON. Cấu hình Supabase cũ được giữ nguyên nhưng không còn là nguồn tiến độ của trang này.</p>
+  <p class="notice" id="legacyNotice" hidden></p>
+</section>
+</aside></div>
 </div>
-<script type="module">
-const NODES=[
-{id:"java",name:"Java Core",week:"W1–W4",level:1,angle:-90,prereq:[],theme:"Java Core I–II: OOP, equals/hashCode, String, Collections, Stream API, JVM & memory",goal:"Tạo nền ngôn ngữ và hiểu cách dữ liệu/object vận hành trong JVM trước khi xây nghiệp vụ MiniPay.",topics:["OOP · == vs equals · pass-by-value","String pool · immutable Money bằng class/record","Wrapper · Integer cache · HashMap/HashSet","Collections · Stream · exception/Optional","JVM heap/stack · GC · memory"],evidence:"java-core multi-module project, JUnit 5 tests, notes/README phỏng vấn"},
-{id:"concurrency",name:"Concurrency",week:"W5",level:2,angle:-45,prereq:["java"],theme:"Thread safety, race condition, locking, CompletableFuture, virtual threads",goal:"Giữ correctness khi nhiều request chuyển tiền diễn ra đồng thời.",topics:["Race condition & synchronized","AtomicInteger · ReentrantLock · deadlock","CompletableFuture · executor riêng","Virtual threads · ThreadLocal"],evidence:"Labs concurrency, test song song, cheat-sheet và quiz tháng 1"},
-{id:"spring",name:"Spring Boot · M0",week:"W6",level:2,angle:0,prereq:["java"],theme:"Spring Boot 4 nền tảng, DI, modular monolith, CI",goal:"Dựng bộ khung MiniPay chạy được và kiểm thử được.",topics:["DI · Bean · lifecycle · proxy","Spring MVC request flow","Modular monolith · ADR-001","Postgres + Flyway · DTO/ProblemDetail","JUnit/Testcontainers · GitHub Actions CI"],evidence:"M0 repo, ADR-001, docker compose up, CI xanh"},
-{id:"ledger",name:"PostgreSQL · Ledger M1",week:"W7",level:3,angle:45,prereq:["java","spring","concurrency"],theme:"PostgreSQL, JPA, MVCC, index/locking, double-entry ledger",goal:"Bảo đảm tiền được ghi nhận bằng sổ cái cân bằng; invariant không bị vi phạm.",topics:["Index · EXPLAIN ANALYZE","MVCC · isolation · lost update","FOR UPDATE · lock ordering","Money minor units · Currency","Ledger kép immutable · entry sum = 0","Balance transaction · rollback"],evidence:"Test ledger invariants, DB từ chối UPDATE/DELETE posting, Testcontainers lost-update tests"},
-{id:"security",name:"API Security · M2",week:"W8",level:3,angle:90,prereq:["spring","ledger"],theme:"Spring Security, JWT/OAuth2 Resource Server, BOLA, rate limit, audit",goal:"Chặn truy cập trái quyền trên API tài chính, bảo vệ account và transfer.",topics:["Security Filter Chain · JWT RS256","401 vs 403 · roles/scopes","BOLA / ownership checks","Rate limit · 429","Append-only audit · mask PII"],evidence:"Tests 401/403/BOLA, audit log checks, threat model STRIDE"},
-{id:"reliability",name:"Idempotency · M3",week:"W9",level:4,angle:135,prereq:["ledger","concurrency","security"],theme:"Idempotency-Key, optimistic/pessimistic/conditional locking, retry",goal:"Một request retry không ghi đôi; invariant số dư giữ đúng dưới tải.",topics:["Idempotency-Key unique per user","Request hash · 422/409 handling","Retry SQLSTATE 40001/40P01","10,000 transfers · 64 virtual threads","Benchmark lock strategies"],evidence:"Concurrent duplicate-key tests, 10k transfer tests, ADR-002"},
-{id:"payments",name:"Payment State Machine · M4",week:"W10",level:4,angle:180,prereq:["reliability"],theme:"Payment state machine, provider timeout, saga compensation, webhook HMAC",goal:"Không nhả/ghi nhận tiền sai khi payment provider timeout, gửi webhook trễ hoặc lặp.",topics:["CREATED → FUNDS_RESERVED → PENDING_PROVIDER","SUCCEEDED / FAILED / EXPIRED transitions","Provider timeout & retry with idempotency","Saga compensation/reversal","HMAC-SHA256 webhook · anti replay"],evidence:"Parameterized transition tests, timeout tests, webhook signature/order tests"},
-{id:"messaging",name:"Outbox · SQS · M5",week:"W11",level:5,angle:225,prereq:["payments","ledger"],theme:"Transactional Outbox, relay, SQS FIFO, idempotent consumer, DLQ",goal:"Event không bị mất giữa database commit và publish; duplicate message không lặp tác dụng.",topics:["Dual-write failure demo","Outbox + SKIP LOCKED relay","SQS FIFO MessageGroupId=accountId","processed_message idempotent consumer","DLQ maxReceiveCount=5 · runbook"],evidence:"E2E transfer→outbox→ElasticMQ→notification, ADR-003"},
-{id:"cloud",name:"Docker · AWS · M6",week:"W12",level:5,angle:270,prereq:["spring","messaging"],theme:"Docker production image, AWS network/IAM, ECS/RDS/SQS, Terraform tùy chọn",goal:"Đóng gói và triển khai MiniPay an toàn, hiểu chi phí và least privilege.",topics:["Docker multi-stage · JRE 25 · non-root","Trivy CVE scan","AWS VPC · IAM · MFA · Budget","ECS + RDS + SQS deployment plan","Terraform/OIDC optional P4"],evidence:"Docker image scan, deployment README, architecture/estimated cost"},
-{id:"observability",name:"Observability · M7",week:"W13",level:6,angle:315,prereq:["ledger","messaging","cloud"],theme:"Structured logging, metrics, reconciliation, tracing, runbook",goal:"Có thể phát hiện, chẩn đoán lỗi và chứng minh ledger không bị lệch.",topics:["JSON log · traceId · mask PII","Micrometer metrics · outbox lag · DLQ depth","REPEATABLE READ reconciliation snapshot","Parallel vs sequential reconciliation","System design · release v1.0"],evidence:"Drift=0 reconciliation, metrics endpoint, demo video, v1.0 tag"},
-{id:"performance",name:"Performance · CV · M8",week:"W16",level:7,angle:0,prereq:["observability","concurrency"],theme:"k6 load testing, flame graph/JFR, performance report, CV & STAR",goal:"Đo performance bằng evidence và trình bày MiniPay khi phỏng vấn OJT.",topics:["k6 50→200 RPS · hot vs distributed account","p50/p95/p99 · error rate · ledger drift=0","JFR/flame graph · tune one bottleneck","CV 1 page · 5 STAR stories"],evidence:"Performance report, before/after flame graph, CV, 5 STAR recordings"},
-{id:"dsa",name:"DSA · NeetCode/Codility",week:"Song song",level:2,angle:-135,prereq:[],theme:"Arrays/Hashing → Trees/Graphs → DP và Codility Lessons",goal:"Tăng năng lực problem-solving cho coding assessment.",topics:["NeetCode 150 free: Easy/Medium queue","Codility Lessons & timed sets","Patterns: two pointers, sliding window, graph, DP"],evidence:"Accepted solutions, stars/retry log, timed set score"},
-{id:"english",name:"English · Interview",week:"Song song",level:2,angle:-180,prereq:[],theme:"Speaking, mock F3, MiniPay pitch, STAR stories",goal:"Giải thích quyết định kỹ thuật, dự án và behavioral stories bằng tiếng Anh.",topics:["Speaking explanation weekly","Mock F3: Java/Spring/DB","MiniPay pitch 60 sec & 3 min","STAR mapped to NAB values"],evidence:"Recordings, mock scorecard, written STAR bank"}
+<script>const NODES=[
+{id:"java",name:"Java Core",week:"W1–W4",level:1,angle:-90,prereq:[],related:["dsa"],miniPay:true,theme:"OOP, Collections, Stream API, JVM & memory",goal:"Xây nền ngôn ngữ và hiểu cách dữ liệu/object vận hành trong JVM.",topics:["OOP · equals/hashCode · immutable Money","Collections · HashMap/HashSet · Generics","Stream API · exception · Optional","JVM heap/stack · GC · class loading"]},
+{id:"concurrency",name:"Concurrency",week:"W5",level:2,angle:-62,prereq:["java"],related:["dsa","ledger"],miniPay:true,theme:"Thread safety, race condition, locking, CompletableFuture, virtual threads",goal:"Giữ correctness khi nhiều request chuyển tiền chạy đồng thời.",topics:["Race condition · atomicity","synchronized · Lock · deadlock · lock ordering","ThreadPoolExecutor · virtual threads","CompletableFuture · executor riêng"]},
+{id:"spring",name:"Spring Boot · M0",week:"W6",level:2,angle:-34,prereq:["java"],related:["cloud"],miniPay:true,theme:"Spring Boot 4, dependency injection, modular monolith, CI",goal:"Dựng bộ khung MiniPay có cấu trúc module và kiểm thử được.",topics:["DI · Bean lifecycle · proxy/AOP","Spring MVC request flow","PostgreSQL · Flyway · DTO/ProblemDetail","JUnit · Testcontainers · GitHub Actions CI"]},
+{id:"ledger",name:"Ledger · M1",week:"W7",level:3,angle:-6,prereq:["java","spring","concurrency"],related:["reliability"],miniPay:true,theme:"PostgreSQL, MVCC, locking, immutable double-entry ledger",goal:"Bảo đảm số dư và sổ cái không bị sai dưới concurrent transfers.",topics:["B-tree · EXPLAIN ANALYZE","MVCC · isolation · lost update","FOR UPDATE · lock ordering","Money minor units · ledger kép · reconciliation invariant"]},
+{id:"security",name:"API Security · M2",week:"W8",level:3,angle:22,prereq:["spring","ledger"],related:["payments"],miniPay:true,theme:"Spring Security, JWT/OAuth2 Resource Server, BOLA, rate limit, audit",goal:"Chặn truy cập trái quyền trên API tài chính.",topics:["SecurityFilterChain · JWT RS256","401 vs 403 · roles/scopes","BOLA / ownership checks","Rate limit · append-only audit · mask PII"]},
+{id:"reliability",name:"Idempotency · M3",week:"W9",level:4,angle:50,prereq:["ledger","concurrency","security"],related:["payments"],miniPay:true,theme:"Idempotency-Key, optimistic/pessimistic locking, retry",goal:"Một request retry không ghi đôi; invariant số dư giữ đúng dưới tải.",topics:["Idempotency-Key · request hash","Duplicate request · 409/422","Retry SQLSTATE 40001/40P01","10.000 transfers · 64 virtual threads"]},
+{id:"payments",name:"Payments · M4",week:"W10",level:4,angle:78,prereq:["reliability"],related:["messaging"],miniPay:true,theme:"Payment state machine, provider timeout, saga compensation, webhook HMAC",goal:"Quản lý trạng thái thanh toán đúng khi provider lỗi, timeout hoặc gửi webhook lặp.",topics:["State machine · valid transitions","Provider timeout · retry","Saga compensation/reversal","Webhook HMAC-SHA256 · anti replay"]},
+{id:"messaging",name:"Outbox · SQS · M5",week:"W11",level:5,angle:106,prereq:["payments","ledger"],related:["observability"],miniPay:true,theme:"Transactional Outbox, SQS FIFO, idempotent consumer, DLQ",goal:"Không mất event giữa database commit và publish; duplicate message không lặp tác dụng.",topics:["Dual-write failure","Outbox relay · SKIP LOCKED","SQS FIFO · ordering","Idempotent consumer · DLQ"]},
+{id:"cloud",name:"Docker · AWS · M6",week:"W12",level:5,angle:134,prereq:["spring","messaging"],related:["observability"],miniPay:true,theme:"Docker production image, AWS network/IAM, ECS/RDS/SQS",goal:"Đóng gói và triển khai MiniPay an toàn, kiểm soát chi phí và quyền truy cập.",topics:["Docker multi-stage · non-root","AWS VPC · IAM · MFA · Budget","ECS · RDS · SQS deployment architecture"]},
+{id:"observability",name:"Observability · M7",week:"W13",level:6,angle:162,prereq:["ledger","messaging","cloud"],related:["performance"],miniPay:true,theme:"Structured logging, metrics, reconciliation, tracing, runbook",goal:"Phát hiện và chẩn đoán lỗi, chứng minh ledger không bị lệch.",topics:["Structured JSON logs · traceId · mask PII","Micrometer metrics · outbox lag · DLQ","REPEATABLE READ reconciliation","System design · release v1.0"]},
+{id:"performance",name:"Performance · M8",week:"W16",level:7,angle:190,prereq:["observability","concurrency"],related:["english"],miniPay:true,theme:"k6, flame graph/JFR, performance report, interview readiness",goal:"Đo performance bằng evidence và trình bày MiniPay khi phỏng vấn OJT.",topics:["k6 50→200 RPS","p50/p95/p99 · error rate · ledger drift=0","JFR/flame graph · tune bottleneck","Performance report · quiz và vá điểm yếu"]},
+{id:"dsa",name:"DSA · Codility",week:"Song song",level:2,angle:218,prereq:[],related:["java","concurrency"],miniPay:false,theme:"NeetCode Easy/Medium, algorithms and Codility Lessons",goal:"Tăng năng lực problem-solving cho coding assessment.",topics:["Arrays & Hashing · Two Pointers","Linked List · Trees · Heap","Graphs · Dynamic Programming","Codility Lessons · timed sets"]},
+{id:"english",name:"English · Interview",week:"Song song",level:2,angle:246,prereq:[],related:["performance"],miniPay:false,theme:"Speaking, mock interview, MiniPay pitch, STAR stories",goal:"Giải thích quyết định kỹ thuật, sản phẩm và kinh nghiệm bằng tiếng Anh.",topics:["MiniPay pitch 60 giây và 3 phút","Behavioral STAR stories","Technical mock interview","Weekly speaking and review"]}
 ];
-const STORE="hoang-skill-universe-v1",CONFIG="hoang-skill-supabase-config-v1";
-let state=load(),selected=state.current||"java",sb=null,session=null;
-function load(){try{const v=JSON.parse(localStorage.getItem(STORE))||{nodes:{},current:"java"};v.nodes=v.nodes||{};let active=Object.entries(v.nodes).find(([id,n])=>n.status==="current")?.[0];if(!active){active=(v.nodes[v.current]?.status!=="done"&&v.current)||NODES.find(n=>v.nodes[n.id]?.status!=="done")?.id||"java";v.nodes[active]=v.nodes[active]||{};if(v.nodes[active].status!=="done")v.nodes[active].status="current"}v.current=active;return v}catch{return{nodes:{java:{status:"current"}},current:"java"}}}
-function save(){localStorage.setItem(STORE,JSON.stringify(state));render();updateStats()}
-function nodeState(id){return state.nodes[id]?.status||"available"}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function polar(angle,r){const a=angle*Math.PI/180;return{x:500+Math.cos(a)*r,y:360+Math.sin(a)*r}}
-function coords(n){const layout={java:[500,190],concurrency:[690,180],spring:[790,320],ledger:[760,500],security:[520,610],reliability:[320,590],payments:[160,420],messaging:[220,220],cloud:[500,75],observability:[700,75],performance:[870,320],dsa:[90,190],english:[90,550]};const p=layout[n.id];return p?{x:p[0],y:p[1]}:polar(n.angle,220)}
-function renderGraph(){const svg=document.getElementById("graph");svg.innerHTML="";const ns="http://www.w3.org/2000/svg";
-const el=(tag,attrs,parent=svg)=>{const e=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);parent.appendChild(e);return e};
-[95,185,275,355].forEach(r=>el("circle",{cx:500,cy:360,r,class:"ring"}));
-const pos={};NODES.forEach(n=>pos[n.id]=coords(n));
-NODES.forEach(n=>n.prereq.forEach(p=>{const a=pos[p],b=pos[n.id];el("path",{d:"M"+a.x+" "+a.y+" L"+b.x+" "+b.y,class:"edge "+(nodeState(p)==="done"?"done":"")})}));
-NODES.forEach(n=>{const p=pos[n.id],g=el("g",{transform:"translate("+p.x+" "+p.y+")",class:"node "+nodeState(n.id)+(selected===n.id?" selected":"") ,tabindex:"0",role:"button","aria-label":n.name});g.style.color=nodeState(n.id)==="done"?"#34d399":nodeState(n.id)==="current"?"#a78bfa":"#60a5fa";
-el("circle",{r:49},g);const title=el("text",{y:-6},g);title.textContent=n.name.length>21?n.name.slice(0,19)+"…":n.name;const wk=el("text",{y:13,class:"week"},g);wk.textContent=n.week;const st=el("text",{y:29,class:"week"},g);st.textContent=nodeState(n.id)==="done"?"✓ mastered":nodeState(n.id)==="current"?"● current":nodeState(n.id)==="locked"?"prerequisite":"○ explore";g.addEventListener("click",()=>{selected=n.id;render()});g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selected=n.id;render()}})});
-const center=el("g",{class:"center"});el("circle",{cx:500,cy:360,r:65},center);el("text",{x:500,y:350},center).textContent="MINIPAY";el("text",{x:500,y:371,class:"small"},center).textContent="BACKEND ENGINEER";el("text",{x:500,y:389,class:"small"},center).textContent="CORE ENTITY";
+const NODE_TASKS={
+java:{required:["w00-setup","w00-baseline-java","w01-oop","w01-equals-pass-by-value","w01-string-pool","w01-equals-hashcode","w01-immutable-record","w01-integer-cache","w01-readme-qa","w01-multimodule-junit","w01-effective-java-ch3","w01-notes","w02-collections","w02-generics","w02-hashmap-internals","w02-myhashmap","w02-map-comparison","w04-hashmap-note","w04-lambda","w04-stream-lab","w04-stream-advanced","w04-errors-money","w04-jvm-note","w04-oom-lab"],optional:["w04-jmh-parallel"]},
+concurrency:{required:["w05-race-lab","w05-fix-jmh","w05-chm-note","w05-deadlock-lab","w05-pool-virtual","w05-completablefuture","w05-cheatsheet","w05-month1-check"],optional:["w05-scoped-structured"]},
+spring:{required:["w00-hello-boot","w00-minipay-readme","w06-m0-init","w06-beans","w06-autoconfig-mvc","w06-m0-db","w06-m0-accounts-api","w06-m0-tests","w06-m0-ci","w06-aop-m0-readme"],optional:["w06-di-from-scratch"]},
+ledger:{required:["w00-baseline-db","w07-pg-index","w07-pg-mvcc-isolation","w07-pg-locking","w07-m1-money","w07-m1-ledger","w07-jpa-basics","w07-m1-transfer","w07-m1-tests","w07-n-plus-1-statement"],optional:[]},
+security:{required:["w08-security-chain","w08-jwt-manual","w08-m2-resource-server","w08-m2-bola","w08-m2-rate-limit","w08-m2-audit-pii","w08-threat-model"],optional:["w08-oauth2-keycloak","w08-supply-chain"]},
+reliability:{required:["w10-m4-idempotency","w10-m4-idem-concurrency","w09-m3-optimistic","w09-m3-conditional-update","w09-m3-retry-rules","w09-m3-10k-test","w09-m3-benchmark-adr","w09-m3-query-tuning","w09-m3-readme"],optional:[]},
+payments:{required:["w10-m4-state-machine","w10-m4-provider-client","w10-m4-saga","w10-m4-webhook","w10-m4-readme"],optional:["w09-m3-skew-chaos","w09-m3-random-invariant","w10-m4-risk-tdd","w10-pit"]},
+messaging:{required:["w11-m5-outbox","w11-m5-relay","w11-m5-sqs-local","w11-m5-idempotent-consumer","w11-m5-dlq","w11-exactly-once-adr","w11-m5-e2e","w11-m5-readme"],optional:["w11-modulith-events"]},
+cloud:{required:["w12-docker-image","w12-aws-account","w12-aws-readme"],optional:["w12-terraform-base","w12-terraform-ecs-rds","w12-oidc-deploy","w12-aws-demo-destroy","w12-lambda"]},
+observability:{required:["w13-m7-logging","w13-m7-metrics","w13-m7-reconciliation","w13-system-design","w13-video-readme","w13-tag-v1","w13-banking-101"],optional:["w13-m7-tracing","w13-slo-runbook"]},
+performance:{required:["w16-m8-k6","w16-m8-flamegraph","w16-perf-report","b-quiz-40","b-patch-weak"],optional:["w16-m8-jmh-vt","w16-m8-quality-gates"]},
+dsa:{required:["lc-217","lc-242","lc-1","lc-49","lc-347","lc-238","lc-36","lc-128","lc-125","lc-167","lc-15","lc-11","lc-121","lc-3","lc-424","lc-567","lc-20","lc-155","lc-150","lc-22","lc-739","lc-853","lc-704","lc-74","lc-875","lc-153","lc-33","lc-981","lc-206","lc-21","lc-141","lc-143","lc-19","lc-138","lc-2","lc-287","lc-146","lc-226","lc-104","lc-543","lc-110","lc-100","lc-572","lc-235","lc-102","lc-199","lc-1448","lc-98","lc-230","lc-105","lc-703","lc-1046","lc-973","lc-215","lc-621","lc-355","lc-208","lc-211","lc-78","lc-39","lc-40","lc-46","lc-90","lc-79","lc-131","lc-17","lc-200","lc-695","lc-133","lc-994","lc-417","lc-130","lc-207","lc-210","lc-684","lc-743","lc-1584","lc-787","lc-70","lc-746","lc-198","lc-213","lc-5","lc-647","lc-91","lc-322","lc-152","lc-139","lc-300","lc-416","lc-62","lc-1143","lc-309","lc-518","lc-494","lc-97","lc-72","lc-53","lc-55","lc-45","lc-134","lc-846","lc-1899","lc-763","lc-678","lc-57","lc-56","lc-435","lc-48","lc-54","lc-73","lc-202","lc-66","lc-50","lc-43","lc-2013","lc-136","lc-191","lc-338","lc-190","lc-268","lc-371","lc-7","cod-1","cod-2","cod-3","cod-4","cod-5","cod-6","cod-7","cod-8","cod-9","cod-10","cod-11","cod-12","cod-13","cod-14","cod-15","cod-16","cod-17"],optional:[]},
+english:{required:["w12-pitch-star","w13-video-readme","w16-cv","w16-star-bank","b-final-mock","p2-mock3","p2-star"],optional:[]}
+};
+const KEY="hoang-backend-tracker-v2",LEGACY="hoang-skill-universe-v1",RV_GAPS=[1,2,4,14],MAX_ACTIVITY=500;
+let data=null,selected="java",expanded=false,proofTarget=null,activeTab="required",ready=false;
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clone=x=>JSON.parse(JSON.stringify(x));
+function emptyRoot(){return {schemaVersion:2,unifiedVersion:1,done:{},at:{},proof:{},notes:{},shifts:[],cut:[],off:{},reviews:{},retro:{},mvd:{},archive:{},skillGraph:{schemaVersion:1,current:"java",nodes:{},legacyMigration:null},planner:{entries:[]},activity:[]}}
+function normalizeRoot(x){
+ const o=emptyRoot();if(!x||typeof x!=="object"||Array.isArray(x))return o;
+ Object.keys(o).forEach(k=>{if(x[k]!==undefined)o[k]=x[k]});
+ ["done","at","proof","notes","off","reviews","retro","mvd","archive"].forEach(k=>{if(!o[k]||typeof o[k]!=="object"||Array.isArray(o[k]))o[k]={}});
+ if(!Array.isArray(o.shifts))o.shifts=[];if(!Array.isArray(o.cut))o.cut=[];
+ if(!o.skillGraph||typeof o.skillGraph!=="object")o.skillGraph={schemaVersion:1,current:"java",nodes:{},legacyMigration:null};
+ if(!o.skillGraph.nodes||typeof o.skillGraph.nodes!=="object")o.skillGraph.nodes={};
+ if(!o.planner||typeof o.planner!=="object")o.planner={entries:[]};if(!Array.isArray(o.planner.entries))o.planner.entries=[];
+ if(!Array.isArray(o.activity))o.activity=[];o.activity=o.activity.slice(-MAX_ACTIVITY);
+ return o;
 }
-function renderDetail(){const n=NODES.find(x=>x.id===selected)||NODES[0],st=nodeState(n.id),pre=n.prereq.map(id=>NODES.find(x=>x.id===id));const incomplete=pre.filter(x=>nodeState(x.id)!=="done");const box=document.getElementById("detail");
-box.innerHTML='<div class="selected-title"><h2>'+esc(n.name)+'</h2><span class="pill">'+esc(n.week)+'</span></div><p class="meta">Level '+n.level+' · '+(st==="done"?"Đã làm chủ":st==="current"?"Đang học":st==="locked"?"Còn nền tảng":"Có thể khám phá")+'</p><p>'+esc(n.theme)+'</p><div class="goal"><b>Mục đích</b><br>'+esc(n.goal)+'</div><b>Node con / nội dung chính</b><ul class="detail-list">'+n.topics.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul><b>Bằng chứng / Definition of Done</b><p class="meta">'+esc(n.evidence)+'</p><b>Prerequisite</b><div class="prereq">'+(pre.length?pre.map(x=>'<span>'+esc(x.name)+(nodeState(x.id)==="done"?" ✓":" · pending")+'</span>').join(""):"<span>Không có prerequisite bắt buộc</span>")+'</div>'+(incomplete.length?'<p class="notice">Bạn đang chọn nhánh trước khi hoàn tất: '+incomplete.map(x=>esc(x.name)).join(", ")+'. Có thể tiếp tục khám phá; cân nhắc quay lại nền tảng để hiểu sâu hơn.</p>':"");
-document.getElementById("markCurrent").disabled=st==="current";document.getElementById("markDone").disabled=st==="done";document.getElementById("personalNote").value=state.nodes[n.id]?.note||""}
-function render(){renderGraph();renderDetail()}
-function updateStats(){const done=NODES.filter(n=>nodeState(n.id)==="done").length,current=NODES.filter(n=>nodeState(n.id)==="current").length,pct=Math.round(done/NODES.length*100);document.getElementById("doneCount").textContent=done;document.getElementById("currentCount").textContent=current;document.getElementById("pct").textContent=pct+"%";document.getElementById("bar").style.width=pct+"%"}
-function setStatus(id,status){state.nodes[id]=state.nodes[id]||{};state.nodes[id].status=status;if(status==="current"){NODES.forEach(n=>{if(n.id!==id&&nodeState(n.id)==="current")state.nodes[n.id].status="available"});state.current=id}if(state.current===id&&status!=="current")state.current=NODES.find(n=>nodeState(n.id)==="current")?.id||"";save()}
-document.getElementById("markCurrent").onclick=()=>setStatus(selected,"current");
-document.getElementById("markDone").onclick=()=>setStatus(selected,"done");
-document.getElementById("resetNode").onclick=()=>setStatus(selected,"available");
-document.getElementById("saveNote").onclick=()=>{state.nodes[selected]=state.nodes[selected]||{};state.nodes[selected].note=document.getElementById("personalNote").value;save()};
-document.getElementById("export").onclick=()=>{const blob=new Blob([JSON.stringify({schema:1,exportedAt:new Date().toISOString(),progress:state},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="skill-universe-progress.json";a.click();URL.revokeObjectURL(a.href)};
+function readRoot(){
+ try{const raw=localStorage.getItem(KEY);if(!raw)return null;const parsed=JSON.parse(raw);if(!parsed||parsed.schemaVersion!==2)return null;return normalizeRoot(parsed)}catch{return null}
+}
+function recordActivity(type,entityType,entityId,source,details){
+ data.activity=Array.isArray(data.activity)?data.activity:[];
+ data.activity.push({id:"evt-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9),type,entityType,entityId,source,at:new Date().toISOString(),details:details||{}});
+ if(data.activity.length>MAX_ACTIVITY)data.activity=data.activity.slice(-MAX_ACTIVITY);
+}
+function migrateLocalGraph(){
+ const graph=data.skillGraph;
+ if(graph.legacyMigration&&graph.legacyMigration.completedAt)return;
+ let legacy=null;
+ try{legacy=JSON.parse(localStorage.getItem(LEGACY)||"null")}catch{}
+ let imported=0;
+ if(legacy&&legacy.nodes&&typeof legacy.nodes==="object"){
+  Object.entries(legacy.nodes).forEach(([id,n])=>{
+   if(!n||typeof n!=="object"||graph.nodes[id])return;
+   graph.nodes[id]={status:["available","current","done"].includes(n.status)?n.status:"available",note:typeof n.note==="string"?n.note:"",updatedAt:legacy.updatedAt||null};
+   imported++;
+  });
+  if(typeof legacy.current==="string")graph.current=legacy.current;
+  if(imported)recordActivity("migration.skill-graph","skill-graph","legacy","migration",{importedNodes:imported});
+ }
+ graph.legacyMigration={completedAt:new Date().toISOString(),found:!!legacy,importedNodes:imported};
+}
+function persist(){
+ if(!ready)return false;
+ try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){alert("Không lưu được tiến độ. Hãy xuất JSON và kiểm tra dung lượng trình duyệt.");return false}
+}
+function isDone(id){return !!(data&&data.done&&data.done[id])}
+function nodeState(id){return data.skillGraph.nodes[id]?.status||"available"}
+function taskLists(n){const m=NODE_TASKS[n.id]||{required:[],optional:[]};return {required:[...m.required],optional:[...m.optional]}}
+function requiredUnique(){
+ const ids=new Set();NODES.forEach(n=>taskLists(n).required.forEach(id=>ids.add(id)));return [...ids]
+}
+function progress(n){
+ const ids=taskLists(n).required,done=ids.filter(isDone).length;
+ return {done,total:ids.length,pct:ids.length?Math.round(done/ids.length*100):0,optionalDone:taskLists(n).optional.filter(isDone).length,optionalTotal:taskLists(n).optional.length}
+}
+function totalProgress(){
+ const ids=requiredUnique(),done=ids.filter(isDone).length;
+ return {done,total:ids.length,pct:ids.length?Math.round(done/ids.length*100):0}
+}
+function taskLabel(id){
+ if(/^lc-/.test(id))return "LeetCode #"+id.slice(3);
+ if(/^cod-/.test(id))return "Codility Lesson "+id.slice(4);
+ return id.replace(/^w\d\d-/,"").replace(/^p2-/,"Phase 2 · ").replace(/^b-/,"Backlog · ").replace(/-/g," ");
+}
+function taskNodeIds(n){return taskLists(n).required.concat(taskLists(n).optional)}
+function prerequisitesReady(n){return n.prereq.every(id=>progress(NODES.find(x=>x.id===id)).pct===100||nodeState(id)==="done")}
+function taskRecord(id){const backend=/^(w\d\d-|b-|p2-)/.test(id);return {id,label:taskLabel(id),done:isDone(id),proof:data.proof[id]||null,required:!((NODE_TASKS[selected]?.optional||[]).includes(id)),backend}}
+function pushTaskDone(id,proof){
+ const was=isDone(id),iso=today();
+ data.done[id]=1;data.at[id]=iso;
+ if(proof)data.proof[id]=proof;
+ if(/^w\d\d-|^b-|^p2-/.test(id)){
+  if(!Object.values(data.reviews).some(c=>c.task===id)){
+   data.reviews[id+"#0"]={task:id,step:0,due:addDays(iso,1)};
+  }
+ }
+ if(!was)recordActivity("task.completed","task",id,"skill-graph",{proof:!!proof});
+ persist();renderAll();
+}
+function pushTaskReopen(id){
+ if(!isDone(id))return;
+ delete data.done[id];recordActivity("task.reopened","task",id,"skill-graph",{});
+ persist();renderAll();
+}
+function addDays(iso,n){const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function setNodeStatus(id,status){
+ const old=data.skillGraph.nodes[id]||{};
+ data.skillGraph.nodes[id]={...old,status,updatedAt:new Date().toISOString()};
+ if(status==="current")Object.entries(data.skillGraph.nodes).forEach(([other,v])=>{if(other!==id&&v.status==="current")data.skillGraph.nodes[other]={...v,status:"available",updatedAt:new Date().toISOString()}});
+ data.skillGraph.current=status==="current"?id:(data.skillGraph.current===id?"java":data.skillGraph.current);
+ data.skillGraph.updatedAt=new Date().toISOString();
+ recordActivity("skill.status","skill",id,"skill-graph",{status});
+ persist();renderAll();
+}
+function saveNote(id,note){
+ const old=data.skillGraph.nodes[id]||{};
+ data.skillGraph.nodes[id]={...old,note,updatedAt:new Date().toISOString()};
+ recordActivity("skill.note","skill",id,"skill-graph",{});
+ persist();renderAll();
+}
+function coords(){
+ const p={};NODES.forEach((n,i)=>{const a=(-90+i*360/NODES.length)*Math.PI/180;p[n.id]={x:500+Math.cos(a)*355,y:360+Math.sin(a)*255}});return p
+}
+function svgEl(svg,tag,attrs,parent){
+ const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+ Object.entries(attrs||{}).forEach(([k,v])=>el.setAttribute(k,v));(parent||svg).appendChild(el);return el
+}
+function renderGraph(){
+ const svg=document.getElementById("graph");svg.innerHTML="";
+ const defs=svgEl(svg,"defs",{});const marker=svgEl(svg,"marker",{id:"arrow-prereq",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"5",markerHeight:"5",orient:"auto-start-reverse"},defs);
+ svgEl(svg,"path",{d:"M 0 0 L 10 5 L 0 10 z",fill:"#34d399"},marker);
+ const pos=coords();
+ [90,170,250,335].forEach(r=>svgEl(svg,"circle",{cx:500,cy:360,r,fill:"none",stroke:"#64748b","stroke-opacity":".18","stroke-dasharray":"3 8"}));
+ NODES.filter(n=>n.miniPay).forEach(n=>{const p=pos[n.id];svgEl(svg,"path",{d:"M "+p.x+" "+p.y+" L 500 360",class:"edge-applied"})});
+ NODES.forEach(n=>n.prereq.forEach(pid=>{const a=pos[pid],b=pos[n.id];if(a&&b)svgEl(svg,"path",{d:"M "+a.x+" "+a.y+" L "+b.x+" "+b.y,class:"edge-prereq"})}));
+ const drawn=new Set();NODES.forEach(n=>n.related.forEach(rid=>{const key=[n.id,rid].sort().join("|");if(drawn.has(key))return;drawn.add(key);const a=pos[n.id],b=pos[rid];if(a&&b)svgEl(svg,"path",{d:"M "+a.x+" "+a.y+" L "+b.x+" "+b.y,class:"edge-related"})}));
+ NODES.forEach(n=>{
+  const p=pos[n.id],pr=progress(n),st=nodeState(n.id),g=svgEl(svg,"g",{transform:"translate("+p.x+" "+p.y+")",class:"node "+(st==="done"?"mastered":st==="current"?"current":pr.done?"in-progress":"available")+(selected===n.id?" selected":""),tabindex:"0",role:"button","aria-label":n.name});
+  svgEl(svg,"circle",{r:49},g);
+  const t=svgEl(svg,"text",{y:-7},g);t.textContent=n.name.length>20?n.name.slice(0,18)+"…":n.name;
+  const wk=svgEl(svg,"text",{y:12,class:"week"},g);wk.textContent=n.week;
+  const pct=svgEl(svg,"text",{y:29,class:"progress-label"},g);pct.textContent=pr.total?pr.pct+"% tasks":(st==="done"?"mastered":"explore");
+  g.addEventListener("click",()=>{selected=n.id;expanded=false;renderAll()});
+  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selected=n.id;expanded=false;renderAll()}});
+ });
+ const center=svgEl(svg,"g",{class:"center"});
+ svgEl(svg,"circle",{cx:500,cy:360,r:64},center);
+ const a=svgEl(svg,"text",{x:500,y:353},center);a.textContent="MINIPAY";
+ const b=svgEl(svg,"text",{x:500,y:375,class:"small"},center);b.textContent="LEARNING CORE";
+}
+function renderTodo(n){
+ const lists=taskLists(n),all=lists.required.concat(lists.optional),p=progress(n);
+ let h='<div class="stat"><div><strong>'+p.done+'/'+p.total+'</strong><small>Required completed</small></div><div><strong>'+p.pct+'%</strong><small>Module progress</small></div><div><strong>'+p.optionalDone+'/'+p.optionalTotal+'</strong><small>Optional completed</small></div></div>';
+ h+='<div class="progressline"><i style="width:'+p.pct+'%"></i></div><div class="todo-list">';
+ all.forEach(id=>{
+  const done=isDone(id),required=lists.required.includes(id),proofTargetMatch=proofTarget===id;
+  h+='<div class="todo-row"><input type="checkbox" data-task-check="'+esc(id)+'" '+(done?"checked":"")+' aria-label="Complete '+esc(id)+'"><div><div class="todo-title">'+esc(taskLabel(id))+'</div><code class="todo-id">'+esc(id)+'</code><div class="todo-meta"><span>'+(required?'Required':'Optional')+'</span><span>'+(done?'Completed':'Pending')+'</span>'+(data.proof[id]?' · evidence saved':'')+'</div></div><button class="tiny-btn" data-plan-task="'+esc(id)+'" type="button">+ Lịch</button>';
+  if(proofTargetMatch&&!done)h+='<form class="proof-form" data-proof-form="'+esc(id)+'"><input name="proofUrl" placeholder="Link commit / PR / note (không bắt buộc nếu có lý do)"><textarea name="proofReason" placeholder="Lý do / mô tả bằng chứng nếu không có link"></textarea><input name="q1" placeholder="Câu hỏi ôn 1 (tuỳ chọn)"><input name="q2" placeholder="Câu hỏi ôn 2 (tuỳ chọn)"><div><button class="primary tiny-btn" type="submit">Lưu evidence & hoàn thành</button> <button class="tiny-btn" type="button" data-cancel-proof>Huỷ</button></div></form>';
+  h+='</div>';
+ });
+ h+='</div>';
+ document.getElementById("todoMount").innerHTML=h;
+ document.querySelectorAll("[data-task-check]").forEach(el=>el.addEventListener("change",()=>{
+  const id=el.dataset.taskCheck;
+  if(el.checked){
+   if(/^(w\d\d-|b-|p2-)/.test(id)&&!data.proof[id]){proofTarget=id;renderAll();return}
+   pushTaskDone(id,null);
+  }else pushTaskReopen(id);
+ }));
+ document.querySelectorAll("[data-proof-form]").forEach(form=>form.addEventListener("submit",e=>{
+  e.preventDefault();const id=form.dataset.proofForm,url=form.elements.proofUrl.value.trim(),reason=form.elements.proofReason.value.trim();
+  if(url.length<4&&!reason){alert("Hãy nhập link evidence hoặc lý do hoàn thành.");return}
+  const iso=today(),proof={url:url.length>=4?url:"",reason,q:[form.elements.q1.value.trim(),form.elements.q2.value.trim()].filter(Boolean),at:iso};
+  proofTarget=null;pushTaskDone(id,proof);
+ }));
+ document.querySelectorAll("[data-cancel-proof]").forEach(el=>el.addEventListener("click",()=>{proofTarget=null;renderAll()}));
+ document.querySelectorAll("[data-plan-task]").forEach(el=>el.addEventListener("click",()=>{document.getElementById("manualTask").value=el.dataset.planTask;document.getElementById("planner").scrollIntoView({behavior:"smooth",block:"center"});}));
+}
+function renderDetail(){
+ const n=NODES.find(x=>x.id===selected)||NODES[0],st=nodeState(n.id),p=progress(n);
+ const incomplete=n.prereq.filter(id=>progress(NODES.find(x=>x.id===id)).pct<100&&nodeState(id)!=="done");
+ let h='<div class="selected-title"><h2>'+esc(n.name)+'</h2><span class="pill">'+esc(n.week)+'</span></div>';
+ h+='<p class="meta">Level '+n.level+' · '+(st==="done"?"Mastery đã xác nhận":st==="current"?"Đang học":"Có thể khám phá")+' · '+p.pct+'% required tasks</p><p>'+esc(n.theme)+'</p><div class="goal"><b>Mục đích</b><br>'+esc(n.goal)+'</div>';
+ h+='<div class="progressline"><i style="width:'+p.pct+'%"></i></div><b>Node con / nội dung chính</b><ul class="detail-list">'+n.topics.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul>';
+ h+='<b>Prerequisite</b><div class="prereq">'+(n.prereq.length?n.prereq.map(id=>'<span>'+esc(NODES.find(x=>x.id===id).name)+' · '+progress(NODES.find(x=>x.id===id)).pct+'%</span>').join(""):"<span>Không có prerequisite bắt buộc</span>")+'</div>';
+ if(incomplete.length)h+='<p class="notice">Còn nền tảng chưa hoàn tất: '+incomplete.map(id=>esc(NODES.find(x=>x.id===id).name)).join(", ")+'. Bạn vẫn có thể mở node và tự chọn task.</p>';
+ h+='<div class="actions"><button id="toggleExpand" class="primary">'+(expanded?'Thu gọn TODO':'Mở rộng TODO ('+(taskLists(n).required.length+taskLists(n).optional.length)+')')+'</button><button id="markCurrent" '+(st==="current"?'disabled':'')+'>Đặt làm module hiện tại</button><button id="markDone" class="good" '+(st==="done"?'disabled':'')+'>Xác nhận mastery</button><button id="resetNode">Đặt lại mastery</button></div>';
+ h+='<div class="field"><label for="personalNote">Ghi chú / bằng chứng làm chủ</label><input id="personalNote" value="'+esc(data.skillGraph.nodes[n.id]?.note||"")+'" placeholder="Link commit, test, README, hoặc ghi chú"></div><button id="saveNote" class="tiny-btn">Lưu ghi chú</button>';
+ if(expanded)h+='<div id="todoMount"></div>';
+ document.getElementById("detail").innerHTML=h;
+ document.getElementById("toggleExpand").onclick=()=>{expanded=!expanded;proofTarget=null;renderAll()};
+ document.getElementById("markCurrent").onclick=()=>setNodeStatus(n.id,"current");
+ document.getElementById("markDone").onclick=()=>setNodeStatus(n.id,"done");
+ document.getElementById("resetNode").onclick=()=>setNodeStatus(n.id,"available");
+ document.getElementById("saveNote").onclick=()=>saveNote(n.id,document.getElementById("personalNote").value);
+ if(expanded)renderTodo(n);
+}
+function renderStats(){
+ const all=totalProgress(),current=NODES.filter(n=>nodeState(n.id)==="current").length;
+ document.getElementById("doneCount").textContent=all.done;
+ document.getElementById("currentCount").textContent=current||0;
+ document.getElementById("pct").textContent=all.pct+"%";
+ document.getElementById("bar").style.width=all.pct+"%";
+}
+function eligibleSuggestions(){
+ const current=data.skillGraph.current||"java";
+ const active=NODES.find(n=>n.id===current)||NODES[0];
+ const ordered=[active].concat(NODES.filter(n=>n.id!==active.id&&prerequisitesReady(n)));
+ const seen=new Set(),out=[];
+ ordered.forEach(n=>taskLists(n).required.forEach(id=>{if(!seen.has(id)&&!isDone(id)){seen.add(id);out.push({id,node:n})}}));
+ return out.slice(0,5);
+}
+function plannerEntries(date){return data.planner.entries.filter(e=>e.date===date).sort((a,b)=>(a.time||"").localeCompare(b.time||""))}
+function addPlan(id,date,time){
+ if(!id||!date)return;
+ if(data.planner.entries.some(e=>e.taskId===id&&e.date===date)){alert("Task này đã có trong lịch ngày "+date);return}
+ const entry={id:"plan-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),taskId:id,date,time:time||"",createdAt:new Date().toISOString()};
+ data.planner.entries.push(entry);recordActivity("planner.add","schedule-entry",entry.id,"skill-graph",{taskId:id,date,time:time||""});
+ persist();renderAll();
+}
+function removePlan(id){
+ data.planner.entries=data.planner.entries.filter(e=>e.id!==id);
+ recordActivity("planner.remove","schedule-entry",id,"skill-graph",{});
+ persist();renderAll();
+}
+function renderPlanner(){
+ const dateEl=document.getElementById("planDate"),timeEl=document.getElementById("planTime"),taskEl=document.getElementById("manualTask");
+ const currentDate=dateEl.value||today(),currentTime=timeEl.value||"";
+ const suggestions=eligibleSuggestions();
+ document.getElementById("suggestions").innerHTML=suggestions.length?suggestions.slice(0,3).map((x,i)=>'<div class="plan-row"><strong>'+esc(taskLabel(x.id))+'</strong><span class="meta">'+esc(x.node.name)+' · '+esc(x.id)+'</span><button class="tiny-btn" data-suggest="'+esc(x.id)+'">Thêm gợi ý vào lịch</button></div>').join(""):'<p class="empty-state">Không còn required task phù hợp đang chờ trong nhánh hiện tại.</p>';
+ taskEl.innerHTML='<option value="">— Chọn task —</option>'+NODES.flatMap(n=>taskLists(n).required.concat(taskLists(n).optional).map(id=>({id,node:n}))).filter(x=>!isDone(x.id)).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.node.name+' · '+taskLabel(x.id))+'</option>').join("");
+ document.getElementById("plannedToday").innerHTML=plannerEntries(currentDate).map(e=>'<div class="plan-row"><strong>'+esc(taskLabel(e.taskId))+'</strong><span class="meta">'+esc(e.time||"Chưa đặt giờ")+' · '+esc(e.taskId)+'</span><button class="tiny-btn" data-remove-plan="'+esc(e.id)+'">Bỏ khỏi lịch</button></div>').join("")||'<p class="empty-state">Chưa có task tự chọn cho ngày này.</p>';
+ document.querySelectorAll("[data-suggest]").forEach(b=>b.onclick=()=>addPlan(b.dataset.suggest,currentDate,currentTime));
+ document.querySelectorAll("[data-remove-plan]").forEach(b=>b.onclick=()=>removePlan(b.dataset.removePlan));
+}
+function activityLabel(e){
+ const names={"task.completed":"Hoàn thành task","task.reopened":"Mở lại task","skill.status":"Đổi trạng thái module","skill.note":"Cập nhật ghi chú","planner.add":"Thêm task vào lịch","planner.remove":"Bỏ task khỏi lịch","migration.skill-graph":"Chuyển dữ liệu Skill Universe cũ","review.scored":"Chấm thẻ ôn"};
+ return names[e.type]||e.type;
+}
+function renderHistory(){
+ const list=(data.activity||[]).slice().reverse().slice(0,25);
+ document.getElementById("activityList").innerHTML=list.map(e=>'<div class="activity-row"><strong>'+esc(activityLabel(e))+'</strong><span>'+esc(e.entityId||"")+' · '+esc(e.source||"")+'</span><span class="meta">'+esc(new Date(e.at).toLocaleString("vi-VN"))+'</span></div>').join("")||'<p class="empty-state">Chưa có hoạt động được ghi nhận.</p>';
+}
+function renderAll(){
+ if(!data){return}
+ renderGraph();renderDetail();renderStats();renderPlanner();renderHistory();
+ document.getElementById("syncStatus").textContent=ready?"Một nguồn tiến độ · "+Object.keys(data.done).filter(k=>data.done[k]).length+" task đã hoàn thành · lưu trên thiết bị này.":"Chưa khởi tạo tiến độ. Hãy mở Thời khóa biểu để nạp bản tiến độ hiện tại.";
+}
+function exportAll(){
+ const blob=new Blob([JSON.stringify({app:"whatsuptoday-unified",version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="whatsuptoday-progress-"+today()+".json";a.click();URL.revokeObjectURL(a.href);
+}
+function mergeImport(incoming){
+ const x=normalizeRoot(incoming);
+ Object.entries(x.done).forEach(([id,v])=>{if(v)data.done[id]=1});
+ Object.entries(x.at).forEach(([id,v])=>{if(v&&(!data.at[id]||v<data.at[id]))data.at[id]=v});
+ Object.entries(x.proof).forEach(([id,v])=>{if(!data.proof[id])data.proof[id]=v});
+ Object.entries(x.notes).forEach(([id,v])=>{if(!data.notes[id])data.notes[id]=v;else if(v&&!data.notes[id].includes(v))data.notes[id]+="\n"+v});
+ x.activity.forEach(e=>{if(!data.activity.some(a=>a.id===e.id))data.activity.push(e)});
+ Object.entries(x.skillGraph.nodes||{}).forEach(([id,v])=>{const old=data.skillGraph.nodes[id];if(!old||(v.updatedAt||"")>(old.updatedAt||""))data.skillGraph.nodes[id]=v});
+ x.planner.entries.forEach(e=>{if(!data.planner.entries.some(a=>a.id===e.id))data.planner.entries.push(e)});
+ data.activity=data.activity.slice(-MAX_ACTIVITY);
+}
+document.getElementById("export").onclick=exportAll;
+document.getElementById("exportTop").onclick=exportAll;
 document.getElementById("import").onclick=()=>document.getElementById("file").click();
-document.getElementById("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const incoming=d.progress||d;state=merge(state,incoming);save();alert("Đã nhập/gộp tiến độ bản đồ.")}catch(err){alert("File JSON không hợp lệ: "+err.message)}e.target.value=""};
-function merge(a,b){const result={...a,nodes:{...(a.nodes||{})}};for(const[id,v]of Object.entries(b.nodes||{})){const old=result.nodes[id]||{},rank={available:0,locked:0,current:1,done:2};result.nodes[id]={...old,...v,status:(rank[v.status]||0)>(rank[old.status]||0)?v.status:(old.status||v.status)};if(old.note&&v.note&&old.note!==v.note)result.nodes[id].note=old.note+"\n"+v.note;else result.nodes[id].note=v.note||old.note}result.current=b.current||a.current||"java";return result}
-document.getElementById("syncOpen").onclick=()=>{document.getElementById("setup").hidden=false;document.getElementById("setup").scrollIntoView({behavior:"smooth",block:"center"})};
-document.getElementById("hideSetup").onclick=()=>document.getElementById("setup").hidden=true;
-document.getElementById("copySql").onclick=async()=>{await navigator.clipboard.writeText(document.getElementById("sql").textContent);document.getElementById("authMsg").textContent="Đã copy SQL."};
-function getConfig(){try{return JSON.parse(localStorage.getItem(CONFIG))||{}}catch{return{}}}
-function config(){const c=getConfig();document.getElementById("sbUrl").value=c.url||"";document.getElementById("sbKey").value=c.key||"";document.getElementById("sbEmail").value=c.email||""}
-document.getElementById("saveConfig").onclick=()=>{const c={url:document.getElementById("sbUrl").value.trim(),key:document.getElementById("sbKey").value.trim(),email:document.getElementById("sbEmail").value.trim()};if(!c.url.startsWith("https://")||!c.key||!c.email){document.getElementById("authMsg").textContent="Điền URL HTTPS, public/anon key và email.";return}localStorage.setItem(CONFIG,JSON.stringify(c));document.getElementById("authMsg").textContent="Đã lưu cấu hình trên thiết bị này. Hãy gửi magic link.";initSupabase()};
-async function initSupabase(){const c=getConfig();if(!c.url||!c.key)return;try{const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");sb=createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const r=await sb.auth.getSession();session=r.data.session;document.getElementById("syncStatus").textContent=session?"Đã đăng nhập Supabase: "+session.user.email:"Chưa đăng nhập Supabase"}catch(e){document.getElementById("authMsg").textContent="Supabase init lỗi: "+e.message}}
-document.getElementById("sendLink").onclick=async()=>{await initSupabase();const c=getConfig();if(!sb){document.getElementById("authMsg").textContent="Lưu cấu hình trước.";return}const {error}=await sb.auth.signInWithOtp({email:c.email,options:{emailRedirectTo:location.href}});document.getElementById("authMsg").textContent=error?error.message:"Magic link đã gửi. Mở email trên thiết bị này để đăng nhập."};
-async function syncNow(){if(!sb)await initSupabase();if(!sb){document.getElementById("syncStatus").textContent="Chưa cấu hình Supabase. Tiến độ vẫn lưu local.";return}const r=await sb.auth.getSession();session=r.data.session;if(!session){document.getElementById("syncStatus").textContent="Chưa đăng nhập. Dùng magic link trong thiết lập.";return}const uid=session.user.id;const {data,error}=await sb.from("skill_universe_progress").select("progress,updated_at").eq("user_id",uid).maybeSingle();if(error){document.getElementById("syncStatus").textContent="Lỗi đọc cloud: "+error.message+" · Hãy chạy SQL setup.";return}if(data?.progress){state=merge(state,data.progress);save()}const up=await sb.from("skill_universe_progress").upsert({user_id:uid,progress:state,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(up.error){document.getElementById("syncStatus").textContent="Lỗi ghi cloud: "+up.error.message;return}document.getElementById("syncStatus").textContent="Đồng bộ thành công · "+session.user.email+" · "+new Date().toLocaleString("vi-VN")}
-document.getElementById("syncNow").onclick=syncNow;
-config();render();updateStats();if(location.hash.includes("access_token")||location.search.includes("code="))initSupabase().then(()=>syncNow());
+document.getElementById("file").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const j=JSON.parse(await f.text()),incoming=j.data||j;if(!incoming||incoming.schemaVersion!==2)throw new Error("Không phải bản tiến độ v2");mergeImport(incoming);recordActivity("progress.import","progress","backup","import",{file:f.name});persist();renderAll();alert("Đã gộp tiến độ. Các task ID và dữ liệu cũ được giữ nguyên.")}catch(err){alert("Không thể nhập file: "+err.message)}e.target.value="";
+};
+document.getElementById("addManualTask").onclick=()=>addPlan(document.getElementById("manualTask").value,document.getElementById("planDate").value,document.getElementById("planTime").value);
+document.getElementById("planDate").value=today();
+document.getElementById("planDate").addEventListener("change",renderPlanner);
+window.addEventListener("storage",e=>{
+ if(e.key!==KEY)return;
+ const next=readRoot();if(next){data=next;ready=true;renderAll()}
+});
+data=readRoot();
+ready=!!data;
+if(data){migrateLocalGraph();if(ready)persist();}
+else{
+ data=emptyRoot();
+ document.getElementById("legacyNotice").hidden=false;
+ document.getElementById("legacyNotice").textContent="Chưa tìm thấy kho tiến độ chính. Không ghi đè hay tạo dữ liệu mặc định. Hãy mở Thời khóa biểu một lần để khởi tạo, sau đó quay lại Skill Universe.";
+}
+renderAll();
+if(!ready){
+ ["markCurrent","markDone","resetNode","saveNote","toggleExpand","addManualTask","export","import","exportTop"].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=id==="export"||id==="import"||id==="exportTop"?false:true});
+}
 </script></body></html>
