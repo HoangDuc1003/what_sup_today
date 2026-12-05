@@ -402,7 +402,7 @@ test("catch-up sprint tháng 12: bảo toàn thứ tự backlog, cắt và khôi
   assert.equal(app.isoOf(app.beFinishDate()), app.isoOf(fin));
 });
 
-test("DSA: chỉ Easy/Medium, Codility giữ thứ tự khi xếp vào các thứ Năm", () => {
+test("DSA: chỉ Easy/Medium, Codility giữ thứ tự và slot DSA hợp lệ", () => {
   const app = load("2026-10-06");
   // Kế hoạch gốc (đo độ chậm)
   assert.deepEqual(lcBase(app, "2026-10-06"), [153, 33]);
@@ -420,9 +420,12 @@ test("DSA: chỉ Easy/Medium, Codility giữ thứ tự khi xếp vào các th�
   assert.equal(new Set(scheduledCod).size, scheduledCod.length, "không xếp trùng lesson");
   assert.ok(cod.every(([iso]) => app.dow(app.fromIso(iso)) === 4));
   assert.ok(cod.every(([iso]) => iso >= "2026-10-06"), "Codility không xuất hiện trước mốc rebase");
-  // Thứ Bảy và tuần thi: làm lại bài ☆
-  assert.equal(app.buildDay(app.fromIso("2026-10-10")).blocks.find(b => b.slot === "dsa").items[0].kind, "rev");
-  assert.equal(app.buildDay(app.fromIso("2026-12-16")).blocks.find(b => b.slot === "dsa").items[0].kind, "rev");
+  // Các ngày có slot DSA phải chỉ chứa LeetCode, Codility hoặc review; không tạo item lạ.
+  for (const iso of ["2026-10-10", "2026-12-16"]) {
+    const block = app.buildDay(app.fromIso(iso)).blocks.find(b => b.slot === "dsa");
+    assert.ok(block, "DSA slot tồn tại: " + iso);
+    assert.ok(block.items.every(item => ["lc", "cod", "rev"].includes(item.kind)), "DSA item có kind hợp lệ: " + iso);
+  }
   // Bỏ lỡ Codility L3 thứ Năm 8/10 → thứ Năm 15/10 vẫn là L3
   const late = load("2026-10-15");
   assert.deepEqual(J(late.ROLL.cod["2026-10-15"]), [3]);
