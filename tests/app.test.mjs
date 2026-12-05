@@ -527,7 +527,7 @@ test("Skill Universe renders an expandable horizontal mind map with viewport con
   assert.match(SKILL_HTML, /mapZoomOut/);
   assert.match(SKILL_HTML, /mapFit/);
   assert.match(SKILL_HTML, /mapCollapse/);
-  assert.match(SKILL_HTML, /Math\.round\(done\/b\.tasks\.length\*100\)/);
+  assert.match(SKILL_HTML, /Math\.round\(b\.done\/b\.tasks\.length\*100\)/);
   assert.match(SKILL_HTML, /body\.embed-mode\{position:fixed;inset:0;overflow:hidden!important\}/);
   assert.match(INDEX_HTML, /height:100dvh;min-height:0;overflow:hidden/);
   assert.match(INDEX_HTML, /next-panel,.dashboard-footer\{display:none!important\}/);
