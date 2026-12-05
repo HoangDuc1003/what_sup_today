@@ -430,15 +430,15 @@ body{overflow:hidden!important}
 .map-panel .panel-heading{flex:0 0 auto}
 .skill-map-frame{height:100%;min-height:0;flex:1 1 auto}
 .schedule-panel{min-height:0;height:100%;overflow:hidden}
-.schedule-panel #timeline{min-height:0;overflow:hidden}
-.schedule-panel .row:nth-child(n+5){display:none}
+.schedule-panel #timeline{min-height:0;overflow:auto}
 .next-panel,.dashboard-footer{display:none!important}
 @media(max-width:850px){
- .app-shell{height:100dvh}
- .dashboard-grid{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(150px,24dvh)}
- .map-panel{min-height:0}
- .schedule-panel{min-height:0}
- .skill-map-frame{height:100%;min-height:0}
+ /* phones: one screen cannot hold header, stats, map and schedule, so the page scrolls */
+ body{overflow:auto!important}
+ .app-shell{height:auto;overflow:visible}
+ .dashboard-grid{grid-template-columns:1fr;overflow:visible}
+ .map-panel,.schedule-panel{height:auto}
+ .skill-map-frame{height:60dvh;min-height:360px;flex:none}
 }
 </style>
 </head>

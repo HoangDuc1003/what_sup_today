@@ -343,7 +343,7 @@ function branchSlices(n){
  const used=new Set();
  ids.forEach(id=>{
   let index=rules.findIndex(rx=>rx.test(id));
-  if(index<0)index=Math.max(0,buckets.length-1);
+  if(index<0||index>=buckets.length)index=buckets.length-1;
   buckets[index].tasks.push(id);used.add(id);
  });
  buckets.forEach(b=>{b.done=b.tasks.filter(isDone).length;b.pct=b.tasks.length?Math.round(b.done/b.tasks.length*100):0});

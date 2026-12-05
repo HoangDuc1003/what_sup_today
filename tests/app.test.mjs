@@ -645,3 +645,11 @@ test("Collections and Streams no longer link to member-only Engineering Digest m
   assert.match(streams[1].url,/youtube.com\/results\?search_query=/);
   assert.doesNotMatch(RESOURCE_SRC,/Engineering Digest|PLA3GkZPtsafZZsLj0Tybu3y0HVl-hp1ea|92k5uokmW9o/);
 });
+
+test("Skill Graph splits every module into branches without losing or crashing on any task", () => {
+  const data = SKILL_SRC.slice(SKILL_SRC.indexOf("const NODES=["), SKILL_SRC.indexOf('const KEY="hoang'));
+  const split = SKILL_SRC.slice(SKILL_SRC.indexOf("const TOPIC_ID_RULES"), SKILL_SRC.indexOf("function svgEl"));
+  const bad = vm.runInNewContext(`const isDone=()=>false,taskLists=n=>NODE_TASKS[n.id];${data}${split}
+    NODES.filter(n=>branchSlices(n).reduce((s,b)=>s+b.tasks.length,0)!==NODE_TASKS[n.id].required.length).map(n=>n.id)`);
+  assert.equal(bad.length, 0);
+});
