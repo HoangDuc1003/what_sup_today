@@ -243,7 +243,7 @@ dialog.study::backdrop{background:rgba(8,13,24,.68)}
   .layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:28px;align-items:start}
   .split{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:28px;align-items:start}
   .layout section{padding:0}
-  .col-side{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;padding:0 2px 4px;scrollbar-width:thin}
+  .col-side{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;padding:0 2px 4px}
   .span-all{grid-column:1 / -1}
   #week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
   #week .weekday{margin:0;height:100%;display:flex;flex-direction:column;justify-content:flex-start}
@@ -425,7 +425,7 @@ body{overflow:hidden!important}
 .map-panel{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden}
 .map-panel .panel-heading{flex:0 0 auto}
 .schedule-panel{min-height:0;height:100%;overflow:hidden}
-.schedule-panel #timeline{min-height:0;overflow:auto}
+.schedule-panel{overflow:auto!important}.schedule-panel #timeline{flex:none;overflow:visible}
 .next-panel,.dashboard-footer{display:none!important}
 @media(max-width:850px){
  /* phones: one screen cannot hold header, stats, map and schedule, so the page scrolls */
@@ -491,7 +491,7 @@ body{overflow:hidden!important}
 #orbit .moon circle{stroke-width:1.6;transition:r .2s}
 #orbit .moon:hover circle,#orbit .moon.focus circle{r:7.5;stroke:#fff}
 #orbit .moon-link{stroke:rgba(255,255,255,.08);stroke-width:1}
-.planet-dock{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:thin}
+.planet-dock{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 2px 2px}
 .dock-chip{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);font:600 11px "Be Vietnam Pro",sans-serif;cursor:pointer;white-space:nowrap}
 .dock-chip:hover,.dock-chip[aria-pressed="true"]{border-color:var(--chip);box-shadow:0 0 0 1px var(--chip) inset}
 .dock-chip i{width:14px;height:14px;border-radius:50%;background:conic-gradient(var(--chip) calc(var(--p)*1%),rgba(255,255,255,.12) 0)}
@@ -544,6 +544,9 @@ body{overflow:hidden!important}
  .planet-panel{height:auto;overflow:visible}.pp-scroll{overflow:visible}
 }
 @media(max-width:560px){.hud{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.hud-item{padding:7px 8px}.hud-copy strong{font-size:13px}}
+/* Ẩn mọi thanh cuộn; vẫn cuộn được bằng chuột, cảm ứng, bàn phím */
+*{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none}
 @media(prefers-reduced-motion:reduce){#orbit .cam,#orbit .moon,#orbit .planet-body,.planet-panel{transition:none;animation:none}#orbit .twinkle,#orbit .planet.current .p-halo,#orbit .shock{animation:none}}
 </style>
 </head>
@@ -3335,6 +3338,9 @@ async function init(){
   orbit.addEventListener("focusin",()=>{orbitHover=true;});
   orbit.addEventListener("focusout",()=>{orbitHover=false;orbitKick();});
   document.addEventListener("visibilitychange",orbitKick);
+  // Không còn thanh cuộn ngang: lăn chuột dọc thì dải hành tinh trượt ngang
+  const dock=document.getElementById("planetDock");
+  dock.addEventListener("wheel",e=>{if(!e.deltaX&&e.deltaY&&dock.scrollWidth>dock.clientWidth){dock.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
   // shortcut: đồng bộ Supabase PC↔iPhone vẫn nằm trong skill-universe.html; chỉ nạp ẩn khi đã cấu hình, bỏ khi chuyển sync sang trang chính
   try{if(localStorage.getItem("hoang-skill-supabase-config-v1")){const f=document.createElement("iframe");f.src="./skill-universe.html?embed=1";f.hidden=true;f.title="Đồng bộ nền";document.body.appendChild(f);}}catch(err){/* bị chặn */}
   // Nội dung task (video, bằng chứng) chỉ dựng khi mở để danh sách dài vẫn nhẹ
