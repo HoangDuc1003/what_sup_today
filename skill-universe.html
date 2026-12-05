@@ -376,7 +376,7 @@ function buildMindTree(){
   const mods=g.modules.map(id=>{
    const n=moduleById(id),p=progress(n);
    const children=branchSlices(n).map(br=>{
-    const sample=br.tasks.slice(0,5).map(taskId=>({id:"task:"+taskId,label:taskLabel(taskId),kind:"task",taskId,moduleId:id,done:isDone(taskId)}));
+    const sample=br.tasks.slice(0,5).map(taskId=>({id:"task:"+taskId,label:taskLabel(taskId),kind:"task",taskId,moduleId:id,topicIndex:br.index,done:isDone(taskId)}));
     if(br.tasks.length>sample.length)sample.push({id:"more:"+id+":"+br.index,label:"+"+(br.tasks.length-sample.length)+" task khác · mở checklist",kind:"more",moduleId:id,topicIndex:br.index});
     return {id:"topic:"+id+":"+br.index,label:br.topic,kind:"topic",moduleId:id,topicIndex:br.index,pct:br.pct,done:br.done,total:br.tasks.length,children:sample};
    });
@@ -405,6 +405,7 @@ function mapZoom(factor){
 }
 function toggleMapNode(node){
  if(node.children&&node.children.length){
+  if(node.moduleId)selected=node.moduleId;
   if(expandedMap.has(node.id))expandedMap.delete(node.id);else expandedMap.add(node.id);
   renderGraph();return;
  }
