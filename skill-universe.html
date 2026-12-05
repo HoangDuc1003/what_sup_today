@@ -294,7 +294,11 @@ function eligibleSuggestions(){
  const active=NODES.find(n=>n.id===current)||NODES[0];
  const ordered=[active].concat(NODES.filter(n=>n.id!==active.id&&prerequisitesReady(n)));
  const seen=new Set(),out=[];
- ordered.forEach(n=>taskLists(n).required.forEach(id=>{if(!seen.has(id)&&!isDone(id)){seen.add(id);out.push({id,node:n})}}));
+ ordered.forEach(n=>{
+  // Chỉ gợi ý task required đầu tiên còn thiếu trong mỗi module để không nhảy cóc nội dung.
+  const id=taskLists(n).required.find(taskId=>!isDone(taskId));
+  if(id&&!seen.has(id)){seen.add(id);out.push({id,node:n});}
+ });
  return out.slice(0,5);
 }
 function plannerEntries(date){return data.planner.entries.filter(e=>e.date===date).sort((a,b)=>(a.time||"").localeCompare(b.time||""))}
