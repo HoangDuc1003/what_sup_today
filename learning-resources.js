@@ -9,22 +9,22 @@
   const search=(title,query,why)=>({type:"search",title,channel:"YouTube · tìm đúng chủ đề",url:"https://www.youtube.com/results?search_query="+encodeURIComponent(query),why});
   const R={
     java:[
-      video("Java Programming Full Course for Beginners (6 Hours)","Java Brains · Verified","https://www.youtube.com/watch?v=7ky-sSkSXbk","Học theo thứ tự: JVM/JDK → object & reference → OOP → equals → exceptions. Có mốc thời gian theo từng phần.")
+      video("Java Programming Full Course for Beginners (6 Hours)","Java Brains · Verified","https://www.youtube.com/watch?v=7ky-sSkSXbk","Khóa mới đăng 30/11/2026. Đi theo chương: JDK/JVM/JIT (14:39–24:34) → object/reference (2:14:08–2:28:56) → OOP/inheritance/interfaces (3:42:48–4:40:30) → equals (5:07:51) → exceptions (5:14:08).")
     ],
     generics:[
-      video("Generics In Java - Full Simple Tutorial","Coding with John · Verified","https://www.youtube.com/watch?v=K1iu1kXkVoA","Đi sát bounded type, generic method, wildcard và cách dùng generics; xem xong tự code PECS.")
+      video("Generics In Java - Full Simple Tutorial","Coding with John · Verified","https://www.youtube.com/watch?v=K1iu1kXkVoA","Giải thích cú pháp và lý do cần Generics. Dùng làm bước nền; Bước 2 tìm sâu wildcard, bounded type, PECS và type erasure theo đúng task.")
     ],
     collections:[
       playlist("Java Collections Framework Complete Course 2026 (22 video)","Engineering Digest · Verified","https://www.youtube.com/playlist?list=PLA3GkZPtsafZZsLj0Tybu3y0HVl-hp1ea","Học theo chuỗi hierarchy → List/Set/Map → HashMap → TreeMap → ConcurrentHashMap → Queue/Deque → Streams."),
-      video("Complete Java Collections Framework & Streams Masterclass","Engineering Digest · Verified","https://www.youtube.com/watch?v=92k5uokmW9o","Video dài để đi sâu. Mốc hữu ích: HashMap 1:53:10; ConcurrentHashMap 3:52:58; Lambda 5:46:14; Streams 6:21:39.")
+      video("Complete Java Collections Framework & Streams Masterclass 2024","Engineering Digest","https://www.youtube.com/watch?v=92k5uokmW9o","Dùng phần Collections theo mốc: HashMap 1:53:10; ConcurrentHashMap 3:52:58. Playlist Bước 1 dùng để học có thứ tự.")
     ],
     streams:[
-      video("Complete Java Collections Framework & Streams Masterclass","Engineering Digest · Verified","https://www.youtube.com/watch?v=92k5uokmW9o&t=20774s","Bắt đầu ở phần Stream/Lambda: Lambda 5:46:14, Stream 6:21:39, ParallelStream 6:57:56, Collectors 7:19:20."),
+      video("Complete Java Collections Framework & Streams Masterclass 2024 · Lambda & Streams","Engineering Digest","https://www.youtube.com/watch?v=92k5uokmW9o&t=20774s","Bắt đầu tại 5:46:14: Lambda → 6:21:39 Stream API → 6:57:56 ParallelStream → 7:19:20 Collectors. Không cần xem lại phần Collections nếu đã học ở task trước."),
       playlist("Java Collections Framework Complete Course 2026 (22 video)","Engineering Digest · Verified","https://www.youtube.com/playlist?list=PLA3GkZPtsafZZsLj0Tybu3y0HVl-hp1ea","Có video Streams dài riêng trong cùng chuỗi; ưu tiên xem theo thứ tự.")
     ],
     jvm:[
-      video("Principles of Memory Management in Java","Java / Oracle · Official","https://www.youtube.com/watch?v=xr73mR7ii9M","Nền tảng JVM memory, object allocation, heap/stack và quản lý bộ nhớ."),
-      video("Garbage Collection in Java: Choosing the Correct Collector","Java / Oracle · Official","https://www.youtube.com/watch?v=2Obf2LqEvyk","GC, G1/ZGC và cách lựa chọn collector; đối chiếu với JDK đang dùng.")
+      video("Principles of Memory Management in Java · JavaOne 2026","Java / Oracle · Official","https://www.youtube.com/watch?v=xr73mR7ii9M","Video JavaOne 2026 của Ron Pressler. Chương sát task: stack vs heap 5:00; moving/generational GC 15:14–20:35; sizing heap 37:35; đo bằng JMX/JFR."),
+      video("Garbage Collection in Java: Choosing the Correct Collector","Java / Oracle · Official","https://www.youtube.com/watch?v=2Obf2LqEvyk","Devoxx Belgium 2025: G1 vs ZGC, đặc tính collector và trade-off hiệu năng. Dùng sau video nền tảng.")
     ],
     heapdump:[
       video("How I Diagnose Java Memory Leaks with Heap Dumps","TheCodeAlchemist","https://www.youtube.com/watch?v=z4jeFoT7SKY","Đi theo quy trình heap dump → Eclipse MAT → dominator tree → retained size để truy tìm leak."),
@@ -43,12 +43,12 @@
       video("Pessimistic vs Optimistic Concurrency Control","Hussein Nasser · Verified","https://www.youtube.com/watch?v=I8IlO0hCSgY","Nối thẳng vào bài lock tài khoản, @Version và hot-row contention.")
     ],
     spring:[
-      search("Spring Boot 4 Crash Course","Dan Vega Spring Boot 4 Crash Course Java Champion Spring Developer Advocate","Ưu tiên video Boot 4 mới nhất từ Dan Vega — Java Champion và Spring Developer Advocate."),
-      video("Spring Boot Tutorial for Beginners · Crash Course using Spring Boot 3","Dan Vega","https://www.youtube.com/watch?v=UgX5lgv4uVM","Nền request flow, DI, REST, data access. Đây là Boot 3 nên dùng để hiểu khái niệm; phần API/version-specific phải đối chiếu Boot 4 docs.")
+      video("Spring Boot 4 Crash Course · Build a Real Application","Dan Vega · Java Champion / Spring Developer Advocate","https://www.youtube.com/watch?v=ABEEqNEGc7w","Khóa mới phát hành 02/12/2026, xây một conference app end-to-end với PostgreSQL, security, tests và observability; có 18 module cùng start/end branches. Ưu tiên khóa này thay cho tutorial Boot 3."),
+      video("Spring Boot Tutorial for Beginners · Crash Course using Spring Boot 3","Dan Vega","https://www.youtube.com/watch?v=UgX5lgv4uVM","Dùng để ôn nền Spring Beans, ApplicationContext, IoC/DI và REST. Không lấy ví dụ/version-specific của Boot 3 áp nguyên xi cho Boot 4.")
     ],
     testing:[
-      video("Spring Boot Testcontainers · Integration Testing made easy!","Dan Vega","https://www.youtube.com/watch?v=erp-7MCK5BU","Tạo PostgreSQL container thật và test Repository/Controller — sát task Testcontainers, không thay bằng H2."),
-      search("JUnit / Testcontainers test","Dan Vega JUnit Spring Boot Testcontainers PostgreSQL integration testing","Tìm thêm ví dụ test đúng stack đang dùng.")
+      video("Spring Boot Testcontainers · Integration Testing made easy!","Dan Vega · Java Champion","https://www.youtube.com/watch?v=erp-7MCK5BU","Video hands-on dùng PostgreSQL container thật cho Repository test và Controller test. Giữ nguyên nguyên tắc task: kiểm tra trên DB thật, không thay bằng H2."),
+      video("Spring Boot 4 Crash Course · Build a Real Application","Dan Vega · Java Champion / Spring Developer Advocate","https://www.youtube.com/watch?v=ABEEqNEGc7w","Xem module testing trong khóa Boot 4 để ghép Testcontainers vào project thực tế.")
     ],
     jpa:[
       video("100 Orders, 101 Queries: The N+1 Problem","Amigoscode","https://www.youtube.com/watch?v=QNgmrDKEPtE","Chỉ ra N+1 bằng SQL/query count và các cách khắc phục; rất sát JOIN FETCH / EntityGraph."),
@@ -59,20 +59,20 @@
       video("Spring Authorization and Resource Servers in Separate Applications","Coding with Nam","https://www.youtube.com/watch?v=xEkzWRcxMl8","Đi sâu OAuth2 Resource Server, JWT/JWKS, RSA và client credentials; khớp phần Resource Server.")
     ],
     payment:[
-      search("Idempotency key payment API","Stripe idempotency keys payment API duplicate request retry tutorial engineering","Tìm video tập trung vào idempotency key, retry và tránh tạo giao dịch trùng — không dùng demo retry chung chung."),
-      video("Saga Pattern · Distributed Transactions · Microservices","ByteMonk · Verified","https://www.youtube.com/watch?v=d2z78guUR4g","Saga orchestration/choreography và compensation; dùng cho top-up/withdraw, không coi Saga là thay thế transaction trong một DB.")
+      video("How to Make Payment APIs Safe for Retries","Arpit Bhayani","https://www.youtube.com/watch?v=m6DtqSb1BDM","Video sát idempotency payment API: retry khi response bị mất, dùng payment ID và kiểm tra trạng thái trước khi gửi lại để tránh debit/credit hai lần."),
+      video("Saga Pattern · Distributed Transactions · Microservices","ByteMonk · Verified","https://www.youtube.com/watch?v=d2z78guUR4g","Dùng cho task saga/compensation: 2PC 1:38; Saga 5:52; orchestration 7:41; choreography 8:55. Saga không thay thế transaction trong cùng PostgreSQL database.")
     ],
     saga:[
-      video("Saga Pattern · Distributed Transactions · Microservices","ByteMonk · Verified","https://www.youtube.com/watch?v=d2z78guUR4g","Học orchestration/choreography và compensation; đối chiếu với luồng đảo bút toán."),
-      search("Saga compensation payment flow","Saga pattern compensating transaction payment workflow ByteMonk","Tìm thêm ví dụ payment timeout/failure.")
+      video("Saga Pattern · Distributed Transactions · Microservices","ByteMonk · Verified","https://www.youtube.com/watch?v=d2z78guUR4g","Chuỗi ngắn, đi từ distributed transaction/2PC → Saga → orchestration/choreography → so sánh. Áp dụng cho compensation; không thay transaction trong cùng PostgreSQL database."),
+      search("Saga compensation payment flow","Saga pattern compensating transaction payment timeout failure workflow","Bước 2 tìm ví dụ đúng luồng payment timeout/failure và bút toán đảo.")
     ],
     outbox:[
-      video("What is the Transactional Outbox Pattern?","Confluent","https://www.youtube.com/watch?v=5YLpjPmsPCA","Giải quyết dual-write: DB commit và publish message không nguyên tử; đúng trọng tâm M5."),
-      search("SQS FIFO DLQ idempotent consumer","AWS SQS FIFO queue dead letter queue idempotent consumer official tutorial","Sau khi hiểu outbox, học tiếp FIFO ordering, deduplication, DLQ và consumer idempotency.")
+      video("The Transactional Outbox Pattern","Confluent · Official learning resource","https://www.youtube.com/watch?v=5YLpjPmsPCA","Video Confluent giải quyết dual-write: ghi business state và outbox row trong cùng DB transaction, sau đó relay event sang message broker. Đúng trọng tâm M5."),
+      search("Amazon SQS FIFO, DLQ and idempotent consumer","AWS Amazon SQS FIFO queue ordering deduplication dead letter queue idempotent consumer official","Bước 2 đi tiếp FIFO ordering/deduplication, DLQ redrive và consumer idempotency; ưu tiên AWS channel.")
     ],
     docker:[
-      video("Docker Tutorial for Beginners","TechWorld with Nana","https://www.youtube.com/watch?v=3c-iBn73dDE","Chuỗi Docker image/container/volume/network/Compose; xem phần image/build trước multi-stage và non-root."),
-      search("Docker multi stage Java Spring Boot image","Docker multi-stage build Java Spring Boot layered jar non root JRE tutorial","Đi sát yêu cầu image production của MiniPay.")
+      video("Docker Tutorial for Beginners · Full Course","TechWorld with Nana","https://www.youtube.com/watch?v=3c-iBn73dDE","Học theo thứ tự image → container → volumes → networks → Compose, làm nền trước khi đóng gói MiniPay."),
+      video("Multi-stage Builds · Java Application Example","Docker · Official Docs","https://www.youtube.com/watch?v=vR185cjwxZ8","Video gắn với Docker Docs, minh họa multi-stage build bằng Spring Boot/Java; sát yêu cầu tách JDK build stage và JRE runtime, giảm image size/attack surface.")
     ],
     aws:[
       video("Deploy Applications on AWS Fargate · ECS Hands-On Tutorial","IAAS Academy","https://www.youtube.com/watch?v=C6v1GVHfOow","Thực hành ECR/ECS/Fargate, networking, RDS, Secrets Manager và load balancer."),
@@ -87,8 +87,8 @@
       video("Mastering Micrometer in Spring Boot: Metrics, Prometheus & Observability","José Cruz","https://www.youtube.com/watch?v=kcUYneEVtEI","Counter/Gauge/Timer, Actuator, Prometheus và cardinality; khớp task M7 metrics.")
     ],
     performance:[
-      search("Grafana k6 performance testing tutorial","Grafana k6 official getting started load testing thresholds p95 p99","Ưu tiên hướng dẫn từ Grafana k6; đi từ script → stages → thresholds → đọc percentile."),
-      search("Java Flight Recorder flame graph async profiler","Java Flight Recorder JFR flame graph async profiler performance profiling tutorial","Tập trung profiler và tìm bottleneck trước/sau khi tối ưu.")
+      search("Grafana k6 · Official performance testing series","Grafana k6 official getting started script stages thresholds p95 p99 load testing tutorial","Ưu tiên Grafana k6: script → checks → stages → thresholds → đọc percentile. Không dùng kết quả RPS làm tiêu chí duy nhất; đối chiếu p95/p99 và error rate."),
+      search("Java Flight Recorder and flame graph · Java profiling","Java Flight Recorder JFR async profiler flame graph Java performance profiling tutorial Devoxx Oracle","Tìm video đi theo quy trình record JFR → flame graph → xác định hotspot → đo lại sau tối ưu.")
     ],
     dsa:[
       video("5-Hour LeetCode Course: Core DSA Patterns for Interviews","Mukul Raina · Senior Software Engineer / Tech Lead","https://www.youtube.com/watch?v=ADWPbock-7U","Chuỗi pattern có timestamp cho arrays/hash, two pointers/sliding window, stack, binary search và linked list."),
@@ -124,19 +124,20 @@
     [/testcontainers|junit|wiremock|integration test|archunit|mutation test|pit\b|github actions.*test|testcontainers/i,"testing"],
     [/n\+1|hibernate|jpa|entitygraph|dirty checking|persistence context|lazy loading/i,"jpa"],
     [/postgres|sql|mvcc|index|explain|btree|b.tree|b\+tree|vacuum|isolation|serializable|repeatable read|for update|lost update|write skew|lock ordering|query plan|query tuning|money =|ledger|posting|account_balance|journal_entry/i,"db"],
+    [/saga|compensation/i,"saga"],
+    [/payment|idempotency key|duplicate payment|webhook|payment state|provider timeout|top.up|withdraw/i,"payment"],
     [/idempotenc|retry|sqlstate|conditional update|optimistic|pessimistic|serialization_failure|deadlock_detected|hot account|concurrent transfers|10,000|10\.000/i,"isolation"],
-    [/saga|compensation|webhook|payment state|provider timeout|top.up|withdraw/i,"payment"],
     [/outbox|sqs|dead letter|dlq|consumer|dual.write|exactly.once|kafka|message|event relay/i,"outbox"],
-    [/docker|container image|docker compose/i,"docker"],
-    [/aws|fargate|ecs|rds|ecr|vpc|iam|cloudwatch|secrets manager|lambda/i,"aws"],
     [/terraform|oidc deploy|github actions deploy/i,"terraform"],
-    [/opentelemetry|micrometer|metrics|logging|tracing|traceid|reconciliation|prometheus|slo|runbook|observability/i,"observability"],
+    [/docker|container image|docker compose|multi.stage/i,"docker"],
+    [/aws|fargate|ecs|rds|ecr|vpc|iam|cloudwatch|secrets manager|lambda|sqs/i,"aws"],
+    [/system design|distributed system|notification.service|microservice|banking 101|clearing|settlement|iso 20022|quiz 40/i,"systems"],
+    [/opentelemetry|micrometer|metrics|logging|tracing|traceid|prometheus|slo|runbook|observability/i,"observability"],
     [/k6|flame graph|jfr|async.profiler|performance|benchmark|throughput|p50|p95|p99/i,"performance"],
     [/codility|timed set|final oa/i,"codility"],
     [/leetcode|neetcode|arrays|hashing|two pointers|sliding window|binary search|linked list|tree|graph|dynamic programming|prefix sum/i,"dsa"],
     [/star|cv|resume|mock interview|interview|speaking|pitch|career|starcamp|ojt/i,"career"],
-    [/readme|documentation|write.*note|cheat.sheet|video demo|release|tag v1/i,"docs"],
-    [/system design|distributed system|notification.service|microservice|banking 101|clearing|settlement|iso 20022|quiz 40/i,"systems"]
+    [/readme|documentation|write.*note|cheat.sheet|video demo|release|tag v1/i,"docs"]
   ];
   function taskCategory(id,text,kind){
     const key=String(id||"");
@@ -144,7 +145,7 @@
     if(/^cod-/.test(key)||kind==="cod")return "codility";
     if(/\|(en|mock)$/.test(key)||kind==="en"||kind==="mock")return "english";
     if(/b-fpt-starcamp|p2-starcamp-apply/.test(key))return "career";
-    if(/p2-flm-map|b-plan-phase2/.test(key))return "systems";
+    if(/p2-flm-map|b-plan-phase2|p2-m9/.test(key))return "systems";
     const hay=(key+" "+String(text||"")).toLowerCase();
     for(const [pattern,category] of rules)if(pattern.test(hay))return category;
     if(/^(w00|w01|w02|w03)-/.test(key))return "java";
@@ -159,16 +160,31 @@
     if(/^w16-/.test(key))return "performance";
     return "career";
   }
+  const CATEGORY_LABELS={
+    java:"Java",generics:"Java Generics",collections:"Java Collections Framework",streams:"Java Stream API",
+    jvm:"JVM and Java Memory",heapdump:"Java Heap Dump",concurrency:"Java Concurrency",
+    db:"PostgreSQL",isolation:"PostgreSQL transaction isolation and locking",spring:"Spring Boot 4",
+    testing:"Spring Boot JUnit Testcontainers",jpa:"Spring Data JPA Hibernate",security:"Spring Security JWT OAuth2",
+    payment:"Payment API idempotency",saga:"Saga compensation pattern",outbox:"Transactional Outbox SQS",
+    docker:"Docker Java multi-stage image",aws:"AWS ECS Fargate SQS",terraform:"Terraform AWS GitHub Actions OIDC",
+    observability:"Spring Boot OpenTelemetry Micrometer",performance:"Grafana k6 Java Flight Recorder",
+    dsa:"NeetCode Java DSA",codility:"Codility Java lesson",career:"Software engineer interview CV STAR",
+    docs:"Software engineering README technical documentation",systems:"Backend distributed systems design",english:"Software engineer technical interview English"
+  };
   function learningResourcesForTask(id,text,kind){
-    if(["review","plan","rev","buffer","rest"].includes(String(kind||""))||/\|(review|plan)$/.test(String(id||"")))return [];
+    const key=String(id||"");
+    if(["review","plan","rev","buffer","rest"].includes(String(kind||""))||/\|(review|plan)$/.test(key))return [];
     const category=taskCategory(id,text,kind),items=(R[category]||R.career).slice();
-    if(category==="dsa"&&/^lc-/.test(String(id||""))){
-      const title=String(text||"").replace(/^\s*\d+\.\s*/,"").slice(0,90);
-      items[1]=search("Video giải bài LeetCode "+title+" bằng Java","NeetCode "+title+" solution Java LeetCode explanation","Ưu tiên video có giải thích pattern, complexity và code Java; thử tự giải trước khi xem.");
-    }
-    if(category==="codility"){
-      const title=String(text||"").slice(0,80);
-      items[0]=search("Video đúng bài Codility","Codility "+title+" Java solution walkthrough time complexity","Tìm đúng lesson theo title/task number; tránh xem lời giải khác lesson.");
+    const taskTitle=String(text||key).replace(/\s+/g," ").trim().slice(0,100);
+    if(category==="dsa"&&/^lc-/.test(key)){
+      const title=taskTitle.replace(/^\s*\d+\.\s*/,"");
+      items[1]=search("Video giải đúng bài LeetCode: "+title,"NeetCode "+title+" solution Java LeetCode explanation","Tìm đúng video theo tên bài; ưu tiên giải thích pattern, complexity và code Java. Tự thử trước khi xem.");
+    }else if(category==="codility"){
+      items[0]=search("Video đúng lesson Codility: "+taskTitle,"Codility "+taskTitle+" Java solution walkthrough time complexity","Tìm đúng lesson theo tên task; kiểm tra cả edge cases và complexity, không xem nhầm lesson khác.");
+    }else{
+      const label=CATEGORY_LABELS[category]||"Backend engineering";
+      const exact=search("Video sát task: "+(taskTitle||category),label+" "+taskTitle+" tutorial walkthrough","Truy vấn được tạo từ tên task hiện tại để tìm video sát phần phải học/làm; ưu tiên video có code hoặc demo, không xem video chỉ nói tổng quan.");
+      if(items.length>1)items[1]=exact;else items.push(exact);
     }
     return items.slice(0,2);
   }
@@ -178,12 +194,14 @@
   function learningResourcesHtml(id,text,kind){
     const items=learningResourcesForTask(id,text,kind);
     if(!items.length)return "";
-    return '<div class="video-links"><span class="video-label">Video học</span>'+items.map(item=>{
-      const tag=item.type==="playlist"?"Playlist":item.type==="search"?"Tìm video":"Video";
-      return '<a class="video-link" href="'+escapeHtml(item.url)+'" target="_blank" rel="noopener noreferrer"><span class="video-kind">'+tag+'</span><strong>'+escapeHtml(item.title)+'</strong><small>'+escapeHtml(item.channel)+' · '+escapeHtml(item.why)+'</small></a>';
+    return '<div class="video-links"><span class="video-label">Lộ trình video cho task</span>'+items.map((item,index)=>{
+      const kind=item.type==="playlist"?"Playlist":item.type==="search"?"Tìm đúng video theo task":"Video";
+      const step="Bước "+(index+1)+" · "+kind;
+      return '<a class="video-link" href="'+escapeHtml(item.url)+'" target="_blank" rel="noopener noreferrer"><span class="video-kind">'+step+'</span><strong>'+escapeHtml(item.title)+'</strong><small>'+escapeHtml(item.channel)+' · '+escapeHtml(item.why)+'</small></a>';
     }).join("")+'</div>';
   }
   root.learningResourcesForTask=learningResourcesForTask;
   root.learningResourcesHtml=learningResourcesHtml;
+  root.learningResourceCategoryForTask=taskCategory;
   root.learningResourceCategories=Object.keys(R);
 })(typeof window!=="undefined"?window:globalThis);
