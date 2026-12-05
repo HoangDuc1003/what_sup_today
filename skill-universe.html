@@ -356,14 +356,15 @@ function renderDetail(){
  const n=NODES.find(x=>x.id===selected)||NODES[0],st=nodeState(n.id),p=progress(n);
  let h='<div class="detail-top"><div><div class="selected-title"><h2>'+esc(n.name)+'</h2><span class="pill">'+esc(n.week)+'</span></div><p class="meta">'+p.done+'/'+p.total+' task bắt buộc · '+p.pct+'% hoàn thành</p></div><button id="closeDetail" class="detail-close" type="button" aria-label="Đóng">×</button></div>';
  h+='<p>'+esc(n.theme)+'</p><div class="progressline"><i style="width:'+p.pct+'%"></i></div>';
+ if(focusTopic>=0){const br=branchSlices(n)[focusTopic];if(br)h+='<div class="branch-focus"><span class="pill">'+esc(br.tier)+'</span><h3>'+esc(br.topic)+'</h3><p class="meta">Nhánh này: '+br.done+'/'+br.tasks.length+' task · '+br.pct+'% hoàn thành</p><div class="progressline"><i style="width:'+br.pct+'%"></i></div><p class="meta">Task thuộc nhánh: '+br.tasks.map(esc).join(" · ")+'</p></div>';}
  h+='<div class="module-progress">'+esc(n.goal)+'</div><h3 class="subhead">Các nhánh kiến thức</h3><div class="topic-branches">'+n.topics.map((topic,i)=>'<div class="topic-branch"><b>'+(i+1<10?'0':'')+(i+1)+'</b><span>'+esc(topic)+'</span></div>').join('')+'</div>';
  h+='<div class="meta">Tiên quyết: '+(n.prereq.length?n.prereq.map(id=>esc(NODES.find(x=>x.id===id).name)).join(' · '):'Không yêu cầu module trước')+'</div>';
  h+='<div class="detail-actions"><button id="toggleExpand" class="primary">'+(expanded?'Thu gọn task':'Xem task ('+(taskLists(n).required.length+taskLists(n).optional.length)+')')+'</button><button id="markCurrent" '+(st==="current"?'disabled':'')+'>Đặt làm module đang học</button></div>';
  if(expanded)h+='<div id="todoMount"></div>';
  const detail=document.getElementById("detail");
  detail.innerHTML=h;
- detail.classList.toggle("open",EMBED_MODE&&detailOpen);
- document.getElementById("closeDetail").onclick=()=>{detailOpen=false;detail.classList.remove("open")};
+ detail.classList.toggle("open",EMBED_MODE&&detailOpen);detail.setAttribute("aria-modal",detailOpen?"true":"false");
+ document.getElementById("closeDetail").onclick=()=>{detailOpen=false;focusTopic=-1;detail.classList.remove("open");renderGraph()};
  document.getElementById("toggleExpand").onclick=()=>{expanded=!expanded;detailOpen=true;renderAll()};
  document.getElementById("markCurrent").onclick=()=>setNodeStatus(n.id,"current");
  if(expanded)renderTodo(n);
