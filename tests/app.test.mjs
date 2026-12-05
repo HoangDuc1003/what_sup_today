@@ -512,3 +512,39 @@ test("embedded Skill Universe opens topic branches and task lists on the same da
   assert.match(SKILL_SRC, /Đặt làm module đang học/);
   assert.doesNotMatch(SKILL_SRC, /Ghi chú \/ bằng chứng làm chủ/);
 });
+
+
+test("curated learning resources cover existing task IDs with YouTube destinations", () => {
+  const RESOURCE_SRC = fs.readFileSync(new URL("../learning-resources.js", import.meta.url), "utf8");
+  assert.doesNotThrow(() => new vm.Script(RESOURCE_SRC));
+  const ctx = vm.createContext({});
+  vm.runInContext(RESOURCE_SRC, ctx);
+  const roadmapIds = [...INDEX_HTML.matchAll(/K\("([^"]+)"/g)].map(match => match[1]);
+  assert.ok(roadmapIds.length >= 140);
+  for (const id of roadmapIds) {
+    const items = ctx.learningResourcesForTask(id, id, "be");
+    assert.ok(items.length > 0, "missing learning link for " + id);
+    assert.ok(items.every(item => /^https:\/\/www\.youtube\.com\//.test(item.url)), "non-YouTube or unsafe URL for " + id);
+  }
+  for (const id of ["lc-217","lc-121","lc-200","cod-1","cod-10"]) {
+    const kind = id.startsWith("lc-") ? "lc" : "cod";
+    const items = ctx.learningResourcesForTask(id, id, kind);
+    assert.ok(items.length > 0, "missing study link for " + id);
+    assert.ok(items[0].url.includes("youtube.com"), "missing YouTube target");
+  }
+});
+test("learning resources render under schedule tasks and Skill Universe TODOs", () => {
+  assert.match(INDEX_HTML, /learning-resources\.js/);
+  assert.match(INDEX_HTML, /learningResourcesHtml\(it\.id,it\.text,it\.kind\)/);
+  assert.match(SKILL_HTML, /learning-resources\.js/);
+  assert.match(SKILL_HTML, /learningResourcesHtml\(id,taskLabel\(id\),'be'\)/);
+  assert.match(INDEX_HTML, /\.video-links/);
+  assert.match(SKILL_HTML, /\.video-links/);
+});
+test("daily timetable divides a block into explicit task sub-slots", () => {
+  assert.match(INDEX_HTML, /function splitTaskTime\(start,end,count\)/);
+  assert.match(INDEX_HTML, /slot-index/);
+  const timeFn = INDEX_HTML.match(/function splitTaskTime\(start,end,count\)\{([\s\S]*?)\n\}/)?.[1] || "";
+  assert.match(timeFn, /Math\.floor\(duration\/n\)/);
+  assert.match(timeFn, /remainder/);
+});
