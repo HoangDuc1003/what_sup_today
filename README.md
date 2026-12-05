@@ -126,3 +126,12 @@ npx vercel --prod
 | `tests/` | Test logic bằng `node --test` |
 | `vercel.json` | Cấu hình Vercel (clean URLs, cache) |
 | `.vercelignore` | Không deploy thư mục test |
+
+
+## Video learning and timetable sub-slots
+
+- Tasks in the daily schedule and Skill Universe checklist show a focused YouTube video, playlist, or a clearly labelled YouTube search directly underneath the task.
+- The shared learning-resources.js catalogue classifies stable task IDs and maps them to curated lessons. Direct videos and playlists are preferred; a YouTube search is used only when a unique lesson-specific video could not be verified (especially one-off Codility lessons and individual LeetCode problems).
+- Learning sequences include Java fundamentals, Collections/Streams, JVM/GC, concurrency, Spring/Security/testing, PostgreSQL, payment reliability, Outbox/SQS, Docker/AWS, observability/performance, DSA patterns and interview preparation.
+- When a scheduled time block contains multiple tasks, the UI divides the block evenly into visible sub-slots. This is a display-only change: scheduler capacity, assignment order, task IDs, completion state, evidence and saved progress are not modified.
+- Use videos as guided introductions, then pause and complete the actual lab/acceptance criteria. Passive watching does not count as task completion.

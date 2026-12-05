@@ -23,7 +23,7 @@ globalThis.__app={
   get ROLL(){return ROLL}, get ROLL_LEFT(){return ROLL_LEFT}, get END_T(){return END_T},
   get data(){return data}, set data(v){data=v}, get IDX(){return IDX}, get TASKS(){return TASKS},
   buildSeq,buildSlots,buildPlan,buildRoll,buildDay,dayStats,streak,heatCols,migrateV1toV2,v1SlotIndexMap,mergeData,normalize,emptyData,importPayload,
-  cutLowPriority,restoreCut,setOff,lagCounts,beFinishDate,aheadTasks,beTotals,scoreCard,seedCards,dueCards,slotIdx,SUPERSEDED,
+  cutLowPriority,restoreCut,setOff,lagCounts,beFinishDate,aheadTasks,beTotals,scoreCard,seedCards,dueCards,slotIdx,splitTaskTime,SUPERSEDED,
   loadData,readStore,restoreSnapshot,progressSummary,PROGRESS_SNAPSHOT,KEY1,KEY2,recordActivity,migrateLegacySkillProgress,applyTaskEvents,
   DSA2,DSA_Q,COD_ORDER,LC,WEEKS,BUF,PHASE2,FLEX_WEEKS,REBASE,REBASE_ISO,BUFEND,EXT1,isoOf,fromIso,weekOf,dow,DAY
 };`;
@@ -511,4 +511,58 @@ test("embedded Skill Universe opens topic branches and task lists on the same da
   assert.match(SKILL_SRC, /data-mobile-node/);
   assert.match(SKILL_SRC, /Đặt làm module đang học/);
   assert.doesNotMatch(SKILL_SRC, /Ghi chú \/ bằng chứng làm chủ/);
+});
+
+
+test("curated learning resources cover existing task IDs with YouTube destinations", () => {
+  const RESOURCE_SRC = fs.readFileSync(new URL("../learning-resources.js", import.meta.url), "utf8");
+  assert.doesNotThrow(() => new vm.Script(RESOURCE_SRC));
+  const ctx = vm.createContext({});
+  vm.runInContext(RESOURCE_SRC, ctx);
+  const roadmapIds = [...INDEX_HTML.matchAll(/K\("([^"]+)"/g)].map(match => match[1]);
+  assert.ok(roadmapIds.length >= 140);
+  for (const id of roadmapIds) {
+    const items = ctx.learningResourcesForTask(id, id, "be");
+    assert.ok(items.length > 0, "missing learning link for " + id);
+    assert.ok(items.every(item => /^https:\/\/www\.youtube\.com\//.test(item.url)), "non-YouTube or unsafe URL for " + id);
+  }
+  for (const id of ["lc-217","lc-121","lc-200","cod-1","cod-10"]) {
+    const kind = id.startsWith("lc-") ? "lc" : "cod";
+    const items = ctx.learningResourcesForTask(id, id, kind);
+    assert.ok(items.length > 0, "missing study link for " + id);
+    assert.ok(items[0].url.includes("youtube.com"), "missing YouTube target");
+  }
+});
+test("learning resources render under schedule tasks and Skill Universe TODOs", () => {
+  assert.match(INDEX_HTML, /learning-resources\.js/);
+  assert.match(INDEX_HTML, /learningResourcesHtml\(it\.id,it\.text,it\.kind\)/);
+  assert.match(SKILL_HTML, /learning-resources\.js/);
+  assert.match(SKILL_HTML, /learningResourcesHtml\(id,taskLabel\(id\),'be'\)/);
+  assert.match(INDEX_HTML, /\.video-links/);
+  assert.match(SKILL_HTML, /\.video-links/);
+});
+test("daily timetable divides a block into explicit task sub-slots", () => {
+  assert.match(INDEX_HTML, /function splitTaskTime\(start,end,count\)/);
+  assert.match(INDEX_HTML, /slot-index/);
+  const timeFn = INDEX_HTML.match(/function splitTaskTime\(start,end,count\)\{([\s\S]*?)\n\}/)?.[1] || "";
+  assert.match(timeFn, /Math\.floor\(duration\/n\)/);
+  assert.match(timeFn, /remainder/);
+});
+
+test("task sub-slot splitter preserves total minutes without overlap", () => {
+  const app = load("2026-12-05", false);
+  const slots = J(app.splitTaskTime("13:30", "14:30", 3));
+  assert.deepEqual(slots.map(s => [s.start,s.end,s.minutes]), [
+    ["13:30","13:50",20], ["13:50","14:10",20], ["14:10","14:30",20]
+  ]);
+  assert.equal(slots[0].from, 810);
+  assert.equal(slots.at(-1).to, 870);
+  assert.equal(slots.reduce((n,s)=>n+s.minutes,0),60);
+});
+test("non-learning calendar markers do not show irrelevant YouTube lessons", () => {
+  const RESOURCE_SRC = fs.readFileSync(new URL("../learning-resources.js", import.meta.url), "utf8");
+  const ctx = vm.createContext({});
+  vm.runInContext(RESOURCE_SRC, ctx);
+  assert.deepEqual(J(ctx.learningResourcesForTask("2026-12-07|review","Weekly review","review")), []);
+  assert.deepEqual(J(ctx.learningResourcesForTask("2026-12-07|plan","Plan next week","plan")), []);
 });

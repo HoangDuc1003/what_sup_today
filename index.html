@@ -399,6 +399,25 @@ body{min-height:100vh;background:var(--paper);color:var(--ink)}
  .schedule-panel .row .ttl{font-size:11px}
  .schedule-panel .task-summary,.schedule-panel .txt{font-size:10.5px}
 }
+
+/* Task-level learning links: curated YouTube videos and coherent playlists */
+.video-links{display:grid;gap:5px;margin:7px 0 8px 27px;max-width:100%}
+.video-label{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.video-link{display:grid;gap:2px;min-width:0;padding:7px 9px;border:1px solid color-mix(in srgb,var(--c-be) 30%,var(--line));border-radius:9px;background:color-mix(in srgb,var(--c-be) 6%,var(--surface));text-decoration:none;color:var(--ink)}
+.video-link:hover{border-color:var(--c-be);background:color-mix(in srgb,var(--c-be) 12%,var(--surface))}
+.video-link strong{font-size:11px;line-height:1.4;font-weight:700;overflow-wrap:anywhere}
+.video-link small{font-size:10px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.video-kind{justify-self:start;font-size:9px;font-weight:800;color:var(--c-be);border:1px solid color-mix(in srgb,var(--c-be) 35%,var(--line));border-radius:99px;padding:0 6px}
+.schedule-panel .video-links{margin-left:27px;gap:4px}
+.schedule-panel .video-link{padding:6px 8px}
+.schedule-panel .video-link strong{font-size:10.5px}
+.schedule-panel .video-link small{font-size:9.5px}
+.dashboard-task .video-links{margin-left:27px}
+@media(max-width:560px){.video-links{margin-left:24px}.video-link strong{font-size:10.5px}}
+
+.schedule-panel .slot-index{display:inline-block;margin-left:5px;color:var(--muted);font-size:9px;font-weight:600;white-space:nowrap}
+.schedule-panel .row .time{font-weight:700}
+.schedule-panel .row .time .end{font-weight:500}
 </style>
 </head>
 <body>
@@ -508,6 +527,7 @@ body{min-height:100vh;background:var(--paper);color:var(--ink)}
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="./learning-resources.js"></script>
 <script>
 /* ============ LỊCH & MỐC THỜI GIAN ============ */
 const DAY = 86400000;
@@ -2185,6 +2205,7 @@ function itemHTML(it){
   const pf=it.kind==="be"&&data.proof[it.id];
   if(pf&&isDone(it.id)&&isUrl(pf.url)) links.push({href:pf.url,label:"Bằng chứng"});
   if(links.length) h+='<div class="links">'+links.map(l=>'<a href="'+esc(l.href)+'" target="_blank" rel="noopener">'+esc(l.label)+'</a>').join("")+'</div>';
+  if(window.learningResourcesHtml){const videos=window.learningResourcesHtml(it.id,it.text,it.kind);if(videos)h+=videos;}
   if(it.kind==="be"&&state.proofFor===it.id&&!isDone(it.id)) h+=proofForm(it.id);
   return h;
 }
@@ -2276,6 +2297,16 @@ function retroHTML(day){
     '<div class="small">Số liệu tuần: backend '+st.beD+'/'+st.be+' · DSA '+st.dsD+'/'+st.ds+' · thẻ ôn đã chấm '+st.rv+'</div></div>';
 }
 
+function splitTaskTime(start,end,count){
+  const a=toMin(start),b=toMin(end),n=Math.max(1,count),duration=Math.max(0,b-a);
+  const base=Math.floor(duration/n),remainder=duration%n;
+  let cursor=a;
+  return Array.from({length:n},(_,i)=>{
+    const length=base+(i<remainder?1:0),from=cursor;cursor+=length;
+    const fmt=v=>String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0");
+    return {start:fmt(from),end:fmt(cursor),from,to:cursor,minutes:length,index:i};
+  });
+}
 function renderTimeline(day){
   const el=document.getElementById("timeline");
   const dateLabel=document.getElementById("scheduleDate");
@@ -2285,19 +2316,28 @@ function renderTimeline(day){
     return;
   }
   if(dateLabel)dateLabel.textContent=DOW_SHORT[dow(day.t)]+" · "+dm(day.t)+"/"+new Date(day.t).getUTCFullYear();
-  const ci=currentIndex(day),isToday=day.t===todayUTC(),past=day.t<todayUTC();
-  const blocks=day.blocks.map((b,i)=>({b,i,items:past?b.items.filter(it=>isDone(it.id)):b.items}))
-    .filter(x=>x.items.length>0);
-  if(!blocks.length){
+  const past=day.t<todayUTC(),isToday=day.t===todayUTC(),minute=isToday?nowMin():-1;
+  const allSegments=[];
+  const blocks=day.blocks.map((b,i)=>{
+    const slots=splitTaskTime(b.s,b.e,b.items.length);
+    const segments=b.items.map((item,j)=>({b,i,item,slot:slots[j],index:j,total:b.items.length}));
+    allSegments.push(...segments);
+    return {b,i,segments};
+  });
+  const visible=blocks.flatMap(x=>x.segments.filter(seg=>!past||isDone(seg.item.id)));
+  if(!visible.length){
     el.innerHTML='<p class="empty dashboard-empty">Không có task trong lịch ngày này.</p>';
     return;
   }
-  el.innerHTML='<div class="tl">'+blocks.map(({b,i,items})=>{
-    let tag="";
-    if(isToday&&i===ci.now)tag='<span class="tag">Đang học</span>';
-    else if(isToday&&i===ci.next)tag='<span class="tag next">Tiếp theo</span>';
-    const body='<div class="ttl">'+esc(b.title)+tag+'</div>'+items.map(itemHTML).join("");
-    return '<div class="row c-'+b.cat+(i===ci.now?" is-now":"")+'"><div class="time">'+b.s+'<span class="end">'+b.e+'</span></div><div class="rail"></div><div class="body">'+body+'</div></div>';
+  const nextSegment=isToday?allSegments.find(seg=>seg.slot.from>minute&&!isDone(seg.item.id)):null;
+  el.innerHTML='<div class="tl">'+visible.map(seg=>{
+    const {b,item,slot,index,total}=seg;
+    const active=isToday&&minute>=slot.from&&minute<slot.to&&!isDone(item.id);
+    const next=isToday&&nextSegment===seg;
+    const taskNo=total>1?'<span class="slot-index">Task '+(index+1)+'/'+total+' · '+slot.minutes+' phút</span>':"";
+    const tag=active?'<span class="tag">Đang học</span>':(next?'<span class="tag next">Tiếp theo</span>':"");
+    const body='<div class="ttl">'+esc(b.title)+' '+taskNo+tag+'</div>'+itemHTML(item);
+    return '<div class="row c-'+b.cat+(active?" is-now":"")+'"><div class="time">'+slot.start+'<span class="end">'+slot.end+'</span></div><div class="rail"></div><div class="body">'+body+'</div></div>';
   }).join("")+'</div>';
 }
 

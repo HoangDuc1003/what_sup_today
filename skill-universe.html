@@ -59,7 +59,15 @@ body.embed-mode .mobile-modules{display:none}
  body.embed-mode .mobile-module i b{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#34d399)}
  body.embed-mode .topic-branches{grid-template-columns:1fr}
  body.embed-mode #detail.open{top:6px;right:6px;bottom:6px;width:calc(100vw - 12px);max-height:calc(100vh - 12px);padding:11px}
-}</style>
+}
+/* Task-level video resources in the embedded module checklist */
+.todo-row .video-links{grid-column:2/-1;margin:3px 0 1px;gap:5px}
+.todo-row .video-link{padding:6px 8px;background:#152239;border-color:#354563;color:#e6ebf5}
+.todo-row .video-link:hover{border-color:#a78bfa;background:#1d2c46}
+.todo-row .video-link strong{font-size:11px}
+.todo-row .video-link small{font-size:10px;color:#9eabc2}
+.todo-row .video-label{color:#9eabc2}
+</style>
 </head>
 <body><div class="wrap">
 <header class="head"><div><div class="eyebrow">WHATSUPTODAY · LEARNING GRAPH</div><h1>Skill Universe</h1><p class="sub">Bản đồ năng lực Backend theo mạng lưới. Nhìn từ nền tảng đến chuyên sâu, tự chọn nhánh học; node chỉ cảnh báo prerequisite, không ép theo lịch tuyến tính.</p></div><div class="actions"><a class="btn" href="./index.html">← Thời khóa biểu</a><button id="exportTop" class="primary">Xuất tiến độ</button></div></header>
@@ -109,6 +117,7 @@ with check (auth.uid() = user_id);</pre><button id="copySql" class="tiny-btn">Co
 </section>
 </aside></div>
 </div>
+<script src="./learning-resources.js"></script>
 <script>const EMBED_MODE=new URLSearchParams(location.search).get("embed")==="1";if(!EMBED_MODE)window.location.replace("./index.html#map");document.body.classList.toggle("embed-mode",EMBED_MODE);let detailOpen=false;const NODES=[
 {id:"java",name:"Java Core",week:"W1–W4",level:1,angle:-90,prereq:[],related:["dsa"],miniPay:true,theme:"OOP, Collections, Stream API, JVM & memory",goal:"Xây nền ngôn ngữ và hiểu cách dữ liệu/object vận hành trong JVM.",topics:["OOP · equals/hashCode · immutable Money","Collections · HashMap/HashSet · Generics","Stream API · exception · Optional","JVM heap/stack · GC · class loading"]},
 {id:"concurrency",name:"Concurrency",week:"W5",level:2,angle:-62,prereq:["java"],related:["dsa"],miniPay:true,theme:"Thread safety, race condition, locking, CompletableFuture, virtual threads",goal:"Giữ correctness khi nhiều request chuyển tiền chạy đồng thời.",topics:["Race condition · atomicity","synchronized · Lock · deadlock · lock ordering","ThreadPoolExecutor · virtual threads","CompletableFuture · executor riêng"]},
@@ -294,7 +303,7 @@ function renderTodo(n){
  h+='<div class="progressline"><i style="width:'+p.pct+'%"></i></div><div class="todo-list">';
  all.forEach(id=>{
   const done=isDone(id),required=lists.required.includes(id),proofTargetMatch=proofTarget===id;
-  h+='<div class="todo-row"><input type="checkbox" data-task-check="'+esc(id)+'" '+(done?"checked":"")+' aria-label="Complete '+esc(id)+'"><div><div class="todo-title">'+esc(taskLabel(id))+'</div><code class="todo-id">'+esc(id)+'</code><div class="todo-meta"><span>'+(required?'Bắt buộc':'Tuỳ chọn')+'</span><span>'+(done?'Hoàn thành':'Chưa làm')+'</span>'+(data.proof[id]?' · evidence saved':'')+'</div></div>'+(EMBED_MODE?'':'<button class="tiny-btn" data-plan-task="'+esc(id)+'" type="button">+ Lịch</button>');
+  h+='<div class="todo-row"><input type="checkbox" data-task-check="'+esc(id)+'" '+(done?"checked":"")+' aria-label="Complete '+esc(id)+'"><div><div class="todo-title">'+esc(taskLabel(id))+'</div><code class="todo-id">'+esc(id)+'</code><div class="todo-meta"><span>'+(required?'Bắt buộc':'Tuỳ chọn')+'</span><span>'+(done?'Hoàn thành':'Chưa làm')+'</span>'+(data.proof[id]?' · evidence saved':'')+'</div>'+(window.learningResourcesHtml?window.learningResourcesHtml(id,taskLabel(id),'be'):'')+'</div>'+(EMBED_MODE?'':'<button class="tiny-btn" data-plan-task="'+esc(id)+'" type="button">+ Lịch</button>');
   if(proofTargetMatch&&!done)h+='<form class="proof-form" data-proof-form="'+esc(id)+'"><input name="proofUrl" placeholder="Link commit / PR / note (không bắt buộc nếu có lý do)"><textarea name="proofReason" placeholder="Lý do / mô tả bằng chứng nếu không có link"></textarea><input name="q1" placeholder="Câu hỏi ôn 1 (tuỳ chọn)"><input name="q2" placeholder="Câu hỏi ôn 2 (tuỳ chọn)"><div><button class="primary tiny-btn" type="submit">Lưu evidence & hoàn thành</button> <button class="tiny-btn" type="button" data-cancel-proof>Huỷ</button></div></form>';
   h+='</div>';
  });
