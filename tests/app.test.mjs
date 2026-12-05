@@ -64,7 +64,7 @@ test("bản 14/10: nạp đầy đủ khi chưa có bộ nhớ, giữ ngày làm
   const app = load("2026-10-14", false);
   assert.deepEqual(J(app.PROGRESS_SNAPSHOT), SNAPSHOT);
   await app.loadData();
-  const expected = { ...app.normalize(SNAPSHOT.data), snapshotImportedAt: SNAPSHOT.exportedAt };
+  const expected = { ...J(app.normalize(SNAPSHOT.data)), snapshotImportedAt: SNAPSHOT.exportedAt };
   assert.deepEqual(J(app.data), expected);
   assert.deepEqual(J(await app.readStore(app.KEY2)), expected);
   app.buildPlan(); app.buildRoll();
@@ -87,14 +87,14 @@ test("bỏ tích sau khi nạp bản 14/10 rồi tải lại: không tự tích 
   changed.reviews["w01-effective-java-ch3#2"].doneAt = "2026-10-14";
   const fresh = load("2026-10-15", false, {[app.KEY2]: changed});
   await fresh.loadData();
-  assert.deepEqual(J(fresh.data), changed);
+  assert.deepEqual(J(fresh.data), J(fresh.normalize(changed)));
   fresh.buildPlan(); fresh.buildRoll();
   assert.equal(fresh.progressSummary(fresh.fromIso("2026-10-15")).leetcode, 28);
 });
 
 test("bộ nhớ v1 hiện có được migrate, không tự gộp bản 14/10", async () => {
   const app = load("2026-10-14", false, {"hoang-backend-tracker-v1":FIXTURE.done});
-  const expected = J(app.migrateV1toV2(J(FIXTURE.done)));
+  const expected = J(app.mergeData(app.emptyData(), app.migrateV1toV2(J(FIXTURE.done))));
   await app.loadData();
   assert.deepEqual(J(app.data), expected);
   assert.equal(app.data.snapshotImportedAt, null);
@@ -183,9 +183,12 @@ test("idempotency đi trước retry; cắt tuỳ chọn giữ các cổng đún
   assert.equal(app.data.cut.length, 19);
   assert.ok(required.every(id => !app.data.cut.includes(id)));
   for (const field of ["done", "at", "proof", "reviews", "notes"]) assert.deepEqual(J(app.data[field]), before[field]);
+  assert.equal(app.data.activity.filter(e => e.type === "schedule.optional-cut").length, 1);
   assert.ok(app.beFinishDate() < finish);
   app.restoreCut();
-  assert.deepEqual(J(app.data), before);
+  for (const field of ["done", "at", "proof", "reviews", "notes"]) assert.deepEqual(J(app.data[field]), before[field]);
+  assert.deepEqual(J(app.data.cut), before.cut);
+  assert.equal(app.data.activity.filter(e => e.type === "schedule.optional-restored").length, 1);
   assert.equal(app.beFinishDate(), finish);
 });
 
