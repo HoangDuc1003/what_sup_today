@@ -256,7 +256,20 @@ function saveNote(id,note){
  persist();renderAll();
 }
 function coords(){
-  const p={};NODES.forEach((n,i)=>{const a=(-90+i*360/NODES.length)*Math.PI/180;p[n.id]={x:500+Math.cos(a)*340,y:280+Math.sin(a)*205}});return p
+ const p={};NODES.forEach((n,i)=>{const a=(-90+i*360/NODES.length)*Math.PI/180;p[n.id]={x:500+Math.cos(a)*340,y:280+Math.sin(a)*205}});return p
+}
+function svgEl(svg,tag,attrs,parent){
+ const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+ Object.entries(attrs||{}).forEach(([k,v])=>el.setAttribute(k,v));(parent||svg).appendChild(el);return el
+}
+function selectModule(id){
+ selected=id;expanded=true;focusTopic=-1;proofTarget=null;detailOpen=true;renderAll();
+}
+function renderMobileModules(){
+ const mount=document.getElementById("mobileModules");if(!mount)return;
+ mount.innerHTML=NODES.map(n=>{
+  const p=progress(n);
+  return '<button class="mobile-module '+(selected===n.id?'selected':'')+'" type="button" data-mobile-node="'+esc(n.id)+'"><strong>'+esc(n.name)+'</strong><span>'+esc(n.week)+' · '+p.done+'/'+p.total+' task</span><i><b style="width:'+p.pct+'%"></b></i></button>';
  }).join("");
  mount.querySelectorAll("[data-mobile-node]").forEach(b=>b.addEventListener("click",()=>selectModule(b.dataset.mobileNode)));
 }
