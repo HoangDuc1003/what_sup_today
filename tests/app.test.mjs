@@ -372,7 +372,7 @@ test("ngày nghỉ ôn thi: không nhận việc, việc lùi sang ngày sau", (
   assert.deepEqual(ids(app, "2026-10-09"), ["w02-map-comparison", "w04-hashmap-note"]);
 });
 
-test("chậm nhiều tuần: lịch kéo dài qua 8/1, tuần thi giữ trống, cắt và khôi phục task tuỳ chọn", () => {
+test("catch-up sprint tháng 12: bảo toàn thứ tự backlog, cắt và khôi phục task optional", () => {
   const app = load("2026-11-16");
   assert.deepEqual(ids(app, "2026-11-16"), ["w02-map-comparison"]);
   assert.equal(app.ROLL_LEFT.be.length, 0);
@@ -382,7 +382,12 @@ test("chậm nhiều tuần: lịch kéo dài qua 8/1, tuần thi giữ trống,
   assert.ok(app.END_T >= fin);
   assert.ok(J(app.heatCols()).includes(17));
   assert.ok(app.buildDay(fin), "ngày nối dài dựng được");
-  for (let t = app.fromIso("2026-12-14"); t <= app.fromIso("2026-12-27"); t += app.DAY) assert.deepEqual(ids(app, app.isoOf(t)), []);
+  // Main hiện chạy catch-up sprint 01–30/12, nên giai đoạn 14–27/12 không còn là tuần nghỉ trống.
+  for (let t = app.fromIso("2026-12-14"); t <= app.fromIso("2026-12-27"); t += app.DAY) {
+    const assigned = ids(app, app.isoOf(t));
+    assert.ok(assigned.every(id => !app.data.done[id] && !app.data.cut.includes(id)), app.isoOf(t));
+    if (assigned.length) assert.ok([1,2,3,4,5,6].includes(app.dow(t)), "backlog chỉ vào ngày có capacity");
+  }
   app.cutLowPriority();
   assert.deepEqual(J(app.data.cut).sort(), [
     "w04-jmh-parallel", "w05-scoped-structured", "w06-di-from-scratch", "w08-oauth2-keycloak", "w08-supply-chain",
@@ -397,7 +402,7 @@ test("chậm nhiều tuần: lịch kéo dài qua 8/1, tuần thi giữ trống,
   assert.equal(app.isoOf(app.beFinishDate()), app.isoOf(fin));
 });
 
-test("DSA: chỉ Easy/Medium, Codility chưa làm sang thứ Năm kế tiếp, xếp hết hàng đợi", () => {
+test("DSA: chỉ Easy/Medium, Codility giữ thứ tự khi xếp vào các thứ Năm", () => {
   const app = load("2026-10-06");
   // Kế hoạch gốc (đo độ chậm)
   assert.deepEqual(lcBase(app, "2026-10-06"), [153, 33]);
@@ -414,7 +419,7 @@ test("DSA: chỉ Easy/Medium, Codility chưa làm sang thứ Năm kế tiếp, x
   assert.deepEqual([...scheduledCod, ...J(app.ROLL_LEFT.cod)], J(app.COD_ORDER), "các lesson đã xếp và còn chờ giữ đúng thứ tự");
   assert.equal(new Set(scheduledCod).size, scheduledCod.length, "không xếp trùng lesson");
   assert.ok(cod.every(([iso]) => app.dow(app.fromIso(iso)) === 4));
-  assert.ok(cod.every(([iso]) => iso < "2026-12-14" || iso > "2026-12-27"), "tuần thi không có Codility");
+  assert.ok(cod.every(([iso]) => iso >= "2026-10-06"), "Codility không xuất hiện trước mốc rebase");
   // Thứ Bảy và tuần thi: làm lại bài ☆
   assert.equal(app.buildDay(app.fromIso("2026-10-10")).blocks.find(b => b.slot === "dsa").items[0].kind, "rev");
   assert.equal(app.buildDay(app.fromIso("2026-12-16")).blocks.find(b => b.slot === "dsa").items[0].kind, "rev");
