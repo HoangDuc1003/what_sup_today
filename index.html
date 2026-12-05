@@ -1212,7 +1212,7 @@ function contentWeekFrom(t){
 /* ============ LƯU TIẾN ĐỘ (DỮ LIỆU V2) ============
    Khoá v2 lưu mọi thứ theo id. Khoá v1 không bao giờ bị ghi đè: chính nó là bản sao lưu.
    Nếu đang chạy trong runtime Artifact của Claude thì lưu thêm vào window.storage. */
-const KEY1="hoang-backend-tracker-v1", KEY2="hoang-backend-tracker-v2";
+const KEY1="hoang-backend-tracker-v1", KEY2="hoang-backend-tracker-v2", SKILL_KEY="hoang-skill-universe-v1";
 // Bản tiến độ người dùng cung cấp; chỉ tự nạp khi chưa có dữ liệu lưu.
 const PROGRESS_SNAPSHOT = {
  "app": "hoang-backend-tracker",
@@ -1623,7 +1623,7 @@ const PROGRESS_SNAPSHOT = {
   }
  }
 };
-function emptyData(){return {schemaVersion:2,done:{},at:{},proof:{},notes:{},shifts:[],cut:[],off:{},reviews:{},retro:{},mvd:{},archive:{},migratedFromV1:null,snapshotImportedAt:null};}
+function emptyData(){return {schemaVersion:2,unifiedVersion:1,done:{},at:{},proof:{},notes:{},shifts:[],cut:[],off:{},reviews:{},retro:{},mvd:{},archive:{},skillGraph:{schemaVersion:1,current:"java",nodes:{},legacyMigration:null},planner:{entries:[]},activity:[],migratedFromV1:null,snapshotImportedAt:null};}
 let data=emptyData();
 let justMigrated=false;
 function isDone(id){return !!data.done[id];}
@@ -1658,6 +1658,24 @@ function normalize(x){
     if(s.date<REBASE_ISO) o.shifts.push({date:s.date,startId:s.startId,skip:Array.isArray(s.skip)?s.skip.filter(v=>typeof v==="string"):[],cut:[],v:2});
     (Array.isArray(s.cut)?s.cut:[]).forEach(id=>{if(typeof id==="string"&&!o.cut.includes(id))o.cut.push(id);});
   });
+  if(isObj(x.skillGraph)){
+    const g=x.skillGraph;
+    o.skillGraph={schemaVersion:1,current:typeof g.current==="string"?g.current:"java",nodes:{},legacyMigration:isObj(g.legacyMigration)?g.legacyMigration:null};
+    if(isObj(g.nodes)) Object.entries(g.nodes).forEach(([id,n])=>{
+      if(!isObj(n)) return;
+      const node={};
+      if(["available","current","done"].includes(n.status)) node.status=n.status;
+      if(typeof n.note==="string") node.note=n.note;
+      if(typeof n.updatedAt==="string") node.updatedAt=n.updatedAt;
+      if(Object.keys(node).length) o.skillGraph.nodes[id]=node;
+    });
+  }
+  if(isObj(x.planner)&&Array.isArray(x.planner.entries)){
+    o.planner.entries=x.planner.entries.filter(e=>isObj(e)&&typeof e.taskId==="string"&&typeof e.date==="string")
+      .map(e=>({id:typeof e.id==="string"?e.id:"",taskId:e.taskId,date:e.date,time:typeof e.time==="string"?e.time:"",createdAt:typeof e.createdAt==="string"?e.createdAt:""}));
+  }
+  if(Array.isArray(x.activity)) o.activity=x.activity.filter(e=>isObj(e)&&typeof e.id==="string"&&typeof e.type==="string"&&typeof e.at==="string").slice(-500);
+  o.unifiedVersion=1;
   o.migratedFromV1=x.migratedFromV1||null;
   o.snapshotImportedAt=typeof x.snapshotImportedAt==="string"?x.snapshotImportedAt:null;
   return o;
@@ -1667,7 +1685,32 @@ function mergeText(x,y){
   const lines=x.split("\n"); y.split("\n").forEach(l=>{if(!lines.includes(l))lines.push(l);});
   return lines.join("\n");
 }
-// Gộp b vào a (không sửa a): done = true thắng, ghi chú nối không trùng, thẻ ôn và shift hợp nhất theo id / ngày
+function recordActivity(type,entityType,entityId,source,details={}){
+  if(!Array.isArray(data.activity)) data.activity=[];
+  const at=new Date().toISOString();
+  const id="evt-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9);
+  data.activity.push({id,type,entityType,entityId,source,at,details:isObj(details)?details:{}});
+  if(data.activity.length>500) data.activity=data.activity.slice(-500);
+}
+function mergeActivity(a,b){
+  const map=new Map();
+  [...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].forEach(e=>{if(e&&typeof e.id==="string")map.set(e.id,e);});
+  return [...map.values()].sort((x,y)=>x.at.localeCompare(y.at)).slice(-500);
+}
+function mergeSkillGraph(a,b){
+  const x=isObj(a)?a:{schemaVersion:1,current:"java",nodes:{}}, y=isObj(b)?b:{};
+  const nodes={...(x.nodes||{})};
+  Object.entries(y.nodes||{}).forEach(([id,incoming])=>{
+    if(!isObj(incoming)) return;
+    const old=nodes[id]||{};
+    const newer=(incoming.updatedAt||"")>=(old.updatedAt||"");
+    const chosen=newer?incoming:old;
+    nodes[id]={...old,...chosen};
+    if(old.note&&incoming.note&&old.note!==incoming.note) nodes[id].note=mergeText(old.note,incoming.note);
+  });
+  return {schemaVersion:1,current:(y.current&&(!x.updatedAt||y.updatedAt>=x.updatedAt))?y.current:(x.current||y.current||"java"),nodes,legacyMigration:x.legacyMigration||y.legacyMigration||null,updatedAt:Math.max(Date.parse(x.updatedAt||0)||0,Date.parse(y.updatedAt||0)||0)?new Date(Math.max(Date.parse(x.updatedAt||0)||0,Date.parse(y.updatedAt||0)||0)).toISOString():null};
+}
+// Gộp b vào a (không sửa a): giữ chính sách legacy cho v1/v2; progress thống nhất nằm trong KEY2.
 function mergeData(a,b){
   const o=normalize(JSON.parse(JSON.stringify(normalize(a)))); b=normalize(b);
   for(const k in b.done) if(b.done[k]) o.done[k]=1;
@@ -1682,6 +1725,9 @@ function mergeData(a,b){
   for(const k in b.retro){const x=o.retro[k]||{},y=b.retro[k]||{},r={};["a","b","c"].forEach(f=>{r[f]=mergeText(x[f]||"",y[f]||"");});o.retro[k]=r;}
   for(const k in b.mvd) if(b.mvd[k]) o.mvd[k]=1;
   for(const k in b.archive) if(!o.archive[k]) o.archive[k]=b.archive[k];
+  o.skillGraph=mergeSkillGraph(o.skillGraph,b.skillGraph);
+  o.planner.entries=[...(o.planner.entries||[]),...(b.planner.entries||[])].filter((e,i,a)=>a.findIndex(x=>x.id===e.id||(x.taskId===e.taskId&&x.date===e.date&&x.time===e.time))===i);
+  o.activity=mergeActivity(o.activity,b.activity);
   if(!o.migratedFromV1&&b.migratedFromV1) o.migratedFromV1=b.migratedFromV1;
   if(!o.snapshotImportedAt&&b.snapshotImportedAt) o.snapshotImportedAt=b.snapshotImportedAt;
   return o;
@@ -2543,8 +2589,9 @@ function onCheck(el){
     if(f) f.focus();
     return;
   }
-  if(el.checked){data.done[id]=1;data.at[id]=isoOf(t);if(kind==="be")seedCards(id,t);}
-  else delete data.done[id];
+  const wasDone=isDone(id);
+  if(el.checked){data.done[id]=1;data.at[id]=isoOf(t);if(kind==="be")seedCards(id,t);recordActivity("task.completed","task",id,"schedule",{kind});}
+  else {delete data.done[id];if(wasDone)recordActivity("task.reopened","task",id,"schedule",{kind});}
   saveData(); render();
 }
 function proofAction(btn){
@@ -2557,9 +2604,11 @@ function proofAction(btn){
   if(act==="save"&&url.length<4){toast("Dán link commit / PR / note, hoặc bấm “Không có link…”");return;}
   if(act==="reason"&&!reason){toast("Ghi lý do không có link");return;}
   const t=todayUTC(), iso=isoOf(t);
+  const wasDone=isDone(id);
   data.done[id]=1; data.at[id]=iso;
   data.proof[id]={url:act==="save"?url:"",reason:act==="reason"?reason:"",q:[val("pf-q1"),val("pf-q2")].filter(Boolean),at:iso};
   seedCards(id,t);
+  if(!wasDone) recordActivity("task.completed","task",id,"schedule",{kind:"be",proof:!!(url||reason)});
   ["pf-url","pf-reason","pf-q1","pf-q2"].forEach(k=>delete state.drafts[k+"|"+id]);
   state.proofFor=null; state.noProof=null;
   saveData(); render(); toast("Đã tích. Thẻ ôn đầu tiên vào ngày mai");
@@ -2568,6 +2617,7 @@ function scoreAction(btn){
   const card=btn.closest("[data-card]"), cid=card.dataset.card;
   scoreCard(cid,Number(btn.dataset.score),(state.drafts["rv|"+cid]||"").trim(),todayUTC());
   delete state.drafts["rv|"+cid];
+  recordActivity("review.scored","review",cid,"schedule",{score:Number(btn.dataset.score)});
   saveData(); render();
 }
 
@@ -2594,14 +2644,39 @@ function clampView(t){return Math.min(Math.max(t,W0),END_T);}
 function go(delta){state.view=clampView(state.view+delta*DAY);render();}
 function openHelp(){const d=document.getElementById("helpDlg");if(d.showModal){if(!d.open)d.showModal();}else alert("Phím tắt: ← → đổi ngày, T hôm nay, F hẹn giờ, N ghi chú, D sáng/tối");}
 
+async function migrateLegacySkillProgress(){
+  if(data.skillGraph.legacyMigration?.completedAt) return;
+  const legacy=await readStore(SKILL_KEY);
+  const graph=data.skillGraph;
+  let imported=0;
+  if(isObj(legacy)&&isObj(legacy.nodes)){
+    Object.entries(legacy.nodes).forEach(([id,n])=>{
+      if(!isObj(n)||graph.nodes[id]) return;
+      const status=["available","current","done"].includes(n.status)?n.status:"available";
+      graph.nodes[id]={status,note:typeof n.note==="string"?n.note:"",updatedAt:typeof n.updatedAt==="string"?n.updatedAt:null};
+      imported++;
+    });
+    if(typeof legacy.current==="string") graph.current=legacy.current;
+  }
+  const at=new Date().toISOString();
+  graph.legacyMigration={completedAt:at,found:!!legacy,importedNodes:imported};
+  graph.updatedAt=at;
+  if(legacy) recordActivity("migration.skill-graph","skill-graph","legacy","migration",{importedNodes:imported});
+  await saveData();
+}
 async function loadData(){
   const v2=await readStore(KEY2);
-  if(v2&&v2.schemaVersion===2){data=normalize(v2);return;}
-  const v1=await readStore(KEY1);
-  if(isObj(v1)){data=mergeData(emptyData(),migrateV1toV2(v1));justMigrated=true;await saveData();return;}
-  data=normalize(JSON.parse(JSON.stringify(PROGRESS_SNAPSHOT.data)));
-  data.snapshotImportedAt=PROGRESS_SNAPSHOT.exportedAt;
-  await saveData();
+  if(v2&&v2.schemaVersion===2){data=normalize(v2);}
+  else {
+    const v1=await readStore(KEY1);
+    if(isObj(v1)){data=mergeData(emptyData(),migrateV1toV2(v1));justMigrated=true;await saveData();}
+    else {
+      data=normalize(JSON.parse(JSON.stringify(PROGRESS_SNAPSHOT.data)));
+      data.snapshotImportedAt=PROGRESS_SNAPSHOT.exportedAt;
+      await saveData();
+    }
+  }
+  await migrateLegacySkillProgress();
 }
 
 async function init(){
@@ -2665,6 +2740,10 @@ async function init(){
   document.getElementById("importBtn").onclick=()=>fileIn.click();
   fileIn.onchange=()=>{if(fileIn.files[0])importFile(fileIn.files[0]);fileIn.value="";};
   if(window.matchMedia){const mq=matchMedia("(prefers-color-scheme: dark)");if(mq.addEventListener)mq.addEventListener("change",syncThemeMeta);}
+  window.addEventListener("storage",e=>{
+    if(e.key!==KEY2||!e.newValue) return;
+    try{data=normalize(JSON.parse(e.newValue));buildPlan();render();}catch(err){console.warn("Không thể nạp tiến độ cập nhật từ tab khác",err);}
+  });
   document.addEventListener("keydown",e=>{
     if(e.ctrlKey||e.metaKey||e.altKey) return;
     const tg=e.target;
