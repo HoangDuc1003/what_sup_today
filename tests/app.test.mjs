@@ -610,3 +610,17 @@ test("video cards label the ordered lesson path and disclose YouTube search fall
   assert.match(html,/Bước 2/);
   assert.match(html,/Tìm đúng video theo task/);
 });
+
+test("Collections and Streams no longer link to member-only Engineering Digest masterclass", () => {
+  const RESOURCE_SRC = fs.readFileSync(new URL("../learning-resources.js", import.meta.url), "utf8");
+  const ctx = vm.createContext({});
+  vm.runInContext(RESOURCE_SRC, ctx);
+  const collections = J(ctx.learningResourcesForTask("w02-collections","Collections List Set Map HashMap","be"));
+  assert.match(collections[0].url,/rH0winlka8A/);
+  assert.match(collections[0].title,/Java Collections Tutorial/);
+  assert.match(collections[1].url,/youtube.com\/results\?search_query=/);
+  const streams = J(ctx.learningResourcesForTask("w03-stream-api","Stream API map filter reduce collect groupingBy","be"));
+  assert.match(streams[0].url,/tj5sLSFjVj4/);
+  assert.match(streams[1].url,/youtube.com\/results\?search_query=/);
+  assert.doesNotMatch(RESOURCE_SRC,/Engineering Digest|PLA3GkZPtsafZZsLj0Tybu3y0HVl-hp1ea|92k5uokmW9o/);
+});
