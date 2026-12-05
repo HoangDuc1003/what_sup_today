@@ -114,6 +114,7 @@
   };
   const rules=[
     [/generics|wildcard|bounded type|PECS|type erasure/i,"generics"],
+    [/oop|equals|hashcode|pass.by.value|string pool|immutable|wrapper|autoboxing|exception|sealed interface|bigdecimal|record pattern|comparator/i,"java"],
     [/hashmap|hash map|collections|map comparison|treeify|linkedhashmap|arraylist|linkedlist|set |queue|iterator|comparable|treemap|mymap|myhashmap|lru cache|concurrenthashmap|copyonwrite/i,"collections"],
     [/lambda|functional interface|stream|flatmap|collectors|gatherer|predicate|supplier|consumer|method reference|parallel stream/i,"streams"],
     [/heap dump|oom|outofmemory|dominator|retained size|eclipse mat/i,"heapdump"],
@@ -134,8 +135,8 @@
     [/codility|timed set|final oa/i,"codility"],
     [/leetcode|neetcode|arrays|hashing|two pointers|sliding window|binary search|linked list|tree|graph|dynamic programming|prefix sum/i,"dsa"],
     [/star|cv|resume|mock interview|interview|speaking|pitch|career|starcamp|ojt/i,"career"],
-    [/readme|documentation|documentation|write.*note|cheat.sheet|video demo/i,"docs"],
-    [/system design|distributed system|notification.service|microservice/i,"systems"]
+    [/readme|documentation|write.*note|cheat.sheet|video demo|release|tag v1/i,"docs"],
+    [/system design|distributed system|notification.service|microservice|banking 101|clearing|settlement|iso 20022|quiz 40/i,"systems"]
   ];
   function taskCategory(id,text,kind){
     const key=String(id||"");
@@ -159,6 +160,7 @@
     return "career";
   }
   function learningResourcesForTask(id,text,kind){
+    if(["review","plan","rev","buffer","rest"].includes(String(kind||""))||/\|(review|plan)$/.test(String(id||"")))return [];
     const category=taskCategory(id,text,kind),items=(R[category]||R.career).slice();
     if(category==="dsa"&&/^lc-/.test(String(id||""))){
       const title=String(text||"").replace(/^\s*\d+\.\s*/,"").slice(0,90);
