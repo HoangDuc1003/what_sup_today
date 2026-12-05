@@ -65,9 +65,9 @@ test("Skill Graph maps every executable roadmap task to a node without changing 
   assert.deepEqual(missing, [], "mọi task roadmap cần học phải có liên kết tới Skill Node");
   const unknown = [...mappedIds].filter(id => !roadmapIds.has(id));
   assert.deepEqual(unknown, [], "graph không tự tạo task ID backend mới");
-  const priorities = new Map([...INDEX_HTML.matchAll(/K\("([^"]+)",\\s*(\\d+),/g)].map(match => [match[1], Number(match[2])]));
+  const priorities = new Map([...INDEX_HTML.matchAll(/K\("([^"]+)",\s*(\d+),/g)].map(match => [match[1], Number(match[2])]));
   const assigned = new Map();
-  for (const match of taskMapSource[1].matchAll(/([a-zA-Z0-9_]+):\\{required:\\[([^\\]]*)\\],optional:\\[([^\\]]*)\\]\\}/g)) {
+  for (const match of taskMapSource[1].matchAll(/([a-zA-Z0-9_]+):\{required:\[([^\]]*)\],optional:\[([^\]]*)\]\}/g)) {
     for (const id of match[2].matchAll(/"([^"]+)"/g)) assigned.set(id[1], "required");
     for (const id of match[3].matchAll(/"([^"]+)"/g)) assigned.set(id[1], "optional");
   }
