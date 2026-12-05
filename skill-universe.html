@@ -54,7 +54,7 @@ const NODES=[
 ];
 const STORE="hoang-skill-universe-v1",CONFIG="hoang-skill-supabase-config-v1";
 let state=load(),selected=state.current||"java",sb=null,session=null;
-function load(){try{return JSON.parse(localStorage.getItem(STORE))||{nodes:{},current:"java"}}catch{return{nodes:{},current:"java"}}}
+function load(){try{const v=JSON.parse(localStorage.getItem(STORE))||{nodes:{},current:"java"};v.nodes=v.nodes||{};v.current=v.current||"java";if(!Object.values(v.nodes).some(n=>n.status==="current")){v.nodes[v.current]=v.nodes[v.current]||{};if(v.nodes[v.current].status!=="done")v.nodes[v.current].status="current"}return v}catch{return{nodes:{java:{status:"current"}},current:"java"}}}
 function save(){localStorage.setItem(STORE,JSON.stringify(state));render();updateStats()}
 function nodeState(id){return state.nodes[id]?.status||"available"}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
