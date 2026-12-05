@@ -136,3 +136,11 @@ npx vercel --prod
 - Với Java Core, Collections/Streams, Generics, JVM/GC, Concurrency, Spring Boot 4/Security/Testing, PostgreSQL, Idempotency/Saga, Outbox/SQS, Docker/AWS, Observability/Performance, DSA/Codility và interview, catalog phân loại dựa trên task ID **và** nội dung task, không chỉ dùng một link chung cho toàn bộ roadmap.
 - Khung giờ nhiều task được tách thành các slot có **giờ bắt đầu, giờ kết thúc và số phút riêng** cho từng task. Đây là lớp hiển thị; không đổi capacity, thứ tự backlog, task ID, trạng thái hoàn thành, evidence hay kho tiến độ.
 - Video là hướng dẫn trước khi thực hành. Chỉ đánh dấu task hoàn thành khi đạt acceptance criteria/lab đã ghi trong task; xem video không tự động tính là xong.
+
+
+### Public-access YouTube resource policy
+
+- Do not link channel-member-only videos, paid-course previews, or playlists that contain gated masterclasses.
+- The Java Collections/Streams Engineering Digest masterclass and its playlist were removed after a learner encountered a "members only" gate.
+- Replacements: public Programming with Mosh Java Collections tutorial; the 13-part Cave of Programming Collections series via targeted YouTube search; public Coding with John Lambda tutorial; and a topic-specific Stream API search.
+- When no exact free video can be confirmed, show a labelled YouTube search rather than implying that a particular video is freely accessible.

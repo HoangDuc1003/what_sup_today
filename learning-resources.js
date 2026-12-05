@@ -15,12 +15,12 @@
       video("Generics In Java - Full Simple Tutorial","Coding with John · Verified","https://www.youtube.com/watch?v=K1iu1kXkVoA","Giải thích cú pháp và lý do cần Generics. Dùng làm bước nền; Bước 2 tìm sâu wildcard, bounded type, PECS và type erasure theo đúng task.")
     ],
     collections:[
-      playlist("Java Collections Framework Complete Course 2026 (22 video)","Engineering Digest · Verified","https://www.youtube.com/playlist?list=PLA3GkZPtsafZZsLj0Tybu3y0HVl-hp1ea","Học theo chuỗi hierarchy → List/Set/Map → HashMap → TreeMap → ConcurrentHashMap → Queue/Deque → Streams."),
-      video("Complete Java Collections Framework & Streams Masterclass 2024","Engineering Digest","https://www.youtube.com/watch?v=92k5uokmW9o","Dùng phần Collections theo mốc: HashMap 1:53:10; ConcurrentHashMap 3:52:58. Playlist Bước 1 dùng để học có thứ tự.")
+      video("Java Collections Tutorial","Programming with Mosh · Verified","https://www.youtube.com/watch?v=rH0winlka8A","Video công khai 32 phút, giải thích Java Collections và cách dùng các collection. Học List/Set/Map trước; sau đó dùng playlist/series ở Bước 2 để đi sâu HashMap, TreeMap, Comparator, Queue và Iterator."),
+      search("Cave of Programming · Java Collections Framework (13 bài công khai)","Cave of Programming Java Collections Framework Tutorial Part 1 ArrayList Part 2 LinkedList Part 3 HashMap Part 4 Sorted Maps Part 5 Sets Part 6 custom objects Part 7 Comparators Part 8 Comparable Part 9 Queues Part 10 Iterators playlist","Series 13 bài được ghi nhận là miễn phí; tìm theo tên phần để mở đúng video công khai, không dùng playlist masterclass bị khóa hội viên.")
     ],
     streams:[
-      video("Complete Java Collections Framework & Streams Masterclass 2024 · Lambda & Streams","Engineering Digest","https://www.youtube.com/watch?v=92k5uokmW9o&t=20774s","Bắt đầu tại 5:46:14: Lambda → 6:21:39 Stream API → 6:57:56 ParallelStream → 7:19:20 Collectors. Không cần xem lại phần Collections nếu đã học ở task trước."),
-      playlist("Java Collections Framework Complete Course 2026 (22 video)","Engineering Digest · Verified","https://www.youtube.com/playlist?list=PLA3GkZPtsafZZsLj0Tybu3y0HVl-hp1ea","Có video Streams dài riêng trong cùng chuỗi; ưu tiên xem theo thứ tự.")
+      video("Lambda Expressions in Java · Full Simple Tutorial","Coding with John · Verified","https://www.youtube.com/watch?v=tj5sLSFjVj4","Video công khai về lambda và functional interface; học trước khi chuyển sang Stream API."),
+      search("Java Stream API · map filter flatMap reduce Collectors","Java Stream API tutorial free public map filter flatMap reduce groupingBy partitioningBy Collectors Java","Tìm video tập trung đúng các operations của Stream API; ưu tiên khóa công khai có ví dụ code và giải thích lazy evaluation, short-circuit và Collector.")
     ],
     jvm:[
       video("Principles of Memory Management in Java · JavaOne 2026","Java / Oracle · Official","https://www.youtube.com/watch?v=xr73mR7ii9M","Video JavaOne 2026 của Ron Pressler. Chương sát task: stack vs heap 5:00; moving/generational GC 15:14–20:35; sizing heap 37:35; đo bằng JMX/JFR."),
