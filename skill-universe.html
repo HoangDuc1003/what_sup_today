@@ -26,12 +26,12 @@ body.embed-mode .head,body.embed-mode .stat,body.embed-mode .progressbar{display
 body.embed-mode .layout{display:block}
 body.embed-mode .mapcard{padding:2px;background:transparent;border:0;border-radius:0;overflow:visible}
 body.embed-mode .legend{padding:4px 6px 8px;gap:10px}
-body.embed-mode .map{width:100%;height:auto;display:block}
+body.embed-mode .map{width:100%;height:auto;max-height:calc(100vh - 120px);display:block;overflow:hidden}
 body.embed-mode .footer{display:none}
 body.embed-mode .side{display:block;position:static}
 body.embed-mode #planner,body.embed-mode #history,body.embed-mode #storage,body.embed-mode #cloudSync{display:none!important}
 body.embed-mode #detail{display:none}
-body.embed-mode #detail.open{display:block;position:fixed;z-index:1000;top:10px;right:10px;bottom:10px;width:min(455px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;margin:0;padding:15px;background:linear-gradient(155deg,#19253b,#111b2c);border:1px solid #596889;border-radius:17px;box-shadow:0 22px 80px rgba(0,0,0,.56)}
+body.embed-mode #detail.open{display:block;position:fixed;z-index:1000;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 28px));max-height:min(82vh,calc(100vh - 28px));overflow:auto;margin:0;padding:20px;background:linear-gradient(155deg,#19253b,#111b2c);border:1px solid #7665b8;border-radius:20px;box-shadow:0 0 0 100vmax rgba(3,7,15,.72),0 28px 100px rgba(0,0,0,.7);animation:popup-in .22s cubic-bezier(.2,.8,.2,1)}
 body.embed-mode .detail-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 body.embed-mode .detail-close{flex:0 0 33px;width:33px;height:33px;padding:0;font-size:20px;line-height:1}
 body.embed-mode .topic-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:11px 0}
@@ -58,7 +58,7 @@ body.embed-mode .mobile-modules{display:none}
  body.embed-mode .mobile-module i{display:block;height:4px;margin-top:7px;background:#2b3850;border-radius:99px;overflow:hidden}
  body.embed-mode .mobile-module i b{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#34d399)}
  body.embed-mode .topic-branches{grid-template-columns:1fr}
- body.embed-mode #detail.open{top:6px;right:6px;bottom:6px;width:calc(100vw - 12px);max-height:calc(100vh - 12px);padding:11px}
+ body.embed-mode #detail.open{top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:calc(100vw - 16px);max-height:84vh;padding:12px}
 }
 /* Task-level video resources in the embedded module checklist */
 .todo-row .video-links{grid-column:2/-1;margin:3px 0 1px;gap:5px}
@@ -67,12 +67,73 @@ body.embed-mode .mobile-modules{display:none}
 .todo-row .video-link strong{font-size:11px}
 .todo-row .video-link small{font-size:10px;color:#9eabc2}
 .todo-row .video-label{color:#9eabc2}
+
+@keyframes popup-in{from{opacity:0;transform:translate(-50%,-47%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+body.embed-mode .node{transition:opacity .25s,filter .25s}body.embed-mode .node.dimmed{opacity:.18;filter:saturate(.4)}body.embed-mode .node.selected circle{filter:drop-shadow(0 0 14px #a78bfa);animation:node-pulse 1.8s ease-in-out infinite alternate}
+@keyframes node-pulse{from{filter:drop-shadow(0 0 6px #a78bfa)}to{filter:drop-shadow(0 0 18px #a78bfa)}}
+.branch-edge{stroke:#a78bfa;stroke-width:2.5;fill:none;stroke-dasharray:8 5;opacity:.85;animation:branch-draw .45s ease-out both}.branch-node{cursor:pointer;opacity:0;animation:branch-pop .32s cubic-bezier(.16,1,.3,1) forwards}.branch-node circle{fill:#202b45;stroke:#60a5fa;stroke-width:2.5;transition:filter .18s,stroke .18s}.branch-node.selected circle,.branch-node:hover circle{stroke:#a78bfa;filter:drop-shadow(0 0 12px #a78bfa)}.branch-node text{fill:#f0f4ff;font-family:inherit;font-size:11px;font-weight:700;text-anchor:middle;pointer-events:none}.branch-node .branch-tier{fill:#a78bfa;font-size:8.5px;font-weight:800}.branch-node .branch-pct{fill:#34d399;font-size:12px;font-weight:800}
+@keyframes branch-pop{from{opacity:0;transform:scale(.45)}to{opacity:1;transform:scale(1)}}@keyframes branch-draw{from{stroke-dashoffset:80;opacity:0}to{stroke-dashoffset:0;opacity:.85}}
+body.embed-mode .branch-focus{margin:12px 0;padding:13px;background:#111b2c;border:1px solid #4e4776;border-radius:13px}body.embed-mode .branch-focus h3{margin:6px 0;font-size:17px}
+
+/* Full-viewport mind-map workspace: no page or inner scrollbar */
+html,body{width:100%;height:100%;overflow:hidden!important}
+body.embed-mode{position:fixed;inset:0;overflow:hidden!important}
+body.embed-mode .wrap{width:100%;height:100dvh;max-width:none;margin:0;padding:8px}
+body.embed-mode .head,body.embed-mode .stat,body.embed-mode .progressbar,body.embed-mode .footer{display:none!important}
+body.embed-mode .layout{display:block;width:100%;height:100%;min-height:0}
+body.embed-mode .mapcard{width:100%;height:100%;min-height:0;padding:10px 12px;background:linear-gradient(145deg,#172238,#101a2a);border:1px solid #2e3d57;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+body.embed-mode .legend{flex:0 0 auto;padding:2px 5px 7px;font-size:10px;gap:12px}
+body.embed-mode .map-toolbar{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:0 4px 8px;flex-wrap:wrap}
+body.embed-mode .map-toolbar button{padding:5px 10px;min-height:30px;border-radius:8px;background:#24324a;border:1px solid #3a4c6a;color:#dce6f7;font:600 11px "Be Vietnam Pro",sans-serif}
+body.embed-mode .map-toolbar button:hover{border-color:#a78bfa;color:white;box-shadow:0 0 9px #8b5cf655}
+body.embed-mode .map-toolbar button:active{transform:scale(.96)}
+body.embed-mode .map{width:100%;height:100%;flex:1 1 auto;min-height:0;max-height:none;overflow:hidden;display:block;touch-action:none}
+body.embed-mode .side{display:block;position:static}
+body.embed-mode #planner,body.embed-mode #history,body.embed-mode #storage,body.embed-mode #cloudSync{display:none!important}
+body.embed-mode #detail{display:none}
+body.embed-mode #detail.open{display:block;position:fixed;z-index:1000;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 28px));max-height:82dvh;overflow:auto;margin:0;padding:20px;background:linear-gradient(155deg,#19253b,#111b2c);border:1px solid #7665b8;border-radius:18px;box-shadow:0 0 0 100vmax rgba(3,7,15,.72),0 28px 100px rgba(0,0,0,.7);animation:popup-in .2s cubic-bezier(.2,.8,.2,1)}
+body.embed-mode .mobile-modules{display:none!important}
+body.embed-mode .node-label{fill:#e8edf8;font-family:inherit;font-size:13px;font-weight:650;pointer-events:none}
+body.embed-mode .node-meta{fill:#aab8d0;font-family:inherit;font-size:9px;pointer-events:none}
+body.embed-mode .mind-node rect{fill:#29364c;stroke:#566784;stroke-width:1.3;rx:8;transition:fill .16s,stroke .16s,filter .16s}
+body.embed-mode .mind-node.root rect{fill:#55468d;stroke:#a78bfa;stroke-width:2}
+body.embed-mode .mind-node.group rect{fill:#263b50;stroke:#67a2d8}
+body.embed-mode .mind-node.module rect{fill:#29364c;stroke:#60a5fa}
+body.embed-mode .mind-node.topic rect{fill:#29334a;stroke:#a78bfa}
+body.embed-mode .mind-node.task rect{fill:#1e473f;stroke:#34d399}
+body.embed-mode .mind-node:hover rect{stroke:#c4b5fd;filter:drop-shadow(0 0 8px #a78bfa66)}
+body.embed-mode .mind-node.selected rect{stroke:#c4b5fd;stroke-width:2.4;filter:drop-shadow(0 0 10px #a78bfa88)}
+body.embed-mode .mind-node .node-progress{fill:#34d399;font-size:9px;font-weight:800}
+body.embed-mode .mind-edge{fill:none;stroke:#8b9bb7;stroke-width:1.7;opacity:.75}
+body.embed-mode .mind-edge.level-1{stroke:#a78bfa;stroke-width:2.2}
+body.embed-mode .mind-edge.level-2{stroke:#60a5fa}
+body.embed-mode .mind-edge.level-3{stroke:#34d399;stroke-dasharray:4 3}
+body.embed-mode .mind-toggle circle{fill:#111b2c;stroke:#7185a7;stroke-width:1.2;cursor:pointer}
+body.embed-mode .mind-toggle text{fill:#e6ebf5;font-size:13px;font-weight:800;text-anchor:middle;pointer-events:none}
+body.embed-mode .mind-toggle:hover circle{fill:#5b4b9a;stroke:#c4b5fd}
+body.embed-mode .mind-node{cursor:pointer;opacity:0;animation:mind-node-in .2s ease forwards}
+body.embed-mode .mind-edge{stroke-dasharray:160;stroke-dashoffset:160;animation:mind-edge-in .34s ease forwards}
+@keyframes mind-node-in{to{opacity:1}}
+@keyframes mind-edge-in{to{stroke-dashoffset:0}}
+@media(max-width:640px){
+ body.embed-mode .wrap{padding:4px}
+ body.embed-mode .mapcard{padding:6px}
+ body.embed-mode .legend{font-size:8px;gap:7px}
+ body.embed-mode .map-toolbar{gap:4px;padding-bottom:5px}
+ body.embed-mode .map-toolbar button{font-size:9px;padding:4px 7px;min-height:26px}
+ body.embed-mode .node-label{font-size:11px}
+ body.embed-mode #detail.open{width:calc(100vw - 12px);max-height:86dvh;padding:11px}
+}
+
+/* Legacy radial-only visual effects are replaced by tree connectors */
+@keyframes mind-node-in{from{opacity:0}to{opacity:1}}
+@keyframes mind-edge-in{to{stroke-dashoffset:0}}
 </style>
 </head>
 <body><div class="wrap">
 <header class="head"><div><div class="eyebrow">WHATSUPTODAY · LEARNING GRAPH</div><h1>Skill Universe</h1><p class="sub">Bản đồ năng lực Backend theo mạng lưới. Nhìn từ nền tảng đến chuyên sâu, tự chọn nhánh học; node chỉ cảnh báo prerequisite, không ép theo lịch tuyến tính.</p></div><div class="actions"><a class="btn" href="./index.html">← Thời khóa biểu</a><button id="exportTop" class="primary">Xuất tiến độ</button></div></header>
 <div class="stat"><div><strong id="doneCount">0</strong><small>Required tasks đã xong</small></div><div><strong id="currentCount">1</strong><small>Module đang học</small></div><div><strong id="pct">0%</strong><small>Tiến độ required</small></div></div><div class="progressbar"><i id="bar" style="width:0%"></i></div>
-<div class="layout"><section class="card mapcard"><div class="legend"><span><i class="dot" style="background:#34d399"></i>Prerequisite · liền</span><span><i class="dot" style="background:#fbbf24"></i>Related · nét đứt</span><span><i class="dot" style="background:#a78bfa"></i>Applied to MiniPay · chấm</span><span><i class="dot" style="background:#60a5fa"></i>Task progress</span></div><svg id="graph" class="map" viewBox="0 0 1000 720" role="img" aria-label="Mạng lưới kiến thức Backend"></svg><div id="mobileModules" class="mobile-modules" aria-label="Danh sách module"></div><div class="footer">Bố cục radial. Chọn một node rồi mở rộng để xem required/optional TODO, evidence và prerequisite. Tiến độ node được tính từ task ID, không dựa vào nhãn mastery thủ công.</div></section>
+<div class="layout"><section class="card mapcard"><div class="legend"><span><i class="dot" style="background:#34d399"></i>Prerequisite</span><span><i class="dot" style="background:#fbbf24"></i>Related</span><span><i class="dot" style="background:#a78bfa"></i>Nhánh đang mở</span><span><i class="dot" style="background:#60a5fa"></i>Tiến độ task</span></div><div class="map-toolbar" role="toolbar" aria-label="Điều khiển sơ đồ"><button id="mapZoomOut" type="button" title="Thu nhỏ">−</button><button id="mapZoomIn" type="button" title="Phóng to">+</button><button id="mapFit" type="button" title="Vừa màn hình">Vừa khung</button><button id="mapExpandNext" type="button" title="Mở cấp tiếp theo">Mở cấp tiếp</button><button id="mapCollapse" type="button" title="Thu gọn tất cả">Thu gọn</button><button id="mapReset" type="button" title="Về ban đầu">Đặt lại</button></div><svg id="graph" class="map" viewBox="0 0 1500 650" role="img" aria-label="Sơ đồ tư duy Backend có thể bung nhánh"></svg><div id="mobileModules" class="mobile-modules" aria-label="Danh sách module"></div><div class="footer">Bố cục radial. Chọn một node rồi mở rộng để xem required/optional TODO, evidence và prerequisite. Tiến độ node được tính từ task ID, không dựa vào nhãn mastery thủ công.</div></section>
 <aside class="side">
 <section class="card" id="detail" aria-live="polite"></section>
 <section class="card" id="planner">
@@ -118,7 +179,7 @@ with check (auth.uid() = user_id);</pre><button id="copySql" class="tiny-btn">Co
 </aside></div>
 </div>
 <script src="./learning-resources.js"></script>
-<script>const EMBED_MODE=new URLSearchParams(location.search).get("embed")==="1";if(!EMBED_MODE)window.location.replace("./index.html#map");document.body.classList.toggle("embed-mode",EMBED_MODE);let detailOpen=false;const NODES=[
+<script>const EMBED_MODE=new URLSearchParams(location.search).get("embed")==="1";if(!EMBED_MODE)window.location.replace("./index.html#map");document.body.classList.toggle("embed-mode",EMBED_MODE);let detailOpen=false,focusTopic=-1,expandedMap=new Set(["root"]),mapBounds=null,mapView=null;const NODES=[
 {id:"java",name:"Java Core",week:"W1–W4",level:1,angle:-90,prereq:[],related:["dsa"],miniPay:true,theme:"OOP, Collections, Stream API, JVM & memory",goal:"Xây nền ngôn ngữ và hiểu cách dữ liệu/object vận hành trong JVM.",topics:["OOP · equals/hashCode · immutable Money","Collections · HashMap/HashSet · Generics","Stream API · exception · Optional","JVM heap/stack · GC · class loading"]},
 {id:"concurrency",name:"Concurrency",week:"W5",level:2,angle:-62,prereq:["java"],related:["dsa"],miniPay:true,theme:"Thread safety, race condition, locking, CompletableFuture, virtual threads",goal:"Giữ correctness khi nhiều request chuyển tiền chạy đồng thời.",topics:["Race condition · atomicity","synchronized · Lock · deadlock · lock ordering","ThreadPoolExecutor · virtual threads","CompletableFuture · executor riêng"]},
 {id:"spring",name:"Spring Boot · M0",week:"W6",level:2,angle:-34,prereq:["java"],related:[],miniPay:true,theme:"Spring Boot 4, dependency injection, modular monolith, CI",goal:"Dựng bộ khung MiniPay có cấu trúc module và kiểm thử được.",topics:["DI · Bean lifecycle · proxy/AOP","Spring MVC request flow","PostgreSQL · Flyway · DTO/ProblemDetail","JUnit · Testcontainers · GitHub Actions CI"]},
@@ -256,14 +317,44 @@ function saveNote(id,note){
  persist();renderAll();
 }
 function coords(){
- const p={};NODES.forEach((n,i)=>{const a=(-90+i*360/NODES.length)*Math.PI/180;p[n.id]={x:500+Math.cos(a)*355,y:360+Math.sin(a)*255}});return p
+ const p={};NODES.forEach((n,i)=>{const a=(-90+i*360/NODES.length)*Math.PI/180;p[n.id]={x:500+Math.cos(a)*340,y:280+Math.sin(a)*205}});return p
+}
+const TOPIC_ID_RULES={
+ java:[/^(w00|w01)-/,/^w02-/,/lambda|stream|transaction-lab|errors-money/,/jvm|gc|oom|classloader|memory/],
+ concurrency:[/race|fix-jmh|chm/,/deadlock/,/pool-virtual|scoped|structured/,/completablefuture|cheatsheet|month1-check/],
+ spring:[/hello-boot|minipay-readme|m0-init|beans|aop|di-from-scratch/,/autoconfig-mvc|accounts-api/,/m0-db/,/tests|ci/],
+ ledger:[/pg-index/,/pg-mvcc-isolation/,/pg-locking/,/m1-money|m1-ledger|m1-transfer/,/jpa|n-plus-1|m1-tests/],
+ security:[/security-chain|jwt-manual/,/resource-server|oauth2-keycloak/,/bola/,/rate-limit|audit-pii|threat-model|supply-chain/],
+ reliability:[/m4-idempotency|idem-concurrency/,/optimistic|conditional-update/,/retry-rules/,/10k-test|benchmark|query-tuning|readme|skew-chaos|random-invariant/],
+ payments:[/state-machine|provider-client/,/saga/,/webhook/,/readme|risk-tdd|pit/],
+ messaging:[/outbox|relay/,/sqs-local/,/idempotent-consumer/,/dlq|exactly-once|e2e|readme|modulith|kafka/],
+ cloud:[/docker-image/,/aws-account|aws-readme/,/terraform/,/oidc-deploy|aws-demo|lambda|p2-/],
+ observability:[/logging/,/metrics|tracing/,/reconciliation/,/system-design|video-readme|tag-v1|banking-101|slo-runbook/],
+ performance:[/m8-k6/,/flamegraph|jmh-vt/,/perf-report/,/quiz-40|patch-weak|quality-gates/],
+ m9:[/p2-m9/],
+ career:[/debt|starcamp|plan-phase2/,/flm-map|starcamp-apply/,/cv|star-bank/,/mock|pitch|p2-star/],
+ english:[/pitch|star/,/mock/,/video-readme/,/speaking|weekly/],
+ dsa:[/^lc-(217|242|1|49|347|238|36|128|125|167|15|11|121|3|424|567|704|74|875|153|33|981|1899|763|56|57|435|48|54|73|202|66|50|43|136|191|338|190|268|371|7)/,/^lc-(206|21|141|143|19|138|2|287|146)/,/^lc-(226|104|543|110|100|572|235|102|199|1448|98|230|105|703|1046|973|215|621|355|208|211)/,/^lc-(78|39|40|46|90|79|131|17|200|695|133|994|417|130|207|210|684|743|1584|787|70|746|198|213|5|647|91|322|152|139|300|416|62|1143|309|518|494|97|72|53|55|45|134|846|678)/]
+};
+function branchSlices(n){
+ const ids=taskLists(n).required,topics=n.topics||[],rules=TOPIC_ID_RULES[n.id]||[];
+ if(!topics.length)return [];
+ const buckets=topics.map((topic,i)=>({index:i,topic,tasks:[],done:0,pct:0,tier:i===0?"CƠ BẢN":i===topics.length-1?"NÂNG CAO":"TRUNG CẤP"}));
+ const used=new Set();
+ ids.forEach(id=>{
+  let index=rules.findIndex(rx=>rx.test(id));
+  if(index<0)index=Math.max(0,buckets.length-1);
+  buckets[index].tasks.push(id);used.add(id);
+ });
+ buckets.forEach(b=>{b.done=b.tasks.filter(isDone).length;b.pct=b.tasks.length?Math.round(b.done/b.tasks.length*100):0});
+ return buckets;
 }
 function svgEl(svg,tag,attrs,parent){
  const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
  Object.entries(attrs||{}).forEach(([k,v])=>el.setAttribute(k,v));(parent||svg).appendChild(el);return el
 }
 function selectModule(id){
- selected=id;expanded=true;proofTarget=null;detailOpen=true;renderAll();
+ selected=id;expanded=true;focusTopic=-1;proofTarget=null;detailOpen=true;renderAll();
 }
 function renderMobileModules(){
  const mount=document.getElementById("mobileModules");if(!mount)return;
@@ -273,29 +364,125 @@ function renderMobileModules(){
  }).join("");
  mount.querySelectorAll("[data-mobile-node]").forEach(b=>b.addEventListener("click",()=>selectModule(b.dataset.mobileNode)));
 }
+function buildMindTree(){
+ const groupDefs=[
+  {id:"foundation",label:"Nền tảng Java & Concurrency",modules:["java","concurrency"]},
+  {id:"backend",label:"Backend & MiniPay",modules:["spring","ledger","security","reliability","payments"]},
+  {id:"platform",label:"Cloud & Distributed Systems",modules:["messaging","cloud","observability","performance","m9"]},
+  {id:"career-track",label:"DSA & Phát triển sự nghiệp",modules:["dsa","english","career"]}
+ ];
+ const moduleById=id=>NODES.find(n=>n.id===id);
+ const groups=groupDefs.map(g=>{
+  const mods=g.modules.map(id=>{
+   const n=moduleById(id),p=progress(n);
+   const children=branchSlices(n).map(br=>{
+    const sample=br.tasks.slice(0,5).map(taskId=>({id:"task:"+taskId,label:taskLabel(taskId),kind:"task",taskId,moduleId:id,topicIndex:br.index,done:isDone(taskId)}));
+    if(br.tasks.length>sample.length)sample.push({id:"more:"+id+":"+br.index,label:"+"+(br.tasks.length-sample.length)+" task khác · mở checklist",kind:"more",moduleId:id,topicIndex:br.index});
+    return {id:"topic:"+id+":"+br.index,label:br.topic,kind:"topic",moduleId:id,topicIndex:br.index,pct:br.pct,done:br.done,total:br.tasks.length,children:sample};
+   });
+   return {id:"module:"+id,label:n.name,kind:"module",moduleId:id,pct:p.pct,done:p.done,total:p.total,children};
+  });
+  const ids=g.modules.flatMap(id=>taskLists(moduleById(id)).required);
+  const done=ids.filter(isDone).length;
+  return {id:"group:"+g.id,label:g.label,kind:"group",pct:ids.length?Math.round(done/ids.length*100):0,done,total:ids.length,children:mods};
+ });
+ const all=totalProgress();
+ return {id:"root",label:"Lộ trình Backend & MiniPay",kind:"root",pct:all.pct,done:all.done,total:all.total,children:groups};
+}
+function mindChildren(n){return expandedMap.has(n.id)?(n.children||[]):[]}
+function mindLeafCount(n){const kids=mindChildren(n);return kids.length?kids.reduce((sum,k)=>sum+mindLeafCount(k),0):1}
+function mapFit(){
+ const svg=document.getElementById("graph");if(!mapBounds)return;
+ const w=svg.clientWidth||1000,h=svg.clientHeight||600;
+ const scale=Math.min(w/mapBounds.width,h/mapBounds.height);
+ const vw=w/scale,vh=h/scale,x=mapBounds.x-(vw-mapBounds.width)/2,y=mapBounds.y-(vh-mapBounds.height)/2;
+ mapView={x,y,w:vw,h:vh};svg.setAttribute("viewBox",[x,y,vw,vh].join(" "));
+}
+function mapZoom(factor){
+ const svg=document.getElementById("graph"),vb=svg.viewBox.baseVal;
+ const cx=vb.x+vb.width/2,cy=vb.y+vb.height/2,w=vb.width*factor,h=vb.height*factor;
+ mapView={x:cx-w/2,y:cy-h/2,w,h};svg.setAttribute("viewBox",[mapView.x,mapView.y,w,h].join(" "));
+}
+function toggleMapNode(node){
+ if(node.children&&node.children.length){
+  if(node.moduleId)selected=node.moduleId;
+  if(expandedMap.has(node.id))expandedMap.delete(node.id);else expandedMap.add(node.id);
+  renderGraph();return;
+ }
+ if(node.kind==="task"||node.kind==="more"||node.kind==="topic"||node.kind==="module"){
+  selected=node.moduleId||selected;
+  focusTopic=Number.isInteger(node.topicIndex)?node.topicIndex:-1;
+  expanded=true;detailOpen=true;renderAll();
+ }
+}
+function expandMapLevel(){
+ const tree=buildMindTree(),visible=[];
+ function walk(n,depth){if(n.children?.length&&!expandedMap.has(n.id)){visible.push({n,depth});return}mindChildren(n).forEach(c=>walk(c,depth+1))}
+ walk(tree,0);
+ if(!visible.length)return;
+ const min=Math.min(...visible.map(x=>x.depth));
+ visible.filter(x=>x.depth===min).forEach(x=>expandedMap.add(x.n.id));
+ renderGraph();
+}
 function renderGraph(){
  const svg=document.getElementById("graph");svg.innerHTML="";
- const defs=svgEl(svg,"defs",{}),marker=svgEl(svg,"marker",{id:"arrow-prereq",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"5",markerHeight:"5",orient:"auto-start-reverse"},defs);
- svgEl(svg,"path",{d:"M 0 0 L 10 5 L 0 10 z",fill:"#34d399"},marker);
- const pos=coords();
- [90,170,250,335].forEach(r=>svgEl(svg,"circle",{cx:500,cy:360,r,fill:"none",stroke:"#64748b","stroke-opacity":".18","stroke-dasharray":"3 8"}));
- NODES.filter(n=>n.miniPay).forEach(n=>{const p=pos[n.id];svgEl(svg,"path",{d:"M "+p.x+" "+p.y+" L 500 360",class:"edge-applied"})});
- NODES.forEach(n=>n.prereq.forEach(pid=>{const a=pos[pid],b=pos[n.id];if(a&&b)svgEl(svg,"path",{d:"M "+a.x+" "+a.y+" L "+b.x+" "+b.y,class:"edge-prereq"})}));
- const drawn=new Set();NODES.forEach(n=>n.related.forEach(rid=>{const key=[n.id,rid].sort().join("|");if(drawn.has(key))return;drawn.add(key);const a=pos[n.id],b=pos[rid];if(a&&b)svgEl(svg,"path",{d:"M "+a.x+" "+a.y+" L "+b.x+" "+b.y,class:"edge-related"})}));
- NODES.forEach(n=>{
-  const p=pos[n.id],pr=progress(n),st=nodeState(n.id),g=svgEl(svg,"g",{transform:"translate("+p.x+" "+p.y+")",class:"node "+(st==="done"?"mastered":st==="current"?"current":pr.done?"in-progress":"available")+(selected===n.id?" selected":""),tabindex:"0",role:"button","aria-label":n.name});
-  svgEl(svg,"circle",{r:49},g);
-  const t=svgEl(svg,"text",{y:-7},g);t.textContent=n.name.length>20?n.name.slice(0,18)+"…":n.name;
-  const wk=svgEl(svg,"text",{y:12,class:"week"},g);wk.textContent=n.week;
-  const pct=svgEl(svg,"text",{y:29,class:"progress-label"},g);pct.textContent=pr.total?pr.pct+"% tasks":(st==="done"?"mastered":"explore");
-  g.addEventListener("click",()=>selectModule(n.id));
-  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectModule(n.id)}});
+ const tree=buildMindTree(),levels=[];
+ const depthOf=n=>{const kids=mindChildren(n);return kids.length?1+Math.max(...kids.map(depthOf)):0};
+ const maxDepth=depthOf(tree),leaves=mindLeafCount(tree),rowGap=Math.max(35,Math.min(58,560/Math.max(1,leaves)));
+ const mapHeight=Math.max(560,leaves*rowGap+80),stepX=260;
+ const positions=[];
+ function position(n,depth,top){
+  const kids=mindChildren(n),count=kids.length?kids.reduce((sum,k)=>sum+mindLeafCount(k),0):1;
+  const y=top+count*rowGap/2,x=58+depth*stepX;
+  const width=n.kind==="root"?210:n.kind==="group"?205:n.kind==="module"?205:n.kind==="topic"?210:185;
+  const node={...n,x,y,width,depth};positions.push(node);
+  let cursor=top;
+  kids.forEach(child=>{const c=mindLeafCount(child);position(child,depth+1,cursor);cursor+=c*rowGap});
+  return y;
+ }
+ position(tree,0,38);
+ const mapWidth=58+maxDepth*stepX+245;
+ mapBounds={x:0,y:0,width:mapWidth,height:mapHeight};
+ const edges=svgEl(svg,"g",{"aria-hidden":"true"});
+ positions.filter(n=>n.depth>0).forEach(n=>{
+  const parent=positions.find(p=>p.id===findParentId(tree,n.id));
+  if(!parent)return;
+  const d="M "+(parent.x+parent.width)+" "+parent.y+" C "+(parent.x+parent.width+60)+" "+parent.y+" "+(n.x-60)+" "+n.y+" "+n.x+" "+n.y;
+  svgEl(svg,"path",{d,class:"mind-edge level-"+n.depth},edges);
  });
- const center=svgEl(svg,"g",{class:"center"});
- svgEl(svg,"circle",{cx:500,cy:360,r:64},center);
- const a=svgEl(svg,"text",{x:500,y:353},center);a.textContent="MINIPAY";
- const b=svgEl(svg,"text",{x:500,y:375,class:"small"},center);b.textContent="LEARNING CORE";
- renderMobileModules();
+ const nodeLayer=svgEl(svg,"g",{});
+ positions.forEach(n=>{
+  const h=n.kind==="task"||n.kind==="more"?31:39,g=svgEl(svg,"g",{transform:"translate("+n.x+" "+n.y+")",class:"mind-node "+n.kind+(n.moduleId===selected?" selected":""),tabindex:"0",role:"button","aria-label":n.label});
+  svgEl(svg,"rect",{x:0,y:-h/2,width:n.width,height:h,rx:8},g);
+  const label=svgEl(svg,"text",{x:11,y:n.kind==="task"||n.kind==="more"?4:-3,class:"node-label"});
+  label.textContent=n.label.length>(n.kind==="task"?28:30)?n.label.slice(0,n.kind==="task"?26:28)+"…":n.label;g.appendChild(label);
+  let meta="";
+  if(n.kind==="root"||n.kind==="group"||n.kind==="module"||n.kind==="topic")meta=n.pct+"% · "+n.done+"/"+n.total;
+  else if(n.kind==="task")meta=n.done?"Hoàn thành":"Chưa hoàn thành";
+  if(meta){const txt=svgEl(svg,"text",{x:11,y:12,class:"node-meta"},g);txt.textContent=meta}
+  const hasChildren=n.children&&n.children.length;
+  if(hasChildren){
+   const open=expandedMap.has(n.id),cx=n.width+14,toggle=svgEl(svg,"g",{class:"mind-toggle",transform:"translate("+cx+" 0)",role:"button","aria-label":open?"Thu nhánh":"Mở nhánh",tabindex:"0"},g);
+   svgEl(svg,"circle",{r:10},toggle);
+   const sign=svgEl(svg,"text",{y:4},toggle);sign.textContent=open?"−":"+";
+   toggle.addEventListener("click",e=>{e.stopPropagation();toggleMapNode(n)});
+   toggle.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.stopPropagation();e.preventDefault();toggleMapNode(n)}});
+  }
+  g.addEventListener("click",()=>toggleMapNode(n));
+  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggleMapNode(n)}});
+  nodeLayer.appendChild(g);
+ });
+ wireMapControls();
+ mapFit();
+}
+function findParentId(root,target){
+ let found=null;function visit(n){(n.children||[]).forEach(c=>{if(c.id===target)found=n.id;else visit(c)})}visit(root);return found;
+}
+function wireMapControls(){
+ const bind=(id,fn)=>{const el=document.getElementById(id);if(el&&!el.dataset.bound){el.dataset.bound="1";el.addEventListener("click",fn)}};
+ bind("mapZoomIn",()=>mapZoom(.78));bind("mapZoomOut",()=>mapZoom(1.28));bind("mapFit",()=>mapFit());
+ bind("mapExpandNext",()=>expandMapLevel());bind("mapCollapse",()=>{expandedMap=new Set(["root"]);renderGraph()});
+ bind("mapReset",()=>{expandedMap=new Set(["root"]);detailOpen=false;focusTopic=-1;selected=data.skillGraph.current||"java";renderAll()});
 }
 function renderTodo(n){
  const lists=taskLists(n),all=lists.required.concat(lists.optional),p=progress(n);
@@ -329,14 +516,15 @@ function renderDetail(){
  const n=NODES.find(x=>x.id===selected)||NODES[0],st=nodeState(n.id),p=progress(n);
  let h='<div class="detail-top"><div><div class="selected-title"><h2>'+esc(n.name)+'</h2><span class="pill">'+esc(n.week)+'</span></div><p class="meta">'+p.done+'/'+p.total+' task bắt buộc · '+p.pct+'% hoàn thành</p></div><button id="closeDetail" class="detail-close" type="button" aria-label="Đóng">×</button></div>';
  h+='<p>'+esc(n.theme)+'</p><div class="progressline"><i style="width:'+p.pct+'%"></i></div>';
+ if(focusTopic>=0){const br=branchSlices(n)[focusTopic];if(br)h+='<div class="branch-focus"><span class="pill">'+esc(br.tier)+'</span><h3>'+esc(br.topic)+'</h3><p class="meta">Nhánh này: '+br.done+'/'+br.tasks.length+' task · '+br.pct+'% hoàn thành</p><div class="progressline"><i style="width:'+br.pct+'%"></i></div><p class="meta">Task thuộc nhánh: '+br.tasks.map(esc).join(" · ")+'</p></div>';}
  h+='<div class="module-progress">'+esc(n.goal)+'</div><h3 class="subhead">Các nhánh kiến thức</h3><div class="topic-branches">'+n.topics.map((topic,i)=>'<div class="topic-branch"><b>'+(i+1<10?'0':'')+(i+1)+'</b><span>'+esc(topic)+'</span></div>').join('')+'</div>';
  h+='<div class="meta">Tiên quyết: '+(n.prereq.length?n.prereq.map(id=>esc(NODES.find(x=>x.id===id).name)).join(' · '):'Không yêu cầu module trước')+'</div>';
  h+='<div class="detail-actions"><button id="toggleExpand" class="primary">'+(expanded?'Thu gọn task':'Xem task ('+(taskLists(n).required.length+taskLists(n).optional.length)+')')+'</button><button id="markCurrent" '+(st==="current"?'disabled':'')+'>Đặt làm module đang học</button></div>';
  if(expanded)h+='<div id="todoMount"></div>';
  const detail=document.getElementById("detail");
  detail.innerHTML=h;
- detail.classList.toggle("open",EMBED_MODE&&detailOpen);
- document.getElementById("closeDetail").onclick=()=>{detailOpen=false;detail.classList.remove("open")};
+ detail.classList.toggle("open",EMBED_MODE&&detailOpen);detail.setAttribute("aria-modal",detailOpen?"true":"false");
+ document.getElementById("closeDetail").onclick=()=>{detailOpen=false;focusTopic=-1;detail.classList.remove("open");renderGraph()};
  document.getElementById("toggleExpand").onclick=()=>{expanded=!expanded;detailOpen=true;renderAll()};
  document.getElementById("markCurrent").onclick=()=>setNodeStatus(n.id,"current");
  if(expanded)renderTodo(n);

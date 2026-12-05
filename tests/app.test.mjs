@@ -514,6 +514,27 @@ test("embedded Skill Universe opens topic branches and task lists on the same da
 });
 
 
+test("Skill Universe renders an expandable horizontal mind map with viewport controls", () => {
+  assert.match(SKILL_HTML, /viewBox="0 0 1500 650"/);
+  assert.match(SKILL_HTML, /function buildMindTree\(\)/);
+  assert.match(SKILL_HTML, /function branchSlices\(n\)/);
+  assert.match(SKILL_HTML, /function expandMapLevel\(\)/);
+  assert.match(SKILL_HTML, /class:"mind-node /);
+  assert.match(SKILL_HTML, /@keyframes mind-node-in\{from\{opacity:0\}to\{opacity:1\}\}/);
+  assert.doesNotMatch(SKILL_HTML, /@keyframes mind-node-in\{[^}]*transform:/);
+  assert.match(SKILL_HTML, /class:"mind-edge level-"/);
+  assert.match(SKILL_HTML, /class:"mind-toggle"/);
+  assert.match(SKILL_HTML, /mapExpandNext/);
+  assert.match(SKILL_HTML, /mapZoomIn/);
+  assert.match(SKILL_HTML, /mapZoomOut/);
+  assert.match(SKILL_HTML, /mapFit/);
+  assert.match(SKILL_HTML, /mapCollapse/);
+  assert.match(SKILL_HTML, /Math\.round\(b\.done\/b\.tasks\.length\*100\)/);
+  assert.match(SKILL_HTML, /body\.embed-mode\{position:fixed;inset:0;overflow:hidden!important\}/);
+  assert.match(INDEX_HTML, /height:100dvh;min-height:0;overflow:hidden/);
+  assert.match(INDEX_HTML, /next-panel,.dashboard-footer\{display:none!important\}/);
+});
+
 test("curated learning resources cover existing task IDs with YouTube destinations", () => {
   const RESOURCE_SRC = fs.readFileSync(new URL("../learning-resources.js", import.meta.url), "utf8");
   assert.doesNotThrow(() => new vm.Script(RESOURCE_SRC));

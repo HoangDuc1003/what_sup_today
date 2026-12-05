@@ -331,7 +331,7 @@ body{min-height:100vh;background:var(--paper);color:var(--ink)}
 .panel-heading h2{margin:0;color:var(--ink);font-size:17px;font-weight:800}
 .panel-heading p{margin:3px 0 0;color:var(--muted);font-size:11px}
 .panel-hint{flex:0 0 auto;color:var(--c-be);font-size:9px;font-weight:800;letter-spacing:.1em}
-.skill-map-frame{display:block;width:100%;height:700px;border:0;border-radius:12px;background:#0d1422}
+.skill-map-frame{display:block;width:100%;height:min(78vh,760px);min-height:560px;border:0;border-radius:12px;background:#0d1422;overflow:hidden}
 .schedule-panel{display:flex;flex-direction:column;min-height:590px}
 .schedule-panel .tl{border:0;border-radius:0;background:transparent;overflow:visible}
 .schedule-panel .row{grid-template-columns:49px 4px minmax(0,1fr);gap:9px;padding:10px 8px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:color-mix(in srgb,var(--surface) 84%,var(--paper))}
@@ -361,12 +361,12 @@ body{min-height:100vh;background:var(--paper);color:var(--ink)}
  .top-actions{grid-column:2;grid-row:1}
  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .dashboard-grid{grid-template-columns:minmax(0,1.25fr) minmax(310px,1fr)}
- .skill-map-frame{height:660px}
+ .skill-map-frame{height:min(78vh,760px)}
 }
 @media(max-width:850px){
  .dashboard-grid{grid-template-columns:1fr}
  .schedule-panel{min-height:0}
- .skill-map-frame{height:650px}
+ .skill-map-frame{height:min(78vh,760px)}
  .dashboard-task-list{grid-template-columns:1fr}
 }
 @media(max-width:560px){
@@ -394,7 +394,7 @@ body{min-height:100vh;background:var(--paper);color:var(--ink)}
  .panel-heading h2{font-size:14px}
  .panel-heading p{font-size:9px}
  .panel-hint{font-size:7px}
- .skill-map-frame{height:620px}
+ .skill-map-frame{height:min(78vh,760px)}
  .schedule-panel .row{grid-template-columns:43px 4px minmax(0,1fr);gap:6px;padding:8px 6px}
  .schedule-panel .row .ttl{font-size:11px}
  .schedule-panel .task-summary,.schedule-panel .txt{font-size:10.5px}
@@ -418,6 +418,28 @@ body{min-height:100vh;background:var(--paper);color:var(--ink)}
 .schedule-panel .slot-index{display:inline-block;margin-left:5px;color:var(--muted);font-size:9px;font-weight:600;white-space:nowrap}
 .schedule-panel .row .time{font-weight:700}
 .schedule-panel .row .time .end{font-weight:500}
+
+/* Full-screen dashboard: controls replace page scrolling */
+body{overflow:hidden!important}
+.app-shell{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.topbar{flex:0 0 auto}
+.dashboard-banners:empty{display:none}
+.stats-grid{flex:0 0 auto;margin:10px 0 12px}
+.dashboard-grid{flex:1 1 auto;height:auto;min-height:0;overflow:hidden}
+.map-panel{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden}
+.map-panel .panel-heading{flex:0 0 auto}
+.skill-map-frame{height:100%;min-height:0;flex:1 1 auto}
+.schedule-panel{min-height:0;height:100%;overflow:hidden}
+.schedule-panel #timeline{min-height:0;overflow:hidden}
+.schedule-panel .row:nth-child(n+5){display:none}
+.next-panel,.dashboard-footer{display:none!important}
+@media(max-width:850px){
+ .app-shell{height:100dvh}
+ .dashboard-grid{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(150px,24dvh)}
+ .map-panel{min-height:0}
+ .schedule-panel{min-height:0}
+ .skill-map-frame{height:100%;min-height:0}
+}
 </style>
 </head>
 <body>
