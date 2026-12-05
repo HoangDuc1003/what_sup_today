@@ -1699,6 +1699,15 @@ function mergeActivity(a,b){
   [...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].forEach(e=>{if(e&&typeof e.id==="string")map.set(e.id,e);});
   return [...map.values()].sort((x,y)=>x.at.localeCompare(y.at)).slice(-500);
 }
+function applyTaskEvents(target){
+  const latest=new Map();
+  (target.activity||[]).forEach(e=>{
+    if(!e||e.entityType!=="task"||!["task.completed","task.reopened"].includes(e.type)||!e.entityId) return;
+    const old=latest.get(e.entityId);
+    if(!old||e.at>old.at||(e.at===old.at&&e.id>old.id))latest.set(e.entityId,e);
+  });
+  latest.forEach((e,id)=>{if(e.type==="task.reopened")delete target.done[id];else target.done[id]=1;});
+}
 function mergeSkillGraph(a,b){
   const x=isObj(a)?a:{schemaVersion:1,current:"java",nodes:{}}, y=isObj(b)?b:{};
   const nodes={...(x.nodes||{})};
@@ -1730,6 +1739,7 @@ function mergeData(a,b){
   o.skillGraph=mergeSkillGraph(o.skillGraph,b.skillGraph);
   o.planner.entries=[...(o.planner.entries||[]),...(b.planner.entries||[])].filter((e,i,a)=>a.findIndex(x=>x.id===e.id||(x.taskId===e.taskId&&x.date===e.date&&x.time===e.time))===i);
   o.activity=mergeActivity(o.activity,b.activity);
+  applyTaskEvents(o);
   if(!o.migratedFromV1&&b.migratedFromV1) o.migratedFromV1=b.migratedFromV1;
   if(!o.snapshotImportedAt&&b.snapshotImportedAt) o.snapshotImportedAt=b.snapshotImportedAt;
   return o;
