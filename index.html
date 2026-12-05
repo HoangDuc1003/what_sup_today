@@ -2332,7 +2332,7 @@ function renderTimeline(day){
   const nextSegment=isToday?allSegments.find(seg=>seg.slot.from>minute&&!isDone(seg.item.id)):null;
   el.innerHTML='<div class="tl">'+visible.map(seg=>{
     const {b,item,slot,index,total}=seg;
-    const active=isToday&&minute>=slot.from&&minute<slot.to;
+    const active=isToday&&minute>=slot.from&&minute<slot.to&&!isDone(item.id);
     const next=isToday&&nextSegment===seg;
     const taskNo=total>1?'<span class="slot-index">Task '+(index+1)+'/'+total+' · '+slot.minutes+' phút</span>':"";
     const tag=active?'<span class="tag">Đang học</span>':(next?'<span class="tag next">Tiếp theo</span>':"");
