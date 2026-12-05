@@ -4,9 +4,16 @@ Web tĩnh một file (`index.html`), không cần build, không cần backend. T
 
 ## Lộ trình v2 (từ T3 6/10/2026)
 
-### Sprint bù backlog 1–30/12/2026
+### Nhịp học tới Tết và sau Tết (từ 5/12/2026)
 
-Việc chưa làm trong ngày 30/11 được chuyển sang 1/12. Từ 1/12 đến 30/12, thứ Hai–thứ Sáu 7:00–11:00 là giờ học trên trường; backend xếp 13:30–17:15, DSA/Codility 19:15–21:15. Thứ Hai, thứ Sáu và thứ Bảy có 4 task backend; thứ Ba đến thứ Năm có 3. Thứ Năm dùng cho Codility. Thứ Bảy học 7:00–11:00, không có giờ lên trường; Chủ Nhật nghỉ. Backend, DSA và Codility đều lấy phần tồn cũ nhất trước. Những gì đã tích, ngày hoàn thành và lượt ôn được giữ nguyên. Nếu nghỉ hoặc phần tồn chưa xong trước 30/12, lịch cuộn tiếp tục tự lùi sang các ngày sau.
+1–4/12 chạy nhịp cũ 3–4 task/ngày và chỉ xong khoảng 20% số ô, nên từ 5/12 lịch thu nhỏ lại để ngày nào cũng xong được:
+
+- **Thứ Hai–thứ Sáu:** 7:00–11:00 học trên trường. 13:30 **cầu nối** (trả lời câu của task hôm qua, không mở ghi chú) → 13:45–16:45 **2 khối sâu**, mỗi khối 1 task backend → 16:45 **ôn + vé ra** (tự giải thích task vừa xong, viết 2 câu hỏi cho ngày mai) → 19:15 **1 bài NeetCode** (Easy ≤ 30', Medium ≤ 60'). Thứ Năm tối 2 lesson Codility, thứ Tư tối 1 giờ tiếng Anh. Dừng cứng 21:15, không nhận task thứ 3.
+- **Thứ Bảy:** checkpoint 20 câu trộn → bù nợ của tuần, hết nợ mới nhận 1 task → 1 bài DSA. **Chủ Nhật nghỉ hẳn. Tết 4–10/2/2027 nghỉ hẳn.**
+- **Codility:** L14 (Binary search) lên trước L15–L17 và L11–L13; `b-final-oa` tự rơi sau lesson cuối.
+- **Hiểu thật, không học vẹt:** các task lõi tới M2 có thêm vế "Hiểu thật" trong "Đạt khi": một câu dự đoán/giải thích phải trả lời được không nhìn note trước khi tích.
+- **Thứ tự:** `b-fpt-starcamp` được kéo lên đầu hàng đợi từ 5/12; task P4 không còn chen giữa chuỗi tiên quyết (DI tự viết sau M0, Keycloak sau threat model); k6, flame graph, báo cáo hiệu năng và ghi chú AI usage (`w13-ai-usage`) đứng trước video/README v1.0.
+- **Gợi ý:** bấm "Cắt task tuỳ chọn" để bỏ 19 task P4 (khôi phục được) – lịch xong sớm hơn khoảng 1,5 tuần.
 
 ### Bản cập nhật theo tiến độ 14/10/2026
 
@@ -31,7 +38,7 @@ Từ 6/10, nội dung từ Tuần 4 được làm lại theo chuẩn 2026 và th
   - M7: observability, reconciliation.
 - **Tuần 14–15:** tiếp tục lộ trình backend, DSA và tiếng Anh theo lịch cuộn.
 - **Tuần 16 + tuần đệm:** M8 (k6, flame graph, JMH, PIT), CV, STAR, final mock, hỏi lịch OJT/StarCamp.
-- **Thứ Bảy:** trong sprint 1–30/12 học 7:00–11:00; ngoài sprint là Buffer, không nhận task mới.
+- **Thứ Bảy:** từ 1/12 học 7:00–11:00 (checkpoint + bù nợ); trước đó là Buffer, không nhận task mới.
 - **DSA từ 6/10:** chỉ xếp bài Easy/Medium (Codility ra đề Easy–Medium), 1 bài/ngày, thứ Năm làm Codility lesson, thứ Bảy làm lại bài ☆. 20 bài Hard nằm trong Kho Hard (tuỳ chọn).
 
 Lịch trước 6/10 giữ nguyên để xem lại. Task v1 chưa làm được gộp vào v2, vẫn xem được trong mục Lưu trữ.

@@ -24,7 +24,7 @@ globalThis.__app={
   buildSeq,buildSlots,buildPlan,buildRoll,buildDay,dayStats,streak,heatCols,migrateV1toV2,v1SlotIndexMap,mergeData,normalize,emptyData,importPayload,
   cutLowPriority,restoreCut,setOff,lagCounts,beFinishDate,aheadTasks,beTotals,scoreCard,seedCards,dueCards,slotIdx,splitTaskTime,SUPERSEDED,
   loadData,readStore,restoreSnapshot,progressSummary,PROGRESS_SNAPSHOT,KEY1,KEY2,recordActivity,migrateLegacySkillProgress,applyTaskEvents,
-  itemFor,planetTasks,planetProgress,planetBranches,plannedDates,xpInfo,planetOf,NODES,NODE_TASKS,
+  beCap,lcCap,codCap,itemFor,planetTasks,planetProgress,planetBranches,plannedDates,xpInfo,planetOf,NODES,NODE_TASKS,
   DSA2,DSA_Q,COD_ORDER,LC,WEEKS,BUF,PHASE2,FLEX_WEEKS,REBASE,REBASE_ISO,BUFEND,EXT1,isoOf,fromIso,weekOf,dow,DAY
 };`;
 
@@ -218,7 +218,7 @@ test("nội dung: id duy nhất, task v2 có ưu tiên 1–5 và Đạt khi", ()
   const list = all.map(t => t.id);
   assert.equal(new Set(list).size, list.length, "id bị trùng");
   const v2 = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16].flatMap(w => app.WEEKS[w].be).concat(app.BUF.be);
-  assert.equal(v2.length, 103);
+  assert.equal(v2.length, 104, "103 task gốc + w13-ai-usage");
   for (const t of v2) {
     assert.ok(t.pri >= 1 && t.pri <= 5, t.id + " thiếu ưu tiên");
     assert.match(t.dod, /^Đạt khi: /, t.id + " thiếu Đạt khi");
@@ -324,18 +324,18 @@ test("lịch cuộn: việc cũ nhất chưa làm lên hôm nay trước, task c
   assert.deepEqual(ids(app, "2026-10-12"), ["w04-oom-lab"]);
   assert.deepEqual(ids(app, "2026-10-19"), ["w05-month1-check"]);
   const all = futureIds(app, "2026-10-06");
-  assert.equal(all.length, 104);
-  assert.equal(new Set(all).size, 104);
+  assert.equal(all.length, 105);
+  assert.equal(new Set(all).size, 105);
   assert.ok(!all.some(id => app.SUPERSEDED[id]), "task cũ đã gộp vào v2 không nằm trong hàng đợi");
   assert.equal(app.ROLL_LEFT.be.length, 0);
   const finishIso = app.isoOf(app.beFinishDate());
-  assert.equal(finishIso, "2026-12-11", "backlog sprint hiện tại kết thúc trong tháng 12");
+  assert.equal(finishIso, "2026-12-18", "nhịp 2 task/ngày từ 5/12 vẫn xong trong tháng 12 với tiến độ này");
   assert.ok(ids(app, finishIso).length > 0, "ngày cuối vẫn có task");
-  assert.deepEqual(ids(app, "2026-12-12"), [], "không còn task sau ngày kết thúc");
+  assert.deepEqual(ids(app, "2026-12-19"), [], "không còn task sau ngày kết thúc");
   // Kế hoạch gốc (để đo độ chậm) vẫn xếp như cũ
   assert.equal(app.SEQ[app.slotIdx("2026-10-06", "be1")].task.id, "w04-hashmap-note");
   assert.deepEqual(J(app.lagCounts()), { be: 0, lc: 0 });
-  assert.deepEqual(J(app.beTotals()), { tot: 123, dn: 19 });
+  assert.deepEqual(J(app.beTotals()), { tot: 124, dn: 19 });
 });
 
 test("việc chưa làm tự sang hôm nay, không dồn", () => {
@@ -395,7 +395,7 @@ test("catch-up sprint tháng 12: bảo toàn thứ tự backlog, cắt và khôi
   assert.deepEqual(ids(app, "2026-11-16"), ["w02-map-comparison"]);
   assert.equal(app.ROLL_LEFT.be.length, 0);
   const fin = app.beFinishDate();
-  assert.ok(fin > app.fromIso("2026-12-01") && fin <= app.fromIso("2026-12-30"), "catch-up sprint hoàn tất trong tháng 12");
+  assert.ok(fin > app.fromIso("2026-12-01") && fin < app.fromIso("2027-02-04"), "hàng đợi xong trước Tết với nhịp 2 task/ngày");
   assert.equal(app.weekOf(app.fromIso("2027-01-11")), 17);
   assert.ok(app.END_T >= fin);
   assert.ok(J(app.heatCols()).includes(17));
@@ -418,6 +418,29 @@ test("catch-up sprint tháng 12: bảo toàn thứ tự backlog, cắt và khôi
   assert.ok(app.beFinishDate() < fin, "cắt xong thì lịch ngắn lại");
   app.restoreCut();
   assert.equal(app.isoOf(app.beFinishDate()), app.isoOf(fin));
+});
+
+test("nhịp tới Tết: 2 task/ngày thường, 1 thứ Bảy, CN và Tết nghỉ, final OA sau lesson Codility cuối", () => {
+  const app = load("2026-12-05");
+  for (let t = app.fromIso("2026-12-05"); t <= app.fromIso("2027-02-14"); t += app.DAY) {
+    const iso = app.isoOf(t), d = app.dow(t), tet = iso >= "2027-02-04" && iso <= "2027-02-10";
+    const be = app.beCap(t), lc = app.lcCap(t), cod = app.codCap(t);
+    if (tet || d === 0) { assert.equal(be + lc + cod, 0, iso); continue; }
+    if (iso === "2027-01-01") continue;
+    assert.equal(be, d === 6 ? 1 : 2, iso);
+    assert.ok(lc <= 1, iso);
+    assert.equal(cod, d === 4 ? 2 : 0, iso);
+    assert.equal(lc + cod > 0, true, iso + ": mỗi ngày học có DSA");
+  }
+  const day = app.buildDay(app.fromIso("2026-12-09"));
+  assert.ok(day.blocks.some(b => b.s === "13:30" && /Cầu nối/.test(b.title)), "có cầu nối đầu giờ chiều");
+  assert.ok(day.blocks.some(b => b.s === "16:45" && /vé ra/.test(b.title)), "có ôn + vé ra cuối chiều");
+  assert.ok(day.blocks.some(b => b.slot === "en"), "thứ Tư có 1 giờ tiếng Anh");
+  const when = id => Object.entries(J(app.ROLL.be)).find(([, l]) => l.some(i => app.SEQ[i].task.id === id))?.[0];
+  const lastCod = Object.entries(J(app.ROLL.cod)).filter(([, l]) => l.length).map(([iso]) => iso).sort().pop();
+  assert.ok(when("b-final-oa") > lastCod, "final OA đến sau lesson Codility cuối");
+  assert.equal(when("b-fpt-starcamp"), "2026-12-05", "hỏi StarCamp ngay hôm nay");
+  assert.ok(when("w16-m8-k6") < when("w13-video-readme") && when("w13-ai-usage") <= when("w13-video-readme"), "số liệu và ghi chú AI có trước video/README");
 });
 
 test("DSA: chỉ Easy/Medium, Codility giữ thứ tự và slot DSA hợp lệ", () => {
@@ -455,7 +478,8 @@ test("thứ Bảy là Buffer, tuần thi không có task trong hàng đợi", ()
   for (let t = app.REBASE; t <= app.fromIso("2027-01-10"); t += app.DAY) {
     const day = app.buildDay(t);
     const list = beIds(day);
-    if (app.dow(t) === 6 && day.roll && !(t >= app.fromIso("2026-12-01") && t <= app.fromIso("2026-12-30"))) {
+    if (t >= app.fromIso("2026-12-01")) continue; // từ 1/12 nhịp theo giờ trường quản mọi ngày
+    if (app.dow(t) === 6 && day.roll) {
       assert.equal(list.length, 0, day.iso);
       assert.ok(day.blocks.some(b => b.slot === "buffer" && b.s === "13:30"), day.iso);
     }
@@ -627,7 +651,8 @@ test("planet progress, suggested dates and XP read only from data.done", () => {
   const id = app.planetTasks(java).required.find(x => !app.data.done[x]);
   const dates = app.plannedDates();
   const next = app.SEQ.find(s => !app.data.done[s.task.id] && !app.CUTSET.has(s.task.id) && !app.SUPERSEDED[s.task.id]);
-  assert.equal(dates[next.task.id], "2026-12-05", "oldest backlog task is suggested for today");
+  assert.equal(dates["b-fpt-starcamp"], "2026-12-05", "StarCamp inquiry is pulled to today");
+  assert.equal(dates[next.task.id], "2026-12-07", "oldest backlog task follows on the next school day");
   assert.ok(Object.values(dates).every(iso => iso >= "2026-12-05"), "suggestions never point to the past");
   app.data.done[id] = 1;
   assert.equal(app.planetProgress(java).done, before.done + 1);

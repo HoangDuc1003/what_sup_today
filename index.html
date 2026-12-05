@@ -667,11 +667,15 @@ const HORIZON = Date.UTC(2027,7,29); // CN 29/8/2027: giới hạn xa nhất c�
 // Ngày trước mốc này giữ nguyên lịch v1 để xem lại lịch sử.
 const REBASE_ISO = "2026-10-06";
 const REBASE = Date.UTC(2026,9,6);
-// Tối 30/11 chuyển việc chưa làm sang sprint bù backlog 1–30/12/2026.
+// Tối 30/11 chuyển việc chưa làm sang nhịp học theo giờ trường (bắt đầu 1/12/2026).
+// Từ 5/12 (REPLAN) nhịp là 2 task backend/ngày thường, 1 vào thứ Bảy, 1 NeetCode/tối, Codility thứ Năm,
+// giữ tới hết lịch (cả sau Tết) vì học kỳ trên trường vẫn chiếm buổi sáng. Tết nghỉ qua HOLIDAYS.
 const SPRINT_HANDOFF = Date.UTC(2026,10,30);
 const SPRINT_START = Date.UTC(2026,11,1);
-const SPRINT_END = Date.UTC(2026,11,30);
+const REPLAN = Date.UTC(2026,11,5);
+const SPRINT_END = HORIZON;
 const HOLIDAYS = {"2027-01-01":"Tết Dương lịch, nghỉ lễ"};
+for(let d=4;d<=10;d++) HOLIDAYS["2027-02-"+String(d).padStart(2,"0")]="Tết Nguyên đán, nghỉ hẳn (muốn thì 10 phút cầu nối)";
 
 function isoOf(t){const d=new Date(t);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");}
 function fromIso(s){const [y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d);}
@@ -727,7 +731,8 @@ const TPL={
      T("13:30","15:30","be","Backend #2","be2"),T("15:45","17:15","en","Mock OA hoặc mock interview","mock"),DINNER,GYM,
      T("19:15","20:00","gold","Review tuần, chấm 0–5","review"),T("20:15","21:15","gold","Lập kế hoạch tuần tới","plan"),WIND]
 };
-const SPRINT_TPL={
+// 1/12–4/12: nhịp cũ 3–4 ô/ngày (giữ để xem lại lịch sử)
+const SPRINT_TPL_OLD={
   1:[T("07:00","11:00","class","Đi học trên trường"),T("11:00","12:00","free","Nghỉ hoặc di chuyển"),LUNCH,T("13:30","14:30","be","Backend #1","be1"),T("14:30","15:30","be","Backend #2","be2"),T("15:45","16:30","be","Backend #3","be3"),T("16:30","17:15","be","Backend #4","be4"),DINNER,GYM,T("19:15","21:15","dsa","DSA: 2 bài theo hàng đợi","dsa"),WIND],
   2:[T("07:00","11:00","class","Đi học trên trường"),T("11:00","12:00","free","Nghỉ hoặc di chuyển"),LUNCH,T("13:30","14:30","be","Backend #1","be1"),T("14:30","15:30","be","Backend #2","be2"),T("15:45","17:15","be","Backend #3","be3"),DINNER,GYM,T("19:15","21:15","dsa","DSA: 2 bài theo hàng đợi","dsa"),WIND],
   3:[T("07:00","11:00","class","Đi học trên trường"),T("11:00","12:00","free","Nghỉ hoặc di chuyển"),LUNCH,T("13:30","14:30","be","Backend #1","be1"),T("14:30","15:30","be","Backend #2","be2"),T("15:45","17:15","be","Backend #3","be3"),DINNER,GYM,T("19:15","21:15","dsa","DSA: 2 bài theo hàng đợi","dsa"),WIND],
@@ -735,6 +740,25 @@ const SPRINT_TPL={
   5:[T("07:00","11:00","class","Đi học trên trường"),T("11:00","12:00","free","Nghỉ hoặc di chuyển"),LUNCH,T("13:30","14:30","be","Backend #1","be1"),T("14:30","15:30","be","Backend #2","be2"),T("15:45","16:30","be","Backend #3","be3"),T("16:30","17:15","be","Backend #4","be4"),DINNER,GYM,T("19:15","21:15","dsa","DSA: 2 bài theo hàng đợi","dsa"),WIND],
   6:[T("07:00","07:45","be","Backend #1","be1"),T("07:45","08:30","be","Backend #2","be2"),T("08:30","09:15","be","Backend #3","be3"),T("09:15","10:00","be","Backend #4","be4"),T("10:00","11:00","dsa","DSA: 2 bài theo hàng đợi","dsa"),T("11:00","12:00","free","Thời gian tự do"),LUNCH,T("13:30","17:15","free","Nghỉ hoặc tự do"),DINNER,GYM,T("19:15","21:15","free","Thời gian tự do"),WIND],
   0:[T("07:00","11:00","free","Nghỉ cuối tuần, không nhận task mới")]
+};
+// Từ 5/12: cầu nối → 2 khối sâu → ôn + vé ra → 1 bài DSA. Dừng cứng 21:15, Chủ Nhật nghỉ hẳn.
+const BRIDGE=T("13:30","13:45","gold","Cầu nối: trả lời câu của task hôm qua + thẻ đến hạn, không mở ghi chú");
+const EXIT=T("16:45","17:15","gold","Ôn + vé ra: tự giải thích task vừa xong (3 câu), viết 2 câu hỏi cho ngày mai vào ô bằng chứng");
+const DEEP=[T("13:45","15:15","be","Backend #1 · 50' học + 10' nghỉ · dự đoán trước khi chạy","be1"),T("15:15","16:45","be","Backend #2 · dừng khi đạt “Đạt khi”, không chạy theo hoàn hảo","be2")];
+const CLASS=[T("07:00","11:00","class","Đi học trên trường"),T("11:00","12:00","free","Nghỉ hoặc di chuyển"),LUNCH];
+const NC=T("19:15","20:15","dsa","DSA: 1 bài NeetCode (Easy ≤ 30', Medium ≤ 60', quá giờ thì đọc lời giải rồi tự viết lại)","dsa");
+const SPARE=T("20:15","21:15","free","Bù hoặc nghỉ: không nhận task mới");
+const SPRINT_TPL={
+  1:[...CLASS,BRIDGE,...DEEP,EXIT,DINNER,GYM,NC,SPARE,WIND],
+  2:[...CLASS,BRIDGE,...DEEP,EXIT,DINNER,GYM,NC,SPARE,WIND],
+  3:[...CLASS,BRIDGE,...DEEP,EXIT,DINNER,GYM,NC,T("20:15","21:15","en","Tiếng Anh: nói 3 phút về task trong tuần (ghi âm, sửa 3 lỗi)","en"),WIND],
+  4:[...CLASS,BRIDGE,...DEEP,EXIT,DINNER,GYM,T("19:15","21:15","dsa","Codility: 2 lesson, test biên + N lớn trước khi nộp","dsa"),WIND],
+  5:[...CLASS,BRIDGE,...DEEP,EXIT,DINNER,GYM,NC,SPARE,WIND],
+  6:[T("07:00","07:30","gold","Checkpoint tuần: tự kiểm 20 câu trộn các module trong tuần, không nhìn note → ghi 3 chủ đề yếu nhất"),
+     T("07:30","10:00","be","Bù việc còn nợ của tuần; hết nợ mới nhận 1 task mới","be1"),
+     T("10:00","10:45","dsa","DSA: 1 bài NeetCode hoặc giải lại 1 bài ☆","dsa"),
+     T("10:45","11:00","gold","Chốt tuần sau: 3 chủ đề yếu lên đầu cầu nối"),LUNCH,T("13:30","21:15","free","Nghỉ, nạp lại năng lượng"),WIND],
+  0:[T("07:00","21:15","free","Chủ Nhật nghỉ hẳn: không học, không làm bù (không tính đứt chuỗi)")]
 };
 const HANDOFF_TPL={1:[T("07:00","11:00","class","Đi học trên trường"),T("11:00","12:00","free","Nghỉ hoặc di chuyển"),LUNCH,T("13:30","17:15","free","Hôm nay chuyển backlog sang ngày mai"),DINNER,GYM,T("19:15","21:15","free","Lịch học backlog bắt đầu ngày mai"),WIND]};
 // Vị trí task backend trong mảng be[] theo thứ trong tuần.
@@ -811,21 +835,21 @@ const WEEKS={
      K("w04-stream-lab",2,"Lab Stream (repo java-core-labs/streams): record Transaction (amountMinor long, Currency, YearMonth…), tổng theo tháng, top-5 khách, groupingBy / partitioningBy / teeing; predict → run → explain với peek (thực thi theo chiều dọc, short-circuit)",
        "Java Stream lazy evaluation peek order short-circuit",
        "Đạt khi: test xanh cho 3 truy vấn; note ghi 1 lần dự đoán sai thứ tự peek và giải thích vì sao"),
-     K("w04-stream-advanced",2,"Stream nâng cao: toMap gặp key trùng (IllegalStateException → cần merge function), value null → NPE, flatMap; Stream Gatherers (JEP 485): phân biệt Gatherers.windowSliding(int) (trượt theo số phần tử) với cửa sổ thời gian 60 giây (dùng Deque<Instant> hoặc custom Gatherer)",
+     K("w04-stream-advanced",2,"Stream nâng cao: toMap gặp key trùng (IllegalStateException → cần merge function), value null → NPE, flatMap; phát hiện giao dịch trùng trong 60 giây bằng Deque<Instant>. (Stream Gatherers JEP 485 để sau Tết)",
        "https://openjdk.org/jeps/485",
-       "Đạt khi: test cho toMap trùng key / null, test windowSliding(3) theo số phần tử và test phát hiện giao dịch trùng trong cửa sổ thời gian 60 giây bằng Deque"),
+       "Đạt khi: test cho toMap trùng key / null và test phát hiện giao dịch trùng trong 60 giây bằng Deque"),
      K("w04-errors-money",2,"Lỗi & tiền (bù Exception/Optional): checked vs unchecked, try-with-resources + suppressed, Optional đúng/sai, Comparator.comparing().thenComparing(); sealed interface TransferResult (Success | InsufficientFunds | AccountFrozen) + switch pattern matching; BigDecimal: equals của 2.0 và 2.00 là false, compareTo là 0; HALF_EVEN",
        "Java sealed interface record pattern matching switch",
-       "Đạt khi: test chứng minh HashSet giữ 2 phần tử 2.0/2.00 còn TreeSet giữ 1; thêm 1 subtype mới thì switch (không có default) báo lỗi compile"),
+       "Đạt khi: test chứng minh HashSet giữ 2 phần tử 2.0/2.00 còn TreeSet giữ 1; thêm 1 subtype mới thì switch (không có default) báo lỗi compile; Hiểu thật: vì sao BigDecimal 2.0 và 2.00 vào HashSet thành 2 phần tử, và vì sao tiền không bao giờ dùng double"),
      K("w04-jmh-parallel",4,"[Tuỳ chọn P4 - Đã có nền HPC] JMH: sequential vs parallel stream trên 10⁶ phần tử, ArrayList vs LinkedList; Parallel stream dùng ForkJoin common pool (cores − 1): không chạy I/O blocking trong đó",
        "https://github.com/openjdk/jmh",
        "Đạt khi: giải thích được khi nào parallel stream chậm hơn sequential và vì sao không chạy I/O blocking trong common pool"),
-     K("w04-jvm-note",2,"Note JVM: heap (young/old), stack frame, Metaspace (PermGen bỏ từ JDK 8), escape analysis; đo object bằng JOL có/không -XX:+UseCompactObjectHeaders (JEP 519). GC được chọn: trước JDK 27, JVM dùng Serial nếu chỉ 1 CPU hoặc dưới 1792 MB RAM; từ JDK 27 (JEP 523) luôn là G1. MaxRAMPercentage (mặc định 25%) + NMT",
+     K("w04-jvm-note",2,"Note JVM: heap (young/old), stack frame, Metaspace (PermGen bỏ từ JDK 8), escape analysis; đo object bằng JOL có/không -XX:+UseCompactObjectHeaders (JEP 519). GC được chọn trong container: Serial nếu chỉ 1 CPU hoặc dưới 1792 MB RAM, còn lại G1. MaxRAMPercentage (mặc định 25%). (JEP 523 của JDK 27 để sau Tết)",
        "https://openjdk.org/jeps/523",
-       "Đạt khi: 3 lệnh docker chạy ra đúng (temurin:25 với --cpus=1 --memory=1g → \"Using Serial\"; --cpus=2 --memory=2g → G1; image JDK 27 → G1); bảng MaxHeapSize ở 512 MB / 1 GB / 2 GB; sơ đồ bộ nhớ trong note"),
+       "Đạt khi: 2 lệnh docker chạy ra đúng (temurin:25 với --cpus=1 --memory=1g → \"Using Serial\"; --cpus=2 --memory=2g → G1); bảng MaxHeapSize ở 512 MB / 1 GB / 2 GB; sơ đồ bộ nhớ trong note"),
      K("w04-oom-lab",2,"Lab OOM & JMM cốt lõi: -Xmx64m + -XX:+HeapDumpOnOutOfMemoryError → mở dump bằng Eclipse MAT (dominator tree, retained size); demo JMM: while(!flag) không dừng khi thiếu volatile (Phần JFR/AOT Leyden để P4)",
        "Eclipse MAT dominator tree heap dump analysis",
-       "Đạt khi: ảnh dominator tree chỉ ra object gây leak (tìm từ dump, không nhìn code); giải thích happens-before bằng ví dụ volatile vừa chạy")],
+       "Đạt khi: ảnh dominator tree chỉ ra object gây leak (tìm từ dump, không nhìn code); giải thích happens-before bằng ví dụ volatile vừa chạy; Hiểu thật: đọc 1 heap dump lạ và chỉ ra object giữ bộ nhớ trong 5 phút")],
  en:["Shadowing 15 phút + giải thích bằng tiếng Anh vì sao capacity HashMap là luỹ thừa của 2 (ghi âm 2 phút)",
      "Mock F3 30 phút: Java core (HashMap, equals/hashCode, Stream lazy)",
      "Vòng tiếng Anh NAB: tự giới thiệu 2 phút + “Where do you see yourself in 2 years?” + “What do you do at weekends?” (ghi âm, sửa 5 lỗi)"],
@@ -833,63 +857,63 @@ const WEEKS={
 5:{theme:"Concurrency: 3 lab (race · deadlock + virtual threads · CompletableFuture)",goal:"Tái hiện và sửa race + deadlock chuyển tiền có số liệu; giải thích virtual threads sau JEP 491",
  be:[K("w05-race-lab",2,"Lab 1a: race condition counter++ (2 thread × 1.000.000 lần, chạy 10 lần); javap -c thấy getfield/iadd/putfield (read-modify-write); xem trạng thái thread bằng jstack",
        "Java race condition counter++ not atomic javap",
-       "Đạt khi: ghi dự đoán khoảng kết quả trước khi chạy; giải thích bằng bytecode vì sao count++ không atomic"),
-     K("w05-fix-jmh",2,"Lab 1b: sửa bằng synchronized, AtomicInteger (CAS), ReentrantLock, LongAdder; viết test đa luồng kiểm chứng tính đúng đắn và đo thời gian thực thi ở mức tranh chấp cao",
+       "Đạt khi: ghi dự đoán khoảng kết quả trước khi chạy; giải thích bằng bytecode vì sao count++ không atomic; Hiểu thật: vẽ timeline 2 thread làm mất 1 lần tăng"),
+     K("w05-fix-jmh",2,"Lab 1b: sửa bằng synchronized, AtomicInteger (CAS), ReentrantLock, LongAdder; viết test đa luồng kiểm chứng tính đúng đắn (không cần benchmark: JMH đã cắt sang P4)",
        "Java LongAdder vs AtomicLong contention benchmark",
-       "Đạt khi: test đa luồng xanh tuyệt đối cho cả 4 cách + giải thích cơ chế striping của LongAdder giúp thắng AtomicLong khi tranh chấp cao"),
+       "Đạt khi: test đa luồng xanh tuyệt đối cho cả 4 cách + giải thích cơ chế striping của LongAdder giúp thắng AtomicLong khi tranh chấp cao; Hiểu thật: chọn đúng 1 trong 4 cách cho 3 tình huống (counter metrics, số dư tài khoản, khoá nhiều bước) và nói lý do"),
      K("w05-chm-note",2,"Đọc ConcurrentHashMap.putVal: CAS cho bin rỗng + synchronized trên node đầu bin, counter cells cho size(), computeIfAbsent atomic, vì sao cấm key/value null; volatile vs synchronized, safe publication (final field)",
        "Java ConcurrentHashMap putVal implementation explained",
-       "Đạt khi: note 1 trang tự viết + test chứng minh computeIfAbsent chỉ gọi hàm 1 lần dưới 8 thread"),
+       "Đạt khi: note 1 trang tự viết + test chứng minh computeIfAbsent chỉ gọi hàm 1 lần dưới 8 thread; Hiểu thật: vì sao ConcurrentHashMap cấm null còn HashMap thì không"),
      K("w05-deadlock-lab",1,"Lab 2a (dùng lại ở MiniPay): deadlock chuyển tiền A→B và B→A cùng lúc; bắt bằng jcmd <pid> Thread.print; sửa bằng lock ordering theo id + tryLock có timeout",
        "Java deadlock detection jcmd Thread.print lock ordering",
-       "Đạt khi: thread dump chụp được deadlock; sau khi sửa, 10.000 lệnh chuyển ngẫu nhiên giữa 10 tài khoản không treo và tổng tiền không đổi"),
+       "Đạt khi: thread dump chụp được deadlock; sau khi sửa, 10.000 lệnh chuyển ngẫu nhiên giữa 10 tài khoản không treo và tổng tiền không đổi; Hiểu thật: nêu 4 điều kiện Coffman và lock ordering phá điều kiện nào"),
      K("w05-pool-virtual",2,"Lab 2b: ThreadPoolExecutor (core/max/queue/rejection, shutdown đúng) + virtual threads: 10.000 tác vụ sleep(100 ms) trên fixed pool 200 vs newVirtualThreadPerTaskExecutor. JEP 491 (JDK 24): synchronized không còn pin, lời khuyên “đổi sang ReentrantLock” đã cũ; không pool virtual thread, giới hạn bằng Semaphore; JFR jdk.VirtualThreadPinned",
        "https://openjdk.org/jeps/491",
        "Đạt khi: bảng thời gian + số thread OS của 2 cách; giải thích được vì sao virtual thread không giúp việc CPU-bound"),
      K("w05-completablefuture",2,"Lab 3a: CompletableFuture gọi 3 mock service (200/300/500 ms): tuần tự ≈ 1 s vs song song ≈ 0,5 s; executor riêng (không dùng common pool cho I/O), orTimeout + exceptionally làm fallback; thenApply vs thenCompose",
        "Baeldung Guide to CompletableFuture",
-       "Đạt khi: test thời gian chạy + test timeout trả fallback"),
+       "Đạt khi: test thời gian chạy + test timeout trả fallback; Hiểu thật: thenApply vs thenCompose khác gì và vì sao không chạy I/O trên common pool"),
      K("w05-scoped-structured",4,"[Tuỳ chọn P4] Lab 3b: viết lại 3a bằng virtual threads; ScopedValue (final ở JDK 25, JEP 506) vs ThreadLocal (MDC vẫn dựa trên ThreadLocal); Structured Concurrency vẫn preview ở JDK 27: chỉ demo khái niệm với --enable-preview",
        "https://openjdk.org/jeps/506",
        "Đạt khi: so sánh code 2 cách + giải thích vì sao ThreadLocal dễ rò rỉ trong thread pool"),
      K("w05-cheatsheet",3,"Cheat-sheet concurrency 1 trang tiếng Anh + 10 câu tự hỏi từ JCiP ch.2–3 và Effective Java ch.11 (đọc có mục tiêu, không đọc lướt)",
        "Java Concurrency in Practice chapter 2 thread safety summary",
-       "Đạt khi: trả lời 10 câu không nhìn sách, tự chấm 0–3; câu dưới 2 điểm thành câu hỏi ôn"),
+       "Đạt khi: trả lời 10 câu không nhìn sách, tự chấm 0–3; câu dưới 2 điểm thành câu hỏi ôn; Hiểu thật: dạy lại 1 khái niệm khó nhất cho bạn học trong 3 phút"),
      K("w05-month1-check",3,"Tự kiểm tháng 1: quiz 20 câu viết tay không nhìn note (Java core + JVM + concurrency), chấm theo checklist Must-have, vá ngay lỗ hổng lớn nhất",
        "",
-       "Đạt khi: bảng điểm theo chủ đề + 1 lỗ hổng đã vá có link commit/note")],
+       "Đạt khi: bảng điểm theo chủ đề + 1 lỗ hổng đã vá có link commit/note; Hiểu thật: 3 câu sai nhất thành thẻ ôn")],
  en:["Speaking: race condition & deadlock bằng ví dụ chuyển tiền (ghi âm 2 phút)",
      "Mock F3 30 phút: concurrency + virtual threads",
      "Pitch “Tell me about yourself” bản 60 giây + 1 câu STAR (giá trị Proactive learner)"],
  mock:"Mock interview F3 45 phút: Java core + JVM + concurrency; chấm 1–5 theo 4 tiêu chí, viết lại 3 câu yếu nhất"},
 6:{theme:"Spring Boot 4 nền tảng + MiniPay M0",goal:"M0: CI xanh, ADR-001 (modular monolith), README chạy được bằng docker compose up",
- be:[K("w06-di-from-scratch",4,"[Tuỳ chọn P4] Tự viết DI container khoảng 60 dòng bằng reflection (constructor injection theo type, singleton) để hiểu vì sao cần IoC",
-       "Java reflection simple dependency injection container",
-       "Đạt khi: test container dựng được đồ thị 3 tầng; giải thích được vòng tròn phụ thuộc gây lỗi gì"),
-     K("w06-m0-init",1,"M0 khởi tạo MiniPay: Java 25, Spring Boot 4.2.x, Gradle; khởi tạo trước 4 module cốt lõi (account, ledger, transfer, shared; các module payment, notification, audit thêm dần ở M2–M5); ADR-001 “modular monolith”",
+ be:[K("w06-m0-init",1,"M0 khởi tạo MiniPay: Java 25, Spring Boot 4.2.x, Gradle; khởi tạo trước 4 module cốt lõi (account, ledger, transfer, shared; các module payment, notification, audit thêm dần ở M2–M5); ADR-001 “modular monolith”",
        "https://start.spring.io",
-       "Đạt khi: repo public có cây thư mục code thật trên nhánh main, ADR-001 theo mẫu Context / Decision / Consequences"),
+       "Đạt khi: repo public có cây thư mục code thật trên nhánh main, ADR-001 theo mẫu Context / Decision / Consequences; Hiểu thật: giải thích bằng 3 câu vì sao modular monolith thay vì microservices cho MiniPay"),
      K("w06-beans",2,"Bean: @Component vs @Bean + @Configuration (proxyBeanMethods, CGLIB: gọi @Bean method 2 lần ra mấy instance?), scope, lifecycle, constructor injection; JSpecify @NullMarked/@Nullable",
        "Spring Framework 7 JSpecify null safety",
-       "Đạt khi: test chứng minh full mode vs lite mode, đã ghi dự đoán trước"),
+       "Đạt khi: test chứng minh full mode vs lite mode, đã ghi dự đoán trước; Hiểu thật: dự đoán được số instance trước khi chạy test, giải thích CGLIB proxy làm gì"),
      K("w06-autoconfig-mvc",2,"Auto-configuration Boot 4 (@AutoConfiguration, @Conditional…, condition report bằng --debug) + đi hết 1 request bằng breakpoint: DispatcherServlet → HandlerMapping → HandlerAdapter → argument resolver → HttpMessageConverter (Jackson 3); so với Servlet/JSP truyền thống",
        "Spring Boot auto-configuration condition evaluation report",
        "Đạt khi: sơ đồ luồng request tự vẽ + giải thích vì sao thêm starter JPA là có DataSource"),
      K("w06-m0-db",1,"M0: PostgreSQL (17/18 tương thích Flyway) + Flyway (V1__accounts.sql) + Docker Compose support của Boot; ddl-auto=validate",
        "Spring Boot Docker Compose support Flyway PostgreSQL",
-       "Đạt khi: docker compose up là app + DB chạy; chạy migration lần 2 không lỗi"),
+       "Đạt khi: docker compose up là app + DB chạy; chạy migration lần 2 không lỗi; Hiểu thật: vì sao ddl-auto=validate chứ không update, và Flyway checksum chặn điều gì"),
      K("w06-m0-accounts-api",1,"M0: /accounts với DTO record, Bean Validation, lỗi trả ProblemDetail (RFC 9457, thay RFC 7807), API versioning qua header (có sẵn ở Spring Framework 7), status code 201 + Location / 400 / 404 / 409",
        "https://www.rfc-editor.org/rfc/rfc9457",
-       "Đạt khi: gọi bằng curl/Postman ra đúng mã lỗi và JSON ProblemDetail"),
+       "Đạt khi: gọi bằng curl/Postman ra đúng mã lỗi và JSON ProblemDetail; Hiểu thật: vì sao 409 khác 400, vì sao lỗi trả ProblemDetail thay vì message tự chế"),
      K("w06-m0-tests",1,"M0: @WebMvcTest cho controller (kiểm JSON ProblemDetail) + integration test Testcontainers 2 (@ServiceConnection) + JUnit 6; không dùng H2",
        "https://docs.spring.io/spring-boot/reference/testing/testcontainers.html",
        "Đạt khi: test chạy bằng 1 lệnh; giải thích vì sao H2 “nói dối” về SQL và locking"),
      K("w06-m0-ci",1,"M0: CI GitHub Actions (build + test + Testcontainers), ApplicationModules.verify() của Modulith (hoặc ArchUnit kiểm ranh giới package), PR template có checklist review (prompt F4)",
        "Spring Modulith verify application module structure",
-       "Đạt khi: CI xanh trên PR đầu tiên; cố tình vi phạm ranh giới module thì CI đỏ"),
+       "Đạt khi: CI xanh trên PR đầu tiên; cố tình vi phạm ranh giới module thì CI đỏ; Hiểu thật: chỉ ra 1 lỗi mà CI này bắt được còn test trên máy thì không"),
      K("w06-aop-m0-readme",2,"AOP & proxy: @Around đo thời gian, JDK dynamic proxy vs CGLIB, tự viết Proxy.newProxyInstance; bẫy self-invocation (chuẩn bị cho @Transactional và @Retryable). Viết README M0",
        "Spring AOP self-invocation proxy explained",
-       "Đạt khi: test chứng minh self-invocation không đi qua proxy; README chạy được bằng docker compose up")],
+       "Đạt khi: test chứng minh self-invocation không đi qua proxy; README chạy được bằng docker compose up; Hiểu thật: dự đoán method nào đi qua proxy trước khi chạy test"),
+     K("w06-di-from-scratch",4,"[Tuỳ chọn P4] Tự viết DI container khoảng 60 dòng bằng reflection (constructor injection theo type, singleton) để hiểu vì sao cần IoC",
+       "Java reflection simple dependency injection container",
+       "Đạt khi: test container dựng được đồ thị 3 tầng; giải thích được vòng tròn phụ thuộc gây lỗi gì")],
  en:["Speaking: IoC/DI là gì, vì sao cần container (ghi âm 2 phút)",
      "Mock F3 30 phút: Spring core (bean, scope, proxy, auto-config)",
      "Trình bày 3 phút: life of a request trong Spring Boot (vẽ lên giấy)"],
@@ -897,31 +921,31 @@ const WEEKS={
 7:{theme:"PostgreSQL + JPA + ledger kép → MiniPay M1",goal:"M1: test bất biến ledger xanh; test lost update có/không lock; đọc EXPLAIN chỉ ra index thiếu",
  be:[K("w07-pg-index",2,"PostgreSQL index: B-tree (Use The Index, Luke), seed 1–5 triệu dòng bằng generate_series, EXPLAIN (ANALYZE, BUFFERS): Seq / Index / Index Only / Bitmap scan; composite (equality trước, range sau), covering INCLUDE, partial index",
        "https://use-the-index-luke.com/sql/anatomy",
-       "Đạt khi: ảnh plan trước/sau cho 4 query + giải thích vì sao planner vẫn chọn Seq Scan khi selectivity thấp"),
+       "Đạt khi: ảnh plan trước/sau cho 4 query + giải thích vì sao planner vẫn chọn Seq Scan khi selectivity thấp; Hiểu thật: dự đoán plan (Seq hay Index) trước khi EXPLAIN, đúng ít nhất 3/4"),
      K("w07-pg-mvcc-isolation",2,"MVCC (xmin/xmax, ctid, VACUUM) + tái hiện lost update, non-repeatable read, phantom, write skew bằng 2 phiên psql ở READ COMMITTED / REPEATABLE READ / SERIALIZABLE (SSI)",
        "https://www.postgresql.org/docs/current/transaction-iso.html",
-       "Đạt khi: bảng anomaly × level tự điền từ thí nghiệm (Postgres REPEATABLE READ chặn cả phantom); chỉ ra lỗi 40001 xuất hiện ở đâu"),
+       "Đạt khi: bảng anomaly × level tự điền từ thí nghiệm (Postgres REPEATABLE READ chặn cả phantom); chỉ ra lỗi 40001 xuất hiện ở đâu; Hiểu thật: vì sao REPEATABLE READ của Postgres vẫn để lọt write skew"),
      K("w07-pg-locking",2,"Lock: SELECT … FOR UPDATE / FOR NO KEY UPDATE / SKIP LOCKED; deadlock trong DB (đọc pg_locks và lỗi 40P01); 3 cách chống lost update bằng SQL thuần: UPDATE có điều kiện, FOR UPDATE, cột version",
        "https://www.postgresql.org/docs/current/explicit-locking.html",
-       "Đạt khi: script SQL tái hiện được deadlock + cả 3 cách sửa chạy được"),
+       "Đạt khi: script SQL tái hiện được deadlock + cả 3 cách sửa chạy được; Hiểu thật: chọn cách chống lost update cho 3 tình huống (số dư, tồn kho, job queue) và nói lý do"),
      K("w07-m1-money",1,"M1: Money = record(long minor, Currency) theo ISO 4217 (VND 0 số lẻ, USD 2); DB lưu amount_minor BIGINT + currency CHAR(3); BigDecimal + HALF_EVEN chỉ dùng khi đổi tỉ giá / tính phí, làm tròn đúng 1 chỗ",
        "ISO 4217 minor unit currency exponent",
-       "Đạt khi: test cộng khác loại tiền bị chặn, làm tròn HALF_EVEN đúng các ca biên; trong code không có double/float"),
+       "Đạt khi: test cộng khác loại tiền bị chặn, làm tròn HALF_EVEN đúng các ca biên; trong code không có double/float; Hiểu thật: giải thích vì sao làm tròn đúng 1 chỗ và HALF_EVEN thay vì HALF_UP"),
      K("w07-m1-ledger",1,"M1: ledger kép bất biến: journal_entry(id, type, created_at, idempotency_key) + posting(entry_id, account_id, amount_minor, currency); DEFERRABLE INITIALLY DEFERRED constraint trigger bảo vệ tổng mỗi entry theo từng currency = 0; REVOKE UPDATE, DELETE; sửa sai bằng entry đảo (reversal); Flyway V2",
        "double entry ledger database design immutable postings",
-       "Đạt khi: test UPDATE/DELETE posting bị DB từ chối; entry lệch tổng bị trigger từ chối khi COMMIT"),
+       "Đạt khi: test UPDATE/DELETE posting bị DB từ chối; entry lệch tổng bị trigger từ chối khi COMMIT; Hiểu thật: vì sao không UPDATE số dư trực tiếp mà ghi posting, và sửa sai bằng entry đảo thay vì DELETE"),
      K("w07-jpa-basics",2,"Nền JPA/Hibernate 7: @ManyToOne(fetch = LAZY) (mặc định là EAGER!), persistence context, dirty checking (UPDATE không cần save()), tắt open-in-view, equals/hashCode cho entity (nối Tuần 1)",
        "Vlad Mihalcea JPA entity equals hashCode",
-       "Đạt khi: log SQL chứng minh dirty checking; giải thích vì sao tắt open-in-view"),
+       "Đạt khi: log SQL chứng minh dirty checking; giải thích vì sao tắt open-in-view; Hiểu thật: đoán số câu SQL trước khi chạy 1 đoạn code JPA"),
      K("w07-m1-transfer",1,"M1: account_balance(account_id, balance_minor, version) cập nhật cùng transaction với posting; chuyển tiền khoá 2 tài khoản bằng FOR UPDATE theo id tăng dần (lock ordering từ lab Tuần 5); bẫy @Transactional: checked exception không rollback mặc định, self-invocation",
        "Spring Transactional rollback checked exception self invocation",
-       "Đạt khi: POST /transfers chạy; có test rollback khi ném checked exception"),
+       "Đạt khi: POST /transfers chạy; có test rollback khi ném checked exception; Hiểu thật: vì sao khoá theo id tăng dần chống được deadlock (nối lab Tuần 5)"),
      K("w07-m1-tests",1,"M1 tests: bất biến ledger (mọi entry tổng = 0, số dư = SUM posting) + test lost update: 2 thread chuyển cùng lúc khi KHÔNG khoá và KHI khoá, Postgres thật qua Testcontainers",
        "",
-       "Đạt khi: test “không khoá” đỏ ổn định, “có khoá” xanh; giải thích bằng timeline 2 transaction"),
+       "Đạt khi: test “không khoá” đỏ ổn định, “có khoá” xanh; giải thích bằng timeline 2 transaction; Hiểu thật: trình bày timeline lost update bằng tiếng Anh trong 2 phút"),
      K("w07-n-plus-1-statement",2,"N+1: test đếm số query (Hibernate statistics) → sửa bằng JOIN FETCH / @EntityGraph / DTO projection; module statement: sao kê theo tháng, tái dùng lab Stream Tuần 4",
        "Vlad Mihalcea N+1 query problem",
-       "Đạt khi: test khẳng định số query cố định (không phải N+1); sao kê có test")],
+       "Đạt khi: test khẳng định số query cố định (không phải N+1); sao kê có test; Hiểu thật: nhìn log SQL và gọi tên N+1 trong 30 giây")],
  en:["Speaking: B-tree index và vì sao thứ tự cột quan trọng (ghi âm 2 phút)",
      "Mock F3 30 phút: ACID, isolation, MVCC, locking",
      "Vòng tiếng Anh NAB: tình huống “bất đồng với đồng đội về thiết kế” theo STAR"],
@@ -929,19 +953,16 @@ const WEEKS={
 8:{theme:"Security cho API ngân hàng → MiniPay M2",goal:"M2: test 401 / 403 / BOLA xanh, mỗi lệnh chuyển có audit log, CI chặn CVE mức High",
  be:[K("w08-security-chain",2,"Spring Security 7: DelegatingFilterProxy → FilterChainProxy → SecurityFilterChain; bật TRACE xem từng filter cho 1 request; SecurityContextHolder dựa trên ThreadLocal (nối Tuần 5)",
        "Spring Security servlet architecture reference",
-       "Đạt khi: sơ đồ filter chain tự vẽ từ log TRACE"),
+       "Đạt khi: sơ đồ filter chain tự vẽ từ log TRACE; Hiểu thật: kể thứ tự filter xử lý 1 request có JWT, không nhìn sơ đồ"),
      K("w08-jwt-manual",2,"JWT: tự ký và verify RS256 bằng Nimbus trong unit test; kiểm iss / aud / exp, ghim thuật toán, từ chối alg=none; access token ngắn hạn; session vs token (thu hồi thế nào)",
        "Nimbus JOSE JWT RS256 sign verify example",
-       "Đạt khi: test 4 ca: hợp lệ, hết hạn, sai aud, alg=none"),
-     K("w08-oauth2-keycloak",4,"[Tuỳ chọn P4] OAuth2/OIDC: authorization code + PKCE (người dùng), client credentials (service-to-service); đọc luồng PKCE (không cần tốn giờ dựng Keycloak container nếu đã dùng Nimbus RS256)",
-       "Keycloak docker getting started realm client",
-       "Đạt khi: sơ đồ giải thích vì sao cần PKCE"),
+       "Đạt khi: test 4 ca: hợp lệ, hết hạn, sai aud, alg=none; Hiểu thật: vì sao phải ghim thuật toán và token bị lộ thì thu hồi thế nào"),
      K("w08-m2-resource-server",1,"M2: MiniPay là OAuth2 Resource Server (verify RS256 public key / JWKS), map role/scope → authority, phân biệt 401 vs 403 trả ProblemDetail; test bằng jwt() của spring-security-test",
        "Spring Security OAuth2 resource server JWT",
-       "Đạt khi: test 401 (không token), 403 (thiếu quyền), 200"),
+       "Đạt khi: test 401 (không token), 403 (thiếu quyền), 200; Hiểu thật: 401 vs 403 khác nhau ở đâu trong filter chain"),
      K("w08-m2-bola",1,"M2: chống BOLA (OWASP API1:2023): kiểm quyền sở hữu trên mọi tài nguyên (@PreAuthorize hoặc gắn owner_id vào câu SQL); API6: luồng nghiệp vụ nhạy cảm (chuyển tiền) không bị lạm dụng",
        "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
-       "Đạt khi: test user A đọc / chuyển từ ví của user B → bị chặn (403/404)"),
+       "Đạt khi: test user A đọc / chuyển từ ví của user B → bị chặn (403/404); Hiểu thật: vì sao chặn ở tầng SQL (owner_id) an toàn hơn chỉ kiểm ở controller"),
      K("w08-m2-rate-limit",1,"M2: rate limit bằng Bucket4j (token bucket) cho POST /transfers và đăng nhập: trả 429 + Retry-After; so token bucket với fixed / sliding window",
        "Bucket4j Spring Boot rate limiting",
        "Đạt khi: test bắn quá hạn mức nhận 429 đúng lúc"),
@@ -953,7 +974,10 @@ const WEEKS={
        "Đạt khi: cấu hình quét trên GitHub Actions xanh"),
      K("w08-threat-model",2,"Threat model 1 trang (STRIDE rút gọn): tài sản, ranh giới tin cậy, top 5 mối đe doạ và cách chặn, map OWASP API Top 10 2023; ADR: Resource Server JWT",
        "STRIDE threat modeling lightweight",
-       "Đạt khi: threat model + ADR nằm trong repo")],
+       "Đạt khi: threat model + ADR nằm trong repo"),
+     K("w08-oauth2-keycloak",4,"[Tuỳ chọn P4] OAuth2/OIDC: authorization code + PKCE (người dùng), client credentials (service-to-service); đọc luồng PKCE (không cần tốn giờ dựng Keycloak container nếu đã dùng Nimbus RS256)",
+       "Keycloak docker getting started realm client",
+       "Đạt khi: sơ đồ giải thích vì sao cần PKCE")],
  en:["Speaking: JWT validation gồm những bước nào (ghi âm 2 phút)",
      "Mock F3 30 phút: Spring Security, OAuth2, OWASP API",
      "Trình bày 3 phút: threat model MiniPay"],
@@ -1099,6 +1123,18 @@ const WEEKS={
      K("w13-system-design",2,"System design “payment system” 45 phút tự bấm giờ: yêu cầu, API, data model, nhất quán (ledger, idempotency), scale (partition theo account, read replica), lỗi; modular monolith vs microservices",
        "donnemartin system-design-primer",
        "Đạt khi: sơ đồ + ghi âm trình bày 10 phút"),
+     K("w16-m8-k6",1,"M8: k6 từ 50 → 200 RPS, kịch bản hot account vs phân tán; ghi rõ CPU/RAM, HikariCP pool size, p50 / p95 / p99, error rate và xác nhận lệch sổ cái = 0",
+       "https://grafana.com/docs/k6/latest/",
+       "Đạt khi: bảng số liệu thực nghiệm trong README"),
+     K("w16-m8-flamegraph",1,"M8: flame graph (JFR hoặc async-profiler) khi chạy k6; sửa 1 nút thắt có bằng chứng (pool size, index, tranh chấp hot account), chạy lại so sánh",
+       "async-profiler flame graph Java",
+       "Đạt khi: flame graph trước/sau + bảng số liệu"),
+     K("w16-perf-report",2,"Báo cáo hiệu năng 1 trang trong README (bảng trước/sau, flame graph, nêu rõ giới hạn của phép đo local so với môi trường ngân hàng thật)",
+       "",
+       "Đạt khi: người đọc hiểu được trong 2 phút"),
+     K("w13-ai-usage",1,"MiniPay AI usage note: liệt kê phần agent/AI đã viết, phần bạn loại bỏ hoặc viết lại, và test nào đã bắt được bug trong code AI (ít nhất 2 bug thật có commit)",
+       "",
+       "Đạt khi: docs/ai-usage.md có bảng phần AI viết / phần bị loại / test bắt lỗi kèm link commit; Hiểu thật: giải thích từng dòng của 1 đoạn code AI viết mà không cần mở lại prompt"),
      K("w13-video-readme",1,"Video demo 3 phút tiếng Anh + README kể chuyện: vấn đề, kiến trúc, ADR, bằng chứng đúng (test), số liệu, security, AI đã dùng thế nào",
        "",
        "Đạt khi: video công khai + README đủ mục"),
@@ -1123,16 +1159,7 @@ const WEEKS={
 15:{theme:"Tiếp tục lộ trình backend",dsa:"DSA Easy/Medium theo hàng đợi",goal:"Tiến thêm một mốc trong MiniPay",
  be:Array.from({length:10},(_,i)=>K("w15-"+(i+1),2,"Task thuộc lịch cũ đã kết thúc")),en:["","Shadowing 15 phút",""],mock:"Mock interview tiếng Anh"},
 16:{theme:"MiniPay M8: hiệu năng + CV",goal:"Báo cáo hiệu năng (k6 hot account vs phân tán), CV tiếng Anh 1 trang và bộ 5 câu chuyện STAR xong",
- be:[K("w16-m8-k6",1,"M8: k6 từ 50 → 200 RPS, kịch bản hot account vs phân tán; ghi rõ CPU/RAM, HikariCP pool size, p50 / p95 / p99, error rate và xác nhận lệch sổ cái = 0",
-       "https://grafana.com/docs/k6/latest/",
-       "Đạt khi: bảng số liệu thực nghiệm trong README"),
-     K("w16-m8-flamegraph",1,"M8: flame graph (JFR hoặc async-profiler) khi chạy k6; sửa 1 nút thắt có bằng chứng (pool size, index, tranh chấp hot account), chạy lại so sánh",
-       "async-profiler flame graph Java",
-       "Đạt khi: flame graph trước/sau + bảng số liệu"),
-     K("w16-perf-report",2,"Báo cáo hiệu năng 1 trang trong README (bảng trước/sau, flame graph, nêu rõ giới hạn của phép đo local so với môi trường ngân hàng thật)",
-       "",
-       "Đạt khi: người đọc hiểu được trong 2 phút"),
-     K("w16-cv",1,"CV 1 trang tiếng Anh (MiniPay đứng đầu điền số liệu thật từ k6 & Testcontainers, tiếp theo là NitroCine và N-Body HPC; ghi rõ GPA 3.45/4.0, 100% Scholarship và lịch sẵn sàng OJT)",
+ be:[K("w16-cv",1,"CV 1 trang tiếng Anh (MiniPay đứng đầu điền số liệu thật từ k6 & Testcontainers, tiếp theo là NitroCine và N-Body HPC; ghi rõ GPA 3.45/4.0, 100% Scholarship và lịch sẵn sàng OJT)",
        "",
        "Đạt khi: CV đã khớp 100% với code trên GitHub và được review"),
      K("w16-star-bank",1,"Bộ 5 câu chuyện STAR theo 5 giá trị NAB (Analytical, Collaborative, Innovator, Accountable, Proactive), gồm deadlock story và 1 lần bắt lỗi code AI; ghi âm",
@@ -1294,7 +1321,7 @@ const DSA2={};
   }
 })();
 // Codility từ 8/10: mỗi thứ Năm 1 lesson theo thứ tự này, chưa làm thì sang thứ Năm kế tiếp
-const COD_ORDER=[3,4,5,6,7,8,9,10,15,16,17,11,12,13,14];
+const COD_ORDER=[3,4,5,6,7,8,9,10,14,15,16,17,11,12,13];
 // Lesson của thứ Năm theo lịch v1 (chỉ dùng cho ngày trước 6/10)
 function codOf(t){
   const w=weekOf(t); if(w===null||t>=REBASE) return 0;
@@ -1382,6 +1409,8 @@ const SUPERSEDED={
   "w03-jvm-memory":"w04-jvm-note","w03-gc":"w04-jvm-note","w03-oom-container":"w04-oom-lab","w03-classloader-jmm":"w04-oom-lab",
   "w03-jvm-qa":"w05-month1-check"
 };
+// Task cần làm sớm hơn vị trí trong hàng đợi: từ ngày ghi kèm, đưa lên đầu hàng đợi
+const PULL_FORWARD={"b-fpt-starcamp":"2026-12-05"};
 let ROLL={be:{},w0:{},lc:{},cod:{}}, ROLL_LEFT={be:[],lc:[],cod:[]}, END_T=BUFEND, V1CAP={};
 function isOff(t){return !!data.off[isoOf(t)];}
 function rollDay(t){return weekOf(t)!==null;}
@@ -1390,7 +1419,7 @@ function inSprint(t){return t>=SPRINT_START&&t<=SPRINT_END;}
 function beCap(t){
   if(!rollDay(t)||HOLIDAYS[isoOf(t)]) return 0;
   if(t===SPRINT_HANDOFF) return 0;
-  if(inSprint(t)) return isOff(t)?0:({1:4,2:3,3:3,4:3,5:4,6:4}[dow(t)]||0);
+  if(inSprint(t)) return isOff(t)?0:((t<REPLAN?{1:4,2:3,3:3,4:3,5:4,6:4}:{1:2,2:2,3:2,4:2,5:2,6:1})[dow(t)]||0);
   if(t<REBASE) return weekOf(t)===0?(BE_W0[dow(t)]||[]).length:(V1CAP[isoOf(t)]||0);
   if(isOff(t)||dow(t)===6) return 0;
   return (BE_STD[dow(t)]||[]).length;
@@ -1398,7 +1427,7 @@ function beCap(t){
 function lcCap(t){
   if(!rollDay(t)||HOLIDAYS[isoOf(t)]) return 0;
   if(t===SPRINT_HANDOFF) return 0;
-  if(inSprint(t)) return isOff(t)?0:({1:2,2:2,3:2,5:2,6:2}[dow(t)]||0);
+  if(inSprint(t)) return isOff(t)?0:((t<REPLAN?{1:2,2:2,3:2,5:2,6:2}:{1:1,2:1,3:1,5:1,6:1})[dow(t)]||0);
   if(t<REBASE) return (DSA_MAP[isoOf(t)]||[]).length;
   if(isOff(t)) return 0;
   const d=dow(t); return weekOf(t)===4?([2,3,5].includes(d)?2:0):([1,2,3,5].includes(d)?1:0);
@@ -1440,6 +1469,8 @@ function buildRoll(){
   // Backend: mọi task chưa làm theo thứ tự hàng đợi, cũ nhất trước (trừ task đã cắt và task v1 đã gộp vào v2)
   const all=SEQ.map((s,i)=>i);
   const bePending=all.filter(i=>{const id=SEQ[i].task.id;return !isDone(id)&&!CUTSET.has(id)&&!SUPERSEDED[id];});
+  const pulled=i=>PULL_FORWARD[SEQ[i].task.id]&&isoOf(todayUTC())>=PULL_FORWARD[SEQ[i].task.id];
+  bePending.sort((a,b)=>(pulled(b)?1:0)-(pulled(a)?1:0)||a-b);
   ROLL_LEFT.be=rollQueue(bePending,doneOnMap(all,i=>SEQ[i].task.id),beCap,ROLL.be);
   // NeetCode: bài Easy/Medium đã xếp ở lịch v1 mà chưa làm (cũ nhất trước), rồi tới hàng đợi v2; bài Hard ở Kho Hard
   const lcOld=[]; Object.keys(DSA_MAP).sort().forEach(iso=>DSA_MAP[iso].forEach(i=>{if(LC[i][3]!=="H")lcOld.push(i);}));
@@ -2139,7 +2170,7 @@ function buildDay(t){
   const wk=weekData(cw);
   const idxMap=w===0?BE_W0:(w==="B"?BE_BUF:BE_STD);
   const beIdx=idxMap[dw]||[];
-  const dayTpl=t===SPRINT_HANDOFF?HANDOFF_TPL[dw]:(inSprint(t)?SPRINT_TPL[dw]:TPL[dw]);
+  const dayTpl=t===SPRINT_HANDOFF?HANDOFF_TPL[dw]:(inSprint(t)?(t<REPLAN?SPRINT_TPL_OLD:SPRINT_TPL)[dw]:TPL[dw]);
   const blocks=dayTpl.map(b=>{
     const blk={s:b.s,e:b.e,cat:b.cat,title:b.title,items:[],note:"",slot:b.slot||"",rv:b.slot==="be1"};
     const backendSlot=/^be[1-4]$/.test(b.slot);
@@ -2173,7 +2204,7 @@ function buildDay(t){
         else blk.note="Không có bài hôm nay";
       }
     } else if(b.slot==="en"){
-      const i={2:0,4:1,6:2}[dw]; const txt=(wk.en||[])[i];
+      const i={2:0,3:0,4:1,6:2}[dw]; const txt=(wk.en||[])[i];
       if(txt) blk.items.push({id:iso+"|en",kind:dw===4?"enmock":"en",text:txt}); else {blk.cat="free";blk.title="Tự do";blk.slot="";}
     } else if(b.slot==="mock"){
       const kind=mockKind(t);
@@ -2380,8 +2411,8 @@ function renderBanners(day,t){
   const iso=isoOf(t);
   if(data.migratedFromV1&&!data.snapshotImportedAt&&!bannerHidden()) h+='<div class="banner info">Đã chuyển tiến độ sang dữ liệu v2 (lộ trình mới từ 6/10). Dữ liệu v1 vẫn còn nguyên trong trình duyệt này.'+
     '<div class="btnrow"><button class="btn" type="button" data-act="backup-v1">Tải bản sao lưu v1</button><button class="btn" type="button" data-act="hide-banner">Ẩn</button></div></div>';
-  if(day&&day.t===todayUTC()&&day.t===SPRINT_HANDOFF) h+='<div class="banner info"><strong>Hôm nay chuyển lịch.</strong> Việc chưa làm hôm nay được dồn sang ngày mai. Từ 1/12 đến 30/12, 7:00–11:00 thứ Hai–thứ Sáu là giờ học trên trường; thứ Bảy học buổi sáng, Chủ Nhật nghỉ.</div>';
-  else if(day&&day.t===todayUTC()&&inSprint(day.t)) h+='<details class="banner info banner-mini"><summary><strong>Sprint bù backlog đến 30/12</strong> · T2–T6 học trường 7:00–11:00, backend sau giờ học</summary><p>Thứ Hai–thứ Sáu 7:00–11:00 là giờ học trên trường; backend xếp sau giờ học, DSA/Codility vào buổi tối. Thứ Bảy học 7:00–11:00, Chủ Nhật nghỉ. Phần đã tích vẫn được giữ; việc chưa làm tự lùi sang ngày kế tiếp. Ngày bận thì mở “Hàng đợi · nghỉ backend” ở cuối Lịch học trong ngày.</p></details>';
+  if(day&&day.t===todayUTC()&&day.t===SPRINT_HANDOFF) h+='<div class="banner info"><strong>Hôm nay chuyển lịch.</strong> Việc chưa làm hôm nay được dồn sang ngày mai. Từ 1/12, 7:00–11:00 thứ Hai–thứ Sáu là giờ học trên trường; thứ Bảy học buổi sáng, Chủ Nhật nghỉ.</div>';
+  else if(day&&day.t===todayUTC()&&inSprint(day.t)) h+='<details class="banner info banner-mini"><summary><strong>Nhịp tới Tết: 2 task sâu/ngày</strong> · cầu nối 13:30 → khối sâu → vé ra 16:45 → 1 bài DSA tối</summary><p>Thứ Hai–thứ Sáu 7:00–11:00 học trên trường; chiều 2 task backend, tối 1 bài NeetCode (thứ Năm 2 lesson Codility, thứ Tư 1 giờ tiếng Anh). Thứ Bảy checkpoint + bù nợ + tối đa 1 task mới. Chủ Nhật nghỉ hẳn; Tết 4–10/2 nghỉ hẳn. Không nhận task thứ 3, không học sau 21:15. Phần đã tích vẫn được giữ; việc chưa làm tự lùi sang ngày kế tiếp. Ngày bận thì mở “Hàng đợi · nghỉ backend” ở cuối Lịch học trong ngày.</p></details>';
   if(HOLIDAYS[iso]) h+='<div class="banner">'+esc(HOLIDAYS[iso])+'.</div>';
   if(day&&day.off) h+='<div class="banner info">Ngày '+esc(dm(day.t))+' đã đánh dấu nghỉ backend: không nhận việc mới, việc tự lùi sang ngày sau, chuỗi ngày không bị đứt.</div>';
   if(!storageOK) h+='<div class="banner info">Tiến độ chỉ được giữ trong phiên này vì trình duyệt không có bộ nhớ lưu.</div>';
@@ -2449,7 +2480,13 @@ function renderTimeline(day){
     allSegments.push(...segments);
     return {b,i,segments};
   });
-  const visible=blocks.flatMap(x=>x.segments.filter(seg=>!past||isDone(seg.item.id)));
+  // Khối nhắc việc không có task (cầu nối, vé ra, checkpoint) vẫn hiện ở hôm nay và ngày tới
+  const visible=blocks.flatMap(x=>{
+    const segs=x.segments.filter(seg=>!past||isDone(seg.item.id));
+    if(segs.length||past||x.b.cat!=="gold") return segs;
+    const m=v=>{const [h,mm]=v.split(":").map(Number);return h*60+mm;};
+    return [{b:x.b,i:x.i,item:null,slot:{start:x.b.s,end:x.b.e,from:m(x.b.s),to:m(x.b.e)},index:0,total:0}];
+  });
   if(!visible.length){
     el.innerHTML='<p class="empty dashboard-empty">Không có task trong lịch ngày này.</p>';
     return;
@@ -2457,11 +2494,11 @@ function renderTimeline(day){
   const nextSegment=isToday?allSegments.find(seg=>seg.slot.from>minute&&!isDone(seg.item.id)):null;
   el.innerHTML='<div class="tl">'+visible.map(seg=>{
     const {b,item,slot,index,total}=seg;
-    const active=isToday&&minute>=slot.from&&minute<slot.to&&!isDone(item.id);
+    const active=isToday&&minute>=slot.from&&minute<slot.to&&!(item&&isDone(item.id));
     const next=isToday&&nextSegment===seg;
     const taskNo=total>1?'<span class="slot-index">Task '+(index+1)+'/'+total+' · '+slot.minutes+' phút</span>':"";
     const tag=active?'<span class="tag">Đang học</span>':(next?'<span class="tag next">Tiếp theo</span>':"");
-    const body='<div class="ttl">'+esc(b.title)+' '+taskNo+tag+'</div>'+itemHTML(item);
+    const body='<div class="ttl">'+esc(b.title)+' '+taskNo+tag+'</div>'+(item?itemHTML(item):"");
     return '<div class="row c-'+b.cat+(active?" is-now":"")+'"><div class="time">'+slot.start+'<span class="end">'+slot.end+'</span></div><div class="rail"></div><div class="body">'+body+'</div></div>';
   }).join("")+'</div>';
 }
@@ -2535,8 +2572,8 @@ function renderQueue(){
   const v=Math.max(state.view,today), vOff=!!data.off[isoOf(v)];
   let h='<p class="stat-line" style="margin-top:0">Lịch cuộn: việc chưa làm tự sang ngày hôm sau, mỗi ngày chỉ nhận đủ số ô của ngày đó, cả lịch lùi theo. Đã tích là xong hẳn, không phải tích lại.</p>';
   const remaining=SEQ.filter(s=>!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!SUPERSEDED[s.task.id]).length;
-  h+='<p class="stat-line">Sprint bù backlog: <strong>1–30/12, thứ Hai–thứ Bảy</strong>. Thứ Hai–thứ Sáu 7:00–11:00 đi học trên trường; backend xếp sau giờ học, DSA/Codility buổi tối. Thứ Bảy học 7:00–11:00; Chủ Nhật nghỉ. Còn <strong>'+remaining+' task backend cho toàn lộ trình</strong>; việc cũ nhất lên trước. Nếu nghỉ ngày nào, lịch tự lùi và phần còn lại tiếp tục sau 30/12.</p>';
-  if(fin) h+='<p class="stat-line">Dự kiến xong toàn bộ hàng đợi backend: <strong>'+esc(fullDate(fin))+'</strong>. Sprint tháng 12 ưu tiên dọn phần tồn trước.</p>';
+  h+='<p class="stat-line">Nhịp học: <strong>2 task backend/ngày thường, 1 vào thứ Bảy, Chủ Nhật và Tết 4–10/2 nghỉ</strong>. Sáng thứ Hai–thứ Sáu học trên trường; backend buổi chiều, DSA buổi tối. Còn <strong>'+remaining+' task backend cho toàn lộ trình</strong>; việc cũ nhất lên trước. Nếu nghỉ ngày nào, lịch tự lùi theo.</p>';
+  if(fin) h+='<p class="stat-line">Dự kiến xong toàn bộ hàng đợi backend: <strong>'+esc(fullDate(fin))+'</strong>. Mốc 10/1 là điểm kiểm tra giữa chừng; đích là hồ sơ sẵn sàng giữa tháng 2.</p>';
   else if(!ROLL_LEFT.be.length) h+='<p class="stat-line">Hàng đợi backend đã xong.</p>';
   if(ROLL_LEFT.be.length) h+='<p class="stat-line"><strong>'+ROLL_LEFT.be.length+' task</strong> vượt quá '+esc(dm(HORIZON))+'/2027: cắt task tuỳ chọn hoặc làm bản tối thiểu của từng task.</p>';
   // Ngày nghỉ: áp cho ngày đang xem nếu là hôm nay hoặc ngày tới
