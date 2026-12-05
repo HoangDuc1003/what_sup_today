@@ -364,29 +364,49 @@ function mergeCanonical(incoming){
  data.activity=data.activity.slice(-MAX_ACTIVITY);
 }
 async function syncNow(){
- if(!ready){document.getElementById("cloudStatus").textContent="Hãy mở Thời khóa biểu để khởi tạo dữ liệu trước.";return}
+ const status=document.getElementById("cloudStatus");
+ if(!ready){status.textContent="Hãy mở Thời khóa biểu để khởi tạo dữ liệu trước.";return}
  if(!sb)await initSupabase();
- if(!sb){document.getElementById("cloudStatus").textContent="Hãy nhập Project URL và publishable/anon key, sau đó lưu cấu hình.";return}
+ if(!sb){status.textContent="Hãy nhập Project URL và publishable/anon key, sau đó lưu cấu hình.";return}
  const got=await sb.auth.getSession();session=got.data.session;
- if(!session){document.getElementById("cloudStatus").textContent="Chưa đăng nhập. Gửi magic link rồi mở email trên thiết bị này.";return}
- document.getElementById("cloudStatus").textContent="Đang đọc cloud…";
- const uid=session.user.id;
- const remote=await sb.from("skill_universe_progress").select("progress,updated_at").eq("user_id",uid).maybeSingle();
- if(remote.error){document.getElementById("cloudStatus").textContent="Lỗi đọc cloud: "+remote.error.message+" · Kiểm tra SQL setup.";return}
- if(remote.data?.progress){
-  const p=remote.data.progress;
-  if(p.schemaVersion===2)mergeCanonical(p);
-  else if(p.nodes&&typeof p.nodes==="object"){
-   const wrap=emptyRoot();wrap.skillGraph={schemaVersion:1,current:p.current||"java",nodes:p.nodes,legacyMigration:{completedAt:new Date().toISOString(),found:true,importedNodes:Object.keys(p.nodes).length}};
-   mergeCanonical(wrap);
-   recordActivity("migration.remote-skill-graph","skill-graph","legacy-cloud","migration",{importedNodes:Object.keys(p.nodes).length});
+ if(!session){status.textContent="Chưa đăng nhập. Gửi magic link rồi mở email trên thiết bị này.";return}
+ const uid=session.user.id,table="skill_universe_progress";
+ status.textContent="Đang đồng bộ unified state…";
+ try{
+  // Optimistic concurrency: chỉ update nếu updated_at chưa đổi sau lần đọc.
+  // Nếu thiết bị khác vừa ghi, đọc lại và merge event/task state trước khi thử tiếp.
+  for(let attempt=1;attempt<=4;attempt++){
+   const remote=await sb.from(table).select("progress,updated_at").eq("user_id",uid).maybeSingle();
+   if(remote.error){status.textContent="Lỗi đọc cloud: "+remote.error.message+" · Kiểm tra SQL/RLS.";return}
+   if(remote.data?.progress){
+    const p=remote.data.progress;
+    if(p.schemaVersion===2)mergeCanonical(p);
+    else if(p.nodes&&typeof p.nodes==="object"){
+     const wrap=emptyRoot();wrap.skillGraph={schemaVersion:1,current:p.current||"java",nodes:p.nodes,legacyMigration:{completedAt:new Date().toISOString(),found:true,importedNodes:Object.keys(p.nodes).length}};
+     mergeCanonical(wrap);
+     if(!data.activity.some(e=>e.type==="migration.remote-skill-graph"&&e.entityId==="legacy-cloud"))
+      recordActivity("migration.remote-skill-graph","skill-graph","legacy-cloud","migration",{importedNodes:Object.keys(p.nodes).length});
+    }
+   }
+   persist();renderAll();
+   const stamp=new Date().toISOString(),payload={user_id:uid,progress:data,updated_at:stamp};
+   let write;
+   if(remote.data){
+    write=await sb.from(table).update({progress:data,updated_at:stamp}).eq("user_id",uid).eq("updated_at",remote.data.updated_at).select("user_id");
+    if(write.error){status.textContent="Lỗi ghi cloud: "+write.error.message;return}
+    if(!write.data||write.data.length===0){status.textContent="Cloud vừa được cập nhật từ thiết bị khác; đang merge lại ("+attempt+"/4)…";continue}
+   }else{
+    write=await sb.from(table).insert(payload).select("user_id");
+    if(write.error?.code==="23505"){status.textContent="Thiết bị khác vừa tạo bản cloud; đang merge lại ("+attempt+"/4)…";continue}
+    if(write.error){status.textContent="Lỗi tạo bản cloud: "+write.error.message;return}
+   }
+   status.textContent="Đồng bộ thành công · "+session.user.email+" · "+new Date().toLocaleString("vi-VN");
+   return;
   }
+  status.textContent="Có nhiều cập nhật đồng thời. Dữ liệu local vẫn được giữ; hãy bấm Đồng bộ ngay lần nữa để hợp nhất.";
+ }catch(error){
+  status.textContent="Lỗi đồng bộ: "+(error?.message||String(error))+" · Dữ liệu local vẫn được giữ.";
  }
- persist();renderAll();
- document.getElementById("cloudStatus").textContent="Đang ghi unified state lên cloud…";
- const up=await sb.from("skill_universe_progress").upsert({user_id:uid,progress:data,updated_at:new Date().toISOString()},{onConflict:"user_id"});
- if(up.error){document.getElementById("cloudStatus").textContent="Lỗi ghi cloud: "+up.error.message;return}
- document.getElementById("cloudStatus").textContent="Đồng bộ thành công · "+session.user.email+" · "+new Date().toLocaleString("vi-VN");
 }
 document.getElementById("saveConfig").onclick=async()=>{
  const cfg={url:document.getElementById("sbUrl").value.trim(),key:document.getElementById("sbKey").value.trim(),email:document.getElementById("sbEmail").value.trim()};
