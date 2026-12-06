@@ -668,13 +668,15 @@ const HORIZON = Date.UTC(2027,11,31); // 31/12/2027: giới hạn xa nhất củ
 const REBASE_ISO = "2026-10-06";
 const REBASE = Date.UTC(2026,9,6);
 // Tối 30/11 chuyển việc chưa làm sang nhịp học theo giờ trường (bắt đầu 1/12/2026).
-// Từ 5/12 (REPLAN) nhịp là 2 task backend/ngày thường, 1 vào thứ Bảy, 1 NeetCode/tối, Codility thứ Năm,
-// giữ tới hết lịch (cả sau Tết) vì học kỳ trên trường vẫn chiếm buổi sáng. Tết nghỉ qua HOLIDAYS.
+// 5/12–13/12 (REPLAN): 2 task backend/ngày thường, 1 vào thứ Bảy, 1 NeetCode/tối, Codility thứ Năm.
+// Từ T2 14/12 (FOCUS_START, báo cáo "Lộ trình học đòn bẩy fresher"): 4 task/tuần, mỗi task 2 khối 90 phút T2–T5,
+// thứ Sáu buffer, sáng thứ Bảy kiểm tra không AI, Chủ Nhật nghỉ + retro tối. Giữ tới hết lịch trừ kỳ OJT. Tết nghỉ qua HOLIDAYS.
 const SPRINT_HANDOFF = Date.UTC(2026,10,30);
 const SPRINT_START = Date.UTC(2026,11,1);
 const REPLAN = Date.UTC(2026,11,5);
+const FOCUS_START = Date.UTC(2026,11,14);
 // shortcut: kỳ OJT kỳ 6 là ước lượng (khoảng 10/5–29/8/2027); sửa khi có lịch chính thức.
-// Trong OJT tự học ở liều duy trì: DSA tối T2/T4, 1 task MiniPay sáng thứ Bảy. Sau OJT trở lại nhịp 2 task/ngày.
+// Trong OJT tự học ở liều duy trì: DSA tối T2/T4, 1 task MiniPay sáng thứ Bảy. Sau OJT trở lại nhịp 4 task/tuần.
 const OJT_START = Date.UTC(2027,4,10), OJT_END = Date.UTC(2027,7,29);
 function inOjt(t){return t>=OJT_START&&t<=OJT_END;}
 const SPRINT_END = HORIZON;
@@ -764,6 +766,20 @@ const SPRINT_TPL={
      T("10:45","11:00","gold","Chốt tuần sau: 3 chủ đề yếu lên đầu cầu nối"),LUNCH,T("13:30","21:15","free","Nghỉ, nạp lại năng lượng"),WIND],
   0:[T("07:00","21:15","free","Chủ Nhật nghỉ hẳn: không học, không làm bù (không tính đứt chuỗi)")]
 };
+// Từ 14/12: 1 task/ngày T2–T5 chia 2 khối 90 phút; quá 2 khối thì dừng, phần còn lại thành task sau.
+const F_EN=T("20:15","20:45","en","Tiếng Anh 30': shadowing 10' + ghi âm 2' giải thích task hôm nay, nghe lại, sửa 1 lỗi");
+const F_CLOSE=T("20:45","21:15","gold","Đóng ngày: proof, 2 thẻ ôn, ghi việc đầu tiên ngày mai");
+const COD1=T("19:15","20:15","dsa","Codility: 1 lesson, tự test biên + tính độ phức tạp trước khi nộp","dsa");
+const fDay=dsa=>[...CLASS,BRIDGE,
+  T("13:45","15:15","be","Khối sâu A: đọc có câu hỏi, dự đoán trước khi chạy, tự làm","be1"),T("15:15","15:30","rest","Nghỉ, rời màn hình"),
+  T("15:30","17:00","be","Khối sâu B (cùng task): phá bằng test, viết proof, giải thích 2 phút bằng tiếng Anh. Quá 2 khối thì dừng, ghi chỗ kẹt"),
+  DINNER,GYM,dsa,F_EN,F_CLOSE,WIND];
+const FOCUS_TPL={1:fDay(NC),2:fDay(COD1),3:fDay(NC),4:fDay(NC),
+  5:[...CLASS,T("13:30","17:00","free","Buffer: hoàn tất task dở trong tuần; đúng tiến độ thì nghỉ hoặc đọc nhẹ"),DINNER,GYM,COD1,F_EN,F_CLOSE,WIND],
+  6:[T("07:00","08:00","rest","Dậy tự nhiên, không báo thức trước 07:00"),T("08:00","09:30","dsa","Kiểm tra không AI","mock"),
+     T("09:45","11:00","en","Dạy lại bằng tiếng Anh: 300–600 chữ hoặc video 3 phút về 1 task trong tuần"),T("11:00","21:15","free","Tự do"),WIND],
+  0:[T("07:00","19:30","free","Chủ Nhật nghỉ cả ngày"),T("19:30","20:10","gold","Retro + re-baseline: trễ quá 2 ngày thì cắt/gộp task giá trị thấp nhất, không trả nợ giờ","review"),
+     T("20:10","20:30","gold","Ôn thẻ 20 phút + xem trước tuần tới","plan"),WIND]};
 const OJT_WORK=[T("06:30","06:50","gold","Ôn thẻ 20 phút"),T("08:30","17:30","class","OJT ở công ty: không đưa code hay dữ liệu công ty vào AI cá nhân hay repo công khai")];
 const OJT_DSA=[...OJT_WORK,T("20:00","20:45","dsa","DSA: 1 bài","dsa"),WIND];
 const OJT_LOG=[...OJT_WORK,T("20:00","20:30","en","Nhật ký OJT bằng tiếng Anh: học được gì, quyết định nào, vì sao"),WIND];
@@ -1366,6 +1382,7 @@ function dsaLabel(w){
   }
   return (cats.length?cats.join(", "):"Làm lại bài ☆")+(cod?" · Codility L"+cod:"");
 }
+const AIOFF_TEXT="Kiểm tra không AI (tuần lẻ): giải lại 2 bài cũ từ trang trắng + trả lời 5 câu khái niệm cũ bằng tiếng Anh, không ghi chú, không AI; ghi lại chỗ quên để làm thẻ ôn";
 const REV_TEXT="Làm lại 1–2 bài ☆ (bài từng kẹt hoặc sai), không nhìn lời giải, 20 phút/bài";
 const OA_TEXT="Codility timed set: 3 bài trong 90 phút, chỉ nộp 1 lần, bằng Java. Trước khi nộp: tự test biên (rỗng, 1 phần tử, âm, trùng, tràn int) và N = 100.000. Mục tiêu ≥ 70%";
 
@@ -1471,18 +1488,20 @@ const RETIRED={
   "w11-modulith-events":"So sánh phụ, không thuộc lõi","w12-lambda":"So sánh phụ, không thuộc lõi",
   "w05-month1-check":"Thay bằng checkpoint không nhìn note sáng thứ Bảy","b-quiz-40":"Thay bằng checkpoint không nhìn note sáng thứ Bảy",
   "b-patch-weak":"Thay bằng checkpoint thứ Bảy (3 chủ đề yếu lên đầu cầu nối)","w05-cheatsheet":"Thay bằng checkpoint thứ Bảy và phần nói tiếng Anh tối thứ Tư",
-  "b-debt":"Thay bằng phần bù việc còn nợ sáng thứ Bảy","b-plan-phase2":"Thay bằng báo cáo lộ trình 12/2026"
+  "b-debt":"Thay bằng buffer chiều thứ Sáu và retro tối Chủ Nhật","b-plan-phase2":"Thay bằng báo cáo lộ trình 12/2026"
 };
 function dropped(id){return !!(SUPERSEDED[id]||RETIRED[id]);}
 let ROLL={be:{},w0:{},lc:{},cod:{}}, ROLL_LEFT={be:[],lc:[],cod:[]}, END_T=BUFEND, V1CAP={};
 function isOff(t){return !!data.off[isoOf(t)];}
 function rollDay(t){return weekOf(t)!==null;}
-function inSprint(t){return t>=SPRINT_START&&t<=SPRINT_END;}
+function inSprint(t){return t>=SPRINT_START&&t<FOCUS_START;}
+function inFocus(t){return t>=FOCUS_START&&t<=SPRINT_END&&!inOjt(t);}
 // Số ô mỗi ngày: trước 6/10 theo lịch v1 (để tính phần thiếu của ngày đã qua), từ 6/10 theo lịch v2
 function beCap(t){
   if(!rollDay(t)||HOLIDAYS[isoOf(t)]) return 0;
   if(t===SPRINT_HANDOFF) return 0;
   if(inOjt(t)) return isOff(t)?0:(dow(t)===6?1:0);
+  if(inFocus(t)) return isOff(t)?0:([1,2,3,4].includes(dow(t))?1:0);
   if(inSprint(t)) return isOff(t)?0:((t<REPLAN?{1:4,2:3,3:3,4:3,5:4,6:4}:{1:2,2:2,3:2,4:2,5:2,6:1})[dow(t)]||0);
   if(t<REBASE) return weekOf(t)===0?(BE_W0[dow(t)]||[]).length:(V1CAP[isoOf(t)]||0);
   if(isOff(t)||dow(t)===6) return 0;
@@ -1492,13 +1511,16 @@ function lcCap(t){
   if(!rollDay(t)||HOLIDAYS[isoOf(t)]) return 0;
   if(t===SPRINT_HANDOFF) return 0;
   if(inOjt(t)) return isOff(t)?0:([1,3].includes(dow(t))?1:0);
+  if(inFocus(t)) return isOff(t)?0:([1,3,4].includes(dow(t))?1:0);
   if(inSprint(t)) return isOff(t)?0:((t<REPLAN?{1:2,2:2,3:2,5:2,6:2}:{1:1,2:1,3:1,5:1,6:1})[dow(t)]||0);
   if(t<REBASE) return (DSA_MAP[isoOf(t)]||[]).length;
   if(isOff(t)) return 0;
   const d=dow(t); return weekOf(t)===4?([2,3,5].includes(d)?2:0):([1,2,3,5].includes(d)?1:0);
 }
 function codCap(t){
-  if(!rollDay(t)||HOLIDAYS[isoOf(t)]||dow(t)!==4||inOjt(t)) return 0;
+  if(!rollDay(t)||HOLIDAYS[isoOf(t)]||inOjt(t)) return 0;
+  if(inFocus(t)) return isOff(t)?0:([2,5].includes(dow(t))?1:0);
+  if(dow(t)!==4) return 0;
   if(inSprint(t)) return isOff(t)?0:(isoOf(t)==="2026-12-03"?3:2);
   if(t<REBASE) return codOf(t)?1:0;
   return isOff(t)?0:1;
@@ -2237,7 +2259,7 @@ function buildDay(t){
   const wk=weekData(cw);
   const idxMap=w===0?BE_W0:(w==="B"?BE_BUF:BE_STD);
   const beIdx=idxMap[dw]||[];
-  const dayTpl=t===SPRINT_HANDOFF?HANDOFF_TPL[dw]:inOjt(t)?OJT_TPL[dw]:(inSprint(t)?(t<REPLAN?SPRINT_TPL_OLD:SPRINT_TPL)[dw]:TPL[dw]);
+  const dayTpl=t===SPRINT_HANDOFF?HANDOFF_TPL[dw]:inOjt(t)?OJT_TPL[dw]:inFocus(t)?FOCUS_TPL[dw]:(inSprint(t)?(t<REPLAN?SPRINT_TPL_OLD:SPRINT_TPL)[dw]:TPL[dw]);
   const blocks=dayTpl.map(b=>{
     const blk={s:b.s,e:b.e,cat:b.cat,title:b.title,items:[],note:"",slot:b.slot||"",rv:b.slot==="be1"};
     const backendSlot=/^be[1-4]$/.test(b.slot);
@@ -2276,7 +2298,7 @@ function buildDay(t){
     } else if(b.slot==="mock"){
       const kind=mockKind(t);
       let txt=wk.mock;
-      if(v2&&kind==="oa") txt=OA_TEXT;
+      if(v2&&kind==="oa") txt=OA_TEXT; else if(inFocus(t)) txt=AIOFF_TEXT;
       if(txt) blk.items.push({id:iso+"|mock",kind:kind||"mock",text:txt});
     } else if(b.slot==="review"){
       blk.items.push({id:iso+"|review",kind:"review",text:(v2?"Retro tuần, chấm 0–5 theo mục tiêu: ":"Chấm theo tiêu chí tuần: ")+wk.goal});
@@ -2479,7 +2501,8 @@ function renderBanners(day,t){
   if(data.migratedFromV1&&!data.snapshotImportedAt&&!bannerHidden()) h+='<div class="banner info">Đã chuyển tiến độ sang dữ liệu v2 (lộ trình mới từ 6/10). Dữ liệu v1 vẫn còn nguyên trong trình duyệt này.'+
     '<div class="btnrow"><button class="btn" type="button" data-act="backup-v1">Tải bản sao lưu v1</button><button class="btn" type="button" data-act="hide-banner">Ẩn</button></div></div>';
   if(day&&day.t===todayUTC()&&day.t===SPRINT_HANDOFF) h+='<div class="banner info"><strong>Hôm nay chuyển lịch.</strong> Việc chưa làm hôm nay được dồn sang ngày mai. Từ 1/12, 7:00–11:00 thứ Hai–thứ Sáu là giờ học trên trường; thứ Bảy học buổi sáng, Chủ Nhật nghỉ.</div>';
-  else if(day&&day.t===todayUTC()&&inSprint(day.t)) h+='<details class="banner info banner-mini"><summary><strong>Nhịp tới Tết: 2 task sâu/ngày</strong> · cầu nối 13:30 → khối sâu → vé ra 16:45 → 1 bài DSA tối</summary><p>Thứ Hai–thứ Sáu 7:00–11:00 học trên trường; chiều 2 task backend, tối 1 bài NeetCode (thứ Năm 2 lesson Codility, thứ Tư 1 giờ tiếng Anh). Thứ Bảy checkpoint + bù nợ + tối đa 1 task mới. Chủ Nhật nghỉ hẳn; Tết 4–10/2 nghỉ hẳn. Không nhận task thứ 3, không học sau 21:15. Phần đã tích vẫn được giữ; việc chưa làm tự lùi sang ngày kế tiếp. Ngày bận thì mở “Hàng đợi · nghỉ backend” ở cuối Lịch học trong ngày.</p></details>';
+  else if(day&&day.t===todayUTC()&&inFocus(day.t)) h+='<details class="banner info banner-mini"><summary><strong>Nhịp tập trung: 4 task/tuần</strong> · 1 task chia 2 khối 90 phút T2–T5</summary><p>Thứ Hai–thứ Năm chiều làm 1 task backend trong 2 khối 90 phút; quá 2 khối thì dừng, phần còn lại thành task sau. Tối NeetCode (T2, T4, T5) hoặc Codility (T3, T6), 30 phút tiếng Anh mỗi tối. Thứ Sáu chiều là buffer. Sáng thứ Bảy kiểm tra không AI (tuần chẵn là Codility timed set) và bài dạy lại bằng tiếng Anh. Chủ Nhật nghỉ, tối retro và cắt/gộp nếu trễ. Tết 4–10/2 nghỉ hẳn.</p></details>';
+  else if(day&&day.t===todayUTC()&&inSprint(day.t)) h+='<details class="banner info banner-mini"><summary><strong>Tuần 7–13/12: 2 task sâu/ngày</strong> · cầu nối 13:30 → khối sâu → vé ra 16:45 → 1 bài DSA tối</summary><p>Thứ Hai–thứ Sáu 7:00–11:00 học trên trường; chiều 2 task backend, tối 1 bài NeetCode (thứ Năm 2 lesson Codility, thứ Tư 1 giờ tiếng Anh). Thứ Bảy checkpoint + bù nợ + tối đa 1 task mới. Chủ Nhật nghỉ hẳn; Tết 4–10/2 nghỉ hẳn. Không nhận task thứ 3, không học sau 21:15. Phần đã tích vẫn được giữ; việc chưa làm tự lùi sang ngày kế tiếp. Ngày bận thì mở “Hàng đợi · nghỉ backend” ở cuối Lịch học trong ngày.</p></details>';
   if(HOLIDAYS[iso]) h+='<div class="banner">'+esc(HOLIDAYS[iso])+'.</div>';
   if(day&&day.off) h+='<div class="banner info">Ngày '+esc(dm(day.t))+' đã đánh dấu nghỉ backend: không nhận việc mới, việc tự lùi sang ngày sau, chuỗi ngày không bị đứt.</div>';
   if(!storageOK) h+='<div class="banner info">Tiến độ chỉ được giữ trong phiên này vì trình duyệt không có bộ nhớ lưu.</div>';
@@ -2640,8 +2663,8 @@ function renderQueue(){
   const v=Math.max(state.view,today), vOff=!!data.off[isoOf(v)];
   let h='<p class="stat-line" style="margin-top:0">Lịch cuộn: việc chưa làm tự sang ngày hôm sau, mỗi ngày chỉ nhận đủ số ô của ngày đó, cả lịch lùi theo. Đã tích là xong hẳn, không phải tích lại.</p>';
   const remaining=SEQ.filter(s=>!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!dropped(s.task.id)).length;
-  h+='<p class="stat-line">Nhịp học: <strong>2 task backend/ngày thường, 1 vào thứ Bảy, Chủ Nhật và Tết 4–10/2 nghỉ</strong>. Sáng thứ Hai–thứ Sáu học trên trường; backend buổi chiều, DSA buổi tối. Còn <strong>'+remaining+' task backend cho toàn lộ trình</strong>; việc cũ nhất lên trước. Nếu nghỉ ngày nào, lịch tự lùi theo.</p>';
-  if(fin) h+='<p class="stat-line">Dự kiến xong toàn bộ hàng đợi backend: <strong>'+esc(fullDate(fin))+'</strong>. Mốc 10/1 là điểm kiểm tra giữa chừng; đích là hồ sơ sẵn sàng giữa tháng 2.</p>';
+  h+='<p class="stat-line">Nhịp học: '+(today<FOCUS_START?'tới 13/12 <strong>2 task backend/ngày thường, 1 vào thứ Bảy</strong>; từ 14/12 ':'')+'<strong>4 task backend/tuần (T2–T5), thứ Sáu buffer, Chủ Nhật và Tết 4–10/2 nghỉ</strong>. Sáng thứ Hai–thứ Sáu học trên trường; backend buổi chiều, DSA buổi tối. Còn <strong>'+remaining+' task backend cho toàn lộ trình</strong>; việc cũ nhất lên trước. Nếu nghỉ ngày nào, lịch tự lùi theo.</p>';
+  if(fin) h+='<p class="stat-line">Dự kiến xong toàn bộ hàng đợi backend: <strong>'+esc(fullDate(fin))+'</strong>. </p>';
   else if(!ROLL_LEFT.be.length) h+='<p class="stat-line">Hàng đợi backend đã xong.</p>';
   if(ROLL_LEFT.be.length) h+='<p class="stat-line"><strong>'+ROLL_LEFT.be.length+' task</strong> vượt quá '+esc(dm(HORIZON))+'/2027: cắt task tuỳ chọn hoặc làm bản tối thiểu của từng task.</p>';
   // Ngày nghỉ: áp cho ngày đang xem nếu là hôm nay hoặc ngày tới
@@ -2890,8 +2913,9 @@ function renderMethod(){
    '<li>Không copy-paste từ chat vào code: gõ lại hoặc suy lại từ trí nhớ.</li>'+
    '<li>Nhật ký quyết định AI: prompt nào, AI sai ở đâu, phát hiện bằng cách nào (chất liệu cho w13-ai-usage và câu STAR “bắt lỗi code AI”).</li></ul>'+
   '<h3>Cắt, không nhồi</h3><ul>'+
-   '<li>Chiều thứ Bảy và Chủ Nhật luôn nghỉ; không dùng để trả nợ giờ.</li>'+
-   '<li>Trễ quá 2 ngày: sáng thứ Bảy (chốt tuần) cắt hoặc gộp task giá trị thấp nhất của tuần tới, không bao giờ trả nợ giờ.</li>'+
+   '<li>Chiều thứ Bảy và Chủ Nhật luôn nghỉ; không dùng để trả nợ giờ. Thứ Sáu chiều là buffer duy nhất.</li>'+
+   '<li>Trễ quá 2 ngày: retro tối Chủ Nhật cắt hoặc gộp task giá trị thấp nhất của tuần tới, không bao giờ trả nợ giờ.</li>'+
+   '<li>Một task không xong trong 2 khối 90 phút thì dừng, ghi chỗ kẹt, phần còn lại thành task sau.</li>'+
    '<li>Ngày tồi tệ vẫn làm ngày tối thiểu: 1 thẻ ôn, 1 bài DSA, 1 dòng ghi chú.</li>'+
    '<li>Nếu mở laptop sau giờ học thì bật timer cho task đầu tiên trước khi mở chat. Nếu tuần sau là tuần thi thì bấm “Nghỉ tới hết CN” từ Chủ Nhật.</li></ul>'+
   '<h3>Vì sao làm vậy</h3><ul class="small">'+

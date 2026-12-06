@@ -4,7 +4,15 @@ Web tĩnh một file (`index.html`), không cần build, không cần backend. T
 
 ## Lộ trình v2 (từ T3 6/10/2026)
 
-### Nhịp học tới Tết và sau Tết (từ 5/12/2026)
+### Nhịp tập trung 4 task/tuần (từ T2 14/12/2026)
+
+Theo báo cáo "Lộ trình học đòn bẩy fresher" (`FOCUS_START`, `FOCUS_TPL`), giữ tới hết lịch trừ kỳ OJT:
+
+- **Thứ Hai–thứ Năm:** sáng học trên trường; chiều cầu nối 13:30 → **1 task backend chia 2 khối 90 phút** (khối A tự làm, khối B phá bằng test + proof + giải thích bằng tiếng Anh). Quá 2 khối thì dừng, phần còn lại thành task sau.
+- **Tối:** NeetCode thứ Hai, Tư, Năm; Codility 1 lesson thứ Ba và thứ Sáu; 30 phút tiếng Anh mỗi tối; đóng ngày 20:45.
+- **Thứ Sáu chiều:** buffer cho task dở. **Thứ Bảy sáng:** kiểm tra không AI (tuần chẵn là Codility timed set) + bài dạy lại bằng tiếng Anh, chiều nghỉ. **Chủ Nhật:** nghỉ, tối retro + re-baseline. Tết 4–10/2 vẫn nghỉ hẳn.
+
+### Nhịp 2 task/ngày (5/12–13/12/2026)
 
 1–4/12 chạy nhịp cũ 3–4 task/ngày và chỉ xong khoảng 20% số ô, nên từ 5/12 lịch thu nhỏ lại để ngày nào cũng xong được:
 
@@ -17,9 +25,9 @@ Web tĩnh một file (`index.html`), không cần build, không cần backend. T
 
 ### Bổ sung 12/2026 theo báo cáo lộ trình
 
-Giữ nguyên nhịp ở trên, thêm phần báo cáo "Lộ trình học đòn bẩy fresher" có mà lịch chưa có:
+Thêm phần báo cáo "Lộ trình học đòn bẩy fresher" có mà lịch chưa có:
 
-- **Gộp 14 task trùng** (`SUPERSEDED`): phần còn giá trị chép sang task đích (lambda vào stream-lab, Keycloak vào resource server, retry rules vào optimistic, metrics vào logging…). **Bỏ 16 task** (`RETIRED`): micro-benchmark, mutation testing trùng, tính năng preview, bài tập học thuật; month1-check, quiz-40, patch-weak, cheatsheet, b-debt được checkpoint và phần bù nợ sáng thứ Bảy thay. Cả hai vẫn xem được ở Lưu trữ kèm lý do.
+- **Gộp 14 task trùng** (`SUPERSEDED`): phần còn giá trị chép sang task đích (lambda vào stream-lab, Keycloak vào resource server, retry rules vào optimistic, metrics vào logging…). **Bỏ 16 task** (`RETIRED`): micro-benchmark, mutation testing trùng, tính năng preview, bài tập học thuật; month1-check, quiz-40, patch-weak, cheatsheet, b-debt được kiểm tra thứ Bảy, buffer thứ Sáu và retro Chủ Nhật thay. Cả hai vẫn xem được ở Lưu trữ kèm lý do.
 - **Ưu tiên:** Terraform + deploy AWS qua OIDC lên P2 (mỗi việc gộp 2 task cũ); Banking 101 lên P2 và nêu đúng tên quy định VN; risk TDD lên P3 kèm step-up sinh trắc học; Kafka, SAA, Foundational miễn phí lên P3 ở Giai đoạn 2.
 - **Task mới:** `w12-aws-student` (kéo lên đầu hàng đợi từ 6/12, rơi vào thứ Hai 7/12), `w16-alumni-nab`, `w16-profile`, `w16-ielts-diag`, `b-human-mock` (đứng ngay sau phần ledger), `b-java-lts`, `w13-ai-recon-explainer`, `w13-maker-checker`, `w13-iso20022`, `w16-oss-pr` (cuối hàng đợi); `p2-ojt-log`, `p2-ielts` ở Giai đoạn 2.
 - **Thứ tự:** `QUEUE_AFTER` / `QUEUE_END` đổi thứ tự task v2; `b-final-oa` luôn đứng cuối.

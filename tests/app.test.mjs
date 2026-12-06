@@ -22,7 +22,7 @@ globalThis.__app={
   get ROLL(){return ROLL}, get ROLL_LEFT(){return ROLL_LEFT}, get END_T(){return END_T},
   get data(){return data}, set data(v){data=v}, get IDX(){return IDX}, get TASKS(){return TASKS},
   buildSeq,buildSlots,buildPlan,buildRoll,buildDay,dayStats,streak,heatCols,migrateV1toV2,v1SlotIndexMap,mergeData,normalize,emptyData,importPayload,
-  cutLowPriority,restoreCut,setOff,lagCounts,beFinishDate,aheadTasks,beTotals,scoreCard,seedCards,dueCards,slotIdx,splitTaskTime,SUPERSEDED,dropped,RETIRED,QUEUE_END,OJT_START,OJT_END,inOjt,HORIZON,RV_GAPS,
+  cutLowPriority,restoreCut,setOff,lagCounts,beFinishDate,aheadTasks,beTotals,scoreCard,seedCards,dueCards,slotIdx,splitTaskTime,SUPERSEDED,dropped,RETIRED,QUEUE_END,OJT_START,OJT_END,inOjt,HORIZON,RV_GAPS,FOCUS_START,inFocus,
   loadData,readStore,restoreSnapshot,progressSummary,PROGRESS_SNAPSHOT,KEY1,KEY2,recordActivity,migrateLegacySkillProgress,applyTaskEvents,
   beCap,lcCap,codCap,itemFor,planetTasks,planetProgress,planetBranches,plannedDates,xpInfo,planetOf,NODES,NODE_TASKS,
   DSA2,DSA_Q,COD_ORDER,LC,WEEKS,BUF,PHASE2,FLEX_WEEKS,REBASE,REBASE_ISO,BUFEND,EXT1,isoOf,fromIso,weekOf,dow,DAY
@@ -395,7 +395,7 @@ test("catch-up sprint tháng 12: bảo toàn thứ tự backlog, cắt và khôi
   assert.deepEqual(ids(app, "2026-11-16"), ["w02-map-comparison"]);
   assert.equal(app.ROLL_LEFT.be.length, 0);
   const fin = app.beFinishDate();
-  assert.ok(fin > app.fromIso("2026-12-01") && fin < app.fromIso("2027-02-04"), "hàng đợi xong trước Tết với nhịp 2 task/ngày");
+  assert.ok(fin > app.fromIso("2026-12-01") && fin < app.OJT_START, "hàng đợi xong trước OJT với nhịp 4 task/tuần từ 14/12");
   assert.equal(app.weekOf(app.fromIso("2027-01-11")), 17);
   assert.ok(app.END_T >= fin);
   assert.ok(J(app.heatCols()).includes(17));
@@ -415,18 +415,30 @@ test("catch-up sprint tháng 12: bảo toàn thứ tự backlog, cắt và khôi
   assert.equal(app.isoOf(app.beFinishDate()), app.isoOf(fin));
 });
 
-test("nhịp tới Tết: 2 task/ngày thường, 1 thứ Bảy, CN và Tết nghỉ, final OA sau lesson Codility cuối", () => {
+test("tới 13/12 2 task/ngày; từ 14/12 4 task/tuần, CN và Tết nghỉ, final OA sau lesson Codility cuối", () => {
   const app = load("2026-12-05");
+  assert.equal(app.isoOf(app.FOCUS_START), "2026-12-14");
   for (let t = app.fromIso("2026-12-05"); t <= app.fromIso("2027-02-14"); t += app.DAY) {
     const iso = app.isoOf(t), d = app.dow(t), tet = iso >= "2027-02-04" && iso <= "2027-02-10";
     const be = app.beCap(t), lc = app.lcCap(t), cod = app.codCap(t);
     if (tet || d === 0) { assert.equal(be + lc + cod, 0, iso); continue; }
     if (iso === "2027-01-01") continue;
-    assert.equal(be, d === 6 ? 1 : 2, iso);
-    assert.ok(lc <= 1, iso);
-    assert.equal(cod, d === 4 ? 2 : 0, iso);
-    assert.equal(lc + cod > 0, true, iso + ": mỗi ngày học có DSA");
+    if (t < app.FOCUS_START) {
+      assert.equal(be, d === 6 ? 1 : 2, iso);
+      assert.ok(lc <= 1, iso);
+      assert.equal(cod, d === 4 ? 2 : 0, iso);
+      assert.equal(lc + cod > 0, true, iso + ": mỗi ngày học có DSA");
+    } else {
+      assert.equal(be, [1, 2, 3, 4].includes(d) ? 1 : 0, iso + ": 1 task/ngày T2–T5");
+      assert.equal(lc, [1, 3, 4].includes(d) ? 1 : 0, iso);
+      assert.equal(cod, [2, 5].includes(d) ? 1 : 0, iso + ": Codility T3 và T6");
+    }
   }
+  const mon = app.buildDay(app.fromIso("2026-12-14"));
+  assert.ok(mon.blocks.some(b => b.slot === "be1" && /Khối sâu A/.test(b.title)) && mon.blocks.some(b => /Khối sâu B/.test(b.title)), "1 task chia 2 khối");
+  assert.ok(app.buildDay(app.fromIso("2026-12-18")).blocks.some(b => /^Buffer/.test(b.title)), "thứ Sáu là buffer");
+  assert.ok(app.buildDay(app.fromIso("2026-12-19")).blocks.some(b => b.slot === "mock" && b.items.length), "thứ Bảy kiểm tra không AI");
+  assert.ok(app.buildDay(app.fromIso("2026-12-20")).blocks.some(b => b.slot === "review"), "Chủ Nhật có retro tối");
   const day = app.buildDay(app.fromIso("2026-12-09"));
   assert.ok(day.blocks.some(b => b.s === "13:30" && /Cầu nối/.test(b.title)), "có cầu nối đầu giờ chiều");
   assert.ok(day.blocks.some(b => b.s === "16:45" && /vé ra/.test(b.title)), "có ôn + vé ra cuối chiều");
@@ -454,7 +466,7 @@ test("DSA: chỉ Easy/Medium, Codility giữ thứ tự và slot DSA hợp lệ"
   const scheduledCod = cod.flatMap(([, l]) => l);
   assert.deepEqual([...scheduledCod, ...J(app.ROLL_LEFT.cod)], J(app.COD_ORDER), "các lesson đã xếp và còn chờ giữ đúng thứ tự");
   assert.equal(new Set(scheduledCod).size, scheduledCod.length, "không xếp trùng lesson");
-  assert.ok(cod.every(([iso]) => app.dow(app.fromIso(iso)) === 4));
+  assert.ok(cod.every(([iso]) => { const d = app.dow(app.fromIso(iso)); return iso < "2026-12-14" ? d === 4 : [2, 5].includes(d); }), "Codility thứ Năm, từ 14/12 thứ Ba và thứ Sáu");
   assert.ok(cod.every(([iso]) => iso >= "2026-10-06"), "Codility không xuất hiện trước mốc rebase");
   // Các ngày có slot DSA phải chỉ chứa LeetCode, Codility hoặc review; không tạo item lạ.
   for (const iso of ["2026-10-10", "2026-12-16"]) {
