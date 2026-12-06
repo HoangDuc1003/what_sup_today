@@ -13,7 +13,18 @@ Web tĩnh một file (`index.html`), không cần build, không cần backend. T
 - **Codility:** L14 (Binary search) lên trước L15–L17 và L11–L13; `b-final-oa` tự rơi sau lesson cuối.
 - **Hiểu thật, không học vẹt:** các task lõi tới M2 có thêm vế "Hiểu thật" trong "Đạt khi": một câu dự đoán/giải thích phải trả lời được không nhìn note trước khi tích.
 - **Thứ tự:** `b-fpt-starcamp` được kéo lên đầu hàng đợi từ 5/12; task P4 không còn chen giữa chuỗi tiên quyết (DI tự viết sau M0, Keycloak sau threat model); k6, flame graph, báo cáo hiệu năng và ghi chú AI usage (`w13-ai-usage`) đứng trước video/README v1.0.
-- **Gợi ý:** bấm "Cắt task tuỳ chọn" để bỏ 19 task P4 (khôi phục được) – lịch xong sớm hơn khoảng 1,5 tuần.
+- **Gợi ý:** bấm "Cắt task tuỳ chọn" để bỏ các task P4 còn lại (khôi phục được).
+
+### Bổ sung 12/2026 theo báo cáo lộ trình
+
+Giữ nguyên nhịp ở trên, thêm phần báo cáo "Lộ trình học đòn bẩy fresher" có mà lịch chưa có:
+
+- **Gộp 14 task trùng** (`SUPERSEDED`): phần còn giá trị chép sang task đích (lambda vào stream-lab, Keycloak vào resource server, retry rules vào optimistic, metrics vào logging…). **Bỏ 16 task** (`RETIRED`): micro-benchmark, mutation testing trùng, tính năng preview, bài tập học thuật; month1-check, quiz-40, patch-weak, cheatsheet, b-debt được checkpoint và phần bù nợ sáng thứ Bảy thay. Cả hai vẫn xem được ở Lưu trữ kèm lý do.
+- **Ưu tiên:** Terraform + deploy AWS qua OIDC lên P2 (mỗi việc gộp 2 task cũ); Banking 101 lên P2 và nêu đúng tên quy định VN; risk TDD lên P3 kèm step-up sinh trắc học; Kafka, SAA, Foundational miễn phí lên P3 ở Giai đoạn 2.
+- **Task mới:** `w12-aws-student` (kéo lên đầu hàng đợi từ 6/12, rơi vào thứ Hai 7/12), `w16-alumni-nab`, `w16-profile`, `w16-ielts-diag`, `b-human-mock` (đứng ngay sau phần ledger), `b-java-lts`, `w13-ai-recon-explainer`, `w13-maker-checker`, `w13-iso20022`, `w16-oss-pr` (cuối hàng đợi); `p2-ojt-log`, `p2-ielts` ở Giai đoạn 2.
+- **Thứ tự:** `QUEUE_AFTER` / `QUEUE_END` đổi thứ tự task v2; `b-final-oa` luôn đứng cuối.
+- **Kỳ OJT** (ước lượng 10/5–29/8/2027, sửa `OJT_START` / `OJT_END` khi có lịch): DSA tối thứ Hai và thứ Tư, 1 task sáng thứ Bảy, không Codility. Lịch nối dài tới 31/12/2027.
+- **Ôn:** thêm mốc +60 và +150 ngày. Thẻ Cách học thêm luật dùng AI và luật "cắt, không nhồi"; retro hỏi phần truy hồi được không cần trợ giúp.
 
 ### Bản cập nhật theo tiến độ 14/10/2026
 
@@ -49,7 +60,7 @@ Không cần dời lịch bằng tay. Áp dụng cho mọi ngày, kể cả trư
 
 - **Việc chưa làm của mọi ngày trước tự sang hôm nay, cũ nhất trước:** task backend, bài NeetCode và lesson Codility. Codility sang thứ Năm kế tiếp.
 - **Task cũ trùng nội dung:** task v1 (Tuần 2–3) đã có nội dung trong task Tuần 4–5 không chen vào hàng đợi để khỏi học lặp; xem ở Lưu trữ, mỗi mục ghi rõ đã gộp vào task nào. Task cũ không trùng ("Bảng so sánh các Map + fail-fast") vẫn được đẩy lên.
-- **Không dồn:** mỗi ngày chỉ nhận đủ số ô của ngày đó. Ví dụ hôm qua bỏ cả ngày thì hôm nay hiện việc của hôm qua, việc của hôm nay lùi sang mai, cả lịch lùi theo và **kéo dài qua 8/1 nếu cần** (Tuần 17, 18… "nối dài", tối đa tới 29/8/2027).
+- **Không dồn:** mỗi ngày chỉ nhận đủ số ô của ngày đó. Ví dụ hôm qua bỏ cả ngày thì hôm nay hiện việc của hôm qua, việc của hôm nay lùi sang mai, cả lịch lùi theo và **kéo dài qua 8/1 nếu cần** (Tuần 17, 18… "nối dài", tối đa tới 31/12/2027).
 - **Đã tích là xong hẳn:** lưu theo id, không quay lại, không phải tích lại. Tích sớm task của ngày sau thì nó hiện ở hôm nay, ngày sau nhận task kế tiếp.
 - **Ngày đã qua** hiện những gì đã làm hôm đó. Phần còn thiếu so với số ô vẫn tính vào bản đồ tiến độ và chuỗi ngày.
 - **Ngày cần nghỉ:** nút "Nghỉ backend ngày …" / "Nghỉ tới hết CN" ở mục Hàng đợi. Ngày nghỉ không nhận việc mới, việc tự lùi, chuỗi ngày không đứt. Đặt trước được cho ngày tới bằng cách chọn ngày đó rồi bấm.
@@ -63,7 +74,7 @@ Không cần dời lịch bằng tay. Áp dụng cho mọi ngày, kể cả trư
 
 - **Lịch từng ngày** theo khung giờ, tự đánh dấu khối "Đang diễn ra" / "Tiếp theo". Mỗi task backend có mức ưu tiên P1–P5, phần **Đạt khi** và nguồn tham khảo.
 - **Bằng chứng khi tích:** tích task backend phải dán link (commit / PR / note) hoặc ghi lý do, kèm tối đa 2 câu hỏi ôn.
-- **Ôn ngắt quãng:** tích xong, app xếp thẻ ôn ở +1 / +3 / +7 / +21 ngày. Mục "Ôn hôm nay" nằm ở đầu khối Backend, tối đa 5 thẻ/ngày, có ô giải thích từ trí nhớ và nút tự chấm 0–3. Chấm dưới 2 thì ôn lại hôm sau.
+- **Ôn ngắt quãng:** tích xong, app xếp thẻ ôn ở +1 / +3 / +7 / +21 / +60 / +150 ngày. Mục "Ôn hôm nay" nằm ở đầu khối Backend, tối đa 5 thẻ/ngày, có ô giải thích từ trí nhớ và nút tự chấm 0–3. Chấm dưới 2 thì ôn lại hôm sau.
 - **Retro Chủ nhật** (3 câu + số liệu tuần), **Ngày tối thiểu** (1 thẻ ôn + 1 bài DSA + 1 dòng ghi chú để giữ chuỗi ngày), bộ đếm Codility timed set và mock tiếng Anh.
 - **Thẻ Cách học:** luật dùng AI, định nghĩa xong, nút sao chép prompt F2 (gia sư Socratic), F3 (mock interview NAB), F4 (review PR kiểu ngân hàng).
 - Bố cục ngang cho PC, giao diện sáng / tối, hẹn giờ tập trung, ghi chú trong ngày, bản đồ tiến độ, phím tắt (`←` `→` `T` `F` `N` `D` `?`).
@@ -85,7 +96,7 @@ Trang chính là một dashboard tối: **Vũ trụ kỹ năng** bên trái, **L
 - 15 module là 15 hành tinh quay trên 3 quỹ đạo quanh MiniPay; vòng sáng quanh hành tinh là % task bắt buộc đã xong. Dữ liệu module nằm ở `skill-data.js` (`NODES`, `NODE_TASKS`, `TOPIC_ID_RULES`).
 - Bấm hành tinh (hoặc chip ở thanh dưới bản đồ): camera zoom vào, mỗi task bung ra thành một vệ tinh, màu theo nhánh chủ đề; vệ tinh đặc là đã xong. Bảng bên phải đổi sang task của hành tinh, chia theo nhánh, mỗi task có ngày lịch cuộn đã xếp. Esc hoặc ← để quay lại lịch.
 - **Lịch đề xuất 7 ngày tới** đọc thẳng từ lịch cuộn. **Đào sâu** thêm 2 task chưa xếp hôm nay vào lịch hôm nay (task tự chọn, không đổi hàng đợi).
-- Tích task ở đâu cũng là một trạng thái: XP cộng ngay (backend 40, Codility 30, LeetCode 25, thẻ ôn 5), hành tinh phát sóng sáng. Task v1 đã gộp vào v2 không tính trên hành tinh.
+- Tích task ở đâu cũng là một trạng thái: XP cộng ngay (backend 40, Codility 30, LeetCode 25, thẻ ôn 5), hành tinh phát sóng sáng. Task đã gộp hoặc đã bỏ không tính trên hành tinh.
 - Hàng đợi, nghỉ backend và cắt task tuỳ chọn ở mục **Hàng đợi · nghỉ backend · cắt task** cuối lịch.
 - Tắt chuyển động trong hệ điều hành (reduced motion) thì hành tinh đứng yên, không có hiệu ứng.
 

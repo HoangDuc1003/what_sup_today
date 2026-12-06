@@ -561,7 +561,7 @@ body{overflow:hidden!important}
       <button id="prev" class="nav-btn" type="button" title="Ngày trước">‹</button>
       <button id="today" class="nav-btn today" type="button" title="Về hôm nay">Hôm nay</button>
       <button id="next" class="nav-btn" type="button" title="Ngày sau">›</button>
-      <input id="pick" type="date" min="2026-09-11" max="2027-08-29" aria-label="Chọn ngày cụ thể">
+      <input id="pick" type="date" min="2026-09-11" max="2027-12-31" aria-label="Chọn ngày cụ thể">
       <span id="scheduleDate" class="date-label"></span>
     </div>
     <div class="top-actions">
@@ -662,7 +662,7 @@ const W16END = Date.UTC(2027,0,3);   // CN 3/1/2027: hết Tuần 16
 const BUFSTART = Date.UTC(2027,0,4); // T2 4/1/2027: tuần đệm
 const BUFEND = Date.UTC(2027,0,8);   // T6 8/1/2027: hết kế hoạch gốc
 const EXT1 = Date.UTC(2027,0,11);    // T2 11/1/2027: Tuần 17, tuần nối dài đầu tiên khi hàng đợi chưa xong
-const HORIZON = Date.UTC(2027,7,29); // CN 29/8/2027: giới hạn xa nhất của lịch nối dài
+const HORIZON = Date.UTC(2027,11,31); // 31/12/2027: giới hạn xa nhất của lịch nối dài (có pha sau OJT)
 // Lộ trình v2 bắt đầu từ T3 6/10/2026: từ ngày này dùng nội dung mới và lịch cuộn.
 // Ngày trước mốc này giữ nguyên lịch v1 để xem lại lịch sử.
 const REBASE_ISO = "2026-10-06";
@@ -673,6 +673,10 @@ const REBASE = Date.UTC(2026,9,6);
 const SPRINT_HANDOFF = Date.UTC(2026,10,30);
 const SPRINT_START = Date.UTC(2026,11,1);
 const REPLAN = Date.UTC(2026,11,5);
+// shortcut: kỳ OJT kỳ 6 là ước lượng (khoảng 10/5–29/8/2027); sửa khi có lịch chính thức.
+// Trong OJT tự học ở liều duy trì: DSA tối T2/T4, 1 task MiniPay sáng thứ Bảy. Sau OJT trở lại nhịp 2 task/ngày.
+const OJT_START = Date.UTC(2027,4,10), OJT_END = Date.UTC(2027,7,29);
+function inOjt(t){return t>=OJT_START&&t<=OJT_END;}
 const SPRINT_END = HORIZON;
 const HOLIDAYS = {"2027-01-01":"Tết Dương lịch, nghỉ lễ"};
 for(let d=4;d<=10;d++) HOLIDAYS["2027-02-"+String(d).padStart(2,"0")]="Tết Nguyên đán, nghỉ hẳn (muốn thì 10 phút cầu nối)";
@@ -760,6 +764,12 @@ const SPRINT_TPL={
      T("10:45","11:00","gold","Chốt tuần sau: 3 chủ đề yếu lên đầu cầu nối"),LUNCH,T("13:30","21:15","free","Nghỉ, nạp lại năng lượng"),WIND],
   0:[T("07:00","21:15","free","Chủ Nhật nghỉ hẳn: không học, không làm bù (không tính đứt chuỗi)")]
 };
+const OJT_WORK=[T("06:30","06:50","gold","Ôn thẻ 20 phút"),T("08:30","17:30","class","OJT ở công ty: không đưa code hay dữ liệu công ty vào AI cá nhân hay repo công khai")];
+const OJT_DSA=[...OJT_WORK,T("20:00","20:45","dsa","DSA: 1 bài","dsa"),WIND];
+const OJT_LOG=[...OJT_WORK,T("20:00","20:30","en","Nhật ký OJT bằng tiếng Anh: học được gì, quyết định nào, vì sao"),WIND];
+const OJT_TPL={1:OJT_DSA,2:OJT_LOG,3:OJT_DSA,4:OJT_LOG,5:[...OJT_WORK,T("18:00","21:15","free","Nghỉ"),WIND],
+  6:[T("08:00","10:00","be","MiniPay (bảo trì) hoặc ôn SAA từ tháng 7","be1"),T("10:00","21:15","free","Tự do"),WIND],
+  0:[T("07:00","21:15","free","Chủ Nhật nghỉ hẳn")]};
 const HANDOFF_TPL={1:[T("07:00","11:00","class","Đi học trên trường"),T("11:00","12:00","free","Nghỉ hoặc di chuyển"),LUNCH,T("13:30","17:15","free","Hôm nay chuyển backlog sang ngày mai"),DINNER,GYM,T("19:15","21:15","free","Lịch học backlog bắt đầu ngày mai"),WIND]};
 // Vị trí task backend trong mảng be[] theo thứ trong tuần.
 const BE_STD={1:[0],2:[1],3:[2],4:[3,4],5:[5,6],6:[7],0:[8,9]};
@@ -832,7 +842,7 @@ const WEEKS={
      K("w04-lambda",2,"Lambda bên trong: effectively final và capture, this trong lambda vs anonymous class, 4 dạng method reference, Function.andThen/compose; javap -c để thấy invokedynamic",
        "Java lambda invokedynamic LambdaMetafactory explained",
        "Đạt khi: Validator pipeline cho Transaction bằng Predicate.and/or/negate có unit test; ghi dự đoán output javap trước khi chạy"),
-     K("w04-stream-lab",2,"Lab Stream (repo java-core-labs/streams): record Transaction (amountMinor long, Currency, YearMonth…), tổng theo tháng, top-5 khách, groupingBy / partitioningBy / teeing; predict → run → explain với peek (thực thi theo chiều dọc, short-circuit)",
+     K("w04-stream-lab",2,"Lambda + Stream (gộp 2 task): effectively final và capture, this trong lambda vs anonymous class, 4 dạng method reference, javap -c thấy invokedynamic; rồi lab Stream (repo java-core-labs/streams): record Transaction (amountMinor long, Currency, YearMonth…), tổng theo tháng, top-5 khách, groupingBy / partitioningBy / teeing; predict → run → explain với peek (thực thi theo chiều dọc, short-circuit)",
        "Java Stream lazy evaluation peek order short-circuit",
        "Đạt khi: test xanh cho 3 truy vấn; note ghi 1 lần dự đoán sai thứ tự peek và giải thích vì sao"),
      K("w04-stream-advanced",2,"Stream nâng cao: toMap gặp key trùng (IllegalStateException → cần merge function), value null → NPE, flatMap; phát hiện giao dịch trùng trong 60 giây bằng Deque<Instant>. (Stream Gatherers JEP 485 để sau Tết)",
@@ -855,7 +865,7 @@ const WEEKS={
      "Vòng tiếng Anh NAB: tự giới thiệu 2 phút + “Where do you see yourself in 2 years?” + “What do you do at weekends?” (ghi âm, sửa 5 lỗi)"],
  mock:""},
 5:{theme:"Concurrency: 3 lab (race · deadlock + virtual threads · CompletableFuture)",goal:"Tái hiện và sửa race + deadlock chuyển tiền có số liệu; giải thích virtual threads sau JEP 491",
- be:[K("w05-race-lab",2,"Lab 1a: race condition counter++ (2 thread × 1.000.000 lần, chạy 10 lần); javap -c thấy getfield/iadd/putfield (read-modify-write); xem trạng thái thread bằng jstack",
+ be:[K("w05-race-lab",2,"Lab 1a: race condition counter++ (2 thread × 1.000.000 lần, chạy 10 lần); javap -c thấy getfield/iadd/putfield (read-modify-write); xem trạng thái thread bằng jstack. Lab 1b (gộp): sửa bằng synchronized, AtomicInteger (CAS), ReentrantLock, LongAdder; test đa luồng kiểm chứng và đo thời gian ở mức tranh chấp cao",
        "Java race condition counter++ not atomic javap",
        "Đạt khi: ghi dự đoán khoảng kết quả trước khi chạy; giải thích bằng bytecode vì sao count++ không atomic; Hiểu thật: vẽ timeline 2 thread làm mất 1 lần tăng"),
      K("w05-fix-jmh",2,"Lab 1b: sửa bằng synchronized, AtomicInteger (CAS), ReentrantLock, LongAdder; viết test đa luồng kiểm chứng tính đúng đắn (không cần benchmark: JMH đã cắt sang P4)",
@@ -867,7 +877,7 @@ const WEEKS={
      K("w05-deadlock-lab",1,"Lab 2a (dùng lại ở MiniPay): deadlock chuyển tiền A→B và B→A cùng lúc; bắt bằng jcmd <pid> Thread.print; sửa bằng lock ordering theo id + tryLock có timeout",
        "Java deadlock detection jcmd Thread.print lock ordering",
        "Đạt khi: thread dump chụp được deadlock; sau khi sửa, 10.000 lệnh chuyển ngẫu nhiên giữa 10 tài khoản không treo và tổng tiền không đổi; Hiểu thật: nêu 4 điều kiện Coffman và lock ordering phá điều kiện nào"),
-     K("w05-pool-virtual",2,"Lab 2b: ThreadPoolExecutor (core/max/queue/rejection, shutdown đúng) + virtual threads: 10.000 tác vụ sleep(100 ms) trên fixed pool 200 vs newVirtualThreadPerTaskExecutor. JEP 491 (JDK 24): synchronized không còn pin, lời khuyên “đổi sang ReentrantLock” đã cũ; không pool virtual thread, giới hạn bằng Semaphore; JFR jdk.VirtualThreadPinned",
+     K("w05-pool-virtual",2,"Lab 2b: ThreadPoolExecutor (core/max/queue/rejection, shutdown đúng) + virtual threads: 10.000 tác vụ sleep(100 ms) trên fixed pool 200 vs newVirtualThreadPerTaskExecutor. JEP 491 (JDK 24): synchronized không còn pin, lời khuyên “đổi sang ReentrantLock” đã cũ; không pool virtual thread, giới hạn bằng Semaphore; JFR jdk.VirtualThreadPinned. Lab 3a (gộp): CompletableFuture gọi 3 mock service (tuần tự ≈ 1 s vs song song ≈ 0,5 s), executor riêng cho I/O, orTimeout + exceptionally, thenApply vs thenCompose",
        "https://openjdk.org/jeps/491",
        "Đạt khi: bảng thời gian + số thread OS của 2 cách; giải thích được vì sao virtual thread không giúp việc CPU-bound"),
      K("w05-completablefuture",2,"Lab 3a: CompletableFuture gọi 3 mock service (200/300/500 ms): tuần tự ≈ 1 s vs song song ≈ 0,5 s; executor riêng (không dùng common pool cho I/O), orTimeout + exceptionally làm fallback; thenApply vs thenCompose",
@@ -890,9 +900,9 @@ const WEEKS={
  be:[K("w06-m0-init",1,"M0 khởi tạo MiniPay: Java 25, Spring Boot 4.2.x, Gradle; khởi tạo trước 4 module cốt lõi (account, ledger, transfer, shared; các module payment, notification, audit thêm dần ở M2–M5); ADR-001 “modular monolith”",
        "https://start.spring.io",
        "Đạt khi: repo public có cây thư mục code thật trên nhánh main, ADR-001 theo mẫu Context / Decision / Consequences; Hiểu thật: giải thích bằng 3 câu vì sao modular monolith thay vì microservices cho MiniPay"),
-     K("w06-beans",2,"Bean: @Component vs @Bean + @Configuration (proxyBeanMethods, CGLIB: gọi @Bean method 2 lần ra mấy instance?), scope, lifecycle, constructor injection; JSpecify @NullMarked/@Nullable",
+     K("w06-beans",2,"Bean + auto-configuration (gộp 2 task): @Component vs @Bean + @Configuration (proxyBeanMethods, CGLIB: gọi @Bean method 2 lần ra mấy instance?), scope, lifecycle, constructor injection; JSpecify @NullMarked/@Nullable; auto-configuration Boot 4 (@AutoConfiguration, @Conditional…, condition report bằng --debug)",
        "Spring Framework 7 JSpecify null safety",
-       "Đạt khi: test chứng minh full mode vs lite mode, đã ghi dự đoán trước; Hiểu thật: dự đoán được số instance trước khi chạy test, giải thích CGLIB proxy làm gì"),
+       "Đạt khi: test chứng minh full mode vs lite mode, đã ghi dự đoán trước; Hiểu thật: dự đoán được số instance trước khi chạy test, giải thích CGLIB proxy làm gì và vì sao thêm starter JPA là có DataSource"),
      K("w06-autoconfig-mvc",2,"Auto-configuration Boot 4 (@AutoConfiguration, @Conditional…, condition report bằng --debug) + đi hết 1 request bằng breakpoint: DispatcherServlet → HandlerMapping → HandlerAdapter → argument resolver → HttpMessageConverter (Jackson 3); so với Servlet/JSP truyền thống",
        "Spring Boot auto-configuration condition evaluation report",
        "Đạt khi: sơ đồ luồng request tự vẽ + giải thích vì sao thêm starter JPA là có DataSource"),
@@ -905,12 +915,12 @@ const WEEKS={
      K("w06-m0-tests",1,"M0: @WebMvcTest cho controller (kiểm JSON ProblemDetail) + integration test Testcontainers 2 (@ServiceConnection) + JUnit 6; không dùng H2",
        "https://docs.spring.io/spring-boot/reference/testing/testcontainers.html",
        "Đạt khi: test chạy bằng 1 lệnh; giải thích vì sao H2 “nói dối” về SQL và locking"),
-     K("w06-m0-ci",1,"M0: CI GitHub Actions (build + test + Testcontainers), ApplicationModules.verify() của Modulith (hoặc ArchUnit kiểm ranh giới package), PR template có checklist review (prompt F4)",
+     K("w06-m0-ci",1,"M0: CI GitHub Actions (build + test + Testcontainers), ApplicationModules.verify() của Modulith (hoặc ArchUnit kiểm ranh giới package), PR template có checklist review (prompt F4); bật Dependabot (gộp từ task chuỗi cung ứng)",
        "Spring Modulith verify application module structure",
        "Đạt khi: CI xanh trên PR đầu tiên; cố tình vi phạm ranh giới module thì CI đỏ; Hiểu thật: chỉ ra 1 lỗi mà CI này bắt được còn test trên máy thì không"),
-     K("w06-aop-m0-readme",2,"AOP & proxy: @Around đo thời gian, JDK dynamic proxy vs CGLIB, tự viết Proxy.newProxyInstance; bẫy self-invocation (chuẩn bị cho @Transactional và @Retryable). Viết README M0",
+     K("w06-aop-m0-readme",2,"Đi hết 1 request bằng breakpoint (DispatcherServlet → HandlerMapping → HandlerAdapter → argument resolver → HttpMessageConverter, Jackson 3) + AOP & proxy: @Around đo thời gian, JDK dynamic proxy vs CGLIB, tự viết Proxy.newProxyInstance; bẫy self-invocation (chuẩn bị cho @Transactional và @Retryable). Viết README M0",
        "Spring AOP self-invocation proxy explained",
-       "Đạt khi: test chứng minh self-invocation không đi qua proxy; README chạy được bằng docker compose up; Hiểu thật: dự đoán method nào đi qua proxy trước khi chạy test"),
+       "Đạt khi: sơ đồ luồng request tự vẽ; test chứng minh self-invocation không đi qua proxy; README chạy được bằng docker compose up; Hiểu thật: dự đoán method nào đi qua proxy trước khi chạy test"),
      K("w06-di-from-scratch",4,"[Tuỳ chọn P4] Tự viết DI container khoảng 60 dòng bằng reflection (constructor injection theo type, singleton) để hiểu vì sao cần IoC",
        "Java reflection simple dependency injection container",
        "Đạt khi: test container dựng được đồ thị 3 tầng; giải thích được vòng tròn phụ thuộc gây lỗi gì")],
@@ -919,7 +929,7 @@ const WEEKS={
      "Trình bày 3 phút: life of a request trong Spring Boot (vẽ lên giấy)"],
  mock:""},
 7:{theme:"PostgreSQL + JPA + ledger kép → MiniPay M1",goal:"M1: test bất biến ledger xanh; test lost update có/không lock; đọc EXPLAIN chỉ ra index thiếu",
- be:[K("w07-pg-index",2,"PostgreSQL index: B-tree (Use The Index, Luke), seed 1–5 triệu dòng bằng generate_series, EXPLAIN (ANALYZE, BUFFERS): Seq / Index / Index Only / Bitmap scan; composite (equality trước, range sau), covering INCLUDE, partial index",
+ be:[K("w07-pg-index",2,"PostgreSQL index: B-tree (Use The Index, Luke), seed 1–5 triệu dòng bằng generate_series, EXPLAIN (ANALYZE, BUFFERS): Seq / Index / Index Only / Bitmap scan; composite (equality trước, range sau), covering INCLUDE, partial index; áp vào query thật của MiniPay (sao kê, posting theo account + thời gian) với keyset pagination (gộp từ task query tuning)",
        "https://use-the-index-luke.com/sql/anatomy",
        "Đạt khi: ảnh plan trước/sau cho 4 query + giải thích vì sao planner vẫn chọn Seq Scan khi selectivity thấp; Hiểu thật: dự đoán plan (Seq hay Index) trước khi EXPLAIN, đúng ít nhất 3/4"),
      K("w07-pg-mvcc-isolation",2,"MVCC (xmin/xmax, ctid, VACUUM) + tái hiện lost update, non-repeatable read, phantom, write skew bằng 2 phiên psql ở READ COMMITTED / REPEATABLE READ / SERIALIZABLE (SSI)",
@@ -957,7 +967,7 @@ const WEEKS={
      K("w08-jwt-manual",2,"JWT: tự ký và verify RS256 bằng Nimbus trong unit test; kiểm iss / aud / exp, ghim thuật toán, từ chối alg=none; access token ngắn hạn; session vs token (thu hồi thế nào)",
        "Nimbus JOSE JWT RS256 sign verify example",
        "Đạt khi: test 4 ca: hợp lệ, hết hạn, sai aud, alg=none; Hiểu thật: vì sao phải ghim thuật toán và token bị lộ thì thu hồi thế nào"),
-     K("w08-m2-resource-server",1,"M2: MiniPay là OAuth2 Resource Server (verify RS256 public key / JWKS), map role/scope → authority, phân biệt 401 vs 403 trả ProblemDetail; test bằng jwt() của spring-security-test",
+     K("w08-m2-resource-server",1,"M2: MiniPay là OAuth2 Resource Server (verify RS256 public key / JWKS), map role/scope → authority, phân biệt 401 vs 403 trả ProblemDetail; test bằng jwt() của spring-security-test. Đọc 30 phút luồng authorization code + PKCE và client credentials (gộp từ task Keycloak, không dựng container)",
        "Spring Security OAuth2 resource server JWT",
        "Đạt khi: test 401 (không token), 403 (thiếu quyền), 200; Hiểu thật: 401 vs 403 khác nhau ở đâu trong filter chain"),
      K("w08-m2-bola",1,"M2: chống BOLA (OWASP API1:2023): kiểm quyền sở hữu trên mọi tài nguyên (@PreAuthorize hoặc gắn owner_id vào câu SQL); API6: luồng nghiệp vụ nhạy cảm (chuyển tiền) không bị lạm dụng",
@@ -989,7 +999,7 @@ const WEEKS={
      K("w10-m4-idem-concurrency",1,"M3/M4: test 50 request đồng thời cùng Idempotency-Key (INSERT ... ON CONFLICT DO NOTHING) → đúng 1 journal entry; inject java.time.Clock (fake) để test hết hạn",
        "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/",
        "Đạt khi: test xanh 20 lần liên tiếp (không flaky)"),
-     K("w09-m3-optimistic",1,"M3 chiến lược 2: @Version + retry bằng @Retryable (có sẵn Spring Framework 7, bật @EnableResilientMethods; đặt ngoài biên @Transactional)",
+     K("w09-m3-optimistic",1,"M3 chiến lược 2: @Version + retry bằng @Retryable (có sẵn Spring Framework 7, bật @EnableResilientMethods; đặt ngoài biên @Transactional). Luật retry (gộp): chỉ retry SQLSTATE 40001 / 40P01, backoff + jitter, tối đa 3 lần, mỗi lần transaction mới; Idempotency-Key bảo vệ request gửi lại",
        "https://docs.spring.io/spring-framework/reference/core/resilience.html",
        "Đạt khi: test xung đột → mở transaction mới retry thành công, có giới hạn số lần"),
      K("w09-m3-conditional-update",1,"M3 chiến lược 3: UPDATE account_balance SET balance = balance − :x WHERE id = :id AND balance >= :x; kiểm số dòng bị ảnh hưởng",
@@ -1027,7 +1037,7 @@ const WEEKS={
      K("w10-m4-webhook",1,"M4: webhook từ provider: kiểm chữ ký HMAC-SHA256 trên raw body bằng MessageDigest.isEqual + timestamp (lệch quá 5 phút thì từ chối), loại trùng theo provider_event_id",
        "",
        "Đạt khi: test sai chữ ký, timestamp cũ, gửi lại lần 2 và đến ngược thứ tự đều xử lý đúng"),
-     K("w10-m4-readme",2,"README M4 + mini system design “idempotent money-transfer & webhook API” (API, bảng, luồng lỗi timeout) viết bằng tiếng Anh",
+     K("w10-m4-readme",2,"README M4 + system design “payment system” bằng tiếng Anh, tự bấm giờ 45 phút (gộp 2 task): yêu cầu, API idempotent money-transfer & webhook, data model, nhất quán (ledger, idempotency), luồng lỗi timeout, scale (partition theo account, read replica); modular monolith vs microservices",
        "",
        "Đạt khi: sơ đồ + 1 trang giải thích"),
      K("w09-m3-skew-chaos",4,"[Tuỳ chọn P4] Test nâng cao: write skew dưới REPEATABLE READ vs SERIALIZABLE; chaos test với Toxiproxy kill connection giữa transaction",
@@ -1036,9 +1046,9 @@ const WEEKS={
      K("w09-m3-random-invariant",4,"[Tuỳ chọn P4] Tự viết test invariant ngẫu nhiên (seed cố định): với mọi chuỗi lệnh hợp lệ, số dư tính lại từ ledger = account_balance",
        "",
        "Đạt khi: 500 chuỗi ngẫu nhiên xanh; cố tình cài bug thì test bắt được"),
-     K("w10-m4-risk-tdd",4,"[Tuỳ chọn P4] Module risk (TDD): hạn mức/ngày theo KYC tier (biên ngày UTC+7!), tối đa N giao dịch/phút",
+     K("w10-m4-risk-tdd",3,"Module risk (TDD): hạn mức/ngày theo KYC tier (biên ngày UTC+7!), tối đa N giao dịch/phút; giao dịch vượt ngưỡng chuyển sang trạng thái “cần step-up” (xác thực sinh trắc học theo QĐ 2345/QĐ-NHNN)",
        "",
-       "Đạt khi: lịch sử commit thể hiện TDD; có test ca 23:59 / 00:00 giờ Việt Nam"),
+       "Đạt khi: lịch sử commit thể hiện TDD; có test ca 23:59 / 00:00 giờ Việt Nam và test chuyển sang trạng thái cần step-up"),
      K("w10-pit",4,"[Tuỳ chọn P4] Mutation testing PIT cho ledger/transfer: so line coverage (JaCoCo) với mutation score",
        "https://pitest.org/",
        "Đạt khi: mutation score module ledger ≥ 70%")],
@@ -1071,35 +1081,35 @@ const WEEKS={
      K("w11-m5-e2e",1,"M5 test E2E: transfer → outbox → SQS (ElasticMQ) → notification, dùng Testcontainers Postgres + ElasticMQ",
        "",
        "Đạt khi: 1 test chạy hết luồng, xanh trong CI"),
-     K("w11-m5-readme",2,"README M5 + sơ đồ luồng event (có các kiểu lỗi) + ghi âm 3 phút bằng tiếng Anh",
+     K("w11-m5-readme",2,"README M5 + sơ đồ luồng event (có các kiểu lỗi) + ghi âm 3 phút bằng tiếng Anh; ADR-003 (gộp): “exactly-once” thực tế là at-least-once + xử lý idempotent, SQS FIFO vs Kafka (partition key, offset, replay, consumer group)",
        "",
        "Đạt khi: sơ đồ + file ghi âm")],
  en:["Speaking: outbox giải quyết dual-write thế nào (ghi âm 2 phút)",
      "Mock F3 30 phút: messaging, at-least-once, idempotent consumer",
      "Trình bày 3 phút: luồng event của MiniPay"],
  mock:"Mock interview F3 45 phút: messaging + security + 1 system design nhỏ"},
-12:{theme:"Đóng gói Docker chuẩn Production & AWS → MiniPay M6",goal:"M6: Image Docker multi-stage sạch CVE, Pitch MiniPay + STAR hoàn chỉnh (Terraform AWS để P4 làm khi rảnh)",
+12:{theme:"Đóng gói Docker chuẩn Production & AWS → MiniPay M6",goal:"M6: Image Docker multi-stage sạch CVE, Pitch MiniPay + STAR hoàn chỉnh (Terraform + deploy AWS là P2, làm trước OJT)",
  be:[K("w12-docker-image",1,"Image Docker multi-stage (layered jar, user non-root, JRE 25), JVM flags cho container (-XX:MaxRAMPercentage, nối Tuần 4), quét bằng Trivy",
        "Spring Boot layered jar Dockerfile multi-stage",
        "Đạt khi: image không có CVE Critical, chạy bằng user non-root trong docker compose"),
      K("w12-pitch-star",1,"Pitch “Tell me about MiniPay” bản 60 giây và 3 phút + STAR #1 (deadlock story, giá trị Accountable deliverer)",
        "",
        "Đạt khi: 2 file ghi âm + STAR viết ra 1 trang"),
-     K("w12-aws-account",2,"Tài khoản AWS an toàn & Kiến trúc mạng: MFA cho root, IAM Identity Center, Budget alarm 5/10 USD; vẽ sơ đồ Region / AZ / VPC / Public-Private Subnet / Security Group cho MiniPay; phân tích chi phí ALB, NAT Gateway, RDS",
+     K("w12-aws-account",2,"Tài khoản AWS an toàn & Kiến trúc mạng: MFA cho root, IAM Identity Center, Budget alarm 5/10 USD; vẽ sơ đồ Region / AZ / VPC / Public-Private Subnet / Security Group cho MiniPay; phân tích chi phí ALB, NAT Gateway, RDS; README Deployment (gộp): chạy local 1 lệnh docker compose up + kiến trúc ECS + RDS + SQS",
        "AWS Free Tier 2026 credits free plan",
        "Đạt khi: sơ đồ kiến trúc mạng AWS tự vẽ + bảng ước tính chi phí trong README"),
      K("w12-aws-readme",2,"README Deployment: hướng dẫn chạy local 1 lệnh (docker compose up) và kiến trúc triển khai đám mây (ECS + RDS + SQS)",
        "",
        "Đạt khi: người khác làm theo README dựng lại được ngay trên máy local"),
-     K("w12-terraform-base",4,"[Tuỳ chọn P4] Terraform cơ bản: provider, state, plan / apply / destroy; tạo ECR + SQS/DLQ + Secrets Manager",
+     K("w12-terraform-base",2,"Terraform cho MiniPay (gộp 2 task, khớp stack NAB): provider, state, plan / apply / destroy; ECR + SQS/DLQ + Secrets Manager; RDS PostgreSQL (t4g.micro) + ECS Fargate / ECS Express Mode (App Runner đã ngừng nhận khách mới từ 30/4/2026) + ALB health check",
        "Terraform AWS getting started tutorial",
-       "Đạt khi: terraform destroy xoá sạch, không còn tài nguyên mồ côi"),
+       "Đạt khi: health check xanh; task role chỉ có quyền tối thiểu; terraform destroy xoá sạch, không còn tài nguyên mồ côi"),
      K("w12-terraform-ecs-rds",4,"[Tuỳ chọn P4] Terraform RDS PostgreSQL (t4g.micro) + ECS Fargate / ECS Express Mode (App Runner đã ngừng nhận khách mới từ 30/4/2026) + ALB health check",
        "Terraform ECS Fargate RDS example",
        "Đạt khi: health check xanh; task role chỉ có quyền tối thiểu"),
-     K("w12-oidc-deploy",4,"[Tuỳ chọn P4] GitHub Actions deploy qua OIDC (không lưu access key): build → push ECR → cập nhật ECS service",
+     K("w12-oidc-deploy",2,"Deploy + demo (gộp 2 task): GitHub Actions deploy qua OIDC (không lưu access key): build → push ECR → cập nhật ECS service; demo thật (RDS + SQS) trong hạn mức AWS Free plan, xem CloudWatch Logs, ghi chi phí thực tế, terraform destroy ngay trong ngày",
        "GitHub Actions OIDC AWS configure-aws-credentials",
-       "Đạt khi: merge vào main là tự deploy; repo không có access key"),
+       "Đạt khi: merge vào main là tự deploy; repo không có access key; ảnh demo + chi phí trong README + đã destroy"),
      K("w12-aws-demo-destroy",4,"[Tuỳ chọn P4] Demo thật trên AWS (RDS + SQS), xem CloudWatch Logs, ghi chi phí thực tế, terraform destroy ngay trong ngày",
        "",
        "Đạt khi: ảnh demo + chi phí trong README + đã destroy"),
@@ -1111,9 +1121,9 @@ const WEEKS={
      "Pitch MiniPay 60 giây + 3 phút (ghi âm)"],
  mock:""},
 13:{theme:"Observability + reconciliation → MiniPay M7",goal:"M7: reconciliation MVCC snapshot báo drift = 0 (song song vs tuần tự), có video demo 3 phút và tag v1.0",
- be:[K("w13-m7-logging",1,"M7: log JSON (structured logging có sẵn trong Boot) có traceId, idempotencyKey, accountId đã che; MDC",
+ be:[K("w13-m7-logging",1,"M7: log JSON (structured logging có sẵn trong Boot) có traceId, idempotencyKey, accountId đã che; MDC. Metrics Micrometer (gộp): transfers_total{result}, histogram độ trễ, outbox lag, độ sâu DLQ",
        "Spring Boot structured logging JSON",
-       "Đạt khi: 1 dòng log mẫu đủ trường, không lộ PII"),
+       "Đạt khi: 1 dòng log mẫu đủ trường, không lộ PII; 4 metric hiện ở /actuator/prometheus"),
      K("w13-m7-metrics",1,"M7 metrics Micrometer: transfers_total{result}, histogram độ trễ, outbox lag, độ sâu DLQ",
        "Micrometer timer histogram Spring Boot",
        "Đạt khi: 4 metric hiện trên /actuator/prometheus"),
@@ -1147,7 +1157,7 @@ const WEEKS={
      K("w13-slo-runbook",4,"[Tuỳ chọn P4] SLO mẫu (99% lệnh chuyển < 300 ms ở 50 RPS) + dashboard + 1 alert + runbook 1 trang; APRA CPS 230 ở mức khái niệm",
        "APRA CPS 230 operational resilience summary",
        "Đạt khi: dashboard + runbook nằm trong repo"),
-     K("w13-banking-101",3,"Banking 101: clearing vs settlement, ISO 20022 (pacs.008), NPP/PayTo (Úc), NAPAS (VN), KYC/AML; đặt MiniPay vào bức tranh lớn",
+     K("w13-banking-101",2,"Banking 101 (kéo lên sau phần ledger): clearing vs settlement; ISO 20022 (MT103 → pacs.008, SWIFT bỏ MT từ 22/11/2025; camt.053 sao kê); thẻ (ISO 8583, PCI DSS 4.0.1); NPP/PayTo (Úc), NAPAS/VietQR (VN), KYC/AML; quy định VN gọi đúng tên: TT 64/2024 Open API, TT 50/2024 an toàn ngân hàng trực tuyến, QĐ 2345 sinh trắc học, Luật BVDLCN 91/2025 + NĐ 356/2025 (thay NĐ 13); đặt MiniPay vào bức tranh lớn",
        "ISO 20022 pacs.008 explained NPP PayTo",
        "Đạt khi: 1 trang ghi chú tiếng Anh + 5 câu hỏi ôn")],
  en:["Speaking: log, metric, trace khác nhau thế nào (ghi âm 2 phút)",
@@ -1162,7 +1172,7 @@ const WEEKS={
  be:[K("w16-cv",1,"CV 1 trang tiếng Anh (MiniPay đứng đầu điền số liệu thật từ k6 & Testcontainers, tiếp theo là NitroCine và N-Body HPC; ghi rõ GPA 3.45/4.0, 100% Scholarship và lịch sẵn sàng OJT)",
        "",
        "Đạt khi: CV đã khớp 100% với code trên GitHub và được review"),
-     K("w16-star-bank",1,"Bộ 5 câu chuyện STAR theo 5 giá trị NAB (Analytical, Collaborative, Innovator, Accountable, Proactive), gồm deadlock story và 1 lần bắt lỗi code AI; ghi âm",
+     K("w16-star-bank",1,"Bộ 5 câu chuyện STAR theo 5 giá trị NAB (Analytical, Collaborative, Innovator, Accountable, Proactive), gồm deadlock story và 1 lần bắt lỗi code AI (lấy từ nhật ký quyết định AI); ghi âm",
        "",
        "Đạt khi: 5 STAR viết ra + ghi âm, mỗi câu ≤ 2 phút"),
      K("w16-m8-jmh-vt",4,"[Tuỳ chọn P4] JMH cho Money và hash idempotency; so virtual threads vs platform threads trên endpoint gọi provider chậm 200 ms",
@@ -1180,7 +1190,7 @@ const BUF={theme:"Tuần đệm: tổng kiểm tra + chuẩn bị OJT / StarCamp
      K("b-patch-weak",2,"Vá chủ đề yếu nhất: làm lại lab của chủ đề đó không nhìn note","","Đạt khi: quiz lại chủ đề đó ≥ 80%"),
      K("b-final-oa",1,"Final Codility timed set: 3 bài / 90 phút, nộp 1 lần, bằng Java","","Đạt khi: ≥ 70% (cả đúng lẫn hiệu năng)"),
      K("b-final-mock",1,"Final mock interview F3 60 phút (Java core + JVM + DB + Spring + MiniPay + 1 behavioral)","","Đạt khi: ≥ 3/5 ở cả 4 tiêu chí"),
-     K("b-fpt-starcamp",1,"Hỏi Phòng Quan hệ doanh nghiệp FPT: (a) NAB có nhận OJT kỳ 6 năm nay không, (b) StarCamp có được tính là OJT không; theo dõi StarCamp batch tháng 2–3/2027, chuẩn bị hồ sơ để nộp sớm","NAB Innovation Centre Vietnam StarCamp","Đạt khi: có câu trả lời bằng văn bản + lịch nộp"),
+     K("b-fpt-starcamp",1,"Hỏi Phòng Quan hệ doanh nghiệp FPT: (a) NAB có nhận OJT kỳ 6 năm 2027 không, (b) StarCamp có được tính là OJT không, (c) sinh viên kỳ 6 có đủ điều kiện StarCamp không; theo dõi StarCamp batch tháng 2–3/2027, chuẩn bị hồ sơ để nộp sớm","NAB Innovation Centre Vietnam StarCamp","Đạt khi: có câu trả lời bằng văn bản + lịch nộp"),
      K("b-plan-phase2",2,"Lên kế hoạch Giai đoạn 2 theo syllabus FLM kỳ 5 + mốc M9","","Đạt khi: kế hoạch 1 trang theo tuần")],
  en:["Speaking: tự giới thiệu + MiniPay 60 giây","Mock F3 tổng hợp",""],mock:""};
 // Tuần nối dài (từ 11/1/2027): không có task riêng, chỉ nhận phần hàng đợi còn lại theo nhịp của bạn
@@ -1188,23 +1198,41 @@ const EXT={theme:"Lịch nối dài: làm tiếp hàng đợi",goal:"Giữ nhị
  en:["Shadowing 15 phút + giải thích lại 1 khái niệm vừa học bằng tiếng Anh (ghi âm 2 phút)","Mock F3 30 phút","Pitch MiniPay 60 giây hoặc 1 câu STAR (ghi âm)"],
  mock:"Mock interview F3 45 phút; viết lại 3 câu yếu nhất"};
 
+/* ============ BỔ SUNG 12/2026 THEO BÁO CÁO LỘ TRÌNH ============
+   Task mới gắn vào tuần có nội dung gần nhất; vị trí thật trong hàng đợi do PULL_FORWARD / QUEUE_AFTER / QUEUE_END quyết định. */
+WEEKS[12].be.push(K("w12-aws-student",2,"Xác minh AWS Student Rewards, kích hoạt Skill Builder; mỗi tuần đăng 1 bài về MiniPay lên Builder Center để gom badge đổi voucher thi Foundational","AWS Student Rewards Skill Builder","Đạt khi: tài khoản đã xác minh; có bảng đếm badge"));
+WEEKS[13].be.push(
+  K("w13-ai-recon-explainer",2,"LLM giải thích lệch đối soát của MiniPay: output theo JSON schema, eval 50 ca có đáp án, che PII trước khi gửi, log token và chi phí, người duyệt trước khi áp dụng, model card","OWASP Top 10 for LLM Applications","Đạt khi: README có độ chính xác eval, chi phí / 1.000 request và ghi chú rủi ro"),
+  K("w13-maker-checker",3,"Maker-checker (bốn mắt) cho điều chỉnh thủ công và hoàn tiền vượt ngưỡng","maker checker four eyes principle banking","Đạt khi: test chứng minh một người không tự duyệt được thao tác của chính mình"),
+  K("w13-iso20022",3,"Xuất pacs.008 tối giản cho lệnh chuyển, nạp camt.053 (sao kê) để chạy đối soát","ISO 20022 pacs.008 camt.053 example","Đạt khi: test round-trip xanh"));
+WEEKS[16].be.push(
+  K("w16-alumni-nab",1,"Tìm 5–10 alumni FPT đang ở NAB Việt Nam (LinkedIn, nhóm cựu sinh viên); gửi tin nhắn ngắn kèm 1 ADR MiniPay, xin 15 phút hỏi về OJT/StarCamp","","Đạt khi: 5 tin đã gửi, ít nhất 2 cuộc trò chuyện"),
+  K("w16-profile",2,"LinkedIn + GitHub profile README khớp CV (w16-cv): MiniPay ghim đầu, mô tả bằng tiếng Anh","","Đạt khi: LinkedIn, GitHub và CV khớp nhau 100%"),
+  K("w16-ielts-diag",2,"Làm 1 đề IELTS chẩn đoán đủ 4 kỹ năng, bấm giờ thật; chọn kỹ năng yếu nhất làm trọng tâm phần tiếng Anh tối thứ Tư","IELTS practice test full","Đạt khi: bảng điểm 4 kỹ năng + kế hoạch luyện 1 trang"),
+  K("w16-oss-pr",3,"1–2 PR nhỏ vào Apache Fineract hoặc một dự án Spring (bắt đầu từ good first issue)","Apache Fineract good first issue","Đạt khi: PR được merge hoặc có review của maintainer"));
+BUF.be.push(
+  K("b-human-mock",1,"Mock interview 45 phút với người thật (bạn, alumni), dùng rubric của prompt F3; từ tháng 2 lặp lại mỗi tháng","","Đạt khi: điểm 1–5 cho 4 tiêu chí; 3 câu yếu nhất được viết lại"),
+  K("b-java-lts",3,"Ghi chú 1 trang: Java 17/21 so với 25, Spring Boot 3 so với 4 (ngân hàng thường chạy LTS cũ hơn MiniPay)","Java 21 vs 25 features Spring Boot 3 vs 4 migration","Đạt khi: trả lời 5 câu không nhìn ghi chú"));
+
 /* ============ GIAI ĐOẠN 2: KỲ 5 → OJT / STARCAMP NAB ============
    Mốc ước lượng; cập nhật khi có syllabus trên FLM và lịch OJT chính thức. */
 const PHASE2=[
  {when:"Tháng 1/2027 · đầu kỳ 5",items:[
    K("p2-flm-map",2,"Đọc syllabus FLM kỳ 5, map từng môn với MiniPay (môn nào giúp mốc nào)"),
-   K("p2-dsa-ratio",2,"DSA đổi tỉ lệ NeetCode : Codility = 1 : 1, Codility timed set mỗi 2 tuần (hàng đợi NeetCode và Codility đã tự xếp tiếp vào lịch)")]},
+   K("p2-dsa-ratio",2,"Kỳ 5: cân nhắc đổi tỉ lệ NeetCode : Codility về 1 : 1 và Codility timed set mỗi 2 tuần (hàng đợi hiện xếp 1 NeetCode/tối, 2 lesson Codility tối thứ Năm)")]},
  {when:"Tháng 2/2027",items:[
    K("p2-m9",1,"M9: tách notification-service thành tiến trình riêng + contract test + trace xuyên 2 service"),
    K("p2-starcamp-apply",1,"Nộp StarCamp nếu NAB mở batch (Batch 20 năm 2026 mở đơn 18/2, hạn 20/3): nộp sớm vì batch đủ người là ngừng","NAB StarCamp Vietnam batch")]},
  {when:"Tháng 3/2027",items:[
-   K("p2-dva",5,"Tuỳ chọn: AWS Developer Associate DVA-C03 (thi từ 1/12/2026), chỉ thi sau khi MiniPay đã chạy trên AWS","AWS Certified Developer Associate DVA-C03 exam guide"),
-   K("p2-kafka",4,"Tuỳ chọn: Kafka 4 (KRaft) trên nhánh riêng thay SQS, mở cửa thêm ngân hàng / fintech khác","Apache Kafka 4 KRaft quickstart"),
+   K("p2-dva",3,"Sau OJT (quý 4/2027): AWS Solutions Architect Associate SAA-C03 bằng voucher 50% từ lần thi Foundational (hoặc công ty tài trợ); DVA-C03 để 2028","AWS Certified Solutions Architect Associate SAA-C03 exam guide"),
+   K("p2-kafka",3,"Ghi chú 1 trang: Kafka tương đương thế nào với outbox → SQS của MiniPay (partition, offset, consumer group, replay); không dựng Kafka","Apache Kafka concepts partition offset consumer group"),
    K("p2-k8s",4,"Kubernetes: đọc khái niệm 1 buổi (Pod, Deployment, Service), không dựng cluster","Kubernetes basics concepts")]},
  {when:"Tháng 4/2027 · trước OJT",items:[
    K("p2-mock3",1,"Mock interview F3 3 buổi: Java core, Spring/DB, MiniPay + system design"),
+   K("p2-ojt-log",1,"Trong OJT: nhật ký tiếng Anh 2 lần/tuần (học được gì, quyết định nào, vì sao), đủ 15 bài trở lên; không chép code hay dữ liệu công ty"),
+   K("p2-ielts",3,"Thi IELTS (mục tiêu khoảng 6.5) khi bài chẩn đoán w16-ielts-diag cho thấy đã gần","IELTS test dates Vietnam"),
    K("p2-star",3,"Cập nhật bộ STAR bằng kinh nghiệm kỳ 5"),
-   K("p2-clf",5,"Tuỳ chọn: AWS Cloud Practitioner (ít giá trị phân loại nếu đã tự deploy được)","AWS Certified Cloud Practitioner exam guide")]}
+   K("p2-clf",3,"Thi AWS Foundational miễn phí (AI Practitioner hoặc Cloud Practitioner) bằng voucher AWS Student Rewards (task w12-aws-student); điều khoản mới thấy ở bài cộng đồng, đối chiếu trang AWS trước","AWS Student Rewards free certification voucher")]}
 ];
 
 /* ============ DSA: NEETCODE 150 (143 BÀI MIỄN PHÍ) ============ */
@@ -1355,10 +1383,26 @@ function weekData(w){return w==="B"?BUF:(w>=17?EXT:WEEKS[w]);}
 function weekName(w){return w==="B"?"tuần đệm":"Tuần "+w;}
 function isV2Week(w){return w==="B"||(typeof w==="number"&&w>=4);}
 function isRest(task){return /^(Nghỉ|Tết)/.test(task.t);}
+// Thứ tự hàng đợi từ 12/2026: chèn task nghề nghiệp sớm, phần nâng cao xuống cuối, final OA/mock chốt sổ. Chỉ đổi thứ tự task v2.
+const QUEUE_AFTER={
+  "w07-n-plus-1-statement":["w13-banking-101","w12-pitch-star","w16-cv","w16-alumni-nab","w16-profile","w16-ielts-diag","b-human-mock"],
+  "w09-m3-readme":["b-java-lts"]
+};
+const QUEUE_END=["w13-ai-recon-explainer","w13-slo-runbook","w13-m7-tracing","w10-m4-risk-tdd","w13-maker-checker","w13-iso20022","w16-oss-pr",
+  "w04-stream-advanced","w08-jwt-manual","w08-m2-rate-limit","w08-threat-model","b-final-mock","b-final-oa"];
+function orderQueue(seq){
+  const by={}, moved=new Set(Object.values(QUEUE_AFTER).flat().concat(QUEUE_END)), out=[];
+  seq.forEach(s=>{by[s.task.id]=s;});
+  const add=id=>{if(by[id])out.push(by[id]);};
+  seq.filter(s=>isV2Week(s.w)).forEach(s=>{if(!moved.has(s.task.id))out.push(s);(QUEUE_AFTER[s.task.id]||[]).forEach(add);});
+  QUEUE_END.forEach(add);
+  return seq.filter(s=>!isV2Week(s.w)).concat(out);
+}
 function buildSeq(){
   SEQ=[];IDX={};TASKS={};
   [0,14,15].forEach(w=>WEEKS[w].be.forEach(task=>{TASKS[task.id]=task;}));
-  FLEX_WEEKS.forEach(w=>weekData(w).be.forEach(task=>{TASKS[task.id]=task;if(!isRest(task)){IDX[task.id]=SEQ.length;SEQ.push({task,w});}}));
+  FLEX_WEEKS.forEach(w=>weekData(w).be.forEach(task=>{TASKS[task.id]=task;if(!isRest(task))SEQ.push({task,w});}));
+  SEQ=orderQueue(SEQ); SEQ.forEach((s,i)=>{IDX[s.task.id]=i;});
   PHASE2.forEach(g=>g.items.forEach(task=>{TASKS[task.id]=task;}));
 }
 function buildSlots(){
@@ -1410,7 +1454,26 @@ const SUPERSEDED={
   "w03-jvm-qa":"w05-month1-check"
 };
 // Task cần làm sớm hơn vị trí trong hàng đợi: từ ngày ghi kèm, đưa lên đầu hàng đợi
-const PULL_FORWARD={"b-fpt-starcamp":"2026-12-05"};
+const PULL_FORWARD={"b-fpt-starcamp":"2026-12-05","w12-aws-student":"2026-12-06"};
+// Gộp 12/2026: task v2 trùng nội dung, phần còn giá trị đã chép sang task đích (xem ở Lưu trữ)
+Object.assign(SUPERSEDED,{
+  "w04-lambda":"w04-stream-lab","w05-fix-jmh":"w05-race-lab","w05-completablefuture":"w05-pool-virtual","w06-autoconfig-mvc":"w06-beans",
+  "w08-oauth2-keycloak":"w08-m2-resource-server","w08-supply-chain":"w06-m0-ci","w09-m3-retry-rules":"w09-m3-optimistic",
+  "w09-m3-query-tuning":"w07-pg-index","w13-system-design":"w10-m4-readme","w11-exactly-once-adr":"w11-m5-readme",
+  "w12-aws-readme":"w12-aws-account","w12-terraform-ecs-rds":"w12-terraform-base","w12-aws-demo-destroy":"w12-oidc-deploy","w13-m7-metrics":"w13-m7-logging"
+});
+// Bỏ 12/2026: không vào hàng đợi, vẫn xem trong Lưu trữ kèm lý do
+const RETIRED={
+  "w04-jmh-parallel":"Micro-benchmark là đầu tư quá tay cho fresher","w16-m8-jmh-vt":"Micro-benchmark là đầu tư quá tay cho fresher",
+  "w10-pit":"Trùng quality gates ở M8; CI xanh + test bất biến là đủ","w16-m8-quality-gates":"Trùng mutation testing ở Tuần 10; CI xanh + test bất biến là đủ",
+  "w05-scoped-structured":"Tính năng preview, ít hỏi phỏng vấn","w06-di-from-scratch":"Bài tập học thuật, ít hỏi phỏng vấn",
+  "w09-m3-skew-chaos":"Write skew đã có trong bài MVCC/isolation Tuần 7","w09-m3-random-invariant":"Test 10.000 lệnh của M3 đã phủ bất biến",
+  "w11-modulith-events":"So sánh phụ, không thuộc lõi","w12-lambda":"So sánh phụ, không thuộc lõi",
+  "w05-month1-check":"Thay bằng checkpoint không nhìn note sáng thứ Bảy","b-quiz-40":"Thay bằng checkpoint không nhìn note sáng thứ Bảy",
+  "b-patch-weak":"Thay bằng checkpoint thứ Bảy (3 chủ đề yếu lên đầu cầu nối)","w05-cheatsheet":"Thay bằng checkpoint thứ Bảy và phần nói tiếng Anh tối thứ Tư",
+  "b-debt":"Thay bằng phần bù việc còn nợ sáng thứ Bảy","b-plan-phase2":"Thay bằng báo cáo lộ trình 12/2026"
+};
+function dropped(id){return !!(SUPERSEDED[id]||RETIRED[id]);}
 let ROLL={be:{},w0:{},lc:{},cod:{}}, ROLL_LEFT={be:[],lc:[],cod:[]}, END_T=BUFEND, V1CAP={};
 function isOff(t){return !!data.off[isoOf(t)];}
 function rollDay(t){return weekOf(t)!==null;}
@@ -1419,6 +1482,7 @@ function inSprint(t){return t>=SPRINT_START&&t<=SPRINT_END;}
 function beCap(t){
   if(!rollDay(t)||HOLIDAYS[isoOf(t)]) return 0;
   if(t===SPRINT_HANDOFF) return 0;
+  if(inOjt(t)) return isOff(t)?0:(dow(t)===6?1:0);
   if(inSprint(t)) return isOff(t)?0:((t<REPLAN?{1:4,2:3,3:3,4:3,5:4,6:4}:{1:2,2:2,3:2,4:2,5:2,6:1})[dow(t)]||0);
   if(t<REBASE) return weekOf(t)===0?(BE_W0[dow(t)]||[]).length:(V1CAP[isoOf(t)]||0);
   if(isOff(t)||dow(t)===6) return 0;
@@ -1427,13 +1491,14 @@ function beCap(t){
 function lcCap(t){
   if(!rollDay(t)||HOLIDAYS[isoOf(t)]) return 0;
   if(t===SPRINT_HANDOFF) return 0;
+  if(inOjt(t)) return isOff(t)?0:([1,3].includes(dow(t))?1:0);
   if(inSprint(t)) return isOff(t)?0:((t<REPLAN?{1:2,2:2,3:2,5:2,6:2}:{1:1,2:1,3:1,5:1,6:1})[dow(t)]||0);
   if(t<REBASE) return (DSA_MAP[isoOf(t)]||[]).length;
   if(isOff(t)) return 0;
   const d=dow(t); return weekOf(t)===4?([2,3,5].includes(d)?2:0):([1,2,3,5].includes(d)?1:0);
 }
 function codCap(t){
-  if(!rollDay(t)||HOLIDAYS[isoOf(t)]||dow(t)!==4) return 0;
+  if(!rollDay(t)||HOLIDAYS[isoOf(t)]||dow(t)!==4||inOjt(t)) return 0;
   if(inSprint(t)) return isOff(t)?0:(isoOf(t)==="2026-12-03"?3:2);
   if(t<REBASE) return codOf(t)?1:0;
   return isOff(t)?0:1;
@@ -1468,7 +1533,7 @@ function buildRoll(){
   WEEKS[0].be.forEach(task=>{const a=isDone(task.id)&&doneDate(task.id);if(a)(ROLL.w0[a]=ROLL.w0[a]||[]).push(task.id);});
   // Backend: mọi task chưa làm theo thứ tự hàng đợi, cũ nhất trước (trừ task đã cắt và task v1 đã gộp vào v2)
   const all=SEQ.map((s,i)=>i);
-  const bePending=all.filter(i=>{const id=SEQ[i].task.id;return !isDone(id)&&!CUTSET.has(id)&&!SUPERSEDED[id];});
+  const bePending=all.filter(i=>{const id=SEQ[i].task.id;return !isDone(id)&&!CUTSET.has(id)&&!dropped(id);});
   const pulled=i=>PULL_FORWARD[SEQ[i].task.id]&&isoOf(todayUTC())>=PULL_FORWARD[SEQ[i].task.id];
   bePending.sort((a,b)=>(pulled(b)?1:0)-(pulled(a)?1:0)||a-b);
   ROLL_LEFT.be=rollQueue(bePending,doneOnMap(all,i=>SEQ[i].task.id),beCap,ROLL.be);
@@ -1508,7 +1573,7 @@ function lagCounts(){
 }
 // Cắt mọi task tuỳ chọn (P4, P5) chưa làm để rút ngắn lịch; task bị cắt vào Lưu trữ, khôi phục được
 function cutLowPriority(){
-  const pick=SEQ.filter(s=>isV2Week(s.w)&&s.task.pri>=4&&!isDone(s.task.id)&&!CUTSET.has(s.task.id)).map(s=>s.task.id);
+  const pick=SEQ.filter(s=>isV2Week(s.w)&&s.task.pri>=4&&!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!dropped(s.task.id)).map(s=>s.task.id);
   if(!pick.length){toast("Không còn task P4/P5 để cắt: làm bản tối thiểu của từng task để đuổi kịp");return;}
   data.cut=data.cut.concat(pick);
   recordActivity("schedule.optional-cut","schedule","optional-tasks","schedule",{taskIds:pick});
@@ -2132,7 +2197,9 @@ function migrateV1toV2(src){
 /* ============ ÔN NGẮT QUÃNG ============
    Tích xong 1 task backend → thẻ ôn ở +1, rồi +3, +7, +21 ngày (khoảng cách 1, 2, 4, 14).
    Tự chấm 0–3: dưới 2 thì ôn lại ngày mai ở cùng mốc; từ 2 trở lên thì sang mốc kế. Tối đa 5 thẻ/ngày. */
-const RV_GAPS=[1,2,4,14];
+// +1/+3/+7/+21/+60/+150 rồi +60/+150 ngày: mốc dài cho chân trời nhiều năm
+const RV_GAPS=[1,2,4,14,39,90];
+const RV_LABELS=["+1","+3","+7","+21","+60","+150"];
 const RV_MAX=5;
 function addCard(cid,task,step,due){if(!data.reviews[cid])data.reviews[cid]={task,step,due};}
 function seedCards(id,t){if(!Object.values(data.reviews).some(c=>c.task===id))addCard(id+"#0",id,0,isoOf(t+RV_GAPS[0]*DAY));}
@@ -2170,7 +2237,7 @@ function buildDay(t){
   const wk=weekData(cw);
   const idxMap=w===0?BE_W0:(w==="B"?BE_BUF:BE_STD);
   const beIdx=idxMap[dw]||[];
-  const dayTpl=t===SPRINT_HANDOFF?HANDOFF_TPL[dw]:(inSprint(t)?(t<REPLAN?SPRINT_TPL_OLD:SPRINT_TPL)[dw]:TPL[dw]);
+  const dayTpl=t===SPRINT_HANDOFF?HANDOFF_TPL[dw]:inOjt(t)?OJT_TPL[dw]:(inSprint(t)?(t<REPLAN?SPRINT_TPL_OLD:SPRINT_TPL)[dw]:TPL[dw]);
   const blocks=dayTpl.map(b=>{
     const blk={s:b.s,e:b.e,cat:b.cat,title:b.title,items:[],note:"",slot:b.slot||"",rv:b.slot==="be1"};
     const backendSlot=/^be[1-4]$/.test(b.slot);
@@ -2271,7 +2338,7 @@ function isUrl(s){return /^https?:\/\//i.test(s);}
 function proofForm(id){
   const reason=state.noProof===id;
   return '<div class="proof" data-pf-box="'+esc(id)+'">'+
-    '<div class="small">Định nghĩa xong: dán link bằng chứng (commit, PR hoặc note). App sẽ tự xếp lịch ôn +1/+3/+7/+21 ngày.</div>'+
+    '<div class="small">Định nghĩa xong: dán link bằng chứng (commit, PR hoặc note). App sẽ tự xếp lịch ôn +1/+3/+7/+21/+60/+150 ngày.</div>'+
     (reason
       ?'<input class="field" data-draft="pf-reason|'+esc(id)+'" value="'+draft("pf-reason|"+id)+'" placeholder="Vì sao không có link? (vd: làm trên giấy, ghi âm trên điện thoại)">'
       :'<input class="field" type="url" inputmode="url" data-draft="pf-url|'+esc(id)+'" value="'+draft("pf-url|"+id)+'" placeholder="https://github.com/… (commit / PR / note)">')+
@@ -2428,7 +2495,7 @@ function reviewHTML(t){
     const qs=(pf.q||[]).filter(Boolean);
     h+='<div class="rv-card" data-card="'+esc(cid)+'"><div class="rv-q"><b>'+esc(task?task.t:c.task)+'</b></div>'+
       (qs.length?'<ul class="rv-qs">'+qs.map(q=>'<li>'+esc(q)+'</li>').join("")+'</ul>':(task&&task.dod?'<div class="rv-src">'+esc(task.dod)+'</div>':''))+
-      '<div class="rv-src">Mốc ôn '+["+1","+3","+7","+21"][c.step]+' ngày · hạn '+esc(dm(fromIso(c.due)))+'</div>'+
+      '<div class="rv-src">Mốc ôn '+RV_LABELS[c.step]+' ngày · hạn '+esc(dm(fromIso(c.due)))+'</div>'+
       '<textarea class="field ta" data-draft="rv|'+esc(cid)+'" placeholder="Giải thích từ trí nhớ: 5 câu, không nhìn tài liệu…">'+draft("rv|"+cid)+'</textarea>'+
       '<div class="score"><span class="small">Tự chấm:</span>'+[0,1,2,3].map(s=>'<button class="btn" type="button" data-score="'+s+'">'+s+'</button>').join("")+'</div></div>';
   });
@@ -2447,9 +2514,9 @@ function retroHTML(day){
   const r=data.retro[day.iso]||{}, st=weekStats(day.t);
   const ta=(f,ph)=>'<textarea class="field ta" data-retro="'+f+'" data-iso="'+day.iso+'" placeholder="'+esc(ph)+'">'+esc(r[f]||"")+'</textarea>';
   return '<div class="retro">'+
-    ta("a","Tuần này đã chứng minh được gì? (dán link commit / PR / note)")+
-    ta("b","Kẹt ở đâu, vì sao?")+
-    ta("c","Tuần sau cắt gì hoặc đổi gì?")+
+    ta("a","Tuần này mình truy hồi được gì mà không cần trợ giúp? (dán link commit / PR / note)")+
+    ta("b","Chỗ nào mình chỉ làm được nhờ AI?")+
+    ta("c","Nút thắt duy nhất của tuần sau là gì? Cắt hoặc gộp gì?")+
     '<div class="small">Số liệu tuần: backend '+st.beD+'/'+st.be+' · DSA '+st.dsD+'/'+st.ds+' · thẻ ôn đã chấm '+st.rv+'</div></div>';
 }
 
@@ -2522,14 +2589,14 @@ function renderDashboardStats(){
   const hud=document.querySelector(".hud");
   if(hud&&lastLevel&&xp.level>lastLevel){hud.classList.remove("levelup");void hud.offsetWidth;hud.classList.add("levelup");toast("Lên cấp "+xp.level+"! Giữ nhịp này nhé");}
   lastLevel=xp.level;
-  const next=SEQ.find(s=>!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!SUPERSEDED[s.task.id]);
+  const next=SEQ.find(s=>!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!dropped(s.task.id));
   set("nextMilestone",next?compactTaskText(next.task.t,next.task.id):"Hoàn thành");
   set("nextMilestoneMeta",next?"Tuần "+next.w:"Đã xong hàng đợi");
   const hn=document.getElementById("hudNext");if(hn)hn.dataset.task=next?next.task.id:"";
 }
 function renderDashboardNext(){
   const el=document.getElementById("dashboardTasks");if(!el)return;
-  const next=SEQ.filter(s=>!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!SUPERSEDED[s.task.id]).slice(0,4);
+  const next=SEQ.filter(s=>!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!dropped(s.task.id)).slice(0,4);
   if(!next.length){el.innerHTML='<p class="dashboard-empty">Bạn đã hoàn thành toàn bộ task backend đang có trong hàng đợi.</p>';return;}
   el.innerHTML=next.map((s,i)=>'<article class="dashboard-task"><div class="small">#'+(i+1)+' · Tuần '+esc(s.w)+' · P'+s.task.pri+'</div>'+itemHTML(beItem(s.task))+'</article>').join("");
 }
@@ -2559,7 +2626,8 @@ function archiveList(){
   SEQ.forEach(s=>{
     const id=s.task.id;
     if(isDone(id)) return;
-    if(SUPERSEDED[id]) out.push({it:beItem(s.task),why:"Task cũ, nội dung đã gộp vào: "+TASKS[SUPERSEDED[id]].t.slice(0,60)+"…"});
+    if(SUPERSEDED[id]) out.push({it:beItem(s.task),why:"Nội dung đã gộp vào: "+TASKS[SUPERSEDED[id]].t.slice(0,60)+"…"});
+    else if(RETIRED[id]) out.push({it:beItem(s.task),why:"Đã bỏ khỏi lộ trình: "+RETIRED[id]});
     else if(CUTSET.has(id)) out.push({it:beItem(s.task),why:"Đã cắt (task tuỳ chọn P"+s.task.pri+")"});
   });
   Object.keys(data.archive).sort().forEach(k=>out.push({text:data.archive[k].text,why:"Dữ liệu cũ"}));
@@ -2571,7 +2639,7 @@ function renderQueue(){
   const today=todayUTC(), fin=beFinishDate();
   const v=Math.max(state.view,today), vOff=!!data.off[isoOf(v)];
   let h='<p class="stat-line" style="margin-top:0">Lịch cuộn: việc chưa làm tự sang ngày hôm sau, mỗi ngày chỉ nhận đủ số ô của ngày đó, cả lịch lùi theo. Đã tích là xong hẳn, không phải tích lại.</p>';
-  const remaining=SEQ.filter(s=>!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!SUPERSEDED[s.task.id]).length;
+  const remaining=SEQ.filter(s=>!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!dropped(s.task.id)).length;
   h+='<p class="stat-line">Nhịp học: <strong>2 task backend/ngày thường, 1 vào thứ Bảy, Chủ Nhật và Tết 4–10/2 nghỉ</strong>. Sáng thứ Hai–thứ Sáu học trên trường; backend buổi chiều, DSA buổi tối. Còn <strong>'+remaining+' task backend cho toàn lộ trình</strong>; việc cũ nhất lên trước. Nếu nghỉ ngày nào, lịch tự lùi theo.</p>';
   if(fin) h+='<p class="stat-line">Dự kiến xong toàn bộ hàng đợi backend: <strong>'+esc(fullDate(fin))+'</strong>. Mốc 10/1 là điểm kiểm tra giữa chừng; đích là hồ sơ sẵn sàng giữa tháng 2.</p>';
   else if(!ROLL_LEFT.be.length) h+='<p class="stat-line">Hàng đợi backend đã xong.</p>';
@@ -2584,7 +2652,7 @@ function renderQueue(){
   const offFuture=Object.keys(data.off).filter(k=>k>=isoOf(today)).sort();
   if(offFuture.length) h+='<p class="small">Đang đánh dấu nghỉ: '+offFuture.map(k=>esc(dm(fromIso(k)))).join(", ")+'.</p>';
   let tools='';
-  const optionalCount=SEQ.filter(s=>isV2Week(s.w)&&s.task.pri>=4&&!isDone(s.task.id)&&!CUTSET.has(s.task.id)).length;
+  const optionalCount=SEQ.filter(s=>isV2Week(s.w)&&s.task.pri>=4&&!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!dropped(s.task.id)).length;
   if(optionalCount) tools+='<button class="btn" type="button" data-q="cut">Cắt '+optionalCount+' task tuỳ chọn (P4/P5) để rút ngắn</button>';
   if(data.cut.length) tools+='<button class="btn" type="button" data-q="restore">Khôi phục '+data.cut.length+' task đã cắt</button>';
   if(tools) h+='<div class="btnrow">'+tools+'</div>';
@@ -2606,7 +2674,7 @@ function beTotals(){
   SEQ.forEach(s=>{
     const id=s.task.id;
     if(isDone(id)){tot++;dn++;return;}
-    if(!CUTSET.has(id)&&!SUPERSEDED[id]) tot++;
+    if(!CUTSET.has(id)&&!dropped(id)) tot++;
   });
   return {tot,dn};
 }
@@ -2632,7 +2700,7 @@ function progressSummary(t){
   const leetcode=LC.filter(p=>isDone("lc-"+p[0])).length;
   const codility=COD.filter(c=>isDone("cod-"+c[0])).length;
   const overdue=dueCards(t).filter(cid=>data.reviews[cid].due<isoOf(t)).length;
-  const next=SEQ.find(s=>!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!SUPERSEDED[s.task.id]);
+  const next=SEQ.find(s=>!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!dropped(s.task.id));
   return {backend,leetcode,codility,overdue,next:next?next.task:null};
 }
 function renderResume(){
@@ -2810,14 +2878,22 @@ function renderMethod(){
    '<li>15 phút đầu khối Backend: làm hết thẻ “Ôn hôm nay” (giải thích từ trí nhớ rồi tự chấm 0–3).</li>'+
    '<li>Dự đoán → chạy → giải thích: ghi dự đoán vào Ghi chú ngày trước khi chạy thí nghiệm, sai ở đâu ghi lại.</li>'+
    '<li>Làm theo “Đạt khi”. Chưa đạt thì chưa tích. Ngày bận: làm bản tối thiểu của task, phần mở rộng để sau.</li>'+
-   '<li>Tích xong: dán link bằng chứng + viết 2 câu hỏi ôn. App tự xếp ôn +1/+3/+7/+21 ngày.</li></ol>'+
+   '<li>Tích xong: dán link bằng chứng + viết 2 câu hỏi ôn. App tự xếp ôn +1/+3/+7/+21/+60/+150 ngày.</li></ol>'+
   '<h3>Luật dùng AI</h3><ul>'+
    '<li>Tự làm 25 phút trước khi hỏi AI (1 pomodoro).</li>'+
    '<li>AI hỏi, bạn trả lời: dùng Study Mode / Guided Learning hoặc prompt F2. Xin gợi ý, không xin code.</li>'+
    '<li>Không merge dòng code nào bạn không giải thích được; code AI gợi ý phải đi kèm test do bạn tự viết.</li>'+
    '<li>Phần ledger, concurrency, security của MiniPay bạn tự viết, AI chỉ review (prompt F4).</li>'+
    '<li>NotebookLM chỉ nạp tài liệu gốc (JEP, Spring docs, PostgreSQL docs, note của bạn), mở lại trích dẫn khi đọc câu trả lời.</li>'+
-   '<li>Mỗi tuần 1 buổi không AI: Codility timed set và 1 lab nhỏ.</li></ul>'+
+   '<li>Mỗi tuần 1 buổi không AI: Codility timed set và 1 lab nhỏ.</li>'+
+   '<li>Không để AI debug trước khi tự viết giả thuyết lỗi (RCT Anthropic 1/2026: nhóm để AI debug hộ chỉ đạt khoảng 24%).</li>'+
+   '<li>Không copy-paste từ chat vào code: gõ lại hoặc suy lại từ trí nhớ.</li>'+
+   '<li>Nhật ký quyết định AI: prompt nào, AI sai ở đâu, phát hiện bằng cách nào (chất liệu cho w13-ai-usage và câu STAR “bắt lỗi code AI”).</li></ul>'+
+  '<h3>Cắt, không nhồi</h3><ul>'+
+   '<li>Chiều thứ Bảy và Chủ Nhật luôn nghỉ; không dùng để trả nợ giờ.</li>'+
+   '<li>Trễ quá 2 ngày: sáng thứ Bảy (chốt tuần) cắt hoặc gộp task giá trị thấp nhất của tuần tới, không bao giờ trả nợ giờ.</li>'+
+   '<li>Ngày tồi tệ vẫn làm ngày tối thiểu: 1 thẻ ôn, 1 bài DSA, 1 dòng ghi chú.</li>'+
+   '<li>Nếu mở laptop sau giờ học thì bật timer cho task đầu tiên trước khi mở chat. Nếu tuần sau là tuần thi thì bấm “Nghỉ tới hết CN” từ Chủ Nhật.</li></ul>'+
   '<h3>Vì sao làm vậy</h3><ul class="small">'+
    '<li>Tự kiểm tra nhớ lâu hơn đọc lại (Roediger & Karpicke 2006); ôn giãn cách theo mốc tăng dần (Cepeda và cs. 2008); trộn dạng bài (Rohrer & Taylor 2007); tự sinh câu trả lời trước khi xem đáp án (Slamecka & Graf 1978, Bjork 1994).</li>'+
    '<li>RCT của Anthropic (29/1/2026, 52 kỹ sư chủ yếu junior): nhóm học bằng AI điểm hiểu bài thấp hơn 17% so với nhóm tự code, mà không nhanh hơn có ý nghĩa thống kê; nhóm dùng AI để hỏi khái niệm giữ được mức hiểu.</li>'+
@@ -3048,7 +3124,7 @@ function itemFor(id){
 }
 function planetTasks(n){
   // Task cũ đã gộp vào task v2 (SUPERSEDED) không phải học lại nên không thành vệ tinh
-  const m=NODE_TASKS[n.id]||{required:[],optional:[]},keep=id=>!SUPERSEDED[id]&&!!itemFor(id);
+  const m=NODE_TASKS[n.id]||{required:[],optional:[]},keep=id=>!dropped(id)&&!!itemFor(id);
   return {required:m.required.filter(keep),optional:m.optional.filter(keep)};
 }
 function planetProgress(n){
