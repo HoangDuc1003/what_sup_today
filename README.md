@@ -170,7 +170,7 @@ npx vercel --prod
 - Nguồn được ưu tiên theo chuyên môn: Oracle/Inside Java cho JVM và JDK; Java Brains và Coding with John cho Java; Dan Vega (Java Champion/Spring Developer Advocate) và Amigoscode cho Spring; Hussein Nasser cho PostgreSQL/backend; Confluent cho Outbox; Docker/AWS/Grafana cho công cụ tương ứng; ByteMonk cho Saga; Arpit Bhayani cho payment idempotency; DSA-pattern courses cho coding interviews.
 - Với Java Core, Collections/Streams, Generics, JVM/GC, Concurrency, Spring Boot 4/Security/Testing, PostgreSQL, Idempotency/Saga, Outbox/SQS, Docker/AWS, Observability/Performance, DSA/Codility và interview, catalog phân loại dựa trên task ID **và** nội dung task, không chỉ dùng một link chung cho toàn bộ roadmap.
 - Khung giờ nhiều task được tách thành các slot có **giờ bắt đầu, giờ kết thúc và số phút riêng** cho từng task. Đây là lớp hiển thị; không đổi capacity, thứ tự backlog, task ID, trạng thái hoàn thành, evidence hay kho tiến độ.
-- Task hành chính/tài khoản (ví dụ `w12-aws-student`) trỏ tới **tài liệu chính thức** thay vì video. Video dài phải ghi mốc xem, mỗi khối ≤ 30'. Truy vấn Bước 2 chỉ lấy ý đầu của task (trước `;`/`:`), bỏ tên dự án/mã P và lọc video 4–20 phút.
+- Mỗi task đã có ID được ghim chủ đề trong `TASK_TOPIC` (rà 159 task, 12/2026); task kiểm tra không nhìn note, việc hành chính và nhật ký cá nhân không hiện video. Task hành chính/tài khoản (ví dụ `w12-aws-student`) trỏ tới **tài liệu chính thức** thay vì video. Video dài phải ghi mốc xem, mỗi khối ≤ 30'. Truy vấn Bước 2 chỉ lấy ý đầu của task (trước `;`/`:`), bỏ tên dự án/mã P và lọc video 4–20 phút.
 - Video là hướng dẫn trước khi thực hành. Chỉ đánh dấu task hoàn thành khi đạt acceptance criteria/lab đã ghi trong task; xem video không tự động tính là xong.
 
 

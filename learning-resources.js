@@ -16,6 +16,51 @@
       doc("Student Rewards · AWS Builder Center","AWS · Official","https://builder.aws.com/student-rewards","Đọc ~5'. Luồng: đăng nhập AWS Builder ID → Verify qua SheerID bằng email trường (thường vài phút, cần giấy tờ thì 24–48h) → hoàn thiện profile (ảnh + About) → lấy mã Skill Builder ở Profile → Rewards. FAQ: builder.aws.com/faq#student-rewards."),
       doc("Your Guide to Builder Center · phần Articles","AWS · Official","https://builder.aws.com/content/2zcHXEQEQkxFslPN4dT0Qm2CSJA","Đăng bài: + → Create article → Preview → Publish, tối đa 5 tag. Badge khoá học Skill Builder không tính; đăng đủ 4 tuần liền được badge 4-Week Article Publishing Streak. Không đưa secret/key vào bài.")
     ],
+    setup:[
+      search("Cài Temurin JDK 21 + IntelliJ IDEA + Git","install Eclipse Temurin JDK 21 IntelliJ IDEA Community Git setup Windows","Video cài đặt ngắn; kiểm bằng java -version, git --version, chạy được Hello World trong IntelliJ.",MEDIUM_LENGTH)
+    ],
+    junit:[
+      video("Java Unit Testing with JUnit - Tutorial - How to Create And Use Unit Tests","Coding with John · Verified","https://www.youtube.com/watch?v=vZm0lHciFsQ","Video ~26' về @Test, assertions và cách viết test đúng. Xem rồi viết test cho ví dụ tuần 1.")
+    ],
+    race:[
+      doc("Race Conditions and Critical Sections","Jakob Jenkov · jenkov.com","https://jenkov.com/tutorials/java-concurrency/race-conditions-and-critical-sections.html","Đọc ~10': read-modify-write và check-then-act, đúng lỗi counter++ của lab. Trang có link video cùng tác giả."),
+      playlist("Java Concurrency and Multithreading","Jakob Jenkov","https://www.youtube.com/playlist?list=PLL8woMHwr36EDxjUoCzboZjedsnhLP1j4","Chỉ mở video đúng chủ đề lab (race condition, synchronized, deadlock, CAS); mỗi video 10–25'.")
+    ],
+    deadlock:[
+      doc("Java Concurrency Tutorial · mục Deadlock và Deadlock Prevention","Jakob Jenkov · jenkov.com","https://jenkov.com/tutorials/java-concurrency/index.html","Đọc 2 mục Deadlock và Deadlock Prevention (lock ordering, timeout): đúng cách sửa lab chuyển tiền A→B / B→A."),
+      playlist("Java Concurrency and Multithreading","Jakob Jenkov","https://www.youtube.com/playlist?list=PLL8woMHwr36EDxjUoCzboZjedsnhLP1j4","Mở video Deadlock trong playlist nếu cần xem minh hoạ.")
+    ],
+    dbIndex:[
+      video("Database Indexing Explained (with PostgreSQL)","Hussein Nasser · Verified","https://www.youtube.com/watch?v=-qNSXK7s7_w","B-tree/index trong PostgreSQL, đọc EXPLAIN; làm song song trên bảng seed bằng generate_series.")
+    ],
+    awsBasics:[
+      doc("AWS Cloud Practitioner Essentials","AWS Skill Builder · Official, miễn phí","https://skillbuilder.aws/learn/94T2BEN85A/aws-cloud-practitioner-essentials/8D79F3AVR7","Chỉ học module Global Infrastructure (Region/AZ), Networking (VPC, subnet) và Security (IAM, root user, MFA) cho task này; phần còn lại để dành ôn thi Foundational."),
+      search("Bảo vệ tài khoản AWS mới: MFA root, IAM Identity Center, Budget alarm","AWS new account security root MFA IAM Identity Center budget alert setup","Làm theo trên console: MFA cho root, user hằng ngày qua IAM Identity Center, Budget alarm 5/10 USD.",MEDIUM_LENGTH)
+    ],
+    awsCert:[
+      doc("AWS Cloud Practitioner Essentials","AWS Skill Builder · Official, miễn phí","https://skillbuilder.aws/learn/94T2BEN85A/aws-cloud-practitioner-essentials/8D79F3AVR7","Khoá chính thức miễn phí cho Foundational; Skill Builder premium từ Student Rewards có thêm đề luyện. Chia theo module, mỗi khối 1–2 module."),
+      doc("AWS Certified Solutions Architect – Associate","AWS · Official","https://aws.amazon.com/certification/certified-solutions-architect-associate/","Đọc exam guide (domain và tỉ trọng) trước khi chọn tài liệu; chỉ dùng khi đã qua Foundational.")
+    ],
+    kafka:[
+      doc("Apache Kafka 101","Confluent Developer · Official","https://developer.confluent.io/courses/apache-kafka/events/","Chỉ cần các module Topics, Partitions, Producers, Consumers (mỗi module 4–9'), đủ để so offset/partition/consumer group với outbox → SQS. Không dựng Kafka.")
+    ],
+    k8s:[
+      video("What is Kubernetes | Kubernetes explained in 15 mins","TechWorld with Nana · Verified","https://www.youtube.com/watch?v=VnvRFRk_51k","14': kiến trúc cơ bản (3:40) và Pod/Container/Service (8:08), đúng phạm vi đọc khái niệm, không dựng cluster.")
+    ],
+    banking:[
+      search("ISO 20022: pacs.008 và camt.053","ISO 20022 pacs.008 camt.053 explained payments message","Tìm video giải thích cấu trúc message; đối chiếu với tài liệu ISO 20022 chính thức.",MEDIUM_LENGTH),
+      search("Clearing vs settlement, maker-checker","clearing vs settlement explained banking payments maker checker four eyes principle","Khái niệm ngân hàng nền cho phỏng vấn fintech; ưu tiên video có ví dụ dòng tiền.",MEDIUM_LENGTH)
+    ],
+    llm:[
+      search("LLM structured output theo JSON schema + eval","LLM structured outputs JSON schema evaluation dataset tutorial Java","Tìm phần structured output và cách chấm eval có đáp án; nhớ che PII trước khi gửi.",MEDIUM_LENGTH)
+    ],
+    ielts:[
+      search("IELTS full practice test bấm giờ","IELTS full practice test listening reading timed","Làm đề bấm giờ thật; xem video chữa đề sau khi tự chấm.",""),
+      search("IELTS Speaking/Writing band descriptors","IELTS writing speaking band descriptors explained examiner","Hiểu tiêu chí chấm để chọn kỹ năng yếu nhất.",MEDIUM_LENGTH)
+    ],
+    oss:[
+      search("Đóng góp open source lần đầu","first open source contribution good first issue pull request tutorial","Quy trình fork → issue → PR nhỏ; đọc CONTRIBUTING.md của dự án trước.",MEDIUM_LENGTH)
+    ],
     immutable:[
       video("How to Create Immutable Class in Java","Java Guides","https://www.youtube.com/watch?v=i5eZHUDbMiA","Video ngắn, code trực tiếp 4 quy tắc: final class, field private final, không setter, copy field mutable. Xem ≤ 15' rồi code Money."),
       doc("Immutable Objects in Java · mục 3–4","Baeldung","https://www.baeldung.com/java-immutable-object","Có sẵn ví dụ class Money. Ví dụ dùng double: đổi sang BigDecimal, tạo bằng new BigDecimal(\"19.99\") hoặc BigDecimal.valueOf, không dùng new BigDecimal(19.99). plus/minus trả object mới. Phần record: dev.java/learn/language/oop/records.")
@@ -83,15 +128,21 @@
       search("Amazon SQS FIFO, DLQ and idempotent consumer","AWS Amazon SQS FIFO queue ordering deduplication dead letter queue idempotent consumer official","Bước 2 đi tiếp FIFO ordering/deduplication, DLQ redrive và consumer idempotency; ưu tiên AWS channel.")
     ],
     docker:[
-      video("Docker Tutorial for Beginners · Full Course","TechWorld with Nana","https://www.youtube.com/watch?v=3c-iBn73dDE","Học theo thứ tự image → container → volumes → networks → Compose, làm nền trước khi đóng gói MiniPay."),
-      video("Multi-stage Builds · Java Application Example","Docker · Official Docs","https://www.youtube.com/watch?v=vR185cjwxZ8","Video gắn với Docker Docs, minh họa multi-stage build bằng Spring Boot/Java; sát yêu cầu tách JDK build stage và JRE runtime, giảm image size/attack surface.")
+      video("Multi-stage Builds · Java Application Example","Docker · Official Docs","https://www.youtube.com/watch?v=vR185cjwxZ8","Video gắn với Docker Docs, minh họa multi-stage build bằng Spring Boot/Java; sát yêu cầu tách JDK build stage và JRE runtime, giảm image size/attack surface."),
+      video("Docker Tutorial for Beginners · Full Course","TechWorld with Nana","https://www.youtube.com/watch?v=3c-iBn73dDE","Chỉ mở lại chương image/container nếu còn hổng nền; không xem hết khoá.")
+    ],
+    jmh:[
+      search("JMH: microbenchmark Java đúng cách","JMH Java microbenchmark harness tutorial warmup Blackhole","Học warmup, fork, Blackhole và vì sao không đo bằng System.nanoTime trong vòng lặp.",MEDIUM_LENGTH)
+    ],
+    profiling:[
+      search("Java Flight Recorder và flame graph","Java Flight Recorder JFR async profiler flame graph Java performance profiling tutorial","Quy trình record JFR → flame graph → tìm hotspot → đo lại sau khi sửa.",MEDIUM_LENGTH)
     ],
     aws:[
       video("Deploy Applications on AWS Fargate · ECS Hands-On Tutorial","IAAS Academy","https://www.youtube.com/watch?v=C6v1GVHfOow","Video ~2h13', không xem liền: mỗi khối 1 đoạn ≤ 30'. 19:18–40:07 khái niệm ECS/Fargate → 59:00–1:18:34 ECR + push image → 1:18:34–1:38:32 RDS + Secrets Manager → 1:38:32–hết ALB, IAM, task definition, service. Bỏ 0:00–19:18 và 40:07–59:00 (dựng VPC tay) nếu đã vững networking. Tắt ALB/RDS sau buổi học."),
       search("Amazon ECS Fargate official tutorial","AWS Amazon ECS Fargate official tutorial ECR task definition service IAM VPC","Ưu tiên nội dung từ AWS để kiểm tra các bước và khái niệm theo console hiện hành.")
     ],
     terraform:[
-      search("Terraform AWS ECS RDS beginner","TechWorld with Nana Terraform AWS ECS RDS beginner tutorial","Học provider/state/plan/apply/destroy, sau đó áp vào ECR/SQS/ECS/RDS."),
+      video("Terraform explained in 15 mins | Terraform Tutorial for Beginners","TechWorld with Nana · Verified","https://www.youtube.com/watch?v=l5k1ai_GBDE","15': provider, state, plan/apply/destroy. Xem xong áp ngay vào ECR/SQS/ECS/RDS của MiniPay."),
       search("GitHub Actions AWS OIDC deploy ECS","AWS GitHub Actions OIDC IAM role ECS deployment tutorial official","Dùng query này cho OIDC; tránh tutorial lưu access key dài hạn.")
     ],
     observability:[
@@ -152,14 +203,45 @@
     [/star|cv|resume|mock interview|interview|speaking|pitch|career|starcamp|ojt/i,"career"],
     [/readme|documentation|write.*note|cheat.sheet|video demo|release|tag v1/i,"docs"]
   ];
+  // Reviewed per task (12/2026): keyword rules misrouted many tasks (PostgreSQL index → Collections,
+  // AWS account → Outbox, IELTS → k6), so known IDs are pinned here; the rules only handle new IDs.
+  // "none" = tasks where any video is noise: closed-book quizzes, admin/planning, personal logs.
+  const TASK_TOPIC={
+    "w00-setup":"setup","w00-hello-boot":"spring","w00-baseline-java":"none","w00-baseline-db":"db",
+    "w01-multimodule-junit":"junit","w01-notes":"none","w03-jvm-qa":"none",
+    "w04-stream-advanced":"streams","w04-errors-money":"java","w04-jmh-parallel":"jmh",
+    "w05-race-lab":"race","w05-fix-jmh":"race","w05-deadlock-lab":"deadlock","w05-pool-virtual":"concurrency",
+    "w05-completablefuture":"concurrency","w05-month1-check":"none",
+    "w06-m0-init":"spring","w06-autoconfig-mvc":"spring","w06-aop-m0-readme":"spring",
+    "w07-pg-index":"dbIndex","w07-pg-mvcc-isolation":"isolation","w07-pg-locking":"isolation","w07-m1-money":"immutable",
+    "w07-jpa-basics":"jpa","w07-m1-transfer":"isolation","w07-n-plus-1-statement":"jpa",
+    "w10-m4-idempotency":"payment","w10-m4-idem-concurrency":"payment",
+    "w09-m3-optimistic":"isolation","w09-m3-conditional-update":"isolation","w09-m3-retry-rules":"isolation",
+    "w09-m3-benchmark-adr":"isolation","w09-m3-query-tuning":"dbIndex","w09-m3-skew-chaos":"isolation",
+    "w09-m3-random-invariant":"testing","w10-m4-provider-client":"payment","w10-m4-readme":"systems","w10-m4-risk-tdd":"testing",
+    "w11-m5-outbox":"outbox","w11-m5-relay":"outbox","w11-m5-sqs-local":"outbox","w11-m5-idempotent-consumer":"outbox",
+    "w11-exactly-once-adr":"outbox","w11-m5-readme":"docs",
+    "w12-docker-image":"docker","w12-pitch-star":"career","w12-aws-account":"awsBasics","w12-aws-readme":"docs",
+    "w12-terraform-base":"terraform","w12-terraform-ecs-rds":"terraform","w12-oidc-deploy":"terraform",
+    "w12-aws-demo-destroy":"aws","w12-lambda":"aws","w12-aws-student":"awsStudent",
+    "w13-m7-logging":"observability","w13-m7-metrics":"observability","w13-m7-tracing":"observability",
+    "w13-m7-reconciliation":"isolation","w13-system-design":"systems","w13-ai-usage":"docs",
+    "w13-banking-101":"banking","w13-maker-checker":"banking","w13-iso20022":"banking","w13-ai-recon-explainer":"llm",
+    "w16-m8-k6":"performance","w16-m8-flamegraph":"profiling","w16-m8-jmh-vt":"jmh",
+    "w16-cv":"career","w16-star-bank":"career","w16-ielts-diag":"ielts","w16-oss-pr":"oss",
+    "b-debt":"none","b-quiz-40":"none","b-patch-weak":"none","b-final-mock":"career","b-fpt-starcamp":"none",
+    "b-plan-phase2":"none","b-java-lts":"java",
+    "p2-flm-map":"none","p2-dsa-ratio":"none","p2-ojt-log":"none","p2-dva":"awsCert","p2-clf":"awsCert",
+    "p2-kafka":"kafka","p2-k8s":"k8s","p2-ielts":"ielts","p2-mock3":"career"
+  };
   function taskCategory(id,text,kind){
     const key=String(id||"");
     if(/^lc-/.test(key)||kind==="lc")return "dsa";
     if(/^cod-/.test(key)||kind==="cod")return "codility";
     if(/\|(en|mock)$/.test(key)||kind==="en"||kind==="mock")return "english";
-    if(key==="w12-aws-student")return "awsStudent";
-    if(/b-fpt-starcamp|p2-starcamp-apply/.test(key))return "career";
-    if(/p2-flm-map|b-plan-phase2|p2-m9/.test(key))return "systems";
+    if(TASK_TOPIC[key])return TASK_TOPIC[key];
+    if(/p2-starcamp-apply/.test(key))return "career";
+    if(/p2-m9/.test(key))return "systems";
     const hay=(key+" "+String(text||"")).toLowerCase();
     for(const [pattern,category] of rules)if(pattern.test(hay))return category;
     if(/^(w00|w01|w02|w03)-/.test(key))return "java";
@@ -196,7 +278,9 @@
   function learningResourcesForTask(id,text,kind){
     const key=String(id||"");
     if(["review","plan","rev","buffer","rest"].includes(String(kind||""))||/\|(review|plan)$/.test(key))return [];
-    const category=taskCategory(id,text,kind),items=(R[category]||R.career).slice();
+    const category=taskCategory(id,text,kind);
+    if(category==="none")return [];
+    const items=(R[category]||R.career).slice();
     const taskTitle=String(text||key).replace(/\s+/g," ").trim().slice(0,100);
     if(category==="dsa"&&/^lc-/.test(key)){
       const title=taskTitle.replace(/^\s*\d+\.\s*/,"");

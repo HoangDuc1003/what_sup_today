@@ -544,8 +544,9 @@ test("curated learning resources cover existing task IDs with YouTube destinatio
   assert.ok(roadmapIds.length >= 140);
   for (const id of roadmapIds) {
     const items = ctx.learningResourcesForTask(id, id, "be");
+    if (ctx.learningResourceCategoryForTask(id, id, "be") === "none") { assert.equal(items.length, 0); continue; }
     assert.ok(items.length > 0, "missing learning link for " + id);
-    assert.ok(items.every(item => /^https:\/\/www\.youtube\.com\//.test(item.url) || (item.type === "doc" && /^https:\/\/(builder\.aws\.com|www\.baeldung\.com)\//.test(item.url))), "non-YouTube or unsafe URL for " + id);
+    assert.ok(items.every(item => /^https:\/\/www\.youtube\.com\//.test(item.url) || (item.type === "doc" && /^https:\/\/(builder\.aws\.com|www\.baeldung\.com|skillbuilder\.aws|aws\.amazon\.com|developer\.confluent\.io|jenkov\.com)\//.test(item.url))), "non-YouTube or unsafe URL for " + id);
   }
   const aws = ctx.learningResourcesForTask("w12-aws-student", "Xác minh AWS Student Rewards; mỗi tuần đăng 1 bài về MiniPay", "be");
   assert.ok(aws.every(item => item.type === "doc"), "admin task should point to official docs, not videos");
@@ -606,7 +607,7 @@ test("video resources use researched YouTube courses for Java, Spring Boot 4, Po
   const security = J(ctx.learningResourcesForTask("w08-m2-resource-server","Spring Security 7 JWT OAuth2 Resource Server","be"));
   assert.match(security[0].url, /IqW6NVxPaTc/);
   const postgres = J(ctx.learningResourcesForTask("w07-pg-mvcc-isolation","PostgreSQL MVCC and transaction isolation","be"));
-  assert.match(postgres[0].url, /Q56kljmIN14/);
+  assert.match(postgres[0].url, /KoULlXKK1H8/);
   const idem = J(ctx.learningResourcesForTask("w10-m4-idempotency","Implement idempotency keys for duplicate payment retries","be"));
   assert.match(idem[0].url, /m6DtqSb1BDM/);
   const saga = J(ctx.learningResourcesForTask("w10-m4-saga","Implement Saga compensation for payment failure","be"));
