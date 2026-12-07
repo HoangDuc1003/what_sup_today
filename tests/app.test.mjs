@@ -545,8 +545,16 @@ test("curated learning resources cover existing task IDs with YouTube destinatio
   for (const id of roadmapIds) {
     const items = ctx.learningResourcesForTask(id, id, "be");
     assert.ok(items.length > 0, "missing learning link for " + id);
-    assert.ok(items.every(item => /^https:\/\/www\.youtube\.com\//.test(item.url)), "non-YouTube or unsafe URL for " + id);
+    assert.ok(items.every(item => /^https:\/\/www\.youtube\.com\//.test(item.url) || (item.type === "doc" && /^https:\/\/(builder\.aws\.com|www\.baeldung\.com)\//.test(item.url))), "non-YouTube or unsafe URL for " + id);
   }
+  const aws = ctx.learningResourcesForTask("w12-aws-student", "Xác minh AWS Student Rewards; mỗi tuần đăng 1 bài về MiniPay", "be");
+  assert.ok(aws.every(item => item.type === "doc"), "admin task should point to official docs, not videos");
+  const money = ctx.learningResourcesForTask("w01-x", "static, final, immutable class: viết Money bằng BigDecimal", "be");
+  assert.equal(money[0].url, "https://www.youtube.com/watch?v=i5eZHUDbMiA");
+  const step2 = ctx.learningResourcesForTask("w06-x", "Spring Boot REST cho MiniPay [P2]; thêm validation", "be")[1];
+  assert.equal(step2.type, "search");
+  assert.ok(step2.url.endsWith("&sp=EgIYAw%253D%253D"), "step 2 search should filter 4–20 minute videos");
+  assert.doesNotMatch(decodeURIComponent(step2.url), /MiniPay|P2|validation/);
   for (const id of ["lc-217","lc-121","lc-200","cod-1","cod-10"]) {
     const kind = id.startsWith("lc-") ? "lc" : "cod";
     const items = ctx.learningResourcesForTask(id, id, kind);

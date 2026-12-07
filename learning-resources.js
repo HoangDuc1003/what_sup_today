@@ -6,8 +6,20 @@
   "use strict";
   const video=(title,channel,url,why)=>({type:"video",title,channel,url,why});
   const playlist=(title,channel,url,why)=>({type:"playlist",title,channel,url,why});
-  const search=(title,query,why)=>({type:"search",title,channel:"YouTube · tìm đúng chủ đề",url:"https://www.youtube.com/results?search_query="+encodeURIComponent(query),why});
+  const search=(title,query,why,filter)=>({type:"search",title,channel:"YouTube · tìm đúng chủ đề",url:"https://www.youtube.com/results?search_query="+encodeURIComponent(query)+(filter||""),why});
+  const doc=(title,channel,url,why)=>({type:"doc",title,channel,url,why});
+  // YouTube's own "4–20 minutes" duration filter, so a found video fits a 50' block with time left to code.
+  const MEDIUM_LENGTH="&sp=EgIYAw%253D%253D";
   const R={
+    // Account/admin tasks: official pages beat third-party videos, the UI changes too often.
+    awsStudent:[
+      doc("Student Rewards · AWS Builder Center","AWS · Official","https://builder.aws.com/student-rewards","Đọc ~5'. Luồng: đăng nhập AWS Builder ID → Verify qua SheerID bằng email trường (thường vài phút, cần giấy tờ thì 24–48h) → hoàn thiện profile (ảnh + About) → lấy mã Skill Builder ở Profile → Rewards. FAQ: builder.aws.com/faq#student-rewards."),
+      doc("Your Guide to Builder Center · phần Articles","AWS · Official","https://builder.aws.com/content/2zcHXEQEQkxFslPN4dT0Qm2CSJA","Đăng bài: + → Create article → Preview → Publish, tối đa 5 tag. Badge khoá học Skill Builder không tính; đăng đủ 4 tuần liền được badge 4-Week Article Publishing Streak. Không đưa secret/key vào bài.")
+    ],
+    immutable:[
+      video("How to Create Immutable Class in Java","Java Guides","https://www.youtube.com/watch?v=i5eZHUDbMiA","Video ngắn, code trực tiếp 4 quy tắc: final class, field private final, không setter, copy field mutable. Xem ≤ 15' rồi code Money."),
+      doc("Immutable Objects in Java · mục 3–4","Baeldung","https://www.baeldung.com/java-immutable-object","Có sẵn ví dụ class Money. Ví dụ dùng double: đổi sang BigDecimal, tạo bằng new BigDecimal(\"19.99\") hoặc BigDecimal.valueOf, không dùng new BigDecimal(19.99). plus/minus trả object mới. Phần record: dev.java/learn/language/oop/records.")
+    ],
     java:[
       video("Java Programming Full Course for Beginners (6 Hours)","Java Brains · Verified","https://www.youtube.com/watch?v=7ky-sSkSXbk","Khóa mới đăng 30/11/2026. Đi theo chương: JDK/JVM/JIT (14:39–24:34) → object/reference (2:14:08–2:28:56) → OOP/inheritance/interfaces (3:42:48–4:40:30) → equals (5:07:51) → exceptions (5:14:08).")
     ],
@@ -75,7 +87,7 @@
       video("Multi-stage Builds · Java Application Example","Docker · Official Docs","https://www.youtube.com/watch?v=vR185cjwxZ8","Video gắn với Docker Docs, minh họa multi-stage build bằng Spring Boot/Java; sát yêu cầu tách JDK build stage và JRE runtime, giảm image size/attack surface.")
     ],
     aws:[
-      video("Deploy Applications on AWS Fargate · ECS Hands-On Tutorial","IAAS Academy","https://www.youtube.com/watch?v=C6v1GVHfOow","Thực hành ECR/ECS/Fargate, networking, RDS, Secrets Manager và load balancer."),
+      video("Deploy Applications on AWS Fargate · ECS Hands-On Tutorial","IAAS Academy","https://www.youtube.com/watch?v=C6v1GVHfOow","Video ~2h13', không xem liền: mỗi khối 1 đoạn ≤ 30'. 19:18–40:07 khái niệm ECS/Fargate → 59:00–1:18:34 ECR + push image → 1:18:34–1:38:32 RDS + Secrets Manager → 1:38:32–hết ALB, IAM, task definition, service. Bỏ 0:00–19:18 và 40:07–59:00 (dựng VPC tay) nếu đã vững networking. Tắt ALB/RDS sau buổi học."),
       search("Amazon ECS Fargate official tutorial","AWS Amazon ECS Fargate official tutorial ECR task definition service IAM VPC","Ưu tiên nội dung từ AWS để kiểm tra các bước và khái niệm theo console hiện hành.")
     ],
     terraform:[
@@ -113,6 +125,7 @@
     ]
   };
   const rules=[
+    [/immutable class|immutable object|static, final/i,"immutable"],
     [/generics|wildcard|bounded type|PECS|type erasure/i,"generics"],
     [/oop|equals|hashcode|pass.by.value|string pool|immutable|wrapper|autoboxing|exception|sealed interface|bigdecimal|record pattern|comparator/i,"java"],
     [/hashmap|hash map|collections|map comparison|treeify|linkedhashmap|arraylist|linkedlist|set |queue|iterator|comparable|treemap|mymap|myhashmap|lru cache|concurrenthashmap|copyonwrite/i,"collections"],
@@ -144,6 +157,7 @@
     if(/^lc-/.test(key)||kind==="lc")return "dsa";
     if(/^cod-/.test(key)||kind==="cod")return "codility";
     if(/\|(en|mock)$/.test(key)||kind==="en"||kind==="mock")return "english";
+    if(key==="w12-aws-student")return "awsStudent";
     if(/b-fpt-starcamp|p2-starcamp-apply/.test(key))return "career";
     if(/p2-flm-map|b-plan-phase2|p2-m9/.test(key))return "systems";
     const hay=(key+" "+String(text||"")).toLowerCase();
@@ -161,7 +175,7 @@
     return "career";
   }
   const CATEGORY_LABELS={
-    java:"Java",generics:"Java Generics",collections:"Java Collections Framework",streams:"Java Stream API",
+    java:"Java",immutable:"Java immutable class",awsStudent:"AWS Student Rewards",generics:"Java Generics",collections:"Java Collections Framework",streams:"Java Stream API",
     jvm:"JVM and Java Memory",heapdump:"Java Heap Dump",concurrency:"Java Concurrency",
     db:"PostgreSQL",isolation:"PostgreSQL transaction isolation and locking",spring:"Spring Boot 4",
     testing:"Spring Boot JUnit Testcontainers",jpa:"Spring Data JPA Hibernate",security:"Spring Security JWT OAuth2",
@@ -171,6 +185,14 @@
     dsa:"NeetCode Java DSA",codility:"Codility Java lesson",career:"Software engineer interview CV STAR",
     docs:"Software engineering README technical documentation",systems:"Backend distributed systems design",english:"Software engineer technical interview English"
   };
+  // Keep only the first idea of a task (before ";" or ":"), drop own project names, priority tags and bracket notes:
+  // they are not in any video title and make YouTube return noise.
+  function searchTopic(title){
+    return String(title).split(/[;:]/)[0]
+      .replace(/\[[^\]]*\]|\([^)]*\)/g," ")
+      .replace(/\b(minipay|P[1-5])\b/gi," ")
+      .replace(/\s+/g," ").trim();
+  }
   function learningResourcesForTask(id,text,kind){
     const key=String(id||"");
     if(["review","plan","rev","buffer","rest"].includes(String(kind||""))||/\|(review|plan)$/.test(key))return [];
@@ -181,9 +203,11 @@
       items[1]=search("Video giải đúng bài LeetCode: "+title,"NeetCode "+title+" solution Java LeetCode explanation","Tìm đúng video theo tên bài; ưu tiên giải thích pattern, complexity và code Java. Tự thử trước khi xem.");
     }else if(category==="codility"){
       items[0]=search("Video đúng lesson Codility: "+taskTitle,"Codility "+taskTitle+" Java solution walkthrough time complexity","Tìm đúng lesson theo tên task; kiểm tra cả edge cases và complexity, không xem nhầm lesson khác.");
+    }else if(items[1]&&items[1].type==="doc"){
+      // Curated official doc already covers step 2; a generic search would only dilute it.
     }else{
       const label=CATEGORY_LABELS[category]||"Backend engineering";
-      const exact=search("Video sát task: "+(taskTitle||category),label+" "+taskTitle+" tutorial walkthrough","Truy vấn được tạo từ tên task hiện tại để tìm video sát phần phải học/làm; ưu tiên video có code hoặc demo, không xem video chỉ nói tổng quan.");
+      const exact=search("Video sát task: "+(taskTitle||category),label+" "+searchTopic(taskTitle)+" tutorial","Truy vấn tạo từ ý chính của task, lọc sẵn video 4–20 phút để vừa khối 50'; ưu tiên video có code hoặc demo, không xem video chỉ nói tổng quan.",MEDIUM_LENGTH);
       if(items.length>1)items[1]=exact;else items.push(exact);
     }
     return items.slice(0,2);
@@ -195,7 +219,7 @@
     const items=learningResourcesForTask(id,text,kind);
     if(!items.length)return "";
     return '<div class="video-links"><span class="video-label">Lộ trình video cho task</span>'+items.map((item,index)=>{
-      const kind=item.type==="playlist"?"Playlist":item.type==="search"?"Tìm đúng video theo task":"Video";
+      const kind=item.type==="playlist"?"Playlist":item.type==="search"?"Tìm đúng video theo task":item.type==="doc"?"Tài liệu chính thức":"Video";
       const step="Bước "+(index+1)+" · "+kind;
       return '<a class="video-link" href="'+escapeHtml(item.url)+'" target="_blank" rel="noopener noreferrer"><span class="video-kind">'+step+'</span><strong>'+escapeHtml(item.title)+'</strong><small>'+escapeHtml(item.channel)+' · '+escapeHtml(item.why)+'</small></a>';
     }).join("")+'</div>';
