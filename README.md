@@ -9,8 +9,8 @@ Web tĩnh một file (`index.html`), không cần build, không cần backend. T
 Theo báo cáo "Lộ trình học đòn bẩy fresher" (`FOCUS_START`, `FOCUS_TPL`), giữ tới hết lịch trừ kỳ OJT:
 
 - **Thứ Hai–thứ Năm:** sáng học trên trường; chiều cầu nối 13:30 → **1 task backend chia 2 khối 90 phút** (khối A tự làm, khối B phá bằng test + proof + giải thích bằng tiếng Anh). Quá 2 khối thì dừng, phần còn lại thành task sau.
-- **Tối:** NeetCode thứ Hai, Tư, Năm; Codility 1 lesson thứ Ba và thứ Sáu; 30 phút tiếng Anh mỗi tối; đóng ngày 20:45.
-- **Thứ Sáu chiều:** buffer cho task dở. **Thứ Bảy sáng:** kiểm tra không AI (tuần chẵn là Codility timed set) + bài dạy lại bằng tiếng Anh, chiều nghỉ. **Chủ Nhật:** nghỉ, tối retro + re-baseline. Tết 4–10/2 vẫn nghỉ hẳn.
+- **Tối:** NeetCode thứ Hai, Tư, Năm (sau các bài nợ, mỗi nhóm làm trước 3 bài theo thứ tự nền tảng để sớm chạm đủ 13 nhóm, rồi mới quay lại phần còn lại); Codility 1 lesson thứ Ba và thứ Sáu; 30 phút tiếng Anh mỗi tối (có ô tích, 20 XP, như buổi dạy lại tiếng Anh sáng thứ Bảy); đóng ngày 20:45.
+- **Thứ Sáu chiều:** buffer cho task dở. **Thứ Bảy sáng:** kiểm tra không AI (giải lại 2 bài LeetCode đã làm 2–6 tuần trước, app gợi ý tên bài; tuần chẵn là Codility timed set) + bài dạy lại bằng tiếng Anh, chiều nghỉ. **Chủ Nhật:** nghỉ, tối retro + re-baseline. Tết 4–10/2 vẫn nghỉ hẳn.
 
 ### Nhịp 2 task/ngày (5/12–13/12/2026)
 
@@ -29,10 +29,24 @@ Thêm phần báo cáo "Lộ trình học đòn bẩy fresher" có mà lịch ch
 
 - **Gộp 14 task trùng** (`SUPERSEDED`): phần còn giá trị chép sang task đích (lambda vào stream-lab, Keycloak vào resource server, retry rules vào optimistic, metrics vào logging…). **Bỏ 16 task** (`RETIRED`): micro-benchmark, mutation testing trùng, tính năng preview, bài tập học thuật; month1-check, quiz-40, patch-weak, cheatsheet, b-debt được kiểm tra thứ Bảy, buffer thứ Sáu và retro Chủ Nhật thay. Cả hai vẫn xem được ở Lưu trữ kèm lý do.
 - **Ưu tiên:** Terraform + deploy AWS qua OIDC lên P2 (mỗi việc gộp 2 task cũ); Banking 101 lên P2 và nêu đúng tên quy định VN; risk TDD lên P3 kèm step-up sinh trắc học; Kafka, SAA, Foundational miễn phí lên P3 ở Giai đoạn 2.
-- **Task mới:** `w12-aws-student` (kéo lên đầu hàng đợi từ 6/12, rơi vào thứ Hai 7/12), `w16-alumni-nab`, `w16-profile`, `w16-ielts-diag`, `b-human-mock` (đứng ngay sau phần ledger), `b-java-lts`, `w13-ai-recon-explainer`, `w13-maker-checker`, `w13-iso20022`, `w16-oss-pr` (cuối hàng đợi); `p2-ojt-log`, `p2-ielts` ở Giai đoạn 2.
+- **Task mới:** `w12-aws-student` (kéo lên đầu hàng đợi từ 6/12, rơi vào thứ Hai 7/12), `w16-alumni-nab`, `w16-profile`, `w16-ielts-diag`, `b-human-mock` (đứng ngay sau phần ledger), `b-java-lts`, `w13-ai-recon-explainer`, `w13-maker-checker`, `w13-iso20022` (chỉ ánh xạ 1 mẫu pacs.008), `w16-oss-pr` (cuối hàng đợi, tuỳ chọn P4); `p2-ojt-log`, `p2-ielts` ở Giai đoạn 2.
 - **Thứ tự:** `QUEUE_AFTER` / `QUEUE_END` đổi thứ tự task v2; `b-final-oa` luôn đứng cuối.
 - **Kỳ OJT** (ước lượng 10/5–29/8/2027, sửa `OJT_START` / `OJT_END` khi có lịch): DSA tối thứ Hai và thứ Tư, 1 task sáng thứ Bảy, không Codility. Lịch nối dài tới 31/12/2027.
 - **Ôn:** thêm mốc +60 và +150 ngày. Thẻ Cách học thêm luật dùng AI và luật "cắt, không nhồi"; retro hỏi phần truy hồi được không cần trợ giúp.
+
+### Đo hiệu quả (baseline từ bản xuất thật 14/10/2026)
+
+Chạy `weekStats` của app trên `tests/fixtures/tien-do-v2-2026-10-14.json`:
+
+| Tuần (thứ Hai) | Ngày có học | Backend | DSA | Thẻ nhớ chắc / đã chấm |
+|---|---|---|---|---|
+| 7/9 | 3/7 | 5/5 | 3/3 | 0/0 |
+| 14/9 | 7/7 | 10/10 | 11/11 | 0/0 |
+| 21/9 | 6/7 | 4/10 | 9/11 | 0/0 |
+| 28/9 | 3/7 | 0/10 | 6/11 | 0/0 |
+| 5/10 | 3/7 | 0/9 | 2/9 | 8/8 |
+
+Tới 14/10 có 14 thẻ đến hạn, 4 thẻ được chấm đúng hạn; lần tích cuối là 9/10. Mục tiêu x10 đo được: **thẻ nhớ chắc mỗi tuần** từ trung bình 1,6 (8 thẻ / 5 tuần) lên 16, và **ngày có học** ≥ 5/7 trong 4 tuần liền. Dòng số liệu của retro Chủ nhật in hai số này cùng số của tuần trước. Bản xuất mới (nút Xuất) chạy lại được bằng cách thay đường dẫn fixture.
 
 ### Bản cập nhật theo tiến độ 14/10/2026
 
@@ -82,9 +96,10 @@ Không cần dời lịch bằng tay. Áp dụng cho mọi ngày, kể cả trư
 
 - **Lịch từng ngày** theo khung giờ, tự đánh dấu khối "Đang diễn ra" / "Tiếp theo". Mỗi task backend có mức ưu tiên P1–P5, phần **Đạt khi** và nguồn tham khảo.
 - **Bằng chứng khi tích:** tích task backend phải dán link (commit / PR / note) hoặc ghi lý do, kèm tối đa 2 câu hỏi ôn.
-- **Ôn ngắt quãng:** tích xong, app xếp thẻ ôn ở +1 / +3 / +7 / +21 / +60 / +150 ngày. Mục "Ôn hôm nay" nằm ở đầu khối Backend, tối đa 5 thẻ/ngày, có ô giải thích từ trí nhớ và nút tự chấm 0–3. Chấm dưới 2 thì ôn lại hôm sau.
-- **Retro Chủ nhật** (3 câu + số liệu tuần), **Ngày tối thiểu** (1 thẻ ôn + 1 bài DSA + 1 dòng ghi chú để giữ chuỗi ngày), bộ đếm Codility timed set và mock tiếng Anh.
-- **Thẻ Cách học:** luật dùng AI, định nghĩa xong, nút sao chép prompt F2 (gia sư Socratic), F3 (mock interview NAB), F4 (review PR kiểu ngân hàng).
+- **Ôn ngắt quãng:** tích xong, app xếp thẻ ôn ở +1 / +3 / +7 / +21 / +60 / +150 ngày. Thẻ **Ôn nhanh** nằm ở đầu "Lịch học trong ngày" (chỉ hiện ở hôm nay), gập thành 1 dòng (tự mở trong khối Cầu nối), hiện từng thẻ một, 5 thẻ/ngày (ngày có khối “Ôn thẻ 20 phút” là 10) tính theo số thẻ đã chấm trong ngày (đủ thì hiện “xong ✓” và nút tuỳ chọn **Ôn thêm 3 thẻ**), không phải gõ chữ: đọc câu hỏi (câu ôn bạn viết khi tích; nếu không có thì vế "Ôn:" hoặc "Hiểu thật" của Đạt khi), nói thành tiếng câu trả lời, mở "Nói thành tiếng xong mới mở: đối chiếu rồi chấm", so với đáp án rồi bấm **Quên / Mơ hồ / Nhớ chắc** (nút chấm nằm trong phần đối chiếu, kèm tiêu chí). Quên thì thẻ quay lại ngày mai; Mơ hồ giữ mốc, gặp lại sau đúng khoảng cách của mốc đó; Nhớ chắc thì sang mốc kế. Thẻ ôn lại ra trước, sau đó là thẻ trễ nhiều nhất so với khoảng cách mốc của nó; task hành chính (CV, đăng ký, mock, tag release…) không sinh thẻ.
+- **Retro Chủ nhật** (3 câu + số liệu tuần: số ngày có học, backend, DSA, tiếng Anh, số thẻ nhớ chắc trên số thẻ đã chấm, kèm số ngày có học và số thẻ nhớ chắc của tuần trước để so; hiện trong thẻ Hôm nay vào tối Chủ Nhật), **Chuỗi ngày** đếm buổi xong hết backend; mỗi tuần được lỡ 1 buổi, lỡ 2 buổi học liền mới đứt. **Ngày tối thiểu** (1 thẻ ôn nếu có thẻ đến hạn + 1 bài DSA + 1 dòng ghi chú, đủ 3 điều kiện là tự tính) giữ chuỗi nhưng không cộng ngày; chỉ hiện khi đã qua khối backend cuối mà việc backend của ngày chưa xong), bộ đếm Codility timed set và mock tiếng Anh.
+- **Dòng “Bây giờ”** ngay dưới thẻ Hôm nay: việc nên làm lúc này (việc backend còn sót của khối trước làm trước, khớp “Task kế tiếp” trên HUD; bấm ô HUD thì lịch cuộn tới đúng dòng task) và nút **▶ Bắt đầu** hẹn giờ đúng số phút còn lại của khối. Khi thẻ Ôn nhanh đang mở (tự mở trong khối Cầu nối) mà chưa bấm giờ, dòng này ẩn: thẻ ôn là việc lúc đó, và task đầu tiên vẫn nằm trong màn hình đầu. Hết khối học thì chỉ gợi ý khối kế tiếp; từ giờ wind-down (21:15) dòng này nhắc tắt màn hình, việc chưa xong tự sang ngày mai. Dưới đó là dòng đầu của ghi chú gần nhất (“Lần trước bạn ghi…”), nên dòng 1 của Ghi chú ngày là việc đầu tiên lần sau; trong khối Đóng ngày có nút **Ghi việc đầu tiên lần sau**. **Ghi chú ngày** và **Cách học · luật dùng AI · prompt dùng sẵn** (F2 gia sư Socratic, F3 mock interview NAB, F4 review PR kiểu ngân hàng, F5 chấm bài tự giải thích, F6 săn lỗi gài sẵn) là hai ngăn kéo cuối lịch.
+- Hộp **Cách làm bài này** của mỗi task có nút **Sao chép prompt gia sư cho task này**: chưa tích thì là gia sư Socratic, đã tích thì là người kiểm tra dùng chính câu hỏi ôn của bạn. App chỉ chép chữ vào clipboard, không gọi AI và không cần API key. Phần **Cách học** có thêm nút **Sao chép gói ôn 7 ngày (F5)**: câu hỏi của mọi task đã tích 7 ngày qua, để AI hỏi xáo trộn từng câu và chấm câu trả lời tiếng Anh (dùng sau buổi dạy lại thứ Bảy).
 - Bố cục ngang cho PC, giao diện sáng / tối, hẹn giờ tập trung, ghi chú trong ngày, bản đồ tiến độ, phím tắt (`←` `→` `T` `F` `N` `D` `?`).
 
 ## Lưu trữ tiến độ
@@ -99,12 +114,12 @@ Không cần dời lịch bằng tay. Áp dụng cho mọi ngày, kể cả trư
 
 ## Unified learning progress
 
-Trang chính là một dashboard tối: **Vũ trụ kỹ năng** bên trái, **Lịch học trong ngày** bên phải, thanh HUD ở trên (cấp độ/XP, chuỗi ngày, việc hôm nay, tổng tiến độ, task kế tiếp).
+Trang chính là một dashboard tối: **Vũ trụ kỹ năng** bên trái, **Lịch học trong ngày** bên phải, thanh HUD ở trên (cấp độ/XP, chuỗi ngày, task backend tuần này, tổng tiến độ, task kế tiếp).
 
 - 15 module là 15 hành tinh quay trên 3 quỹ đạo quanh MiniPay; vòng sáng quanh hành tinh là % task bắt buộc đã xong. Dữ liệu module nằm ở `skill-data.js` (`NODES`, `NODE_TASKS`, `TOPIC_ID_RULES`).
 - Bấm hành tinh (hoặc chip ở thanh dưới bản đồ): camera zoom vào, mỗi task bung ra thành một vệ tinh, màu theo nhánh chủ đề; vệ tinh đặc là đã xong. Bảng bên phải đổi sang task của hành tinh, chia theo nhánh, mỗi task có ngày lịch cuộn đã xếp. Esc hoặc ← để quay lại lịch.
-- **Lịch đề xuất 7 ngày tới** đọc thẳng từ lịch cuộn. **Đào sâu** thêm 2 task chưa xếp hôm nay vào lịch hôm nay (task tự chọn, không đổi hàng đợi).
-- Tích task ở đâu cũng là một trạng thái: XP cộng ngay (backend 40, Codility 30, LeetCode 25, thẻ ôn 5), hành tinh phát sóng sáng. Task đã gộp hoặc đã bỏ không tính trên hành tinh.
+- **Lịch đề xuất 7 ngày tới** đọc thẳng từ lịch cuộn. **Đào sâu** thêm 2 task chưa xếp hôm nay vào lịch hôm nay (task tự chọn, không đổi hàng đợi). Nút **Đào sâu** và **Học thêm hôm nay** chỉ hiện khi backend hôm nay đã xong và trước 21:15.
+- Tích task ở đâu cũng là một trạng thái: XP cộng ngay (backend 40, Codility 30, LeetCode 25, tiếng Anh 20, thẻ ôn 5), hành tinh phát sóng sáng. Task đã gộp hoặc đã bỏ không tính trên hành tinh.
 - Hàng đợi, nghỉ backend và cắt task tuỳ chọn ở mục **Hàng đợi · nghỉ backend · cắt task** cuối lịch.
 - Tắt chuyển động trong hệ điều hành (reduced motion) thì hành tinh đứng yên, không có hiệu ứng.
 
@@ -169,6 +184,7 @@ npx vercel --prod
 - **Bước 1** là video/playlist nền tảng đã chọn theo chủ đề và kênh; **Bước 2** là video thứ hai hoặc truy vấn YouTube tạo từ đúng tên task hiện tại để tìm phần code/demo sát hơn. Link tìm kiếm được ghi rõ, không giả làm link video cụ thể.
 - Nguồn được ưu tiên theo chuyên môn: Oracle/Inside Java cho JVM và JDK; Java Brains và Coding with John cho Java; Dan Vega (Java Champion/Spring Developer Advocate) và Amigoscode cho Spring; Hussein Nasser cho PostgreSQL/backend; Confluent cho Outbox; Docker/AWS/Grafana cho công cụ tương ứng; ByteMonk cho Saga; Arpit Bhayani cho payment idempotency; DSA-pattern courses cho coding interviews.
 - Với Java Core, Collections/Streams, Generics, JVM/GC, Concurrency, Spring Boot 4/Security/Testing, PostgreSQL, Idempotency/Saga, Outbox/SQS, Docker/AWS, Observability/Performance, DSA/Codility và interview, catalog phân loại dựa trên task ID **và** nội dung task, không chỉ dùng một link chung cho toàn bộ roadmap.
+- Video gập dưới task. Với LeetCode và Codility, nhãn là “Kẹt quá giờ? Xem video lời giải”: tự làm trước, quá giờ mới xem.
 - Khung giờ nhiều task được tách thành các slot có **giờ bắt đầu, giờ kết thúc và số phút riêng** cho từng task. Đây là lớp hiển thị; không đổi capacity, thứ tự backlog, task ID, trạng thái hoàn thành, evidence hay kho tiến độ.
 - Mỗi task đã có ID được ghim chủ đề trong `TASK_TOPIC` (rà 159 task, 12/2026); task kiểm tra không nhìn note, việc hành chính và nhật ký cá nhân không hiện video. Task hành chính/tài khoản (ví dụ `w12-aws-student`) trỏ tới **tài liệu chính thức** thay vì video. Video dài phải ghi mốc xem, mỗi khối ≤ 30'. Truy vấn Bước 2 chỉ lấy ý đầu của task (trước `;`/`:`), bỏ tên dự án/mã P và lọc video 4–20 phút.
 - Video là hướng dẫn trước khi thực hành. Chỉ đánh dấu task hoàn thành khi đạt acceptance criteria/lab đã ghi trong task; xem video không tự động tính là xong.
@@ -179,4 +195,5 @@ npx vercel --prod
 - Do not link channel-member-only videos, paid-course previews, or playlists that contain gated masterclasses.
 - The Java Collections/Streams Engineering Digest masterclass and its playlist were removed after a learner encountered a "members only" gate.
 - Replacements: public Programming with Mosh Java Collections tutorial; the 13-part Cave of Programming Collections series via targeted YouTube search; public Coding with John Lambda tutorial; and a topic-specific Stream API search.
+- 2026-12-08: `-qNSXK7s7_w` (indexing) turned out to be members-only and was replaced, the one-minute N+1 Short was replaced as the main JPA video, and Resource Server/JWT tasks got their own `oauth` topic. The replacements were checked on the watch page, because oEmbed also answers 200 for members-only videos.
 - When no exact free video can be confirmed, show a labelled YouTube search rather than implying that a particular video is freely accessible.

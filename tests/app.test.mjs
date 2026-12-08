@@ -22,7 +22,7 @@ globalThis.__app={
   get ROLL(){return ROLL}, get ROLL_LEFT(){return ROLL_LEFT}, get END_T(){return END_T},
   get data(){return data}, set data(v){data=v}, get IDX(){return IDX}, get TASKS(){return TASKS},
   buildSeq,buildSlots,buildPlan,buildRoll,buildDay,dayStats,streak,heatCols,migrateV1toV2,v1SlotIndexMap,mergeData,normalize,emptyData,importPayload,
-  cutLowPriority,restoreCut,setOff,lagCounts,beFinishDate,aheadTasks,beTotals,scoreCard,seedCards,dueCards,slotIdx,splitTaskTime,SUPERSEDED,dropped,RETIRED,QUEUE_END,OJT_START,OJT_END,inOjt,HORIZON,RV_GAPS,FOCUS_START,inFocus,
+  cutLowPriority,restoreCut,setOff,lagCounts,beFinishDate,aheadTasks,rolledNext,reviewHTML,tutorPrompt,beTotals,scoreCard,seedCards,dueCards,mvdStatus,weekPack,weekStats,catOf,slotIdx,retroHTML,splitTaskTime,SUPERSEDED,dropped,RETIRED,QUEUE_END,OJT_START,OJT_END,inOjt,HORIZON,RV_GAPS,FOCUS_START,inFocus,
   loadData,readStore,restoreSnapshot,progressSummary,PROGRESS_SNAPSHOT,KEY1,KEY2,recordActivity,migrateLegacySkillProgress,applyTaskEvents,
   beCap,lcCap,codCap,itemFor,planetTasks,planetProgress,planetBranches,plannedDates,xpInfo,planetOf,NODES,NODE_TASKS,
   DSA2,DSA_Q,COD_ORDER,LC,WEEKS,BUF,PHASE2,FLEX_WEEKS,REBASE,REBASE_ISO,BUFEND,EXT1,isoOf,fromIso,weekOf,dow,DAY
@@ -198,7 +198,7 @@ test("idempotency đi trước retry; cắt tuỳ chọn giữ các cổng đún
   app.buildPlan(); app.buildRoll();
   const before = J(app.data), finish = app.beFinishDate();
   app.cutLowPriority();
-  assert.equal(app.data.cut.length, 2, "12/2026: P4 còn lại chỉ là tracing và SLO runbook, phần khác đã gộp, bỏ hoặc nâng ưu tiên");
+  assert.equal(app.data.cut.length, 3, "12/2026: P4 còn lại là tracing, SLO runbook và PR mã nguồn mở (để sau OJT được), phần khác đã gộp, bỏ hoặc nâng ưu tiên");
   assert.ok(required.every(id => !app.data.cut.includes(id)));
   for (const field of ["done", "at", "proof", "reviews", "notes"]) assert.deepEqual(J(app.data[field]), before[field]);
   assert.equal(app.data.activity.filter(e => e.type === "schedule.optional-cut").length, 1);
@@ -407,7 +407,7 @@ test("catch-up sprint tháng 12: bảo toàn thứ tự backlog, cắt và khôi
     if (assigned.length) assert.ok([1,2,3,4,5,6].includes(app.dow(t)), "backlog chỉ vào ngày có capacity");
   }
   app.cutLowPriority();
-  assert.deepEqual(J(app.data.cut).sort(), ["w13-m7-tracing", "w13-slo-runbook"], "task đã gộp / đã bỏ không bị tính là cắt");
+  assert.deepEqual(J(app.data.cut).sort(), ["w13-m7-tracing", "w13-slo-runbook", "w16-oss-pr"], "task đã gộp / đã bỏ không bị tính là cắt");
   const all = Object.values(J(app.ROLL.be)).flat().map(i => app.SEQ[i].task.id);
   assert.ok(!all.includes("w13-slo-runbook"));
   assert.ok(app.beFinishDate() < fin, "cắt xong thì lịch ngắn lại");
@@ -504,7 +504,7 @@ test("ôn ngắt quãng: +1/+3/+7/+21/+60/+150, chấm dưới 2 thì ôn lại 
   assert.deepEqual(J(app.dueCards(t("2026-10-07"))), ["w04-lambda#0"]);
   app.scoreCard("w04-lambda#0", 3, "", t("2026-10-07"));
   assert.equal(app.data.reviews["w04-lambda#1"].due, "2026-10-09");
-  app.scoreCard("w04-lambda#1", 1, "quên mất", t("2026-10-09"));
+  app.scoreCard("w04-lambda#1", 0, "quên mất", t("2026-10-09"));
   assert.equal(app.data.reviews["w04-lambda#1r2026-10-09"].due, "2026-10-10");
   app.scoreCard("w04-lambda#1r2026-10-09", 2, "", t("2026-10-10"));
   assert.equal(app.data.reviews["w04-lambda#2"].due, "2026-10-14");
@@ -516,6 +516,9 @@ test("ôn ngắt quãng: +1/+3/+7/+21/+60/+150, chấm dưới 2 thì ôn lại 
   assert.equal(app.data.reviews["w04-lambda#5"].due, "2027-03-06", "+150 ngày tính từ lần học");
   app.scoreCard("w04-lambda#5", 3, "", t("2027-03-06"));
   assert.equal(Object.keys(app.data.reviews).length, 7, "hết thang thì không tạo thêm thẻ");
+  app.data.reviews["y#3"] = { task: "w04-lambda", step: 3, due: "2026-11-01" };
+  app.scoreCard("y#3", 1, "", t("2026-11-01"));
+  assert.equal(app.data.reviews["w04-lambda#3r2026-11-01"].due, "2026-11-15", "Mơ hồ: giữ mốc +21, gặp lại sau 14 ngày");
   app.data.reviews["x#0"] = { task: "x", step: 0, due: "2026-10-07" };
   assert.ok(!J(app.dueCards(t("2026-10-30"))).includes("x#0"), "task bị bỏ tích thì thẻ ôn không hiện");
 });
@@ -604,7 +607,9 @@ test("video resources use researched YouTube courses for Java, Spring Boot 4, Po
   assert.match(java[0].title, /Java Programming Full Course/);
   const spring = J(ctx.learningResourcesForTask("w06-m0-init","Create a Spring Boot 4 project and configure the application","be"));
   assert.match(spring[0].url, /ABEEqNEGc7w/);
-  const security = J(ctx.learningResourcesForTask("w08-m2-resource-server","Spring Security 7 JWT OAuth2 Resource Server","be"));
+  const resourceServer = J(ctx.learningResourcesForTask("w08-m2-resource-server","Spring Security 7 JWT OAuth2 Resource Server","be"));
+  assert.match(resourceServer[0].url, /xEkzWRcxMl8/, "Resource Server cần video JWT/Resource Server, không phải video form login");
+  const security = J(ctx.learningResourcesForTask("w08-security-chain","Spring Security 7 filter chain","be"));
   assert.match(security[0].url, /IqW6NVxPaTc/);
   const postgres = J(ctx.learningResourcesForTask("w07-pg-mvcc-isolation","PostgreSQL MVCC and transaction isolation","be"));
   assert.match(postgres[0].url, /KoULlXKK1H8/);
@@ -686,6 +691,39 @@ test("lộ trình 12/2026: gộp/bỏ task, AWS lên P2, kỳ OJT, lịch tới 
   assert.deepEqual([...app.RV_GAPS], [1, 2, 4, 14, 39, 90]);
 });
 
+test("HUD và Task tiếp theo theo đúng thứ tự lịch cuộn, kể cả task được kéo lên trước", () => {
+  const app = load("2026-12-07", false);
+  const today = ids(app, "2026-12-07").filter(id => !app.data.done[id]);
+  const next = app.rolledNext(4).map(x => app.SEQ[x.i].task.id);
+  assert.equal(next[0], "w12-aws-student", "task kéo lên từ 6/12 là việc đầu tiên hôm nay");
+  assert.equal(next[0], today[0], "HUD chỉ cùng task với khối Backend #1 của lịch");
+  assert.equal(app.progressSummary(app.fromIso("2026-12-07")).next.id, next[0]);
+  assert.equal(new Set(next).size, next.length, "không lặp task");
+  assert.ok(next.every(id => !app.data.done[id] && !app.CUTSET.has(id) && !app.dropped(id)));
+});
+test("Ôn nhanh: 5 thẻ/ngày, từng thẻ một, không ô gõ chữ, câu hỏi lấy từ câu ôn hoặc vế Hiểu thật", async () => {
+  const app = load("2026-12-08", false);
+  await app.loadData(); app.buildPlan(); app.buildRoll();
+  const t = app.fromIso("2026-12-08");
+  const html = app.reviewHTML(t);
+  assert.ok(app.dueCards(t).length > 5, "bản 14/10 có nhiều thẻ quá hạn");
+  assert.equal((html.match(/data-card=/g) || []).length, 1, "từng thẻ một");
+  assert.match(html, /Ôn nhanh · còn 5 thẻ/);
+  assert.doesNotMatch(html, /<textarea/);
+  assert.match(html, /data-score="0"[\s\S]*data-score="1"[\s\S]*data-score="3"/);
+  for (const cid of app.dueCards(t).slice(0, 5)) app.scoreCard(cid, 3, "", t);
+  const after = app.reviewHTML(t);
+  assert.doesNotMatch(after, /data-card=/, "giới hạn 5 thẻ tính theo ngày, không theo lần render");
+  assert.match(after, /xong 5 thẻ hôm nay/);
+  assert.match(after, /data-act="rv-more"/);
+  const id = Object.keys(app.TASKS).find(k => /Hiểu thật:/.test(app.TASKS[k].dod || ""));
+  app.data.done[id] = 1; delete app.data.proof[id];
+  app.data.reviews = { [id + "#0"]: { task: id, step: 0, due: "2026-12-08" } };
+  const clause = app.TASKS[id].dod.match(/Hiểu thật:\s*(.+?)(?:\.\s|\.?$)/)[1];
+  assert.ok(app.reviewHTML(t).includes(clause.slice(1, 30)), "dùng vế Hiểu thật làm câu hỏi");
+  app.data.proof[id] = { q: ["Câu tự viết?"] };
+  assert.match(app.reviewHTML(t), /Câu tự viết\?/);
+});
 test("planet progress, suggested dates and XP read only from data.done", () => {
   const app = load("2026-12-05", false);
   const java = app.NODES.find(n => n.id === "java");
@@ -701,4 +739,97 @@ test("planet progress, suggested dates and XP read only from data.done", () => {
   assert.equal(app.xpInfo().xp, xp0.xp + 40);
   assert.ok(app.xpInfo().level >= xp0.level);
   assert.equal(app.planetOf(id).id, "java");
+});
+test("tutorPrompt: chưa tích là gia sư, đã tích là kiểm tra bằng câu hỏi ôn", () => {
+  const app = load("2026-12-08");
+  assert.ok(app.tutorPrompt("w13-ai-usage").includes("<DÁN>"));
+  tick(app, "w13-ai-usage", "2026-12-08");
+  app.data.proof["w13-ai-usage"] = { url: "https://github.com/x/minipay/pull/7", reason: "", q: ["Vì sao test này đỏ?"], at: "2026-12-08" };
+  const done = app.tutorPrompt("w13-ai-usage");
+  assert.ok(done.includes("Vì sao test này đỏ") && !done.includes("<DÁN>"));
+  assert.equal(app.tutorPrompt("khong-co"), "");
+});
+test("Chuỗi ngày: mỗi tuần được lỡ 1 buổi, lỡ 2 buổi liền mới đứt; Ngày tối thiểu giữ chuỗi nhưng không cộng", () => {
+  const app = load("2026-12-18", false);
+  const queue = app.SEQ.map(s => s.task.id).filter(id => !app.CUTSET.has(id) && !app.dropped(id));
+  const cap = iso => app.dayStats(app.fromIso(iso)).beTot;
+  const full = iso => { for (let k = cap(iso); k > 0; k--) tick(app, queue.find(id => !app.data.done[id]), iso); };
+  ["2026-12-14", "2026-12-15", "2026-12-17"].forEach(full);
+  assert.ok(cap("2026-12-16") > 0, "thứ Tư 16/12 là buổi học");
+  assert.deepEqual(J(app.streak()), { n: 3, repair: false }, "lỡ thứ Tư vẫn giữ chuỗi");
+  app.data.mvd["2026-12-16"] = 1;
+  assert.equal(app.streak().n, 3, "Ngày tối thiểu không cộng ngày");
+  delete app.data.mvd["2026-12-16"];
+  Object.keys(app.data.at).filter(id => app.data.at[id] === "2026-12-17").forEach(id => { delete app.data.done[id]; delete app.data.at[id]; });
+  app.buildRoll();
+  assert.equal(app.streak().n, 0, "lỡ thứ Tư và thứ Năm liền nhau thì đứt");
+});
+test("Ôn nhanh theo khoa học học tập: thẻ dễ quên trước, chấm khi đang đối chiếu, câu gợi ý có chủ đề, task hành chính không có thẻ", () => {
+  const app = load("2026-12-08", false);
+  const t = s => app.fromIso(s);
+  ["w04-lambda", "w10-m4-webhook", "w06-beans", "w16-cv"].forEach(id => { app.data.done[id] = 1; });
+  app.seedCards("w16-cv", t("2026-12-01"));
+  assert.ok(!Object.values(app.data.reviews).some(c => c.task === "w16-cv"), "task hành chính không sinh thẻ ôn");
+  app.data.reviews = {
+    "w04-lambda#3": { task: "w04-lambda", step: 3, due: "2026-11-28" },
+    "w10-m4-webhook#0": { task: "w10-m4-webhook", step: 0, due: "2026-12-06" }
+  };
+  assert.deepEqual(J(app.dueCards(t("2026-12-08"))), ["w10-m4-webhook#0", "w04-lambda#3"], "trễ 2 ngày ở mốc +1 dễ quên hơn trễ 10 ngày ở mốc +21");
+  const html = app.reviewHTML(t("2026-12-08"));
+  assert.equal((html.match(/data-card=/g) || []).length, 1, "từng thẻ một");
+  assert.match(html, /<b>M4: webhook từ provider<\/b>/, "nhãn module kèm chủ đề");
+  assert.match(html, /<li>Vì sao timestamp phải nằm trong phần được ký/);
+  assert.match(html, /<details class="rv-reveal">(?:(?!<\/details>)[\s\S])*data-score="0"/, "nút chấm nằm trong phần đối chiếu");
+  app.data.reviews = { "w06-beans#0": { task: "w06-beans", step: 0, due: "2026-12-08" } };
+  assert.match(app.reviewHTML(t("2026-12-08")), /<li>Vì sao @Bean trong @Configuration/, "vế Ôn: thay vế Hiểu thật làm câu hỏi");
+  app.data.reviews = {};
+  assert.ok(app.mvdStatus(t("2026-12-08")).rv, "không có thẻ đến hạn thì Ngày tối thiểu không đòi thẻ ôn");
+});
+test("Thứ Bảy không AI gợi ý bài LeetCode đã giải 2–6 tuần trước", () => {
+  const app = load("2026-12-26", false);
+  const mock = iso => app.buildDay(app.fromIso(iso)).blocks.flatMap(b => b.items).find(i => /\|mock$/.test(i.id)).text;
+  assert.doesNotMatch(mock("2026-12-26"), /Gợi ý bài giải lại/);
+  app.data.done["lc-217"] = 1; app.data.at["lc-217"] = "2026-12-01";
+  app.data.done["lc-242"] = 1; app.data.at["lc-242"] = "2026-12-20";
+  assert.match(mock("2026-12-26"), /Gợi ý bài giải lại: Contains Duplicate$/, "bài giải 6 ngày trước chưa đến lúc giải lại");
+});
+test("Tiếng Anh từ 14/12 có ô tích và 20 XP; số liệu tuần có tiếng Anh và tỉ lệ nhớ chắc", () => {
+  const app = load("2026-12-19", false);
+  const en = iso => app.buildDay(app.fromIso(iso)).blocks.flatMap(b => b.items).find(i => i.kind === "en");
+  assert.equal(en("2026-12-14").id, "2026-12-14|en");
+  assert.equal(en("2026-12-19").id, "2026-12-19|en", "thứ Bảy dạy lại bằng tiếng Anh");
+  const xp0 = app.xpInfo().xp;
+  tick(app, "2026-12-14|en", "2026-12-14");
+  assert.equal(app.xpInfo().xp, xp0 + 20);
+  app.data.reviews = {
+    "w04-lambda#0": { task: "w04-lambda", step: 0, due: "2026-12-15", doneAt: "2026-12-15", score: 3 },
+    "w04-lambda#1": { task: "w04-lambda", step: 1, due: "2026-12-16", doneAt: "2026-12-16", score: 0 }
+  };
+  const st = J(app.weekStats(app.fromIso("2026-12-19")));
+  assert.deepEqual([st.en, st.enD, st.rv, st.rvOk], [6, 1, 2, 1], "5 tối tiếng Anh + buổi dạy lại thứ Bảy");
+  assert.equal(st.days, 3, "ngày có học: 14/12 tích tiếng Anh, 15 và 16/12 chấm thẻ");
+  assert.equal(J(app.weekStats(app.fromIso("2026-12-12"))).days, 0, "tuần trước chưa học ngày nào");
+  const retro = app.retroHTML(app.buildDay(app.fromIso("2026-12-20")));
+  assert.ok(retro.includes("ngày có học 3/7 (tuần trước 0/7)"), retro);
+  assert.ok(retro.includes("thẻ nhớ chắc 1/2 đã chấm (tuần trước 0/0)"), retro);
+});
+test("DSA xoắn ốc: sau bài nợ, vòng 1 chạm đủ 13 nhóm, mỗi nhóm 3 bài liền theo thứ tự nền tảng", () => {
+  const app = load("2026-12-08", false);
+  const q = J(app.DSA_Q), cats = q.map(i => app.catOf(i));
+  assert.equal(new Set(q).size, q.length, "không bài nào lặp");
+  const start = q.findIndex(i => app.LC[i][0] === 143);
+  assert.deepEqual(cats.slice(start, start + 3), ["Linked List", "Linked List", "Linked List"]);
+  assert.equal(new Set(cats.slice(start, start + 39)).size, 13, "vòng 1 có đủ 13 nhóm");
+});
+test("Gói ôn 7 ngày (F5): câu hỏi của task đã tích 7 ngày qua, ưu tiên câu tự viết", () => {
+  const app = load("2026-12-19", false);
+  assert.equal(app.weekPack(app.fromIso("2026-12-19")), "");
+  tick(app, "w10-m4-webhook", "2026-12-15");
+  tick(app, "w10-m4-saga", "2026-12-16");
+  tick(app, "w04-lambda", "2026-12-08");
+  app.data.proof["w10-m4-webhook"] = { url: "", reason: "x", q: ["Vì sao phải ký cả timestamp?"], at: "2026-12-15" };
+  const p = app.weekPack(app.fromIso("2026-12-19"));
+  assert.match(p, /\d\. M4: webhook từ provider: Vì sao phải ký cả timestamp\?/);
+  assert.match(p, /\d\. M4: top-up \/ withdraw bằng saga có bước bù: Vì sao dùng saga/, "không có câu tự viết thì dùng vế Hiểu thật");
+  assert.equal((p.match(/^\d+\. /gm) || []).length, 2, "task tích quá 7 ngày không vào gói");
 });

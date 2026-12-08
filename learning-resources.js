@@ -31,7 +31,8 @@
       playlist("Java Concurrency and Multithreading","Jakob Jenkov","https://www.youtube.com/playlist?list=PLL8woMHwr36EDxjUoCzboZjedsnhLP1j4","Mở video Deadlock trong playlist nếu cần xem minh hoạ.")
     ],
     dbIndex:[
-      video("Database Indexing Explained (with PostgreSQL)","Hussein Nasser · Verified","https://www.youtube.com/watch?v=-qNSXK7s7_w","B-tree/index trong PostgreSQL, đọc EXPLAIN; làm song song trên bảng seed bằng generate_series.")
+      // -qNSXK7s7_w cũ chỉ dành cho hội viên, trang watch báo UNPLAYABLE (kiểm 12/2026)
+      video("A beginners guide to EXPLAIN ANALYZE – Michael Christofides","Tiger Data (creators of TimescaleDB)","https://www.youtube.com/watch?v=31EmOKBP1PY","30 phút của tác giả pgMustard: EXPLAIN khác EXPLAIN ANALYZE thế nào, ba lỗi hiệu năng hay gặp, công cụ đọc plan. Xem trước khi đo Seq / Index / Bitmap scan trên bảng seed bằng generate_series.")
     ],
     awsBasics:[
       doc("AWS Cloud Practitioner Essentials","AWS Skill Builder · Official, miễn phí","https://skillbuilder.aws/learn/94T2BEN85A/aws-cloud-practitioner-essentials/8D79F3AVR7","Chỉ học module Global Infrastructure (Region/AZ), Networking (VPC, subnet) và Security (IAM, root user, MFA) cho task này; phần còn lại để dành ôn thi Foundational."),
@@ -92,8 +93,7 @@
       video("CompletableFuture, Fork-Join Pool, ThreadLocal & Virtual Threads","Coder Army","https://www.youtube.com/watch?v=FGN225TiXaE","Bài thực hành về CompletableFuture, executor, ThreadLocal và virtual threads.")
     ],
     db:[
-      video("PostgreSQL Internal Architecture Explained","Hussein Nasser · Verified","https://www.youtube.com/watch?v=Q56kljmIN14","Giải thích process, MVCC, shared buffers, WAL, autovacuum; phù hợp để hiểu Postgres trước khi tuning."),
-      video("Database Indexing Explained (with PostgreSQL)","Hussein Nasser · Verified","https://www.youtube.com/watch?v=-qNSXK7s7_w","B-tree/index trong PostgreSQL và cách index ảnh hưởng truy vấn.")
+      video("PostgreSQL Internal Architecture Explained","Hussein Nasser · Verified","https://www.youtube.com/watch?v=Q56kljmIN14","Giải thích process, MVCC, shared buffers, WAL, autovacuum; phù hợp để hiểu Postgres trước khi tuning.")
     ],
     isolation:[
       video("Serializable vs Repeatable Read Isolation Level","Hussein Nasser · Verified","https://www.youtube.com/watch?v=KoULlXKK1H8","So sánh isolation, anomalies và khi nào cần SERIALIZABLE."),
@@ -108,12 +108,16 @@
       video("Spring Boot 4 Crash Course · Build a Real Application","Dan Vega · Java Champion / Spring Developer Advocate","https://www.youtube.com/watch?v=ABEEqNEGc7w","Xem module testing trong khóa Boot 4 để ghép Testcontainers vào project thực tế.")
     ],
     jpa:[
-      video("100 Orders, 101 Queries: The N+1 Problem","Amigoscode","https://www.youtube.com/watch?v=QNgmrDKEPtE","Chỉ ra N+1 bằng SQL/query count và các cách khắc phục; rất sát JOIN FETCH / EntityGraph."),
+      // QNgmrDKEPtE cũ là Short 1 phút, không đủ làm bài chính
+      video("Cause of Death: Spring Data JPA by Thorben Janssen @ Spring I/O 2025","Spring I/O","https://www.youtube.com/watch?v=AF9RAgGN5CM","Bài nói 52 phút: những cách Spring Data JPA làm hỏng dự án, gồm làm database ngập hàng nghìn query, và cách làm đúng. Khối 50' chỉ xem phần N+1 rồi tự đếm query và sửa bằng JOIN FETCH / EntityGraph."),
       search("JPA Hibernate persistence context","Amigoscode Spring Data JPA Hibernate persistence context dirty checking lazy loading","Bổ sung persistence context, dirty checking, lazy loading và entity mapping.")
     ],
     security:[
-      video("Spring Security 7 Tutorial","Amigoscode · Verified","https://www.youtube.com/watch?v=IqW6NVxPaTc","Bản 2026 dùng Java 25, Spring Boot 4, Spring Security 7; học filter chain, AuthenticationManager, provider và security context."),
-      video("Spring Authorization and Resource Servers in Separate Applications","Coding with Nam","https://www.youtube.com/watch?v=xEkzWRcxMl8","Đi sâu OAuth2 Resource Server, JWT/JWKS, RSA và client credentials; khớp phần Resource Server.")
+      video("Spring Security 7 Tutorial","Amigoscode · Verified","https://www.youtube.com/watch?v=IqW6NVxPaTc","Bản 2026 dùng Java 25, Spring Boot 4, Spring Security 7; học filter chain, AuthenticationManager, provider và security context.")
+    ],
+    // Task JWT / Resource Server cần video có JWT; video Spring Security 7 ở trên không nói JWT/OAuth2
+    oauth:[
+      video("Spring Authorization and Resource Servers in Separate Applications","Coding with Nam","https://www.youtube.com/watch?v=xEkzWRcxMl8","Authorization Server cấp JWT, Resource Server verify JWT bằng cặp khóa RSA, grant client credentials. Video dùng Spring Boot 3.4 / Framework 6.2: đối chiếu docs Spring Security 7 khi gặp API đã đổi.")
     ],
     payment:[
       video("Build a robust Payments service using Idempotency Keys","Arpit Bhayani","https://www.youtube.com/watch?v=m6DtqSb1BDM","Video sát idempotency payment API: retry khi response bị mất, dùng payment ID và kiểm tra trạng thái trước khi gửi lại để tránh debit/credit hai lần."),
@@ -207,6 +211,7 @@
   // AWS account → Outbox, IELTS → k6), so known IDs are pinned here; the rules only handle new IDs.
   // "none" = tasks where any video is noise: closed-book quizzes, admin/planning, personal logs.
   const TASK_TOPIC={
+    "w08-jwt-manual":"oauth","w08-m2-resource-server":"oauth","w08-oauth2-keycloak":"oauth",
     "w00-setup":"setup","w00-hello-boot":"spring","w00-baseline-java":"none","w00-baseline-db":"db",
     "w01-multimodule-junit":"junit","w01-notes":"none","w03-jvm-qa":"none",
     "w04-stream-advanced":"streams","w04-errors-money":"java","w04-jmh-parallel":"jmh",
@@ -260,7 +265,7 @@
     java:"Java",immutable:"Java immutable class",awsStudent:"AWS Student Rewards",generics:"Java Generics",collections:"Java Collections Framework",streams:"Java Stream API",
     jvm:"JVM and Java Memory",heapdump:"Java Heap Dump",concurrency:"Java Concurrency",
     db:"PostgreSQL",isolation:"PostgreSQL transaction isolation and locking",spring:"Spring Boot 4",
-    testing:"Spring Boot JUnit Testcontainers",jpa:"Spring Data JPA Hibernate",security:"Spring Security JWT OAuth2",
+    testing:"Spring Boot JUnit Testcontainers",jpa:"Spring Data JPA Hibernate",security:"Spring Security JWT OAuth2",oauth:"Spring Security OAuth2 Resource Server JWT",
     payment:"Payment API idempotency",saga:"Saga compensation pattern",outbox:"Transactional Outbox SQS",
     docker:"Docker Java multi-stage image",aws:"AWS ECS Fargate SQS",terraform:"Terraform AWS GitHub Actions OIDC",
     observability:"Spring Boot OpenTelemetry Micrometer",performance:"Grafana k6 Java Flight Recorder",
