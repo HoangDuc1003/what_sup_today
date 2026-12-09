@@ -1070,3 +1070,102 @@ test("Bổ sung 9/12: mock OA đến sớm và hàng đợi NVIDIA vẫn xong tr
   assert.ok(lastC <= "2027-04-30", "Chuẩn phải xong task nv- trước 30/4/2027, thực tế " + lastC);
   assert.equal(allScheduled(app, "oa", "2026-12-09").length, 58, "mọi drill đều có ngày");
 });
+
+// ===== NVIDIA: thêm ô OA drill (9/12/2026) =====
+test("NVIDIA: ô drill tăng (T3, T4, T6 và tối thứ Bảy), NeetCode T2 và T5, không ngày nào có cả hai", () => {
+  const T = (y, m, d) => Date.UTC(y, m - 1, d);
+  const caps = (a, t) => ({ lc: a.lcCap(t), drill: a.oaCap(t), cod: a.codCap(t), be: a.beCap(t) });
+  for (const intensity of ["hardcore", "chuan"]) {
+    const a = loadNv("2026-12-09", { mode: "nvidia", intensity });
+    // tuần đi học 11/1–17/1/2027: T2 NeetCode, T3 drill, T4 drill, T5 NeetCode, T6 drill, T7 drill
+    const week = [11, 12, 13, 14, 15, 16, 17].map(d => caps(a, T(2027, 1, d)));
+    assert.deepEqual(week.map(c => c.lc), [1, 0, 0, 1, 0, 0, 0], intensity + ": NeetCode T2 và T5");
+    assert.deepEqual(week.map(c => c.drill), [0, 1, 1, 0, 1, 1, 0], intensity + ": drill T3, T4, T6, T7");
+    assert.ok(week.every(c => c.cod === 0), "NVIDIA không nhận lesson Codility");
+    // không ngày nào có cả NeetCode lẫn drill (ô tối chỉ có 60')
+    for (let t = T(2026, 12, 14); t <= T(2027, 4, 30); t += a.DAY) {
+      const c = caps(a, t);
+      const free = intensity === "hardcore" && t < T(2027, 1, 4);
+      if (!free) assert.ok(!(c.lc && c.drill), intensity + " " + a.isoOf(t) + " có cả NeetCode và drill");
+    }
+  }
+  const hc = loadNv("2026-12-09", { mode: "nvidia", intensity: "hardcore" });
+  assert.equal(hc.beCap(T(2027, 1, 16)), 1, "thứ Bảy vẫn 1 task");
+  assert.equal(hc.oaCap(T(2027, 1, 10)), 0, "Chủ Nhật 0");
+  assert.equal(hc.oaCap(T(2027, 2, 6)), 0, "Tết 0");
+  assert.equal(hc.oaCap(T(2027, 5, 15)), 0, "kỳ OJT giữ nguyên");
+  hc.data.off["2027-01-13"] = 1; assert.equal(hc.oaCap(T(2027, 1, 13)), 0, "ngày đánh dấu nghỉ thì 0");
+});
+
+test("NVIDIA: khung giờ có ô drill thứ Tư và tối thứ Bảy, NAB và ngày đã qua giữ nguyên", () => {
+  const T = (y, m, d) => Date.UTC(y, m - 1, d);
+  const evening = day => day.blocks.find(b => b.s === "19:15" && b.e === "20:15");
+  for (const intensity of ["hardcore", "chuan"]) {
+    const a = loadNv("2026-12-09", { mode: "nvidia", intensity });
+    for (const d of [13, 16]) {
+      const blk = evening(a.buildDay(T(2027, 1, d)));
+      assert.ok(blk, intensity + ": có ô 19:15–20:15 ngày " + d + "/1");
+      assert.ok(blk.items.length > 0 && blk.items.every(it => it.kind === "drill"), intensity + ": ô chỉ nhận OA drill ngày " + d + "/1");
+      assert.match(blk.title, /OA drill/);
+    }
+    // thứ Hai vẫn là NeetCode
+    const mon = evening(a.buildDay(T(2027, 1, 11)));
+    assert.ok(mon.items.every(it => it.kind === "lc"), intensity + ": thứ Hai là NeetCode");
+  }
+  // NAB: thứ Tư vẫn NeetCode, thứ Bảy không có ô drill
+  for (const intensity of ["hardcore", "chuan"]) {
+    const n = loadNv("2026-12-09", { mode: "nab", intensity });
+    assert.equal(n.oaCap(T(2027, 1, 13)), 0);
+    assert.equal(n.lcCap(T(2027, 1, 13)), 1, "NAB thứ Tư vẫn NeetCode");
+    assert.equal(n.codCap(T(2027, 1, 16)), 0, "NAB thứ Bảy không thêm Codility");
+    assert.equal(n.codCap(T(2027, 1, 13)), 0);
+  }
+  // ngày đã qua giữ lịch cũ: đứng ở 20/1/2027, thứ Tư 13/1 đã qua còn NeetCode, thứ Tư 27/1 là drill
+  const late = loadNv("2027-01-20", { mode: "nvidia", intensity: "hardcore" });
+  assert.equal(late.lcCap(T(2027, 1, 13)), 1, "ngày đã qua giữ nguyên");
+  assert.equal(late.oaCap(T(2027, 1, 13)), 0);
+  assert.equal(late.lcCap(T(2027, 1, 27)), 0);
+  assert.equal(late.oaCap(T(2027, 1, 27)), 1);
+});
+
+test("NVIDIA: hàng đợi drill xong trước 31/3/2027 ở cả hai nhịp", () => {
+  for (const intensity of ["hardcore", "chuan"]) {
+    const a = loadNv("2026-12-09", { mode: "nvidia", intensity });
+    const days = Object.keys(a.ROLL.oa).filter(k => k >= "2026-12-09" && (a.ROLL.oa[k] || []).length).sort();
+    assert.equal(days.reduce((n, k) => n + a.ROLL.oa[k].length, 0), 58);
+    assert.ok(days.at(-1) <= "2027-03-31", intensity + ": drill cuối " + days.at(-1));
+  }
+});
+
+// ===== NVIDIA: ô drill 60' ngày không lên lớp =====
+test("NVIDIA: mọi đề mock 60' nằm trong khối dài ít nhất 60', ngày không lên lớp có ô drill 60', NAB vẫn 45'", () => {
+  const T = (y, m, d) => Date.UTC(y, m - 1, d);
+  const mins = s => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
+  for (const intensity of ["hardcore", "chuan"]) {
+    const a = loadNv("2026-12-09", { mode: "nvidia", intensity });
+    const mocks = J(a.OA_DRILLS).filter(t => /^Mock OA/.test(t.t)).map(t => t.id);
+    assert.equal(mocks.length, 8, "8 đề mock");
+    let seen = 0;
+    for (const iso of Object.keys(a.ROLL.oa).filter(k => k >= "2026-12-09").sort()) {
+      const hit = J(a.ROLL.oa[iso]).filter(id => mocks.includes(id));
+      if (!hit.length) continue;
+      const day = a.buildDay(a.fromIso(iso));
+      for (const id of hit) {
+        const blk = day.blocks.find(b => b.items.some(it => it.id === id));
+        assert.ok(blk, intensity + " " + iso + ": mock " + id + " phải nằm trong một khối");
+        assert.ok(mins(blk.e) - mins(blk.s) >= 60, intensity + " " + iso + ": mock " + id + " ở khối " + blk.s + "–" + blk.e);
+        seen++;
+      }
+    }
+    assert.equal(seen, 8, intensity + ": cả 8 mock đều có ngày");
+  }
+  const nv = loadNv("2026-12-09", { mode: "nvidia", intensity: "hardcore" });
+  const day = nv.buildDay(T(2026, 12, 15));
+  const drill = day.blocks.find(b => b.s === "11:00");
+  assert.equal(drill.e, "12:00", "ô drill ngày không lên lớp dài 60'");
+  const lunch = day.blocks.find(b => b.s === "12:00");
+  assert.ok(lunch && lunch.e === "13:30" && lunch.cat === "rest", "nghỉ trưa 12:00–13:30 vẫn 90'");
+  for (let i = 1; i < day.blocks.length; i++) assert.equal(day.blocks[i].s, day.blocks[i - 1].e, "khối " + day.blocks[i].s + " phải nối khối trước");
+  const nab = loadNv("2026-12-09", { mode: "nab", intensity: "hardcore" });
+  assert.ok(nab.buildDay(T(2026, 12, 15)).blocks.find(b => b.s === "11:00" && b.e === "11:45"), "NAB vẫn 11:00–11:45");
+});

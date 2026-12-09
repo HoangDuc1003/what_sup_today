@@ -729,17 +729,20 @@ const SEM5_START=Date.UTC(2027,0,4);
 // Điền "YYYY-MM-DD" khi biết ngày OA NVIDIA: HUD hiện đếm ngược.
 const NV_OA_DATE=null;
 function modeNv(){return data.mode==="nvidia";}
+// Chế độ NVIDIA từ hôm nay trở đi: thêm ô OA drill (thứ Tư đi học đổi NeetCode lấy drill, tối thứ Bảy thêm 1 drill). Ngày đã qua và chế độ NAB giữ nguyên.
+function nvX(t){return modeNv()&&t>=todayUTC();}
 function isNvId(id){return /^nv-/.test(id);}
 function inModeId(id){return isNvId(id)===modeNv();}
 function hcFrom(){const d=new Date(data.intensityAt||"");return isNaN(d)?HC_START:Math.max(HC_START,Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));}
 function inHardcore(t){return data.intensity==="hardcore"&&t>=hcFrom()&&t<=HORIZON&&!inOjt(t);}
 function hcFree(t){return t>=FOCUS_START&&t<SEM5_START;}
 // Sức chứa Hardcore (bảng Mục 4): ngày không lên lớp 2 task sâu + 1 DSA + 1 drill; ngày đi học 1 task, DSA T2/T4/T5, drill T3/T6; thứ Bảy 1 task; Chủ Nhật 0
+// Chế độ NVIDIA (nvX): ngày đi học DSA T2/T5, drill T3/T4/T6; thứ Bảy thêm 1 drill buổi tối
 function hcCaps(t){
-  const d=dow(t);
+  const d=dow(t), x=nvX(t);
   if(d===0) return {be:0,lc:0,drill:0};
-  if(d===6) return {be:1,lc:0,drill:0};
-  return hcFree(t)?{be:2,lc:1,drill:1}:{be:1,lc:[1,3,4].includes(d)?1:0,drill:[2,5].includes(d)?1:0};
+  if(d===6) return {be:1,lc:0,drill:x?1:0};
+  return hcFree(t)?{be:2,lc:1,drill:1}:{be:1,lc:(x?[1,4]:[1,3,4]).includes(d)?1:0,drill:(x?[2,3,5]:[2,5]).includes(d)?1:0};
 }
 
 function isoOf(t){const d=new Date(t);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");}
@@ -859,9 +862,20 @@ const HC_SAT=[FOCUS_TPL[6][0],FOCUS_TPL[6][1],FOCUS_TPL[6][2],T("11:00","13:30",
   T("13:30","15:00","be","Khối 1: đoán trước, đọc có câu hỏi, tự làm","be1"),T("15:00","15:15","rest","Nghỉ, rời màn hình"),
   T("15:15","16:45","be","Khối 2 (cùng task): phá bằng test, viết proof, giải thích 2 phút không nhìn note"),T("16:45","19:15","free","Tự do"),
   T("19:15","21:15","free","Tuỳ chọn: Codility timed set (NAB) hoặc Codeforces virtual contest Div. 2/3 rồi upsolve 1 bài (NVIDIA)"),WIND];
-function hcTpl(t){const d=dow(t);return d===0?FOCUS_TPL[0]:d===6?HC_SAT:hcFree(t)?HC_FREE:HC_SCHOOL[d];}
+// Khung giờ riêng của NVIDIA: thứ Tư đi học dùng ô 60' cho drill; tối thứ Bảy có drill 60' rồi 1 giờ tuỳ chọn
+const NV_WED=fDay(COD1);
+const NV_SAT_DRILL=T("19:15","20:15","dsa",COD1.title,"drill");
+const NV_SAT_OPT=T("20:15","21:15","free","Tuỳ chọn: Codeforces virtual contest Div. 2/3 rồi upsolve 1 bài, hoặc nghỉ");
+const NV_HC_SAT=[...HC_SAT.slice(0,-2),NV_SAT_DRILL,NV_SAT_OPT,WIND];
+// Ngày không lên lớp: ô drill 60' để vừa một đề mock 60' (nghỉ trưa vẫn 90')
+const NV_HC_DRILL=T("11:00","12:00","dsa",COD1.title,"drill");
+const NV_HC_LUNCH=T("12:00","13:30","rest","Nghỉ trưa, không code");
+const NV_HC_FREE=HC_FREE.map(b=>b===HC_DRILL?NV_HC_DRILL:(b.s==="11:45"&&b.e==="13:30")?NV_HC_LUNCH:b);
+const NV_FOCUS_SAT=[...FOCUS_TPL[6].slice(0,3),T("11:00","19:15","free","Tự do"),NV_SAT_DRILL,T("20:15","21:15","free","Tự do"),WIND];
+function hcTpl(t){const d=dow(t),x=nvX(t);return d===0?FOCUS_TPL[0]:d===6?(x?NV_HC_SAT:HC_SAT):hcFree(t)?(x?NV_HC_FREE:HC_FREE):(x&&d===3?NV_WED:HC_SCHOOL[d]);}
+function focusTpl(t,d){return nvX(t)?(d===3?NV_WED:d===6?NV_FOCUS_SAT:FOCUS_TPL[d]):FOCUS_TPL[d];}
 // Chế độ NVIDIA đổi nhãn một số khối (cùng khung giờ). Quy tắc OA: chỉ bỏ câu không chắc khi đề có trừ điểm sai.
-const NV_DRILL_TITLE="OA drill 45': bấm giờ thật, không AI. Chỉ bỏ câu không chắc khi đề có trừ điểm sai; đề không trừ điểm thì luôn chọn một đáp án. Chép mọi câu sai kèm lý do vào proof";
+const NV_DRILL_TITLE="OA drill (45', mock thì 60'): bấm giờ thật, không AI. Chỉ bỏ câu không chắc khi đề có trừ điểm sai; đề không trừ điểm thì luôn chọn một đáp án. Chép mọi câu sai kèm lý do vào proof";
 const NV_TITLES={};
 NV_TITLES[NC.title]="DSA: 1 bài NeetCode, bấm giờ như HackerRank (Python hoặc C++ theo quy tắc ngôn ngữ của đề; kẹt 10 phút thì nộp bản brute force trước; Easy ≤ 30', Medium ≤ 60')";
 NV_TITLES[COD1.title]=NV_DRILL_TITLE;
@@ -1752,7 +1766,7 @@ function lcCap(t){
   if(t===SPRINT_HANDOFF) return 0;
   if(inOjt(t)) return isOff(t)?0:([1,3].includes(dow(t))?1:0);
   if(inHardcore(t)) return isOff(t)?0:hcCaps(t).lc;
-  if(inFocus(t)) return isOff(t)?0:([1,3,4].includes(dow(t))?1:0);
+  if(inFocus(t)) return isOff(t)?0:((nvX(t)?[1,4]:[1,3,4]).includes(dow(t))?1:0);
   if(inSprint(t)) return isOff(t)?0:((t<REPLAN?{1:2,2:2,3:2,5:2,6:2}:{1:1,2:1,3:1,5:1,6:1})[dow(t)]||0);
   if(t<REBASE) return (DSA_MAP[isoOf(t)]||[]).length;
   if(isOff(t)) return 0;
@@ -1764,7 +1778,7 @@ function oaCap(t){return modeNv()&&t>=todayUTC()?drillSlot(t):0;}
 function drillSlot(t){
   if(!rollDay(t)||HOLIDAYS[isoOf(t)]||inOjt(t)) return 0;
   if(inHardcore(t)) return isOff(t)?0:hcCaps(t).drill;
-  if(inFocus(t)) return isOff(t)?0:([2,5].includes(dow(t))?1:0);
+  if(inFocus(t)) return isOff(t)?0:((nvX(t)?[2,3,5,6]:[2,5]).includes(dow(t))?1:0);
   if(dow(t)!==4) return 0;
   if(inSprint(t)) return isOff(t)?0:(isoOf(t)==="2026-12-03"?3:2);
   if(t<REBASE) return codOf(t)?1:0;
@@ -2530,7 +2544,7 @@ function buildDay(t){
   const wk=weekData(cw);
   const idxMap=w===0?BE_W0:(w==="B"?BE_BUF:BE_STD);
   const beIdx=idxMap[dw]||[];
-  const dayTpl=t===SPRINT_HANDOFF?HANDOFF_TPL[dw]:inOjt(t)?OJT_TPL[dw]:inHardcore(t)?hcTpl(t):inFocus(t)?FOCUS_TPL[dw]:(inSprint(t)?(t<REPLAN?SPRINT_TPL_OLD:SPRINT_TPL)[dw]:TPL[dw]);
+  const dayTpl=t===SPRINT_HANDOFF?HANDOFF_TPL[dw]:inOjt(t)?OJT_TPL[dw]:inHardcore(t)?hcTpl(t):inFocus(t)?focusTpl(t,dw):(inSprint(t)?(t<REPLAN?SPRINT_TPL_OLD:SPRINT_TPL)[dw]:TPL[dw]);
   const blocks=dayTpl.map(b=>{
     const blk={s:b.s,e:b.e,cat:b.cat,title:(modeNv()&&NV_TITLES[b.title])||b.title,items:[],note:"",slot:b.slot||"",rv:b.slot==="be1"};
     const backendSlot=/^be[1-4]$/.test(b.slot);
@@ -2798,7 +2812,7 @@ function renderBanners(day,t){
   if(data.migratedFromV1&&!data.snapshotImportedAt&&!bannerHidden()) h+='<div class="banner info">Đã chuyển tiến độ sang dữ liệu v2 (lộ trình mới từ 6/10). Dữ liệu v1 vẫn còn nguyên trong trình duyệt này.'+
     '<div class="btnrow"><button class="btn" type="button" data-act="backup-v1">Tải bản sao lưu v1</button><button class="btn" type="button" data-act="hide-banner">Ẩn</button></div></div>';
   if(day&&day.t===todayUTC()&&day.t===SPRINT_HANDOFF) h+='<div class="banner info"><strong>Hôm nay chuyển lịch.</strong> Việc chưa làm hôm nay được dồn sang ngày mai. Từ 1/12, 7:00–11:00 thứ Hai–thứ Sáu là giờ học trên trường; thứ Bảy học buổi sáng, Chủ Nhật nghỉ.</div>';
-  else if(day&&day.t===todayUTC()&&inHardcore(day.t)) h+='<details class="banner info banner-mini"><summary><strong>Nhịp Hardcore: 2 task sâu/ngày</strong> · 4 khối 90\' + 1 drill 45\' + 1 bài DSA</summary><p>Ngày không lên lớp (14/12 tới hết 3/1): 2 task, mỗi task chia 2 khối 90\' (đoán trước và tự làm, rồi phá bằng test và giải thích), 11:00 một drill 45\' (OA drill ở chế độ NVIDIA, Codility ở chế độ NAB), tối 1 bài NeetCode bấm giờ và 30\' tiếng Anh. Ngày đi học 1 task; thứ Bảy 1 task; Chủ Nhật, ngày lễ và ngày đánh dấu nghỉ không nhận việc. Ngủ trước 23:00 cho đủ 7 tiếng là bất biến. Cuối tuần retro đo tỉ lệ hoàn thành: 2 tuần liền dưới 60% thì app gợi ý về nhịp Chuẩn, không tự đổi.</p></details>';
+  else if(day&&day.t===todayUTC()&&inHardcore(day.t)) h+='<details class="banner info banner-mini"><summary><strong>Nhịp Hardcore: 2 task sâu/ngày</strong> · 4 khối 90\' + 1 drill 45\' + 1 bài DSA</summary><p>Ngày không lên lớp (14/12 tới hết 3/1): 2 task, mỗi task chia 2 khối 90\' (đoán trước và tự làm, rồi phá bằng test và giải thích), 11:00 một drill (45\' ở chế độ NAB là Codility; 60\' ở chế độ NVIDIA là OA drill để vừa đề mock), tối 1 bài NeetCode bấm giờ và 30\' tiếng Anh. Ngày đi học 1 task (NVIDIA: thêm drill thứ Tư); thứ Bảy 1 task (NVIDIA: thêm 1 drill buổi tối); Chủ Nhật, ngày lễ và ngày đánh dấu nghỉ không nhận việc. Ngủ trước 23:00 cho đủ 7 tiếng là bất biến. Cuối tuần retro đo tỉ lệ hoàn thành: 2 tuần liền dưới 60% thì app gợi ý về nhịp Chuẩn, không tự đổi.</p></details>';
   else if(day&&day.t===todayUTC()&&inFocus(day.t)) h+='<details class="banner info banner-mini"><summary><strong>Nhịp tập trung: 4 task/tuần</strong> · 1 task chia 2 khối 90 phút T2–T5</summary><p>Thứ Hai–thứ Năm chiều làm 1 task backend trong 2 khối 90 phút; quá 2 khối thì dừng, phần còn lại thành task sau. Tối NeetCode (T2, T4, T5) hoặc Codility (T3, T6), 30 phút tiếng Anh mỗi tối. Thứ Sáu chiều là buffer. Sáng thứ Bảy kiểm tra không AI (tuần chẵn là Codility timed set) và bài dạy lại bằng tiếng Anh. Chủ Nhật nghỉ, tối retro và cắt/gộp nếu trễ. Tết 4–10/2 nghỉ hẳn.</p></details>';
   else if(day&&day.t===todayUTC()&&inSprint(day.t)) h+='<details class="banner info banner-mini"><summary><strong>Tuần 7–13/12: 2 task sâu/ngày</strong> · cầu nối 13:30 → khối sâu → vé ra 16:45 → 1 bài DSA tối</summary><p>Thứ Hai–thứ Sáu 7:00–11:00 học trên trường; chiều 2 task backend, tối 1 bài NeetCode (thứ Năm 2 '+(modeNv()?'OA drill':'lesson Codility')+', thứ Tư 1 giờ tiếng Anh). Thứ Bảy checkpoint + bù nợ + tối đa 1 task mới. Chủ Nhật nghỉ hẳn; Tết 4–10/2 nghỉ hẳn. Không nhận task thứ 3, không học sau 21:15. Phần đã tích vẫn được giữ; việc chưa làm tự lùi sang ngày kế tiếp. Ngày bận thì mở “Hàng đợi · nghỉ backend” ở cuối Lịch học trong ngày.</p></details>';
   if(HOLIDAYS[iso]) h+='<div class="banner">'+esc(HOLIDAYS[iso])+'.</div>';
@@ -3058,7 +3072,7 @@ function renderQueue(){
   const v=Math.max(state.view,today), vOff=!!data.off[isoOf(v)];
   let h='<p class="stat-line" style="margin-top:0">Lịch cuộn: việc chưa làm tự sang ngày hôm sau, mỗi ngày chỉ nhận đủ số ô của ngày đó, cả lịch lùi theo. Đã tích là xong hẳn, không phải tích lại.</p>';
   const remaining=SEQ.filter(s=>inModeId(s.task.id)&&!isDone(s.task.id)&&!CUTSET.has(s.task.id)&&!dropped(s.task.id)).length;
-  if(data.intensity==="hardcore"||modeNv()) h+='<p class="stat-line">'+(modeNv()?'Chế độ <strong>NVIDIA</strong>: hàng đợi chỉ có task nv-, drill OA chạy vào ô Codility, NeetCode dùng chung. ':'')+(data.intensity==="hardcore"?'Nhịp <strong>Hardcore</strong> từ '+esc(dm(hcFrom()))+': ngày không lên lớp (14/12 tới hết 3/1) 2 task sâu + 1 bài DSA + 1 drill + 30\' tiếng Anh; ngày đi học 1 task; thứ Bảy 1 task; Chủ Nhật, ngày lễ và ngày nghỉ 0. Ngủ đủ 7 tiếng là bất biến. Còn <strong>'+remaining+' task</strong> trong hàng đợi.':'Còn <strong>'+remaining+' task</strong> trong hàng đợi.')+'</p>';
+  if(data.intensity==="hardcore"||modeNv()) h+='<p class="stat-line">'+(modeNv()?'Chế độ <strong>NVIDIA</strong>: hàng đợi chỉ có task nv-, drill OA chạy vào ô Codility (ngày đi học T3, T4, T6 và tối thứ Bảy), NeetCode dùng chung (T2, T5). ':'')+(data.intensity==="hardcore"?'Nhịp <strong>Hardcore</strong> từ '+esc(dm(hcFrom()))+': ngày không lên lớp (14/12 tới hết 3/1) 2 task sâu + 1 bài DSA + 1 drill + 30\' tiếng Anh; ngày đi học 1 task; thứ Bảy 1 task; Chủ Nhật, ngày lễ và ngày nghỉ 0. Ngủ đủ 7 tiếng là bất biến. Còn <strong>'+remaining+' task</strong> trong hàng đợi.':'Còn <strong>'+remaining+' task</strong> trong hàng đợi.')+'</p>';
   if(data.intensity!=="hardcore") h+='<p class="stat-line">Nhịp học: '+(today<FOCUS_START?'tới 13/12 <strong>2 task backend/ngày thường, 1 vào thứ Bảy</strong>; từ 14/12 ':'')+'<strong>4 task backend/tuần (T2–T5), thứ Sáu buffer, Chủ Nhật và Tết 4–10/2 nghỉ</strong>. Sáng thứ Hai–thứ Sáu học trên trường; backend buổi chiều, DSA buổi tối. Còn <strong>'+remaining+' task backend cho toàn lộ trình</strong>; việc cũ nhất lên trước. Nếu nghỉ ngày nào, lịch tự lùi theo.</p>';
   if(fin) h+='<p class="stat-line">Dự kiến xong toàn bộ hàng đợi backend: <strong>'+esc(fullDate(fin))+'</strong>. </p>';
   else if(!ROLL_LEFT.be.length) h+='<p class="stat-line">Hàng đợi backend đã xong.</p>';
