@@ -11,9 +11,13 @@ Quy tắc cho mọi agent làm việc trong repo này. Đọc hết trước khi
 - Test: `node --test` ở thư mục gốc (Node 24 không nhận `node --test tests/`). Phải xanh trước khi commit.
 - Line ending lẫn lộn trong working tree (`core.autocrlf=true`, git tự chuẩn hoá): `index.html`, `README.md`, `CLAUDE.md` là LF; `learning-resources.js`, `tests/app.test.mjs`, `skill-data.js` là CRLF. Giữ kiểu sẵn có của từng file. Rebase/checkout ghi lại file bằng CRLF: xong thì đếm `b"\r\n"` và đưa ba file LF về LF.
 - Người học viết tiếng Việt; nội dung hiển thị viết tiếng Việt có dấu.
+- Chế độ: `data.mode` (`nab`|`nvidia`) quyết định hàng đợi và `data.intensity` (`chuan`|`hardcore`) quyết định sức chứa từ `HC_START` (10/12/2026) hoặc ngày bật. Task `nv-` và drill `oa-` nối vào cuối `SEQ`/`TASKS` (không đổi chỉ số task NAB); không xoá hay đổi tiến độ của chế độ đang tắt. Định nghĩa bằng `NV()`/`OA()`, không viết `K("nv-…`: bài kiểm `K(` của NAB đòi mọi id đó có video và hành tinh `w/b/p2`.
+- Khoá kế hoạch: hướng NVIDIA khoá tới 31/3/2027; nội dung chỉ đổi ở buổi rà soát Chủ Nhật đầu tháng (3/1, 14/2, 7/3, 4/4). Người dùng đòi đổi giữa tháng thì nhắc 1 lần, hỏi 1 lần, vẫn muốn thì làm và ghi lý do vào README mục "Khoá kế hoạch".
 
 ## Lỗi agent đã gặp (mỗi lỗi 1 dòng, để không lặp lại)
 
+- Agent test so `assert.deepEqual` mảng lấy từ vm với mảng thường nên đỏ vì khác realm (prototype): bọc `J(...)` (JSON.parse(JSON.stringify)) trước khi so.
+- Agent UI thêm nút vào thanh trên cùng (sticky) làm header cao thêm 27px ở 375×812: đo chiều cao header và vị trí checkbox task đầu trước/sau khi thêm bất cứ thứ gì vào `.topbar`.
 - Bản dashboard 5/12 (commit 0551b70) gỡ chỗ gọi `reviewHTML`/`retroHTML` và ẩn `.legacy-workspace`, làm mất ôn ngắt quãng, retro, Ngày tối thiểu, hẹn giờ và thẻ Cách học mà README vẫn mô tả: khi đổi giao diện, grep mọi hàm `render*`/`*HTML` và kiểm tra tính năng còn đường vào.
 - CTO đặt thẻ Ôn nhanh (647px) + hẹn giờ (164px) trên đầu lịch, đẩy task hôm nay ra khỏi màn hình, giới hạn 3 thẻ theo lần render chứ không theo ngày: trước khi thêm khối vào đầu lịch, đo vị trí checkbox task đầu tiên ở 1025×769 và 375×812 (phải còn trong màn hình đầu), và giới hạn theo ngày thì đếm việc đã làm trong ngày.
 - CTO ghi "working tree dùng CRLF" theo memory cũ mà không kiểm tra, thực tế `index.html` là LF: kiểm tra bằng cách đếm `b"\r\n"` trong file trước khi ghi quy tắc line ending.

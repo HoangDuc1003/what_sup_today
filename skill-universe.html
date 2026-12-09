@@ -219,7 +219,7 @@ let data=null,selected="java",expanded=false,proofTarget=null,activeTab="require
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clone=x=>JSON.parse(JSON.stringify(x));
-function emptyRoot(){return {schemaVersion:2,unifiedVersion:1,done:{},at:{},proof:{},notes:{},shifts:[],cut:[],off:{},reviews:{},retro:{},mvd:{},archive:{},skillGraph:{schemaVersion:1,current:"java",nodes:{},legacyMigration:null},planner:{entries:[]},activity:[]}}
+function emptyRoot(){return {schemaVersion:2,unifiedVersion:1,mode:"nab",modeAt:null,intensity:"chuan",intensityAt:null,done:{},at:{},proof:{},notes:{},shifts:[],cut:[],off:{},reviews:{},retro:{},mvd:{},archive:{},skillGraph:{schemaVersion:1,current:"java",nodes:{},legacyMigration:null},planner:{entries:[]},activity:[]}}
 function normalizeRoot(x){
  const o=emptyRoot();if(!x||typeof x!=="object"||Array.isArray(x))return o;
  Object.keys(o).forEach(k=>{if(x[k]!==undefined)o[k]=x[k]});
@@ -596,8 +596,10 @@ async function initSupabase(){
   return sb;
  }catch(e){document.getElementById("cloudStatus").textContent="Không khởi tạo được Supabase: "+e.message;return null}
 }
+// Chế độ NAB/NVIDIA và nhịp Chuẩn/Hardcore: bên có dấu thời gian mới hơn thắng (cùng luật với index.html)
+function mergeMode(x){[["mode","modeAt"],["intensity","intensityAt"]].forEach(([f,a])=>{if((x[a]||"")>(data[a]||"")){data[f]=x[f];data[a]=x[a]}})}
 function mergeCanonical(incoming){
- const x=normalizeRoot(incoming);
+ const x=normalizeRoot(incoming);mergeMode(x);
  Object.entries(x.done).forEach(([id,v])=>{if(v)data.done[id]=1});
  Object.entries(x.at).forEach(([id,v])=>{if(v&&(!data.at[id]||v<data.at[id]))data.at[id]=v});
  Object.entries(x.proof).forEach(([id,v])=>{if(!data.proof[id])data.proof[id]=v});
@@ -673,7 +675,7 @@ function exportAll(){
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="whatsuptoday-progress-"+today()+".json";a.click();URL.revokeObjectURL(a.href);
 }
 function mergeImport(incoming){
- const x=normalizeRoot(incoming);
+ const x=normalizeRoot(incoming);mergeMode(x);
  Object.entries(x.done).forEach(([id,v])=>{if(v)data.done[id]=1});
  Object.entries(x.at).forEach(([id,v])=>{if(v&&(!data.at[id]||v<data.at[id]))data.at[id]=v});
  Object.entries(x.proof).forEach(([id,v])=>{if(!data.proof[id])data.proof[id]=v});

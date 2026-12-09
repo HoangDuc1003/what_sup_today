@@ -833,3 +833,203 @@ test("Gói ôn 7 ngày (F5): câu hỏi của task đã tích 7 ngày qua, ưu t
   assert.match(p, /\d\. M4: top-up \/ withdraw bằng saga có bước bù: Vì sao dùng saga/, "không có câu tự viết thì dùng vế Hiểu thật");
   assert.equal((p.match(/^\d+\. /gm) || []).length, 2, "task tích quá 7 ngày không vào gói");
 });
+// ===== Chế độ NVIDIA + nhịp Hardcore =====
+// Test riêng cho chế độ NVIDIA / Hardcore; không sửa test cũ. loadNv nạp thêm vài hàm nội bộ mà API ở trên chưa xuất.
+const API2 = `
+;toast=function(){};
+Object.assign(globalThis.__app,{NV_TASKS,OA_DRILLS,NV_PHASES,NV_NO_CARD,NO_CARD,HC_START,SEM5_START,oaCap,inHardcore,hcCaps,hcFrom,hcFree,modeNv,inModeId,paceSuggestion,weekRate,setMode,setIntensity,xpOf,ORBIT_RINGS_NV,ORBIT_RINGS,orbitRings});`;
+function loadNv(todayIso, { mode = "nab", intensity = "chuan", fixture = true, at = "2026-12-09T05:00:00.000Z" } = {}) {
+  const [y, m, d] = todayIso.split("-").map(Number);
+  const fixed = Date.UTC(y, m - 1, d, 5, 0, 0);
+  const stores = new Map();
+  const ctx = vm.createContext({ console, localStorage: { getItem: k => stores.get(k) ?? null, setItem: (k, v) => stores.set(k, String(v)), removeItem: k => stores.delete(k) } });
+  vm.runInContext(`(()=>{const R=Date;const F=${fixed};class D extends R{constructor(...a){if(a.length)super(...a);else super(F);}static now(){return F;}}globalThis.Date=D;})();`, ctx);
+  vm.runInContext(SKILL_SRC, ctx);
+  vm.runInContext(SRC + API + API2, ctx);
+  const app = ctx.__app;
+  app.buildSeq(); app.buildSlots();
+  if (fixture) app.data = app.mergeData(app.emptyData(), app.migrateV1toV2(J(FIXTURE.done)));
+  app.data.mode = mode; app.data.modeAt = mode === "nab" ? null : at;
+  app.data.intensity = intensity; app.data.intensityAt = intensity === "chuan" ? null : at;
+  app.buildPlan(); app.buildRoll();
+  return app;
+}
+const nvIds = (app, iso) => J(app.ROLL.be[iso] || []).map(i => app.SEQ[i].task.id);
+const allScheduled = (app, key, today) => Object.keys(app.ROLL[key]).sort().filter(iso => iso >= today).flatMap(iso => key === "be" ? nvIds(app, iso) : J(app.ROLL[key][iso]));
+
+test("NVIDIA/Hardcore: mặc định giữ nguyên NAB + Chuẩn", () => {
+  const app = loadNv("2026-12-09");
+  assert.equal(app.data.mode, "nab");
+  assert.equal(app.data.intensity, "chuan");
+  assert.equal(app.emptyData().mode, "nab");
+  assert.equal(app.emptyData().intensity, "chuan");
+  assert.equal(app.inHardcore(Date.UTC(2026, 11, 14)), false);
+  assert.ok(allScheduled(app, "be", "2026-12-09").every(id => !id.startsWith("nv-")), "NAB không xếp task nv-");
+  assert.equal(allScheduled(app, "oa", "2026-12-09").length, 0, "NAB không xếp drill oa-");
+  assert.ok(allScheduled(app, "cod", "2026-12-09").length > 0, "NAB vẫn có lesson Codility");
+});
+
+test("NVIDIA: hàng đợi chỉ có task nv- theo đúng thứ tự, OA drill vào ô Codility", () => {
+  const app = loadNv("2026-12-09", { mode: "nvidia" });
+  const order = J(app.NV_TASKS).map(t => t.id);
+  const queue = allScheduled(app, "be", "2026-12-09");
+  assert.ok(queue.length > 0);
+  assert.ok(queue.every(id => id.startsWith("nv-")), "chỉ task nv-");
+  assert.deepEqual(queue, order.filter(id => queue.includes(id)), "đúng thứ tự §7c");
+  assert.equal(queue[0], "nv-register-check");
+  const oa = allScheduled(app, "oa", "2026-12-09");
+  assert.deepEqual(oa, J(app.OA_DRILLS).map(d => d.id).slice(0, oa.length), "drill theo thứ tự");
+  assert.equal(oa[0], "oa-12");
+  assert.equal(allScheduled(app, "cod", "2026-12-09").length, 0, "Codility chỉ chạy ở NAB");
+  assert.ok(allScheduled(app, "lc", "2026-12-09").length > 0, "NeetCode dùng chung");
+});
+
+test("NVIDIA: đổi chế độ không làm mất tiến độ và ngày đã qua vẫn thấy việc đã làm", () => {
+  const app = loadNv("2026-12-09");
+  const doneBefore = J(app.data.done), proofBefore = J(app.data.proof), atBefore = J(app.data.at);
+  const pastTask = Object.keys(app.data.done).find(id => app.data.done[id] && app.IDX[id] !== undefined && app.data.at[id] < "2026-12-09");
+  assert.ok(pastTask, "fixture có task NAB đã làm trước hôm nay");
+  const pastIso = app.data.at[pastTask];
+  app.data.mode = "nvidia"; app.data.modeAt = "2026-12-09T05:00:00.000Z"; app.buildRoll();
+  assert.deepEqual(J(app.data.done), doneBefore);
+  assert.deepEqual(J(app.data.proof), proofBefore);
+  assert.deepEqual(J(app.data.at), atBefore);
+  assert.ok(nvIds(app, pastIso).includes(pastTask), "ngày đã qua vẫn hiện việc đã làm");
+  // tích task nv- rồi quay về NAB: NAB y nguyên, nv- vẫn xong
+  tick(app, "nv-register-check", "2026-12-09");
+  app.data.mode = "nab"; app.data.modeAt = "2026-12-09T06:00:00.000Z"; app.buildRoll();
+  assert.equal(app.data.done["nv-register-check"], 1);
+  const again = loadNv("2026-12-09");
+  tick(again, "nv-register-check", "2026-12-09");
+  assert.deepEqual(J(app.ROLL.be), J(again.ROLL.be), "quay về NAB cho đúng hàng đợi NAB");
+});
+
+test("Hardcore: sức chứa theo loại ngày, chỉ từ 10/12/2026 và không đụng OJT, Chủ Nhật, lễ", () => {
+  const hc = loadNv("2026-12-09", { intensity: "hardcore" });
+  const std = loadNv("2026-12-09");
+  const T = (y, m, d) => Date.UTC(y, m - 1, d);
+  assert.deepEqual(J(hc.hcCaps(T(2026, 12, 14))), { be: 2, lc: 1, drill: 1 }, "Thứ Hai 14/12 không lên lớp");
+  assert.equal(hc.beCap(T(2026, 12, 15)), 2);
+  assert.equal(hc.lcCap(T(2026, 12, 15)), 1);
+  assert.equal(hc.codCap(T(2026, 12, 15)), 1);
+  assert.equal(hc.beCap(T(2026, 12, 19)), 1, "thứ Bảy 1 task");
+  assert.equal(hc.beCap(T(2026, 12, 20)), 0, "Chủ Nhật 0");
+  assert.equal(hc.beCap(T(2027, 1, 5)), 1, "ngày đi học 1 task");
+  assert.equal(hc.beCap(T(2027, 2, 5)), 0, "Tết 0");
+  assert.equal(hc.beCap(T(2027, 5, 15)), std.beCap(T(2027, 5, 15)), "OJT giữ nguyên");
+  assert.equal(hc.beCap(T(2026, 12, 8)), std.beCap(T(2026, 12, 8)), "trước HC_START giữ lịch cũ");
+  // đánh dấu nghỉ thì 0
+  hc.data.off["2026-12-16"] = 1; assert.equal(hc.beCap(T(2026, 12, 16)), 0); assert.equal(hc.codCap(T(2026, 12, 16)), 0);
+  // tổng sức chứa Hardcore (ngày học tự do) lớn hơn Chuẩn
+  const sum = (a, f) => { let s = 0; for (let t = T(2026, 12, 14); t < T(2027, 1, 4); t += a.DAY) s += f(a, t); return s; };
+  assert.ok(sum(hc, (a, t) => a.beCap(t)) > sum(std, (a, t) => a.beCap(t)));
+});
+
+test("Hardcore: ngày bật muộn hơn 10/12 thì tính từ ngày bật", () => {
+  const app = loadNv("2026-12-20", { intensity: "hardcore", at: "2026-12-20T05:00:00.000Z" });
+  const T = (y, m, d) => Date.UTC(y, m - 1, d);
+  assert.equal(app.hcFrom(), T(2026, 12, 20));
+  assert.equal(app.inHardcore(T(2026, 12, 18)), false);
+  assert.equal(app.inHardcore(T(2026, 12, 22)), true);
+});
+
+test("NVIDIA + Hardcore: ngày học tự do có 2 task nv- + 1 drill + 1 bài NeetCode", () => {
+  const app = loadNv("2026-12-14", { mode: "nvidia", intensity: "hardcore" });
+  const day = app.buildDay(Date.UTC(2026, 11, 15));
+  const items = day.blocks.flatMap(b => b.items);
+  assert.equal(items.filter(it => it.kind === "be").length, 2);
+  assert.equal(items.filter(it => it.kind === "drill").length, 1);
+  assert.equal(items.filter(it => it.kind === "lc").length, 1);
+  assert.equal(items.filter(it => it.kind === "cod").length, 0);
+  assert.ok(items.filter(it => it.kind === "be").every(it => it.id.startsWith("nv-")));
+});
+
+test("Task nv- và drill oa-: id duy nhất, ưu tiên P1–P5, có tiêu chí 'Đạt khi', thẻ nhớ chỉ cho task học", () => {
+  const app = loadNv("2026-12-09");
+  assert.equal(app.NV_TASKS.length, 64);
+  assert.equal(app.OA_DRILLS.length, 31);
+  const all = [...app.NV_TASKS, ...app.OA_DRILLS];
+  assert.equal(new Set(all.map(t => t.id)).size, all.length, "id không trùng");
+  for (const t of all) {
+    assert.ok(/^nv-/.test(t.id) || /^oa-\d\d$/.test(t.id), t.id);
+    assert.ok(t.pri >= 1 && t.pri <= 5, t.id + " ưu tiên");
+    assert.match(t.dod, /Đạt khi/, t.id + " thiếu tiêu chí hoàn thành");
+  }
+  for (const t of app.NV_TASKS) assert.ok(app.NV_PHASES[t.ph], t.id + " thiếu pha");
+  for (const id of app.NV_NO_CARD) assert.ok(app.NO_CARD.has(id), id);
+  for (const d of app.OA_DRILLS) assert.ok(app.NO_CARD.has(d.id), d.id + " không tạo thẻ nhớ");
+  assert.equal(app.xpOf("oa-12"), 30);
+  assert.equal(app.xpOf("nv-cv"), 40);
+});
+
+test("Mỗi task nv- và drill oa- nằm trong đúng một hành tinh NVIDIA và có tài liệu học", () => {
+  const app = loadNv("2026-12-09");
+  const RES = fs.readFileSync(new URL("../learning-resources.js", import.meta.url), "utf8");
+  const rctx = vm.createContext({});
+  vm.runInContext(RES, rctx);
+  const all = [...app.NV_TASKS, ...app.OA_DRILLS];
+  for (const t of all) {
+    const owners = app.NODES.filter(n => (app.NODE_TASKS[n.id] || { required: [], optional: [] }).required.concat((app.NODE_TASKS[n.id] || { optional: [] }).optional).includes(t.id));
+    assert.equal(owners.length, 1, t.id + " phải thuộc đúng một hành tinh");
+    assert.equal(owners[0].track, "nvidia", t.id);
+    const cat = rctx.learningResourceCategoryForTask(t.id, t.t, /^oa-/.test(t.id) ? "drill" : "be");
+    const items = rctx.learningResourcesForTask(t.id, t.t, /^oa-/.test(t.id) ? "drill" : "be");
+    if (cat === "none") { assert.equal(items.length, 0, t.id); continue; }
+    assert.ok(items.length > 0, t.id + " thiếu tài liệu");
+    assert.ok(items.every(it => /^https:\/\//.test(it.url)), t.id);
+  }
+  const ringIds = app.ORBIT_RINGS_NV.flatMap(r => r.ids);
+  assert.deepEqual([...ringIds].sort(), J(app.NODES).filter(n => n.track === "nvidia").map(n => n.id).sort(), "mọi hành tinh NVIDIA có chỗ trên quỹ đạo");
+  assert.deepEqual(J(app.orbitRings()), J(app.ORBIT_RINGS), "NAB dùng quỹ đạo cũ");
+});
+
+test("Chế độ và nhịp: normalize về mặc định khi lạ, merge theo dấu thời gian, nhập lại không đổi", () => {
+  const app = loadNv("2026-12-09", { fixture: false });
+  const n1 = app.normalize({ mode: "evil", modeAt: "không phải ngày", intensity: 7, intensityAt: 5, done: {} });
+  assert.equal(n1.mode, "nab"); assert.equal(n1.modeAt, null); assert.equal(n1.intensity, "chuan"); assert.equal(n1.intensityAt, null);
+  const n2 = app.normalize({ mode: "nvidia", modeAt: "2026-12-10T01:00:00.000Z", intensity: "hardcore", intensityAt: "2026-12-10T01:00:00.000Z", done: {} });
+  assert.equal(n2.mode, "nvidia"); assert.equal(n2.intensity, "hardcore");
+  const a = app.normalize({ mode: "nvidia", modeAt: "2026-12-10T01:00:00.000Z", done: {} });
+  const b = app.normalize({ mode: "nab", modeAt: "2026-12-11T01:00:00.000Z", done: {} });
+  assert.equal(app.mergeData(a, b).mode, "nab", "dấu thời gian mới hơn thắng");
+  assert.equal(app.mergeData(b, a).mode, "nab", "không phụ thuộc thứ tự");
+  assert.equal(app.mergeData(a, a).mode, "nvidia");
+  const c = app.mergeData(a, b);
+  assert.deepEqual(J(app.mergeData(c, b)), J(c), "gộp lần nữa không đổi");
+  // dữ liệu cũ không có trường chế độ: giữ NAB + Chuẩn, task đã xong còn nguyên
+  const old = app.mergeData(app.emptyData(), app.normalize({ done: { "w01-oop": 1 } }));
+  assert.equal(old.mode, "nab"); assert.equal(old.intensity, "chuan"); assert.equal(old.done["w01-oop"], 1);
+});
+
+test("Retro: gợi ý đổi nhịp khi 2 tuần liền từ 85% (Chuẩn) hoặc dưới 60% (Hardcore), không tự đổi", () => {
+  const SUN = "2026-12-27";
+  // làm đủ sức chứa của 2 tuần 14/12–27/12 bằng đúng các task đầu hàng đợi
+  const fill = (app, from, to) => {
+    const queue = allScheduled(app, "be", SUN);
+    let n = 0;
+    for (let t = from; t <= to; t += app.DAY) for (let k = 0; k < app.beCap(t); k++) tick(app, queue[n++], app.isoOf(t));
+  };
+  const T = (m, d) => Date.UTC(2026, m - 1, d);
+  const week = (app, t) => app.weekRate(t);
+
+  const full = loadNv(SUN, { fixture: false });
+  fill(full, T(12, 14), T(12, 27));
+  assert.ok(week(full, T(12, 27)) >= 0.85 && week(full, T(12, 20)) >= 0.85);
+  assert.equal(full.paceSuggestion(T(12, 27)), "hardcore");
+  assert.match(full.retroHTML(full.buildDay(T(12, 27))), /data-act="set-intensity" data-to="hardcore"/);
+  assert.equal(full.data.intensity, "chuan", "chỉ gợi ý, không tự đổi");
+
+  const half = loadNv(SUN, { fixture: false });
+  fill(half, T(12, 14), T(12, 20));
+  assert.equal(half.paceSuggestion(T(12, 27)), null, "chỉ 1 tuần tốt thì chưa gợi ý");
+
+  const weak = loadNv(SUN, { fixture: false, intensity: "hardcore" });
+  assert.ok(week(weak, T(12, 27)) < 0.6 && week(weak, T(12, 20)) < 0.6);
+  assert.equal(weak.paceSuggestion(T(12, 27)), "chuan");
+  assert.match(weak.retroHTML(weak.buildDay(T(12, 27))), /data-act="set-intensity" data-to="chuan"/);
+  assert.equal(weak.data.intensity, "hardcore", "chỉ gợi ý, không tự đổi");
+
+  const ok = loadNv(SUN, { fixture: false, intensity: "hardcore" });
+  fill(ok, T(12, 21), T(12, 27));
+  assert.equal(ok.paceSuggestion(T(12, 27)), null, "một tuần từ 60% thì chưa gợi ý giảm tải");
+});

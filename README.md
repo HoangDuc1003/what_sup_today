@@ -76,6 +76,27 @@ Từ 6/10, nội dung từ Tuần 4 được làm lại theo chuẩn 2026 và th
 
 Lịch trước 6/10 giữ nguyên để xem lại. Task v1 chưa làm được gộp vào v2, vẫn xem được trong mục Lưu trữ.
 
+## Chế độ NAB / NVIDIA và nhịp Hardcore (từ 10/12/2026)
+
+Hai nút ở thanh trên cùng: **Chế độ** (NAB | NVIDIA) và **Nhịp** (Chuẩn | Hardcore). Lựa chọn lưu trong dữ liệu v2 (`mode`, `intensity` cùng dấu thời gian `modeAt`, `intensityAt`); khi gộp hai bản, bên có dấu thời gian mới hơn thắng.
+
+- **NAB** (mặc định): lộ trình backend Java như trên.
+- **NVIDIA** (chuẩn bị OA HackerRank 60 phút và thực tập System Software / Software Engineering ở NVIDIA, vòng Spring 2027): hàng đợi chỉ có **64 task `nv-`** (NV0 Sẵn sàng OA 23 task, NV1 Sau OA 23 task, NV2 Systems + dự phòng 18 task) và **31 OA drill `oa-`** chạy vào các ô Codility; NeetCode dùng chung, Codility chỉ chạy ở NAB. Thứ tự theo báo cáo "Lộ trình học đòn bẩy NVIDIA": JD thật nghiêng về Python, DSA, OS, Linux/HTTP và AI/ML cơ bản, nên C/CUDA/kernel được hạ xuống P3–P5 (P5 bị cắt trong chu kỳ này). Mỗi task có phần **Đạt khi** và tài liệu chính thức đã mở thử; không dùng video chưa xem. Vũ trụ kỹ năng đổi sang 9 hành tinh NVIDIA quanh N-Body.
+- Chuyển chế độ **không xoá và không đổi** tiến độ của chế độ kia; ngày đã qua vẫn hiện việc đã làm; quay lại NAB thì hàng đợi NAB y nguyên.
+- **Hardcore** áp dụng từ 10/12/2026 (hoặc từ ngày bật nếu muộn hơn); ngày trước đó giữ lịch cũ:
+
+| Loại ngày | Task sâu | DSA | Drill 45' |
+|---|---|---|---|
+| Không lên lớp (14/12 tới hết 3/1), T2–T6 | 2 (4 khối 90') | 1 bài NeetCode tối | 1 (11:00) |
+| Đi học (từ 4/1/2027 ước lượng) | 1 | T2, T4, T5 | T3, T6 |
+| Thứ Bảy | 1 | 0 | 0 |
+| Chủ Nhật, ngày lễ, Tết, ngày đánh dấu nghỉ, kỳ OJT | giữ như nhịp Chuẩn hoặc 0 | | |
+
+- **Đo và gợi ý đổi nhịp (không tự đổi):** retro Chủ Nhật có dòng "Hoàn thành tuần" (task sâu đã tích trên sức chứa). Hardcore mà 2 tuần liền dưới 60% thì gợi ý về Chuẩn; Chuẩn mà 2 tuần liền từ 85% thì gợi ý lên Hardcore; nút gợi ý đổi bằng một cú bấm, app không tự chuyển.
+- **Quy tắc OA:** chỉ bỏ câu không chắc khi đề có trừ điểm sai; đề không trừ điểm thì luôn chọn một đáp án. Ngủ trước 23:00 cho đủ 7 tiếng là bất biến ở mọi nhịp.
+- **Phải chỉnh khi biết thêm** (hằng số trong `index.html`): `SEM5_START` (ước lượng 4/1/2027, chưa có lịch FPTU; ngày thi thì đánh dấu nghỉ bằng nút nghỉ), `NV_OA_DATE` (điền ngày OA thì HUD đếm ngược).
+- **Khoá kế hoạch:** hướng NVIDIA được khoá tới 31/3/2027; nội dung chỉ đổi ở buổi rà soát Chủ Nhật đầu tháng (3/1, 14/2, 7/3, 4/4). Việc muốn đổi giữa tháng thì ghi lý do vào mục này.
+
 ## Lịch cuộn
 
 Không cần dời lịch bằng tay. Áp dụng cho mọi ngày, kể cả trước 6/10.
@@ -104,7 +125,7 @@ Không cần dời lịch bằng tay. Áp dụng cho mọi ngày, kể cả trư
 
 ## Lưu trữ tiến độ
 
-- Dữ liệu v2 nằm ở khoá `hoang-backend-tracker-v2`: `{schemaVersion: 2, done, at, proof, notes, shifts, cut, off, reviews, retro, mvd, archive}`. `at` là ngày tích, lịch cuộn dựa vào nó để biết việc nào làm hôm nào. `off` là các ngày nghỉ, `cut` là task đã cắt. Mọi thứ lưu theo **id cố định** của task (ví dụ `w05-deadlock-lab`), không theo vị trí, nên sửa nội dung không làm lệch tiến độ.
+- Dữ liệu v2 nằm ở khoá `hoang-backend-tracker-v2`: `{schemaVersion: 2, mode, modeAt, intensity, intensityAt, done, at, proof, notes, shifts, cut, off, reviews, retro, mvd, archive}`. `at` là ngày tích, lịch cuộn dựa vào nó để biết việc nào làm hôm nào. `off` là các ngày nghỉ, `cut` là task đã cắt. Mọi thứ lưu theo **id cố định** của task (ví dụ `w05-deadlock-lab`), không theo vị trí, nên sửa nội dung không làm lệch tiến độ.
 - Lần đầu mở bản v2, app tự chuyển dữ liệu từ khoá `hoang-backend-tracker-v1`. **Khoá v1 không bao giờ bị ghi đè**, đó chính là bản sao lưu; có nút "Tải bản sao lưu v1".
 - Xuất file ra định dạng v2. Nhập được cả file v1 lẫn v2. Luật gộp: việc đã làm thắng, ghi chú nối lại không trùng, thẻ ôn và lần dời lịch hợp nhất theo id.
 - Dữ liệu chỉ nằm trên thiết bị đó (không đồng bộ). Nên xuất file định kỳ.

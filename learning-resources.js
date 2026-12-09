@@ -177,6 +177,175 @@
     ],
     english:[
       search("Software engineer technical interview explain project English","software engineer technical interview tell me about your project English STAR answer","Dùng để luyện nói về quyết định kỹ thuật, không học thuộc câu trả lời mẫu.")
+    ],
+    // Chế độ NVIDIA (12/2026): chỉ tài liệu chính thức đã mở thử đều trả 200, không dùng video chưa xem.
+    nvPy:[
+      doc("The Python Tutorial","Python docs · Official","https://docs.python.org/3/tutorial/","Đọc mục Defining Functions, Data Structures, Classes: đúng các bẫy OA hay hỏi (tham số mặc định, phạm vi biến, iterator, generator). Chạy từng ví dụ trong REPL, đừng chỉ đọc."),
+      doc("Python Programming FAQ","Python docs · Official","https://docs.python.org/3/faq/programming.html","Đọc các câu về default argument dùng chung, closure trong vòng lặp, sao chép nông/sâu; tự dự đoán kết quả trước khi chạy.")
+    ],
+    nvPyConc:[
+      doc("concurrent.futures","Python docs · Official","https://docs.python.org/3/library/concurrent.futures.html","Đọc ThreadPoolExecutor và ProcessPoolExecutor, rồi tự đo vì sao thread không tăng tốc việc nặng CPU (GIL)."),
+      doc("threading · Thread-based parallelism","Python docs · Official","https://docs.python.org/3/library/threading.html","Đọc Lock, Event, Condition; viết lại producer–consumer bằng queue.Queue và bằng Condition.")
+    ],
+    nvTest:[
+      doc("pytest · Get started","pytest · Official","https://docs.pytest.org/en/stable/getting-started.html","Đọc ~15', viết thử assert, kiểm lỗi qua pytest.raises."),
+      doc("pytest · How to use fixtures","pytest · Official","https://docs.pytest.org/en/stable/how-to/fixtures.html","Fixture, scope và parametrize: viết bộ test có dữ liệu mẫu dùng lại được.")
+    ],
+    nvHttp:[
+      doc("An overview of HTTP","MDN Web Docs","https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview","Đọc ~10': request/response, header, stateless. Sau đó tự gọi API bằng curl -v để thấy từng header."),
+      doc("HTTP request methods","MDN Web Docs","https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods","GET/POST/PUT/PATCH/DELETE: an toàn (safe) và idempotent khác nhau thế nào; đối chiếu với mã trạng thái 2xx/4xx/5xx.")
+    ],
+    nvSql:[
+      doc("SQLBolt · bài tương tác","SQLBolt","https://sqlbolt.com/","Làm các bài SELECT, JOIN, GROUP BY, subquery trong trình duyệt, mỗi bài ~5'. Chỉ làm đến hết phần truy vấn, bỏ phần thiết kế bảng."),
+      doc("HackerRank · SQL practice","HackerRank · Official","https://www.hackerrank.com/domains/sql","Làm các bài Easy theo giờ để quen giao diện và cách chấm của OA.")
+    ],
+    nvMl:[
+      doc("Machine Learning Crash Course","Google for Developers","https://developers.google.com/machine-learning/crash-course","Chọn mục Linear regression, Classification, Overfitting: đủ cho câu MCQ ML cơ bản. Mỗi mục kèm bài tập có đáp án."),
+      doc("PyTorch · Learn the Basics","PyTorch · Official","https://docs.pytorch.org/tutorials/beginner/basics/intro.html","Tensor, Dataset, mô hình, tối ưu: chạy hết một vòng huấn luyện nhỏ để biết từng bước làm gì.")
+    ],
+    nvVision:[
+      doc("torchvision · Models and pre-trained weights","PyTorch · Official","https://docs.pytorch.org/vision/stable/models.html","Chọn một mô hình phân loại ảnh, nạp trọng số có sẵn và chạy suy luận trên 10 ảnh; ghi lại độ chính xác và thời gian."),
+      doc("PyTorch · Learn the Basics","PyTorch · Official","https://docs.pytorch.org/tutorials/beginner/basics/intro.html","Ôn tensor và pipeline dữ liệu trước khi nạp mô hình.")
+    ],
+    nvInfer:[
+      doc("PyTorch · Performance Tuning Guide","PyTorch · Official","https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html","Đọc các mục về batch size, no_grad/inference_mode, mixed precision; đo từng thay đổi một, không đổi nhiều thứ cùng lúc."),
+      doc("How to Implement Performance Metrics in CUDA C/C++","NVIDIA · Official","https://developer.nvidia.com/blog/how-implement-performance-metrics-cuda-cc/","Cách đo thời gian GPU đúng (event, đồng bộ). Áp dụng khi đo suy luận trên GPU: có warm-up, lặp nhiều lần, báo trung vị.")
+    ],
+    nvDocker:[
+      doc("Docker · Learn","Docker · Official","https://docs.docker.com/learn/","Làm phần cơ bản: image, container, volume. Chạy thử một Dockerfile Python nhỏ."),
+      doc("Docker · Building best practices","Docker · Official","https://docs.docker.com/build/building/best-practices/","Đọc mục multi-stage, thứ tự lớp (layer), .dockerignore; áp dụng vào Dockerfile vừa viết.")
+    ],
+    nvAgent:[
+      doc("Building effective agents","Anthropic · Research","https://www.anthropic.com/research/building-effective-agents","Đọc ~20': workflow khác agent thế nào, các mẫu prompt chaining, routing, evaluator. Chọn một mẫu và tự dựng bản nhỏ."),
+      doc("Tool use overview","Claude Docs · Official","https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview","Cách khai báo công cụ, nhận lời gọi công cụ và trả kết quả; dùng để dựng vòng lặp agent tối thiểu.")
+    ],
+    nvEval:[
+      doc("Your AI product needs evals","Hamel Husain","https://hamel.dev/blog/posts/evals/","Đọc ~20': bắt đầu từ việc xem dữ liệu, test có thể chạy tự động, cách theo dõi độ chính xác. Dựng bộ 20 ca kiểm có đáp án trước."),
+      doc("Using LLM-as-a-Judge","Hamel Husain","https://hamel.dev/blog/posts/llm-judge/","Chỉ đọc khi bộ kiểm tra tự động không đủ; luôn đối chiếu một mẫu với đánh giá của chính bạn.")
+    ],
+    nvC:[
+      doc("Beej's Guide to C Programming","Brian “Beej” Hall","https://beej.us/guide/bgc/","Đọc chương con trỏ, mảng, chuỗi, cấp phát bộ nhớ. Sau mỗi chương tự viết lại ví dụ và chạy với valgrind hoặc -fsanitize=address."),
+      doc("Computer Systems: A Programmer's Perspective","CMU · CS:APP","https://csapp.cs.cmu.edu/","Tài liệu nền cho biểu diễn dữ liệu, bộ nhớ, liên kết. Chỉ đọc chương liên quan tới task, không đọc cả sách.")
+    ],
+    nvCub:[
+      doc("A Guide to Undefined Behavior in C and C++, Part 1","John Regehr · University of Utah","https://blog.regehr.org/archives/213","Đọc ~15': vì sao tràn số có dấu, truy cập ngoài mảng, đọc biến chưa khởi tạo lại là UB. Viết 1 ví dụ cho mỗi loại và chạy với -fsanitize=undefined."),
+      doc("Beej's Guide to C Programming","Brian “Beej” Hall","https://beej.us/guide/bgc/","Tra lại phần con trỏ và kiểu số khi cần giải thích hành vi.")
+    ],
+    nvCpp:[
+      doc("Learn C++","learncpp.com","https://www.learncpp.com/","Chỉ chọn bài đúng mục tiêu task (class, RAII, smart pointer, template cơ bản); mỗi bài tự viết lại ví dụ, không sao chép."),
+      doc("C++ Core Guidelines","Stroustrup & Sutter · isocpp","https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines","Tra mục Resource management (R) và Class rules (C) khi làm bài; không đọc tuần tự.")
+    ],
+    nvBits:[
+      doc("Bit Twiddling Hacks","Sean Eron Anderson · Stanford","https://graphics.stanford.edu/~seander/bithacks.html","Đọc các mục đếm bit, kiểm tra lũy thừa 2, đổi chỗ không biến tạm; tự chứng minh vì sao đúng rồi mới chép vào bài."),
+      doc("Computer Systems: A Programmer's Perspective","CMU · CS:APP","https://csapp.cs.cmu.edu/","Chương biểu diễn thông tin: số bù 2, dịch bit có dấu, tràn số.")
+    ],
+    nvOsProc:[
+      doc("OSTEP · Abstraction: The Process","OSTEP · Remzi & Andrea Arpaci-Dusseau","https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf","Đọc ~25': process, trạng thái, danh sách process. Vẽ sơ đồ chuyển trạng thái từ trí nhớ."),
+      doc("OSTEP · Interlude: Process API","OSTEP · Remzi & Andrea Arpaci-Dusseau","https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf","fork/exec/wait: tự viết chương trình in thứ tự khi có 2 process con rồi giải thích kết quả.")
+    ],
+    nvOsSched:[
+      doc("OSTEP · Scheduling: Introduction","OSTEP · Remzi & Andrea Arpaci-Dusseau","https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf","FIFO, SJF, STCF, Round Robin: tự tính turnaround và response time trên một bộ job mẫu."),
+      doc("OSTEP · Scheduling: The Multi-Level Feedback Queue","OSTEP · Remzi & Andrea Arpaci-Dusseau","https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf","Quy tắc MLFQ và cách chống bỏ đói; trả lời được vì sao cần priority boost.")
+    ],
+    nvOsSync:[
+      doc("OSTEP · Locks","OSTEP · Remzi & Andrea Arpaci-Dusseau","https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf","Spin lock, test-and-set, compare-and-swap: giải thích vì sao lock không dùng nguyên tử thì sai."),
+      doc("OSTEP · Semaphores","OSTEP · Remzi & Andrea Arpaci-Dusseau","https://pages.cs.wisc.edu/~remzi/OSTEP/threads-sema.pdf","Producer–consumer và reader–writer bằng semaphore: tự viết lại không nhìn sách.")
+    ],
+    nvOsDead:[
+      doc("OSTEP · Common Concurrency Problems","OSTEP · Remzi & Andrea Arpaci-Dusseau","https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf","Bốn điều kiện deadlock và cách phòng tránh (thứ tự khoá). Tự dựng deadlock hai khoá rồi sửa."),
+      doc("pthreads(7)","Linux man-pages · man7.org","https://man7.org/linux/man-pages/man7/pthreads.7.html","Tra hàm khoá và quy tắc an toàn đa luồng khi viết lại ví dụ bằng C.")
+    ],
+    nvOsVm:[
+      doc("OSTEP · Paging: Introduction","OSTEP · Remzi & Andrea Arpaci-Dusseau","https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf","Địa chỉ ảo, bảng trang, offset: tự dịch 5 địa chỉ ảo ra địa chỉ vật lý bằng tay."),
+      doc("OSTEP · Paging: Faster Translations (TLBs)","OSTEP · Remzi & Andrea Arpaci-Dusseau","https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf","TLB hit/miss và chi phí; làm lại bài tính thời gian truy cập trung bình.")
+    ],
+    nvThreads:[
+      doc("OSTEP · Concurrency: An Introduction","OSTEP · Remzi & Andrea Arpaci-Dusseau","https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf","Thread, race condition, atomicity: chạy ví dụ counter++ nhiều thread và giải thích kết quả sai."),
+      doc("pthreads(7)","Linux man-pages · man7.org","https://man7.org/linux/man-pages/man7/pthreads.7.html","Tra tạo/join thread, mutex, condition variable khi tự viết bằng C.")
+    ],
+    nvArchCache:[
+      doc("What Every Programmer Should Know About Memory","Ulrich Drepper · LWN.net","https://lwn.net/Articles/250967/","Đọc phần CPU caches và cache line (~30'): vì sao duyệt mảng theo hàng nhanh hơn theo cột. Tự đo bằng một vòng lặp lồng nhau."),
+      doc("Computer Systems: A Programmer's Perspective","CMU · CS:APP","https://csapp.cs.cmu.edu/","Chương bộ nhớ phân cấp: locality, tính tỉ lệ trúng cache trên ví dụ.")
+    ],
+    nvArchPipe:[
+      doc("The microarchitecture of Intel, AMD and VIA CPUs","Agner Fog","https://www.agner.org/optimize/microarchitecture.pdf","Chỉ đọc phần pipeline và branch prediction (~20'). Không cần đọc theo từng đời CPU."),
+      doc("Computer Systems: A Programmer's Perspective","CMU · CS:APP","https://csapp.cs.cmu.edu/","Chương xử lý (processor architecture): hazard, forwarding, đoán rẽ nhánh.")
+    ],
+    nvLinux:[
+      doc("The Missing Semester · Shell Tools and Scripting","MIT","https://missing.csail.mit.edu/2020/shell-tools/","Làm bài tập cuối bài: find, grep, xargs, pipe. Luyện trong WSL bấm giờ như câu DevOps của OA."),
+      doc("Linux man-pages","man7.org","https://man7.org/linux/man-pages/","Tra man khi dùng lệnh lạ; tập tự đọc man thay vì tìm video.")
+    ],
+    nvGit:[
+      doc("Pro Git","Scott Chacon & Ben Straub","https://git-scm.com/book/en/v2","Đọc chương 2 (cơ bản), 3 (nhánh): tập rebase, cherry-pick, reflog trên repo thử."),
+      doc("The Missing Semester · Version Control (Git)","MIT","https://missing.csail.mit.edu/2020/version-control/","Mô hình dữ liệu của Git (commit, tree, blob) để hiểu vì sao các lệnh hoạt động.")
+    ],
+    nvCuda:[
+      doc("CUDA Programming Guide","NVIDIA · Official","https://docs.nvidia.com/cuda/cuda-programming-guide/index.html","Đọc phần mô hình lập trình: grid, block, thread, warp. Dùng như tài liệu tra, không đọc hết."),
+      doc("An Even Easier Introduction to CUDA","NVIDIA · Official","https://developer.nvidia.com/blog/even-easier-introduction-cuda/","Viết kernel cộng vector, chạy với nhiều cấu hình block/grid và đo thời gian.")
+    ],
+    nvCudaBw:[
+      doc("How to Implement Performance Metrics in CUDA C/C++","NVIDIA · Official","https://developer.nvidia.com/blog/how-implement-performance-metrics-cuda-cc/","Đo bằng cudaEvent, tính băng thông hiệu dụng và so với băng thông lý thuyết của GPU."),
+      doc("How to Access Global Memory Efficiently in CUDA C/C++ Kernels","NVIDIA · Official","https://developer.nvidia.com/blog/how-access-global-memory-efficiently-cuda-c-kernels/","Truy cập gộp (coalesced) và bước nhảy (stride): làm lại thí nghiệm và vẽ băng thông theo stride.")
+    ],
+    nvCudaReduce:[
+      doc("Optimizing Parallel Reduction in CUDA","Mark Harris · NVIDIA","https://developer.download.nvidia.com/assets/cuda/files/reduction.pdf","Đi qua 7 phiên bản tối ưu; tự cài từng bản và ghi băng thông, không chép mã mẫu."),
+      doc("CUDA C++ Best Practices Guide","NVIDIA · Official","https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/","Tra phần shared memory, warp divergence khi giải thích kết quả đo.")
+    ],
+    nvCudaScan:[
+      doc("GPU Gems 3 · Chương 39: Parallel Prefix Sum (Scan) with CUDA","NVIDIA · Official","https://developer.nvidia.com/gpugems/gpugems3/part-vi-gpu-computing/chapter-39-parallel-prefix-sum-scan-cuda","Thuật toán scan hai pha và cách tránh bank conflict; cài bản một block trước."),
+      doc("Optimizing Parallel Reduction in CUDA","Mark Harris · NVIDIA","https://developer.download.nvidia.com/assets/cuda/files/reduction.pdf","Ôn kỹ thuật reduction vì scan dựng trên cùng ý tưởng.")
+    ],
+    nvCudaTranspose:[
+      doc("Efficient Matrix Transpose in CUDA C/C++","NVIDIA · Official","https://developer.nvidia.com/blog/efficient-matrix-transpose-cuda-cc/","Từ bản ngây thơ đến bản dùng shared memory không bank conflict; đo băng thông từng bản."),
+      doc("CUDA C++ Best Practices Guide","NVIDIA · Official","https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/","Tra mục shared memory và bank conflict.")
+    ],
+    nvSgemm:[
+      doc("How to Optimize a CUDA Matmul Kernel for cuBLAS-like Performance","Simon Boehm","https://siboehm.com/articles/22/CUDA-MMM","Đi từng kernel theo thứ tự, mỗi bước tự cài và đo GFLOPS; dừng ở mức tiled shared memory nếu hết thời gian."),
+      doc("CUDA C++ Best Practices Guide","NVIDIA · Official","https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/","Tra occupancy và truy cập bộ nhớ khi giải thích kết quả.")
+    ],
+    nvNbody:[
+      doc("GPU Gems 3 · Chương 31: Fast N-Body Simulation with CUDA","NVIDIA · Official","https://developer.nvidia.com/gpugems/gpugems3/part-v-physics-simulation/chapter-31-fast-n-body-simulation-cuda","Kỹ thuật tiling bằng shared memory cho N-Body; đối chiếu với kernel của chính bạn, ghi lại chỗ khác nhau."),
+      doc("CUDA C++ Best Practices Guide","NVIDIA · Official","https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/","Tra shared memory và occupancy khi chỉnh kích thước tile.")
+    ],
+    nvNsight:[
+      doc("Nsight Compute","NVIDIA · Official","https://docs.nvidia.com/nsight-compute/NsightCompute/index.html","Chạy profile một kernel, đọc mục Speed Of Light và Memory Workload Analysis."),
+      doc("Kernel Profiling Guide","NVIDIA · Official","https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html","Tra ý nghĩa từng chỉ số khi giải thích nút thắt là tính toán hay bộ nhớ.")
+    ],
+    nvMpi:[
+      doc("MPI Tutorial · Introduction","mpitutorial.com","https://mpitutorial.com/tutorials/mpi-introduction/","Rank, communicator, kiểu giao tiếp; chạy ví dụ với 1, 2, 4 process."),
+      doc("Amdahl's law","Wikipedia","https://en.wikipedia.org/wiki/Amdahl%27s_law","Dùng để giải thích đường cong scaling đo được: phần tuần tự giới hạn tăng tốc tối đa bao nhiêu.")
+    ],
+    nvBench:[
+      doc("How to Implement Performance Metrics in CUDA C/C++","NVIDIA · Official","https://developer.nvidia.com/blog/how-implement-performance-metrics-cuda-cc/","Quy tắc đo đúng: warm-up, đồng bộ, lặp nhiều lần. Áp dụng cho harness benchmark của bạn."),
+      doc("Google Benchmark · User Guide","Google · GitHub","https://github.com/google/benchmark/blob/main/docs/user_guide.md","Cách tổ chức benchmark, chống trình biên dịch tối ưu bỏ mất phép đo; lấy ý tưởng cho harness của mình.")
+    ],
+    nvPerf:[
+      doc("How to Implement Performance Metrics in CUDA C/C++","NVIDIA · Official","https://developer.nvidia.com/blog/how-implement-performance-metrics-cuda-cc/","Đo lại N-Body theo quy tắc đo đúng; mỗi con số phải có cách đo kèm theo."),
+      doc("Linux perf Examples","Brendan Gregg","https://www.brendangregg.com/perf.html","Dùng perf stat và perf record để kiểm lại phần CPU, không chỉ tin thời gian chạy tổng.")
+    ],
+    nvPool:[
+      doc("Thread support library","cppreference.com","https://en.cppreference.com/cpp/thread","Tra std::thread, mutex, condition_variable, future khi viết thread pool."),
+      doc("The Happens-Before Relation","Jeff Preshing","https://preshing.com/20130702/the-happens-before-relation/","Hiểu vì sao cần mutex hoặc atomic để dữ liệu giữa các thread thấy được nhau.")
+    ],
+    nvLockfree:[
+      doc("An Introduction to Lock-Free Programming","Jeff Preshing","https://preshing.com/20120612/an-introduction-to-lock-free-programming/","Đọc ~25': các kỹ thuật lock-free, atomic read-modify-write, ABA. Viết ví dụ nhỏ trước khi làm hàng đợi."),
+      doc("Implementing a Lock-free Ring Buffer","Erik Rigtorp","https://rigtorp.se/ringbuffer/","Các bước tối ưu SPSC ring buffer (cache line, bộ nhớ đệm chỉ mục); đối chiếu với bản bạn viết, đo bằng benchmark.")
+    ],
+    nvKmod:[
+      doc("The Linux Kernel Module Programming Guide","sysprog21 · GitHub","https://sysprog21.github.io/lkmpg/","Làm từng ví dụ module trong máy ảo Linux (không chạy trên máy chính): hello, tham số, thiết bị ký tự."),
+      doc("Linux Device Drivers, 3rd edition","LWN.net","https://lwn.net/Kernel/LDD3/","Chương nền về module và driver ký tự; dùng để tra, bản API cũ hơn kernel hiện tại.")
+    ],
+    nvAlloc:[
+      doc("A Memory Allocator","Doug Lea","https://gee.cs.oswego.edu/dl/html/malloc.html","Đọc để hiểu bin, coalescing, phân mảnh trước khi viết allocator của mình."),
+      doc("OSTEP · Free-Space Management","OSTEP · Remzi & Andrea Arpaci-Dusseau","https://pages.cs.wisc.edu/~remzi/OSTEP/vm-freespace.pdf","First fit, best fit, danh sách trống; cài bản đơn giản và đo phân mảnh.")
+    ],
+    nvEpoll:[
+      doc("epoll(7)","Linux man-pages · man7.org","https://man7.org/linux/man-pages/man7/epoll.7.html","Level-triggered và edge-triggered; viết máy chủ echo bằng epoll."),
+      doc("Beej's Guide to Network Programming","Brian “Beej” Hall","https://beej.us/guide/bgnet/","Tra socket, bind, listen, accept khi dựng máy chủ.")
+    ],
+    nvOa:[
+      doc("HackerRank · Interview Preparation Kit","HackerRank · Official","https://www.hackerrank.com/interview/interview-preparation-kit","Chọn đúng mảng của drill hôm nay; làm đúng giờ, không xem lời giải trước khi hết giờ."),
+      doc("HackerRank · Skills Verification","HackerRank · Official","https://www.hackerrank.com/skills-verification","Dạng đề chứng chỉ cùng giao diện với OA thật; dùng để quen công cụ.")
     ]
   };
   const rules=[
@@ -237,12 +406,77 @@
     "b-debt":"none","b-quiz-40":"none","b-patch-weak":"none","b-final-mock":"career","b-fpt-starcamp":"none",
     "b-plan-phase2":"none","b-java-lts":"java",
     "p2-flm-map":"none","p2-dsa-ratio":"none","p2-ojt-log":"none","p2-dva":"awsCert","p2-clf":"awsCert",
-    "p2-kafka":"kafka","p2-k8s":"k8s","p2-ielts":"ielts","p2-mock3":"career"
+    "p2-kafka":"kafka","p2-k8s":"k8s","p2-ielts":"ielts","p2-mock3":"career",
+    "nv-register-check":"none",
+    "nv-fpt-ojt":"none",
+    "nv-oa-debrief":"none",
+    "nv-referral":"none",
+    "nv-ojt-list":"none",
+    "nv-py-oa-toolkit":"nvPy",
+    "nv-py-semantics":"nvPy",
+    "nv-py-concurrency":"nvPyConc",
+    "nv-pytest":"nvTest",
+    "nv-http-rest":"nvHttp",
+    "nv-sql-basics":"nvSql",
+    "nv-ml-basics":"nvMl",
+    "nv-vision-basics":"nvVision",
+    "nv-infer-bench":"nvInfer",
+    "nv-docker-basics":"nvDocker",
+    "nv-agent-basics":"nvAgent",
+    "nv-eval-harness":"nvEval",
+    "nv-c-pointers":"nvC",
+    "nv-c-memory":"nvC",
+    "nv-ds-c":"nvC",
+    "nv-c-from-scratch":"nvC",
+    "nv-c-ub":"nvCub",
+    "nv-cpp-core":"nvCpp",
+    "nv-bits":"nvBits",
+    "nv-os-proc":"nvOsProc",
+    "nv-os-sched":"nvOsSched",
+    "nv-os-sync":"nvOsSync",
+    "nv-os-deadlock":"nvOsDead",
+    "nv-os-vm":"nvOsVm",
+    "nv-threads-classic":"nvThreads",
+    "nv-arch-cache":"nvArchCache",
+    "nv-arch-pipeline":"nvArchPipe",
+    "nv-linux-tools":"nvLinux",
+    "nv-linux-git":"nvGit",
+    "nv-cuda-model":"nvCuda",
+    "nv-cuda-bandwidth":"nvCudaBw",
+    "nv-cuda-reduction-1":"nvCudaReduce",
+    "nv-cuda-reduction-2":"nvCudaReduce",
+    "nv-cuda-scan":"nvCudaScan",
+    "nv-cuda-transpose":"nvCudaTranspose",
+    "nv-sgemm-1":"nvSgemm",
+    "nv-sgemm-2":"nvSgemm",
+    "nv-nbody-tiled-1":"nvNbody",
+    "nv-nbody-tiled-2":"nvNbody",
+    "nv-nsight":"nvNsight",
+    "nv-mpi-scaling":"nvMpi",
+    "nv-bench-harness":"nvBench",
+    "nv-nbody-remeasure":"nvPerf",
+    "nv-cpp-pool":"nvPool",
+    "nv-lockfree-spsc":"nvLockfree",
+    "nv-lockfree-mpmc":"nvLockfree",
+    "nv-kmod-1":"nvKmod",
+    "nv-kmod-2":"nvKmod",
+    "nv-driver-concepts":"nvKmod",
+    "nv-allocator":"nvAlloc",
+    "nv-epoll-server":"nvEpoll",
+    "nv-cv":"career",
+    "nv-pitch":"career",
+    "nv-mock-tech-1":"career",
+    "nv-mock-tech-2":"career",
+    "nv-mock-tech-3":"career",
+    "nv-behavioral":"career",
+    "nv-github-readme":"docs",
+    "nv-oss":"oss"
   };
   function taskCategory(id,text,kind){
     const key=String(id||"");
     if(/^lc-/.test(key)||kind==="lc")return "dsa";
     if(/^cod-/.test(key)||kind==="cod")return "codility";
+    if(/^oa-/.test(key)||kind==="drill")return "nvOa";
     if(/\|(en|mock)$/.test(key)||kind==="en"||kind==="mock")return "english";
     if(TASK_TOPIC[key])return TASK_TOPIC[key];
     if(/p2-starcamp-apply/.test(key))return "career";
