@@ -946,8 +946,8 @@ test("NVIDIA + Hardcore: ngày học tự do có 2 task nv- + 1 drill + 1 bài N
 
 test("Task nv- và drill oa-: id duy nhất, ưu tiên P1–P5, có tiêu chí 'Đạt khi', thẻ nhớ chỉ cho task học", () => {
   const app = loadNv("2026-12-09");
-  assert.equal(app.NV_TASKS.length, 64);
-  assert.equal(app.OA_DRILLS.length, 31);
+  assert.equal(app.NV_TASKS.length, 74);
+  assert.equal(app.OA_DRILLS.length, 58);
   const all = [...app.NV_TASKS, ...app.OA_DRILLS];
   assert.equal(new Set(all.map(t => t.id)).size, all.length, "id không trùng");
   for (const t of all) {
@@ -1032,4 +1032,41 @@ test("Retro: gợi ý đổi nhịp khi 2 tuần liền từ 85% (Chuẩn) hoặ
   const ok = loadNv(SUN, { fixture: false, intensity: "hardcore" });
   fill(ok, T(12, 21), T(12, 27));
   assert.equal(ok.paceSuggestion(T(12, 27)), null, "một tuần từ 60% thì chưa gợi ý giảm tải");
+});
+
+// ===== Bổ sung 9/12/2026: thêm task và drill cho chế độ NVIDIA =====
+test("Bổ sung 9/12: id mới không trùng, thứ tự task cũ giữ nguyên, giai đoạn liền khối, task ôn lại không tạo thẻ", () => {
+  const app = loadNv("2026-12-09");
+  const nv = J(app.NV_TASKS), oa = J(app.OA_DRILLS);
+  assert.equal(nv.length, 74);
+  assert.equal(oa.length, 58);
+  assert.equal(new Set(nv.map(t => t.id)).size, 74);
+  assert.equal(new Set(oa.map(t => t.id)).size, 58);
+  const pos = id => nv.findIndex(t => t.id === id);
+  // task cũ giữ thứ tự tương đối, task mới chèn đúng chỗ
+  const order = ["nv-py-semantics", "nv-complexity-limits", "nv-dsa-patterns", "nv-os-sync", "nv-linux-git", "nv-shell-scripting", "nv-http-rest", "nv-regex-text", "nv-sql-basics", "nv-sql-window", "nv-c-memory", "nv-weak-review-1"];
+  order.forEach((id, i) => { assert.ok(pos(id) >= 0, id); if (i) assert.ok(pos(id) > pos(order[i - 1]), id + " phải đứng sau " + order[i - 1]); });
+  assert.ok(pos("nv-complexity-limits") === pos("nv-py-semantics") + 1 && pos("nv-dsa-patterns") === pos("nv-py-semantics") + 2);
+  const phases = nv.map(t => t.ph);
+  assert.equal(phases.join("").replace(/NV(\d)/g, "$1").replace(/(\d)\1+/g, "$1"), "012", "NV0, NV1, NV2 phải liền khối");
+  for (const t of nv.concat(oa)) assert.ok(/^Đạt khi/.test(t.dod), t.id + " thiếu Đạt khi");
+  for (const t of oa) assert.match(t.dod, /chép mọi câu sai|có 5 dòng rút kinh nghiệm|qua test mẫu|có chứng chỉ/, t.id);
+  for (const id of ["nv-weak-review-1", "nv-weak-review-2", "nv-weak-review-3"]) {
+    assert.ok(app.NV_NO_CARD.includes(id), id + " không tạo thẻ ôn");
+    assert.ok(app.NO_CARD.has(id), id);
+  }
+  assert.ok(oa.every(t => app.NO_CARD.has(t.id)), "drill không tạo thẻ ôn");
+});
+
+test("Bổ sung 9/12: mock OA đến sớm và hàng đợi NVIDIA vẫn xong trước buổi rà soát 4/4", () => {
+  const app = loadNv("2026-12-09", { mode: "nvidia", intensity: "hardcore" });
+  const oaPos = id => app.OA_DRILLS.findIndex(t => t.id === id);
+  for (const id of ["oa-13", "oa-16", "oa-49"]) assert.ok(oaPos(id) >= 0 && oaPos(id) < 25, id + " phải nằm trong 25 drill đầu");
+  assert.ok(oaPos("oa-13") < oaPos("oa-16") && oaPos("oa-16") < oaPos("oa-49"));
+  const lastNv = Object.keys(app.ROLL.be).sort().reverse().find(iso => J(app.ROLL.be[iso] || []).some(i => app.SEQ[i].task.id.startsWith("nv-")));
+  assert.ok(lastNv <= "2027-03-15", "Hardcore phải xong task nv- trước 15/3/2027, thực tế " + lastNv);
+  const chuan = loadNv("2026-12-09", { mode: "nvidia" });
+  const lastC = Object.keys(chuan.ROLL.be).sort().reverse().find(iso => J(chuan.ROLL.be[iso] || []).some(i => chuan.SEQ[i].task.id.startsWith("nv-")));
+  assert.ok(lastC <= "2027-04-30", "Chuẩn phải xong task nv- trước 30/4/2027, thực tế " + lastC);
+  assert.equal(allScheduled(app, "oa", "2026-12-09").length, 58, "mọi drill đều có ngày");
 });

@@ -343,6 +343,34 @@
       doc("epoll(7)","Linux man-pages · man7.org","https://man7.org/linux/man-pages/man7/epoll.7.html","Level-triggered và edge-triggered; viết máy chủ echo bằng epoll."),
       doc("Beej's Guide to Network Programming","Brian “Beej” Hall","https://beej.us/guide/bgnet/","Tra socket, bind, listen, accept khi dựng máy chủ.")
     ],
+    nvComplexity:[
+      doc("Time complexity of Python operations","Python Wiki","https://wiki.python.org/moin/TimeComplexity","Tra chi phí của list, dict, set, deque; đối chiếu với giới hạn N của đề trước khi chọn cấu trúc dữ liệu."),
+      doc("Big-O Cheat Sheet","bigocheatsheet.com","https://www.bigocheatsheet.com/","Bảng độ phức tạp của thuật toán và cấu trúc dữ liệu; tự tính N tối đa chạy được trong 1 giây cho từng bậc.")
+    ],
+    nvPatterns:[
+      doc("NeetCode Roadmap","NeetCode","https://neetcode.io/roadmap","Dùng làm bản đồ nhóm bài; chọn mỗi nhóm một bài tiêu biểu để viết mẫu, không làm lại cả nhóm."),
+      doc("collections · Container datatypes","Python docs · Official","https://docs.python.org/3/library/collections.html","deque, Counter, defaultdict: dùng trong mẫu BFS, đếm tần suất, cửa sổ trượt.")
+    ],
+    nvRegex:[
+      doc("Regular Expression HOWTO","Python docs · Official","https://docs.python.org/3/howto/regex.html","Đọc ~20': ký tự đặc biệt, nhóm bắt, greedy và non-greedy; chạy từng ví dụ trong REPL."),
+      doc("re · Regular expression operations","Python docs · Official","https://docs.python.org/3/library/re.html","Tra match/search/fullmatch/findall/sub khi viết bài parse.")
+    ],
+    nvSqlWin:[
+      doc("PostgreSQL tutorial · Window Functions","PostgreSQL · Official","https://www.postgresql.org/docs/current/tutorial-window.html","Đọc ~10': OVER, PARTITION BY, ORDER BY; tự chạy ví dụ rồi đổi điều kiện để thấy kết quả khác đi."),
+      doc("HackerRank · SQL practice","HackerRank · Official","https://www.hackerrank.com/domains/sql","Làm bài Medium có hẹn giờ để quen đề của OA.")
+    ],
+    nvShell:[
+      doc("The Missing Semester · Shell Tools and Scripting","MIT","https://missing.csail.mit.edu/2020/shell-tools/","Phần scripting: biến, hàm, mã thoát, globbing; làm bài tập cuối bài."),
+      doc("ShellCheck","ShellCheck","https://www.shellcheck.net/","Dán script vào để bắt lỗi quote và biến chưa khai báo; sửa đến khi sạch.")
+    ],
+    nvFastapi:[
+      doc("FastAPI · Tutorial","FastAPI · Official","https://fastapi.tiangolo.com/tutorial/","Làm các mục path/query parameter, request body, response model, xử lý lỗi; mỗi mục tự viết lại, không chép."),
+      doc("FastAPI · Testing","FastAPI · Official","https://fastapi.tiangolo.com/tutorial/testing/","TestClient với pytest: viết test cho mã lỗi 404, 422 và phân trang.")
+    ],
+    nvMlPipe:[
+      doc("scikit-learn · Cross-validation","scikit-learn · Official","https://scikit-learn.org/stable/modules/cross_validation.html","Đọc phần cross_val_score và Pipeline; chạy trên một tập dữ liệu có sẵn."),
+      doc("scikit-learn · Common pitfalls","scikit-learn · Official","https://scikit-learn.org/stable/common_pitfalls.html","Data leakage và cách tránh; tái hiện một lỗi rò rỉ rồi sửa.")
+    ],
     nvOa:[
       doc("HackerRank · Interview Preparation Kit","HackerRank · Official","https://www.hackerrank.com/interview/interview-preparation-kit","Chọn đúng mảng của drill hôm nay; làm đúng giờ, không xem lời giải trước khi hết giờ."),
       doc("HackerRank · Skills Verification","HackerRank · Official","https://www.hackerrank.com/skills-verification","Dạng đề chứng chỉ cùng giao diện với OA thật; dùng để quen công cụ.")
@@ -470,7 +498,17 @@
     "nv-mock-tech-3":"career",
     "nv-behavioral":"career",
     "nv-github-readme":"docs",
-    "nv-oss":"oss"
+    "nv-oss":"oss",
+    "nv-complexity-limits":"nvComplexity",
+    "nv-dsa-patterns":"nvPatterns",
+    "nv-regex-text":"nvRegex",
+    "nv-sql-window":"nvSqlWin",
+    "nv-shell-scripting":"nvShell",
+    "nv-weak-review-1":"none",
+    "nv-weak-review-2":"none",
+    "nv-weak-review-3":"none",
+    "nv-fastapi-service":"nvFastapi",
+    "nv-ml-pipeline":"nvMlPipe"
   };
   function taskCategory(id,text,kind){
     const key=String(id||"");
