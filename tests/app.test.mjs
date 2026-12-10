@@ -946,7 +946,7 @@ test("NVIDIA + Hardcore: ngày học tự do có 2 task nv- + 1 drill + 1 bài N
 
 test("Task nv- và drill oa-: id duy nhất, ưu tiên P1–P5, có tiêu chí 'Đạt khi', thẻ nhớ chỉ cho task học", () => {
   const app = loadNv("2026-12-09");
-  assert.equal(app.NV_TASKS.length, 74);
+  assert.equal(app.NV_TASKS.length, 75);
   assert.equal(app.OA_DRILLS.length, 58);
   const all = [...app.NV_TASKS, ...app.OA_DRILLS];
   assert.equal(new Set(all.map(t => t.id)).size, all.length, "id không trùng");
@@ -1038,15 +1038,15 @@ test("Retro: gợi ý đổi nhịp khi 2 tuần liền từ 85% (Chuẩn) hoặ
 test("Bổ sung 9/12: id mới không trùng, thứ tự task cũ giữ nguyên, giai đoạn liền khối, task ôn lại không tạo thẻ", () => {
   const app = loadNv("2026-12-09");
   const nv = J(app.NV_TASKS), oa = J(app.OA_DRILLS);
-  assert.equal(nv.length, 74);
+  assert.equal(nv.length, 75);
   assert.equal(oa.length, 58);
-  assert.equal(new Set(nv.map(t => t.id)).size, 74);
+  assert.equal(new Set(nv.map(t => t.id)).size, 75);
   assert.equal(new Set(oa.map(t => t.id)).size, 58);
   const pos = id => nv.findIndex(t => t.id === id);
-  // task cũ giữ thứ tự tương đối, task mới chèn đúng chỗ
-  const order = ["nv-py-semantics", "nv-complexity-limits", "nv-dsa-patterns", "nv-os-sync", "nv-linux-git", "nv-shell-scripting", "nv-http-rest", "nv-regex-text", "nv-sql-basics", "nv-sql-window", "nv-c-memory", "nv-weak-review-1"];
+  // thứ tự NV0 sau lần đổi sang C++ ngày 10/12: bộ C++ ngay sau bộ Python đã xong, Python và SQL xuống cuối NV0
+  const order = ["nv-py-oa-toolkit", "nv-cpp-oa-toolkit", "nv-complexity-limits", "nv-dsa-patterns", "nv-os-sync", "nv-linux-git", "nv-shell-scripting", "nv-http-rest", "nv-regex-text", "nv-py-semantics", "nv-sql-basics", "nv-sql-window", "nv-weak-review-1"];
   order.forEach((id, i) => { assert.ok(pos(id) >= 0, id); if (i) assert.ok(pos(id) > pos(order[i - 1]), id + " phải đứng sau " + order[i - 1]); });
-  assert.ok(pos("nv-complexity-limits") === pos("nv-py-semantics") + 1 && pos("nv-dsa-patterns") === pos("nv-py-semantics") + 2);
+  assert.ok(pos("nv-cpp-oa-toolkit") === pos("nv-py-oa-toolkit") + 1 && pos("nv-complexity-limits") === pos("nv-py-oa-toolkit") + 2 && pos("nv-dsa-patterns") === pos("nv-py-oa-toolkit") + 3);
   const phases = nv.map(t => t.ph);
   assert.equal(phases.join("").replace(/NV(\d)/g, "$1").replace(/(\d)\1+/g, "$1"), "012", "NV0, NV1, NV2 phải liền khối");
   for (const t of nv.concat(oa)) assert.ok(/^Đạt khi/.test(t.dod), t.id + " thiếu Đạt khi");
@@ -1168,4 +1168,38 @@ test("NVIDIA: mọi đề mock 60' nằm trong khối dài ít nhất 60', ngày
   for (let i = 1; i < day.blocks.length; i++) assert.equal(day.blocks[i].s, day.blocks[i - 1].e, "khối " + day.blocks[i].s + " phải nối khối trước");
   const nab = loadNv("2026-12-09", { mode: "nab", intensity: "hardcore" });
   assert.ok(nab.buildDay(T(2026, 12, 15)).blocks.find(b => b.s === "11:00" && b.e === "11:45"), "NAB vẫn 11:00–11:45");
+});
+
+// ===== 10/12/2026: code bấm giờ bằng C++, việc không cần cho intern NVIDIA xuống P4–P5 =====
+test("Đổi sang C++ 10/12: drill code bằng C++, Python và SQL xuống cuối NV0, việc ngoài OA/phỏng vấn systems là tuỳ chọn", () => {
+  const app = loadNv("2026-12-10", { mode: "nvidia", intensity: "hardcore" });
+  const nv = J(app.NV_TASKS), oa = J(app.OA_DRILLS);
+  const get = id => nv.concat(oa).find(t => t.id === id);
+  const pos = id => nv.findIndex(t => t.id === id);
+  const oaPos = id => oa.findIndex(t => t.id === id);
+  assert.equal(get("nv-cpp-oa-toolkit").ph, "NV0");
+  assert.equal(get("nv-cpp-oa-toolkit").pri, 1);
+  // mọi bộ DSA và bộ bấm giờ dùng C++; chỉ đề REST còn Python
+  for (const t of oa) {
+    if (/^Bộ DSA theo chủ đề|^Bộ bấm giờ/.test(t.t)) assert.match(t.t, /bằng C\+\+/, t.id);
+    if (/bằng Python/.test(t.t)) assert.ok(["oa-25", "oa-53"].includes(t.id), t.id + " không được bấm giờ bằng Python");
+  }
+  // Python và SQL đứng sau phần C/C++, OS, cache của NV0
+  const lastCore = Math.max(...["nv-cpp-oa-toolkit", "nv-bits", "nv-os-vm", "nv-c-ub", "nv-cpp-core", "nv-arch-cache", "nv-ds-c", "nv-c-memory"].map(pos));
+  for (const id of ["nv-py-semantics", "nv-py-concurrency", "nv-pytest", "nv-sql-basics", "nv-sql-window"]) {
+    assert.ok(pos(id) > lastCore, id + " phải đứng sau phần C/C++ và OS");
+    assert.ok(get(id).pri >= 3, id + " ưu tiên từ P3");
+  }
+  // việc không phục vụ trực tiếp OA hay phỏng vấn systems: nút "Cắt task tuỳ chọn" cắt được
+  for (const id of ["nv-sql-window", "nv-fastapi-service", "nv-eval-harness", "nv-docker-basics", "nv-agent-basics", "nv-vision-basics", "nv-ml-pipeline"]) assert.ok(get(id).pri >= 4, id);
+  for (const id of ["nv-c-ub", "nv-cpp-core", "nv-threads-classic", "oa-48"]) assert.equal(get(id).pri, 1, id);
+  // mock C++ đến trước mock tổng duyệt; MCQ Python lùi về sau mock bổ sung B
+  assert.ok(oaPos("oa-16") < oaPos("oa-48") && oaPos("oa-48") < oaPos("oa-49"));
+  for (const id of ["oa-23", "oa-51"]) assert.ok(oaPos(id) > oaPos("oa-47"), id);
+  // task C++ có tài liệu chính thức
+  const RES = fs.readFileSync(new URL("../learning-resources.js", import.meta.url), "utf8");
+  const rctx = vm.createContext({});
+  vm.runInContext(RES, rctx);
+  const items = rctx.learningResourcesForTask("nv-cpp-oa-toolkit", get("nv-cpp-oa-toolkit").t, "be");
+  assert.ok(items.some(it => /cppreference\.com/.test(it.url)), "có cppreference");
 });

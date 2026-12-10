@@ -235,6 +235,11 @@
       doc("Learn C++","learncpp.com","https://www.learncpp.com/","Chỉ chọn bài đúng mục tiêu task (class, RAII, smart pointer, template cơ bản); mỗi bài tự viết lại ví dụ, không sao chép."),
       doc("C++ Core Guidelines","Stroustrup & Sutter · isocpp","https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines","Tra mục Resource management (R) và Class rules (C) khi làm bài; không đọc tuần tự.")
     ],
+    nvCppOa:[
+      doc("Containers library","cppreference.com","https://en.cppreference.com/w/cpp/container","Tra độ phức tạp và bẫy của vector, deque, set/map, unordered_map, priority_queue; ghi vào bảng 1 trang của task."),
+      doc("Algorithms library","cppreference.com","https://en.cppreference.com/w/cpp/algorithm","sort, lower_bound/upper_bound, unique, nth_element, accumulate: đọc yêu cầu của comparator và độ phức tạp trước khi dùng."),
+      doc("Fast Input and Output","USACO Guide","https://usaco.guide/general/fast-io","Vì sao sync_with_stdio(false) và cin.tie(nullptr) nhanh hơn, và vì sao sau đó không được trộn với scanf/printf.")
+    ],
     nvBits:[
       doc("Bit Twiddling Hacks","Sean Eron Anderson · Stanford","https://graphics.stanford.edu/~seander/bithacks.html","Đọc các mục đếm bit, kiểm tra lũy thừa 2, đổi chỗ không biến tạm; tự chứng minh vì sao đúng rồi mới chép vào bài."),
       doc("Computer Systems: A Programmer's Perspective","CMU · CS:APP","https://csapp.cs.cmu.edu/","Chương biểu diễn thông tin: số bù 2, dịch bit có dấu, tràn số.")
@@ -344,16 +349,16 @@
       doc("Beej's Guide to Network Programming","Brian “Beej” Hall","https://beej.us/guide/bgnet/","Tra socket, bind, listen, accept khi dựng máy chủ.")
     ],
     nvComplexity:[
-      doc("Time complexity of Python operations","Python Wiki","https://wiki.python.org/moin/TimeComplexity","Tra chi phí của list, dict, set, deque; đối chiếu với giới hạn N của đề trước khi chọn cấu trúc dữ liệu."),
+      doc("Containers library","cppreference.com","https://en.cppreference.com/w/cpp/container","Tra độ phức tạp và bẫy của vector, deque, set/map, unordered_map, priority_queue; ghi vào bảng 1 trang của task."),
       doc("Big-O Cheat Sheet","bigocheatsheet.com","https://www.bigocheatsheet.com/","Bảng độ phức tạp của thuật toán và cấu trúc dữ liệu; tự tính N tối đa chạy được trong 1 giây cho từng bậc.")
     ],
     nvPatterns:[
       doc("NeetCode Roadmap","NeetCode","https://neetcode.io/roadmap","Dùng làm bản đồ nhóm bài; chọn mỗi nhóm một bài tiêu biểu để viết mẫu, không làm lại cả nhóm."),
-      doc("collections · Container datatypes","Python docs · Official","https://docs.python.org/3/library/collections.html","deque, Counter, defaultdict: dùng trong mẫu BFS, đếm tần suất, cửa sổ trượt.")
+      doc("Algorithms library","cppreference.com","https://en.cppreference.com/w/cpp/algorithm","sort, lower_bound/upper_bound, unique, nth_element, accumulate: đọc yêu cầu của comparator và độ phức tạp trước khi dùng.")
     ],
     nvRegex:[
-      doc("Regular Expression HOWTO","Python docs · Official","https://docs.python.org/3/howto/regex.html","Đọc ~20': ký tự đặc biệt, nhóm bắt, greedy và non-greedy; chạy từng ví dụ trong REPL."),
-      doc("re · Regular expression operations","Python docs · Official","https://docs.python.org/3/library/re.html","Tra match/search/fullmatch/findall/sub khi viết bài parse.")
+      doc("std::getline","cppreference.com","https://en.cppreference.com/w/cpp/string/basic_string/getline","Đọc ví dụ đọc từng dòng; chú ý ký tự xuống dòng còn sót lại sau cin >> khi chuyển sang getline."),
+      doc("std::basic_istringstream","cppreference.com","https://en.cppreference.com/w/cpp/io/basic_istringstream","Tách token trong một dòng bằng istringstream; tự viết bài parse CSV lệch cột bằng nó.")
     ],
     nvSqlWin:[
       doc("PostgreSQL tutorial · Window Functions","PostgreSQL · Official","https://www.postgresql.org/docs/current/tutorial-window.html","Đọc ~10': OVER, PARTITION BY, ORDER BY; tự chạy ví dụ rồi đổi điều kiện để thấy kết quả khác đi."),
@@ -441,6 +446,7 @@
     "nv-referral":"none",
     "nv-ojt-list":"none",
     "nv-py-oa-toolkit":"nvPy",
+    "nv-cpp-oa-toolkit":"nvCppOa",
     "nv-py-semantics":"nvPy",
     "nv-py-concurrency":"nvPyConc",
     "nv-pytest":"nvTest",
