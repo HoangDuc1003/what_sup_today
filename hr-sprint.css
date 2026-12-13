@@ -21,3 +21,9 @@
 #hrLog .field{display:block;max-width:100%;min-width:0;width:100%;margin:3px 0 6px;background:var(--surface);color:var(--ink)}
 #hrLog [role=alert]{color:var(--nv-accent);font-weight:700}
 @media(max-width:580px){.hr-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.hr-content{padding:13px}#hrLog .field{font-size:16px}}
+.hr-bar{z-index:1}
+#hrLog .hr-quiz summary{color:var(--nv-accent);font-weight:700;cursor:pointer}
+#hrLog .hr-quiz label{padding:7px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer}
+#hrLog .hr-quiz label:has(:checked){border-color:var(--nv-accent);background:color-mix(in srgb,var(--nv-accent) 10%,var(--surface))}
+#hrLog .hr-quiz input{accent-color:var(--nv-accent);vertical-align:middle}
+#hrLog li{margin-bottom:10px}

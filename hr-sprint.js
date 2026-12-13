@@ -23,7 +23,11 @@ const HrSprint=(()=>{
     23:["L","transfer","osreview","debug"],24:["drill","recap","debugcpp","pyreview"],
     25:["recall","cpprecall","pyrecall"]
   };
-  const drills=["oa-32","oa-33","oa-35","oa-36","oa-38","oa-39","oa-43","oa-34","oa-37","oa-44","oa-40","oa-61"];
+  const coreDrills=["oa-32","oa-33","oa-43","oa-35","oa-36","oa-39","oa-38","oa-34"];
+  const extraDrills=["oa-61","oa-37","oa-44","oa-40"];
+  const drills=[...coreDrills,...extraDrills];
+  const isExtra=b=>b.planVersion===2&&b.kind==="drill"&&b.slot===1&&
+    ["2026-12-16","2026-12-18","2026-12-20","2026-12-22"].includes(b.iso);
   const catalog={
     diag:["oa-26","oa-27"], tools:["nv-cpp-oa-toolkit"],
     py:["nv-py-oa-toolkit"], sem:["nv-py-semantics"], collections:["oa-23"],json:["oa-51"],debug:["nv-pytest"],
@@ -67,7 +71,7 @@ const HrSprint=(()=>{
     limits:["hackerland-radio-transmitters","larrys-array"],transfer:["frequency-queries","count-triplets-1"],
     reviewA:["beautiful-triplets","strange-advertising"],reviewB:["runningtime","insertion-sort"],
     "oa-37":["reverse-a-linked-list","delete-a-node-from-a-linked-list"],
-    "oa-44":["3d-surface-area","grid-challenge"],"oa-61":["mark-and-toys","two-arrays"],
+    "oa-44":["3d-surface-area","grid-challenge"],"oa-61":["mark-and-toys","luck-balance"],
     "oa-62":["python-lists","python-tuples"],"oa-63":["python-mutations","string-validators"],
     "oa-64":["py-collections-deque","py-collections-namedtuple"],
     "oa-65":["finding-the-percentage","nested-list"],"oa-66":["most-commons","py-collections-ordereddict"],
@@ -94,14 +98,18 @@ const HrSprint=(()=>{
     ],
     reviewB:[
       ["runningtime","insertion-sort"],["2d-array","service-lane"],["day-of-the-programmer","sherlock-and-squares"],
-      ["halloween-sale","chocolate-feast"],["cut-the-sticks","acm-icpc-team"],["bomber-man","happy-ladybugs"]
+      ["halloween-sale","chocolate-feast"],["cut-the-sticks","acm-icpc-team"],["bomber-man","happy-ladybugs"],
+      ["maximizing-xor","counter-game"]
     ],
     transfer:[
       connected,["closest-numbers","big-sorting"],["game-of-two-stacks","maximum-element"],
       connected,["mini-max-sum","simple-array-sum"],["ctci-making-anagrams","pangrams"]
     ]
   };
-  function questions(k,id,alt=false,pair){
+  const paperFor=(k,v)=>v===2?(k==="S"?"S24":k==="B"?"B25":null):null;
+  const bank=r=>r.paper&&r.paper===paperFor(r.kind,r.planVersion)?HrPapers[r.paper]:[];
+  function questions(k,id,alt=false,pair,paper){
+    if(k==="B"&&paper==="B25")return alt?packs.B[1].slice(0,2):["two-arrays","sansa-and-xor"];
     if(packs[k])return packs[k][+alt];
     const set=variants[k]?.[pair]||single[id]||single[k];
     return set?[set[+alt]]:[];
@@ -110,7 +118,11 @@ const HrSprint=(()=>{
     const prior=history.findLast(r=>r.kind===follows[k]&&r.reviewed);
     if(!prior)return;
     const failed=prior.q.findIndex(q=>q.result!=="ac");
-    return (prior.alt?prior.q.length:0)+(prior.pivot??Math.max(0,failed));
+    const pivot=prior.pivot??Math.max(0,failed);
+    // B originally stored three primary and three reserve pairs. Append a
+    // seventh pair for XOR so the existing transfer IDs never shift.
+    if(prior.paper==="B25")return prior.alt?3+pivot:pivot===1?6:0;
+    return (prior.alt?prior.q.length:0)+pivot;
   }
   const mock=k=>["S","A","M","B","L"].includes(k);
   const budget=(k,version=2)=>mock(k)?60:k==="diag"||k==="drill"?45:follows[k]?35:
@@ -154,11 +166,20 @@ const HrSprint=(()=>{
         (version===1?legacySlots:slots)[+r.iso.slice(-2)][r.slot]!==r.kind||!(catalog[r.kind].includes(r.id)||
         (r.kind==="drill"&&r.id==="oa-40")))continue;
       const a={id:r.id,kind:r.kind,iso:r.iso,slot:r.slot,start:r.start,alt:r.alt===true,planVersion:version};
+      if(r.paper&&r.paper===paperFor(r.kind,version)){
+        a.paper=r.paper;
+        a.answers=bank(a).map((_,i)=>{
+          const v=r.answers?.[i];
+          return Number.isInteger(v)&&v>=0&&v<4?v:null;
+        });
+        if(validStamp(r.answeredAt)&&r.answeredAt>=r.start&&r.answeredAt<r.start+3600000)a.answeredAt=r.answeredAt;
+        else a.answers.fill(null);
+      }
       if(Number.isInteger(r.pair)&&variants[r.kind]?.[r.pair])a.pair=r.pair;
       (out.runs??={})[key]=a;
       if(!validStamp(r.end)||r.end<r.start||!Number.isInteger(r.level)||r.level<0||r.level>5||
         !own(causes,r.cause)||!Array.isArray(r.q)||!str(r.proof)||!["new","repeat","seen"].includes(r.novelty))continue;
-      const size=questions(r.kind,r.id).length||1;
+      const size=coding(a).length||1;
       if(r.q.length!==size||r.q.some(q=>!q||!own(outcomes,q.result)))continue;
       const q=r.q.map(v=>({result:v.result,open:num(v.open),idea:num(v.idea),run:num(v.run),sample:num(v.sample),
         submit:num(v.submit),ac:v.result==="ac"?num(v.ac):null,change:str(v.change),wrong:num(v.wrong),first:str(v.first)}));
@@ -185,8 +206,20 @@ const HrSprint=(()=>{
     for(const [key,r] of Object.entries(other.runs||{})){
       const old=(out.runs??={})[key];
       const version=Math.max(old?.planVersion||1,r.planVersion||1);
-      if(!old||(!old.end&&r.end))out.runs[key]=r;
-      else if(!old.end&&r.alt)old.alt=true;
+      // Clients without the mixed paper can drop MCQs when syncing a draft.
+      // Keep the tagged run instead of regrading two codes as the whole paper.
+      if(old&&!!r.paper!==!!old.paper){
+        const tagged=r.paper?r:old, legacy=r.paper?old:r;
+        if(tagged.end||!legacy.end)out.runs[key]=tagged;
+        else if(legacy.q.length===coding(tagged).length)out.runs[key]={...tagged,...legacy};
+        else out.runs[key]=legacy; // An actual three-question B result belongs to the old paper.
+      }else if(!old||(!old.end&&r.end))out.runs[key]=r;
+      else if(!old.end){
+        if(r.alt)old.alt=true;
+        if(r.paper&&old.paper===r.paper&&(r.answeredAt||0)>(old.answeredAt||0)){
+          old.answers=r.answers;old.answeredAt=r.answeredAt;
+        }
+      }
       else if(old.end&&!old.reviewed&&r.reviewed&&r.end===old.end){
         Object.assign(old,{reviewed:r.reviewed,fix:r.fix,explained:r.explained});
         if(r.pivot!=null)old.pivot=r.pivot;
@@ -198,11 +231,30 @@ const HrSprint=(()=>{
     return out;
   }
   const rows=data=>Object.values(data.hrSprint?.runs||{}).sort((a,b)=>a.start-b.start);
+  const coding=r=>questions(r.kind,r.id,r.alt,r.pair,r.paper);
   const measured=r=>!!r.end&&r.novelty==="new"&&r.level===0;
   const validTimes=q=>{
     const a=[q.open,q.idea,q.run,q.sample,q.submit,q.ac].filter(v=>v!=null);
     return a.every((v,i)=>num(v)!==null&&(!i||v>=a[i-1]));
   };
+  // All timestamps are elapsed minutes. Scan, coding, debugging and final
+  // review are disjoint. Lost time can overlap them and is counted separately.
+  function sessionError(r){
+    const cap=Math.min(budget(r.kind,r.planVersion??1),Math.ceil((r.end-r.start)/60000));
+    if(r.q.some(q=>!validTimes(q)||[q.open,q.idea,q.run,q.sample,q.submit,q.ac].some(t=>t>cap)||
+      q.result==="ac"&&(q.submit==null||q.ac==null)))
+      return "Kiểm tra thứ tự các mốc. AC cần phút nộp và phút qua hết test trong giờ.";
+    if(["impl","debug","scan","review"].reduce((m,k)=>m+(r[k]||0),0)>cap||
+      ["lost","abandoned","idle"].some(k=>r[k]>cap))
+      return "Số phút vượt thời gian đã làm. Tách riêng quét đề, viết mã, debug và rà nộp.";
+    if(mock(r.kind)&&r.order?.trim()){
+      const ids=(r.order.match(/[0-9]+/g)||[]).map(Number);
+      if(!ids.length||new Set(ids).size!==ids.length||ids.some(i=>i<1||i>r.q.length)||
+        r.q.some((q,i)=>q.submit!=null&&!ids.includes(i+1)))
+        return "Ghi thứ tự mở lần đầu, gồm mọi câu đã nộp. Mỗi số chỉ ghi một lần, ví dụ 2 → 1.";
+    }
+    return "";
+  }
   function scorecard(r){
     const limit=Math.min(budget(r.kind,r.planVersion??1),Math.ceil((r.end-r.start)/60000));
     const submitted=r.q.filter(q=>q.submit!=null&&q.submit<=limit&&validTimes(q));
@@ -212,24 +264,44 @@ const HrSprint=(()=>{
       solved:independent?accepted.length:0};
   }
   const solved=r=>scorecard(r).solved;
+  const minimum=total=>Math.floor(total*4/5)+1;
+  function grade(r){
+    const mcq=bank(r), total=mcq.length+coding(r).length, byTopic={};
+    const answers=r.answeredAt>=r.start&&r.answeredAt<r.start+3600000?r.answers:[];
+    let right=0;
+    mcq.forEach(([topic,,,correct],i)=>{
+      if(answers?.[i]===correct)right++;
+      else byTopic[topic]=(byTopic[topic]||0)+1;
+    });
+    const code=solved(r), correct=right+code;
+    const missed=Object.entries(byTopic).sort((a,b)=>b[1]-a[1]);
+    return {correct,total,code,right,missed,need:minimum(total),over:correct>=minimum(total)};
+  }
   function completesTask(r){
     if(!measured(r)||r.planVersion===2&&r.id.startsWith("nv-")&&!r.criteriaMet)return false;
-    return questions(r.kind,r.id).length?solved(r)>=(mock(r.kind)?2:r.q.length)&&(!mock(r.kind)||r.checked):r.q[0].result==="local";
+    if(mock(r.kind)){
+      if(r.end-r.start<3600000||!r.checked||r.q.length!==coding(r).length||sessionError(r))return false;
+      // Keep coding evidence separate. A perfect MCQ section alone could
+      // exceed 80% without a single solution being submitted.
+      const g=grade(r);
+      return g.over&&g.code>=2;
+    }
+    return coding(r).length?solved(r)===r.q.length:r.q[0].result==="local";
   }
   function qualifies(r){
-    return mock(r.kind)&&measured(r)&&r.q.length===questions(r.kind,r.id).length&&solved(r)>=2&&
-      r.end-r.start>=60*60000&&r.review>=5&&r.review<=60&&r.checked&&r.explained&&!!r.reviewed&&
-      r.cause!=="language"&&r.cause!=="reading"&&r.q.every(validTimes)&&r.scan!=null&&!!r.order;
+    return mock(r.kind)&&completesTask(r)&&r.review>=5&&r.explained&&r.reviewed>=r.end&&
+      r.cause!=="language"&&r.cause!=="reading"&&r.scan!=null&&!!r.order?.trim();
   }
   // Prioritize one observed, repeated loss. No session implies an unknown baseline.
   function focus(history){
     const recent=history.filter(r=>measured(r)&&!python(r.kind)&&questions(r.kind,r.id).length).slice(-3);
+    // Prefer measured minutes lost, use recurrence when time was not logged.
     const loss={};
     for(const r of recent)if(r.cause!=="none"){
       const c=loss[r.cause]??={times:0,minutes:0};
       c.times++;c.minutes+=r.lost||0;
     }
-    return Object.keys(loss).sort((a,b)=>loss[b].times-loss[a].times||loss[b].minutes-loss[a].minutes)[0]||"";
+    return Object.keys(loss).sort((a,b)=>loss[b].minutes-loss[a].minutes||loss[b].times-loss[a].times)[0]||"";
   }
   function plan(today,data,hasTask,oaDate){
     const days={}, held=new Set(), logs=rows(data);
@@ -239,9 +311,14 @@ const HrSprint=(()=>{
     logs.forEach(r=>held.add(r.id));
     const priority=focus(history);
     const prefer={cost:"oa-35",reading:"oa-34",edge:"oa-33",logic:"oa-43",language:"oa-32",clock:"oa-36",debug:"oa-39"};
-    const next=history.filter(r=>measured(r)&&!python(r.kind)).at(-1);
-    const specific=next?.cause==="logic"&&/^(dp|quy hoạch động)$/i.test(next.pattern)?"oa-40":prefer[priority];
+    const match=[[/hash|map|\bset\b/i,"oa-32"],[/two pointer|sliding|cửa sổ|hai con trỏ/i,"oa-33"],
+      [/stack|binary|nhị phân/i,"oa-35"],[/heap|priority_queue/i,"oa-38"],[/bfs|dfs|graph|đồ thị/i,"oa-39"],
+      [/prefix|tổng tiền tố/i,"oa-43"],[/sort|greedy|sắp xếp/i,"oa-36"],[/string|parse|chuỗi/i,"oa-34"]];
+    const target=priority&&history.findLast(r=>measured(r)&&!python(r.kind)&&questions(r.kind,r.id).length&&r.cause===priority);
+    const specific=target?.cause==="logic"&&/^(dp|quy hoạch động)$/i.test(target.pattern)?"oa-40":
+      match.find(([re])=>re.test(target?.pattern||""))?.[1]||prefer[priority];
     const queue=[...new Set([specific,...drills].filter(Boolean))];
+    const extension=[...new Set([specific,...extraDrills,...coreDrills].filter(Boolean))];
     for(let i=13;i<=25;i++){
       const iso="2026-12-"+i;
       const records=logs.filter(r=>r.iso===iso);
@@ -272,7 +349,7 @@ const HrSprint=(()=>{
         const ownVersion=run.planVersion??1, ownSlot=schedule(iso,ownVersion)[run.slot];
         if(!ownSlot)continue;
         day.blocks.push({id:run.id,iso,slot:run.slot,from:ownSlot.from,kind:run.kind,size:ownSlot.size,
-          run,language:lang(run.kind),planVersion:ownVersion});
+          run,paper:run.paper,language:lang(run.kind),planVersion:ownVersion});
       }
       let remaining=Math.max(0,day.budget-accounted-day.blocks.reduce((n,b)=>n+b.size,0));
       // Keep the diagnostic or mock if a whole block still fits. No double
@@ -284,11 +361,12 @@ const HrSprint=(()=>{
       timetable.forEach(({kind,slot,from,size})=>{
         if(past||off||day.after||day.taper||skipped.has(slot)||size>remaining)return;
         if(day.blocks.some(b=>from<b.from+b.size&&b.from<from+size))return;
-        const pool=kind==="drill"?queue:catalog[kind];
+        const extra=isExtra({iso,slot,kind,planVersion:version});
+        const pool=kind==="drill"?(extra?extension:queue):catalog[kind];
         const known=kind==="diag"&&history.some(r=>measured(r)&&r.q.length>1&&r.impl!=null&&r.debug!=null&&r.q.some(q=>q.idea!=null));
         const id=!known&&take(pool);
         if(id)held.add(id);
-        day.blocks.push({id:id||"",iso,slot,from,kind,size,language:lang(kind),planVersion:version});
+        day.blocks.push({id:id||"",iso,slot,from,kind,size,paper:paperFor(kind,version),language:lang(kind),planVersion:version});
         remaining-=size;
       });
       day.blocks.sort((a,b)=>a.from-b.from||(a.run?.start||0)-(b.run?.start||0));
@@ -302,6 +380,13 @@ const HrSprint=(()=>{
     const eligible=mocks.length>=2&&mocks.slice(-2).every(qualifies)&&new Set(mocks.slice(-2).map(r=>r.kind)).size===2;
     return {mocks,cpp,eligible};
   }
-  return {stats,scorecard,completesTask,schedule,versionForDay,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
+  function remaining(day,data){
+    const open=day.blocks.filter(b=>b.id&&!b.run?.end&&!data.done[b.id]);
+    const extra=b=>isExtra(b)&&!b.run;
+    const core=open.filter(b=>!extra(b)), more=open.filter(extra);
+    const sum=blocks=>blocks.reduce((n,b)=>n+b.size,0);
+    return {core:sum(core),extra:sum(more),next:open.find(b=>b.run)||core[0]};
+  }
+  return {stats,scorecard,coding,bank,grade,minimum,sessionError,isExtra,remaining,completesTask,schedule,versionForDay,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
     normalize,merge,rows,measured,validTimes,solved,qualifies,focus,plan,add};
 })();

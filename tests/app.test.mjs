@@ -15,7 +15,7 @@ const INDEX_HTML = fs.readFileSync(new URL("../index.html", import.meta.url), "u
 
 
 
-const HR_SRC=["hr-sprint.js","hr-ui.js"].map(f=>fs.readFileSync(new URL("../"+f,import.meta.url),"utf8")).join("\n");
+const HR_SRC=["hr-papers.js","hr-sprint.js","hr-ui.js"].map(f=>fs.readFileSync(new URL("../"+f,import.meta.url),"utf8")).join("\n");
 const API = `
 ;render=function(){buildRoll();};
 globalThis.__app={
@@ -1238,7 +1238,7 @@ test("Sprint NVIDIA tăng cường: một ngân sách, Python và systems hằng
         assert.ok(!used.includes(b.id));
         used.push(b.id);
         total+=b.size;if(b.language==="Python 3")py+=b.size;
-        primary.push(...a.HrSprint.questions(b.kind,b.id));
+        primary.push(...a.HrSprint.coding(b));
         assert.equal(b.planVersion,2,"lượt chưa bắt đầu dùng kế hoạch tăng cường");
         if(a.HrSprint.mock(b.kind)){
           assert.equal(b.size,60);
@@ -1256,7 +1256,7 @@ test("Sprint NVIDIA tăng cường: một ngân sách, Python và systems hằng
     }
     assert.deepEqual([total-py,py,total],[1890,390,2280]);
     assert.deepEqual(mockDays,["2026-12-15","2026-12-17","2026-12-19","2026-12-21","2026-12-23"]);
-    assert.equal(primary.length,41,"inventory luyện tập không phải điều kiện sẵn sàng");
+    assert.equal(primary.length,40,"inventory luyện tập không phải điều kiện sẵn sàng");
     assert.equal(new Set(primary).size,primary.length,"không tính bài lặp thành câu mới trong inventory");
     assert.equal(a.HrSprint.stats(a.data).eligible,false,"lên lịch đủ câu không tự đạt gate");
     for (const id of ["nv-vision-basics","nv-fastapi-service","nv-ml-pipeline","nv-nbody-remeasure","nv-sql-window","nv-shell-scripting","nv-docker-basics","nv-agent-basics","nv-register-check"]){
@@ -1341,6 +1341,8 @@ test("Gate nội bộ chỉ tính C++ mới L0, đủ câu và đủ giờ, có 
   const single={hrSprint:{runs:{a:r}}};
   assert.equal(h.stats(single).eligible,false);
   single.hrSprint.runs.b={...r,kind:"M",id:"oa-48",q:[...r.q,{result:"open"}],start:start+86400000,end:start+90000000};
+  assert.equal(h.stats(single).eligible,false,"2/3 chỉ đạt 66,7%");
+  Object.assign(single.hrSprint.runs.b,{q:[...r.q,{...q,submit:46,ac:48}],order:"1,2,3",reviewed:start+90100000});
   assert.equal(h.stats(single).eligible,true);
   const slugs=["diag","S","M","L"].flatMap(k=>[...h.questions(k,""),...h.questions(k,"",true)]);
   assert.equal(slugs.length,new Set(slugs).size);
@@ -1557,4 +1559,138 @@ test("Sync nhiều phiên bản trong một ngày giữ từng lượt gốc và
   assert.deepEqual(J(slotOne.map(b=>[b.id,b.kind,b.from,b.size,b.planVersion])),
     [[drill.id,"drill",615,60,2],[tools.id,"tools",840,60,1]],"cùng slot number nhưng khác lịch vẫn giữ cả hai lượt");
   assert.ok(collided.blocks.every(b=>b.run),"ba lượt đã chiếm đủ 180 phút, không tạo thêm task mới");
+});
+
+test("80/20 · tách 34 giờ chính khỏi 4 khối tùy chọn, ưu tiên phút mất thực tế",()=>{
+  const a=loadNv("2026-12-13",{mode:"nvidia",fixture:false}),h=a.HrSprint;
+  const days=Object.values(a.getPlan());
+  let core=0,extra=0,count=0;
+  for(const day of days){
+    const left=h.remaining(day,a.data);
+    core+=left.core;extra+=left.extra;
+    for(const b of day.blocks)if(!h.isExtra(b))count+=h.coding(b).length;
+    if(!left.extra)continue;
+    const done=Object.fromEntries(day.blocks.filter(b=>!h.isExtra(b)).map(b=>[b.id,1]));
+    assert.equal(h.remaining(day,{done}).next,undefined,"không ép học bù phần thêm");
+    const b=day.blocks.find(h.isExtra);
+    assert.match(a.HrView.label(b),/thêm/);
+    b.run={start:1};
+    assert.equal(h.remaining(day,a.data).next.id,b.id,"đang làm thì có thể quay lại");
+  }
+  assert.deepEqual([core,extra,count],[2040,240,36]);
+  const r={id:"oa-26",iso:"2026-12-13",kind:"diag",start:1,end:10,level:0,novelty:"new",cause:"edge",lost:4};
+  const slow={...r,cause:"debug",lost:13,pattern:"BFS",start:3};
+  const history=[r,{...r,start:2},slow,{...r,cause:"logic",lost:44,level:1},{...r,kind:"pyA",lost:12},{...r,novelty:"repeat"}];
+  assert.equal(h.focus(history),"debug");
+  assert.equal(h.focus([r,r,{...slow,lost:8}]),"edge");
+  const plan=h.plan("2026-12-14",{...a.data,hrSprint:{runs:{slow}}},()=>true,null);
+  assert.equal(plan["2026-12-14"].blocks[0].id,"oa-39");
+});
+
+test("Mock theo tường thuật · mẫu số cố định, câu trống tính sai, trên 80% ở từng đề",()=>{
+  const a=loadNv("2026-12-13",{mode:"nvidia",fixture:false}),h=a.HrSprint;
+  for(const [d,total,need] of [[15,27,22],[21,30,25]]){
+    const day=a.getPlan()["2026-12-"+d],b=day.blocks[0];
+    const start=Date.parse(day.iso+"T02:00Z"),end=start+3600000;
+    const q=[{result:"ac",submit:30,ac:32},{result:"ac",submit:49,ac:51}];
+    const bank=h.bank(b);
+    assert.equal(bank.length,total-2);
+    for(const [,text,choices,key,reason] of bank){
+      assert.ok(text&&reason&&Number.isInteger(key)&&choices[key]);
+      assert.equal(new Set(choices).size,4);
+    }
+    const answers=bank.map(row=>row[3]);
+    const r={...b,start,end,level:0,novelty:"new",cause:"none",q,review:5,scan:3,order:"2 → 1",checked:true,
+      explained:true,reviewed:end+60000,pivot:1,fix:"fixture review",proof:"fixture",answers,answeredAt:end-1};
+    const key=start+"-"+b.id,wrap=x=>({runs:{[key]:x}});
+    for(let n=0;n<=bank.length;n++){
+      const v=h.normalize(wrap({...r,answers:answers.slice(0,n)})).runs[key];
+      const g=h.grade(v);
+      assert.deepEqual([g.total,g.correct,g.need,h.qualifies(v)],[total,n+2,need,n+2>=need]);
+      assert.equal(g.missed.reduce((s,p)=>s+p[1],0),bank.length-n);
+    }
+    const first=h.normalize(wrap(r)),late=h.normalize(wrap({...r,answeredAt:end})).runs[key];
+    assert.equal(h.grade(late).right,0,"hết giờ không nhận đáp án mới");
+    assert.equal(h.grade({...r,q:[q[0],{result:"local"}]}).code,1);
+    const skipped={...r,q:[{result:"open"},{result:"open"}]};
+    assert.equal(h.grade(skipped).over,true,"tỷ lệ đúng được báo riêng");
+    assert.equal(h.qualifies(skipped),false,"không cho MCQ bù mất dấu hiệu coding");
+    assert.equal(h.grade({...r,q:[q[0],{result:"ac",submit:59,ac:61}]}).code,1);
+    for(const patch of [{order:"1,1"},{order:"3"},{order:"1"},{review:60},{impl:46,debug:9},
+      {q:[q[0],{result:"wrong",submit:61}]},{end:start+52*60000},{level:1},{novelty:"seen"}]){
+      assert.equal(h.qualifies({...r,...patch}),false,JSON.stringify(patch));
+      assert.equal(h.completesTask({...r,...patch}),false);
+    }
+    const draft={...b,start,answeredAt:start+1,answers:answers.slice(0,2)};
+    const newer={...draft,answeredAt:start+10,answers:answers.slice(0,4)};
+    for(const [x,y] of [[newer,draft],[draft,newer]]){
+      assert.deepEqual(J(h.merge(wrap(x),wrap(y))),J(h.normalize(wrap(newer))));
+      assert.deepEqual(J(h.merge(first,wrap(y))),J(first));
+    }
+    const old={...r,paper:undefined,q:h.questions(b.kind,b.id).map(()=>q[0])};
+    assert.equal(h.normalize(wrap(old)).runs[key].q.length,old.q.length,"không sửa mẫu số của lượt cũ");
+    for(const [x,y] of [[draft,old],[old,draft]]){
+      const merged=h.merge(wrap(x),wrap(y)).runs[key];
+      assert.equal(merged.end,old.end,"không mất lượt đã chốt trên máy cũ");
+      assert.deepEqual(J(merged.q),J(h.normalize(wrap(old)).runs[key].q));
+      if(old.q.length===2){
+        assert.equal(merged.paper,b.paper);
+        assert.equal(h.qualifies(merged),false,"không lấy hai câu code làm cả đề");
+      }
+    }
+    if(b.paper==="B25"){
+      assert.equal(h.retest("reviewB",[r]),6);
+      assert.equal(h.questions("reviewB","",false,6)[0],"maximizing-xor");
+      assert.equal(h.retest("reviewB",[{...r,alt:true}]),4);
+    }
+  }
+});
+
+test("Chạy cả 13 ngày với và không có giờ tùy chọn, tải lại sau từng phiên và giữ kết quả cục bộ riêng",()=>{
+  for(const full of [false,true]){
+    let saved, minutes=0;
+    const seen=new Set(), questions=new Set();
+    for(let d=13;d<=25;d++){
+      const iso="2026-12-"+d,a=loadNv(iso,{mode:"nvidia",fixture:false}),h=a.HrSprint;
+      if(saved){a.data=a.normalize(saved);a.buildRoll();}
+      const slots=a.getPlan()[iso].blocks.length;
+      for(let j=0;j<slots;j++){
+        const b=a.getPlan()[iso].blocks[j];
+        if(!full&&h.isExtra(b))continue;
+        assert.ok(b.id&&!seen.has(b.id),iso+" "+b.id);
+        seen.add(b.id);minutes+=b.size;
+        const pair=h.retest(b.kind,h.rows(a.data)),list=h.coding({...b,pair});
+        if(h.follows[b.kind])assert.equal(pair,0);
+        for(const name of list){assert.ok(!questions.has(name),name);questions.add(name);}
+        const start=Date.parse(iso+"T00:00+07:00")+(b.from+(pair==null?0:20))*60000;
+        const end=start+h.budget(b.kind)*60000;
+        const r={...b,pair,start,end,reviewed:end+1,proof:"offline",fix:"test only",cause:"none",level:0,novelty:"new",
+          q:Array.from({length:list.length||1},()=>({result:"local"}))};
+        const key=start+"-"+b.id;
+        a.data.hrSprint=h.merge(a.data.hrSprint,{runs:{[key]:r}});
+        a.buildRoll();
+        assert.equal(a.getPlan()[iso].blocks[j].run.reviewed,end+1);
+        if(list.length)assert.equal(h.solved(r),0);
+      }
+      assert.equal(h.remaining(a.getPlan()[iso],a.data).core,0);
+      saved=J(a.data);
+      assert.equal(h.stats(saved).eligible,false);
+    }
+    assert.deepEqual([seen.size,minutes,questions.size],full?[51,2280,40]:[47,2040,36]);
+  }
+});
+
+test("Mỗi task NVIDIA có lịch riêng và bảo toàn proof khi kiểm tra trên dữ liệu tách biệt",()=>{
+  const a=loadNv("2026-12-13",{mode:"nvidia",fixture:false}), dates=a.plannedDates(), empty=J(a.data);
+  const tasks=[...a.NV_TASKS,...a.OA_DRILLS];
+  for(const t of tasks){
+    assert.ok(dates[t.id]&&t.dod&&t.t,t.id);
+    const only=J(empty);
+    only.done[t.id]=1;only.proof[t.id]={reason:"isolated test "+t.id,at:dates[t.id],q:[]};only.at[t.id]=dates[t.id];
+    const saved=a.normalize(only);
+    assert.deepEqual(Object.keys(saved.done),[t.id]);
+    assert.equal(saved.proof[t.id].reason,only.proof[t.id].reason);
+    assert.equal(saved.at[t.id],dates[t.id]);
+  }
+  assert.deepEqual(J(a.data),empty);
 });

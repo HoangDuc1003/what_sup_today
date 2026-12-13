@@ -735,6 +735,7 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 
 <script src="./learning-resources.js"></script>
 <script src="./skill-data.js"></script>
+<script src="./hr-papers.js"></script>
 <script src="./hr-sprint.js"></script>
 <script src="./hr-ui.js"></script>
 <script>
@@ -1651,14 +1652,14 @@ for(const ph of NV_AGENT_WEEKS)for(const id of NV_PHASES[ph].taskIds){
 const NV_NO_CARD=["nv-register-check","nv-fpt-ojt","nv-oa-debrief","nv-cv","nv-mock-tech-3","nv-mock-tech-1","nv-mock-tech-2","nv-github-readme","nv-referral","nv-ojt-list","nv-weak-review-1","nv-weak-review-2","nv-weak-review-3"];
 const OA_DRILLS=[
   OA("oa-12",1,"Làm bài HackerRank Skills Certification \"Problem Solving (Basic)\" để quen giao diện, compiler và test ẩn","https://www.hackerrank.com/skills-verification","Đạt khi: Có kết quả; chép mọi câu sai kèm lý do vào proof"),
-  OA("oa-28",1,"20 câu MCQ lý thuyết DSA trong 20': Big-O, duyệt cây và dựng lại cây từ preorder + inorder, BST, heap, hash và va chạm, sắp xếp (ổn định, ca xấu nhất), chọn cấu trúc dữ liệu (undo/redo, back/forward, LRU, ring buffer)","","Đạt khi: ≥ 75%; chép mọi câu sai kèm lý do vào proof"),
+  OA("oa-28",1,"DSA trong 30′. Chọn FIFO, heap và bảng băm rồi tự viết thao tác chính, chỉ rõ cận chặt và ca xấu.","","Đạt khi: tự giải thích kết quả và lưu ca đã kiểm, chép mọi câu sai kèm lý do vào proof."),
   OA("oa-26",1,"Bộ bấm giờ A · Chẩn đoán bằng C++ trên hai câu mới, không gợi ý. Đọc chữ ký từng hàm trước khi viết.","","Đạt khi: 45′ làm L0 và 15′ chữa gồm ghi proof. Ghi mốc ý tưởng, triển khai, debug, lần nộp đầu, lỗi và kết quả từng câu. Tách AC với test cục bộ. Trong proof, chép mọi câu sai kèm lý do."),
   OA("oa-27",1,"Bộ bấm giờ B · Hai câu mới bằng C++ trên khung hàm của đề.","","Đạt khi: 45′ làm L0 và 15′ chữa gồm ghi proof. Lưu bản đầu, mốc thời gian, kết quả từng câu và lỗi chính. Trong proof, chép mọi câu sai kèm lý do."),
   OA("oa-32",1,"Bộ DSA theo chủ đề: mảng và bảng băm. 1 bài mới trong 45′ bằng C++, tự giải L0 (vd. Group Anagrams, Top K Frequent Elements, Product of Array Except Self)","LeetCode Top Interview 150; HackerRank Problem Solving","Đạt khi: AC trong 45′. Dành 15′ chữa và thử ca biên, chép mọi câu sai kèm lý do vào proof. Ghi riêng lượt có trợ giúp hoặc chỉ qua test tại máy."),
   OA("oa-06",1,"20 câu OS: đồng bộ, deadlock, semaphore","Sanfoundry Operating System MCQ; GeeksforGeeks OS quiz","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-24",1,"5 việc shell bấm giờ trong terminal WSL như câu DevOps (giải nén, lọc log, đếm, đổi quyền, curl)","","Đạt khi: đúng ≥ 4/5; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-33",1,"Bộ DSA theo chủ đề: hai con trỏ và cửa sổ trượt. 1 bài mới trong 45′ bằng C++, tự giải L0 (vd. 3Sum, Longest Substring Without Repeating Characters, Container With Most Water)","LeetCode Top Interview 150; HackerRank Problem Solving","Đạt khi: AC trong 45′. Dành 15′ chữa và thử ca biên, chép mọi câu sai kèm lý do vào proof. Ghi riêng lượt có trợ giúp hoặc chỉ qua test tại máy."),
-  OA("oa-13",1,"Mock OA nội bộ S · 2 câu trong 60′ bằng C++ L0, không AI hay tài liệu.","","Đạt khi: Mục tiêu nội bộ 2/2 AC. Giữ 5′ cuối kiểm tra nộp và ghi mốc trong proof. Chữa 20′ ở khối sau. Trong proof, chép mọi câu sai kèm lý do."),
+  OA("oa-13",1,"Mock OA nội bộ S · 25 trắc nghiệm + 2 câu code trong 60′ bằng C++ L0, không AI hay tài liệu.","","Đạt khi: Trên 80% tổng số câu, ít nhất 22/27 và 2 AC. Giữ 5′ cuối kiểm tra nộp và ghi mốc trong proof. Chữa 20′ ở khối sau. Trong proof, chép mọi câu sai kèm lý do."),
   OA("oa-05",1,"20 câu OS: process, thread, system call, lập lịch","Sanfoundry Operating System MCQ; GeeksforGeeks OS quiz","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-07",1,"20 câu OS: bộ nhớ ảo, paging, TLB","Sanfoundry Operating System MCQ; GeeksforGeeks OS quiz","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-39",1,"Bộ DSA theo chủ đề: đồ thị: BFS/DFS và lưới. 1 bài mới trong 45′ bằng C++, tự giải L0 (vd. Number of Islands, Rotting Oranges, Clone Graph, Course Schedule)","LeetCode Top Interview 150; HackerRank Problem Solving","Đạt khi: AC trong 45′. Dành 15′ chữa và thử ca biên, chép mọi câu sai kèm lý do vào proof. Ghi riêng lượt có trợ giúp hoặc chỉ qua test tại máy."),
@@ -1670,37 +1671,37 @@ const OA_DRILLS=[
   OA("oa-01",1,"20 câu MCQ C: con trỏ, mảng, chuỗi (20')","Sanfoundry C Programming MCQ; GeeksforGeeks C quiz","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-34",1,"Bộ DSA theo chủ đề: chuỗi và parse. 1 bài mới trong 45′ bằng C++, tự giải L0 (vd. Valid Anagram, Longest Palindromic Substring, các bài HackerRank domain Strings)","LeetCode Top Interview 150; HackerRank Problem Solving","Đạt khi: AC trong 45′. Dành 15′ chữa và thử ca biên, chép mọi câu sai kèm lý do vào proof. Ghi riêng lượt có trợ giúp hoặc chỉ qua test tại máy."),
   OA("oa-18",1,"15 câu multithreading, cộng viết tay producer–consumer trong 20', gồm các câu C++ std::thread, mutex, atomic","","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
-  OA("oa-16",1,"Mock OA dạng B, 60': 34 MCQ (C/C++/Python/cấu trúc dữ liệu/OS/kiến trúc/ML/aptitude) + 1 bài code tuỳ chọn","","Đạt khi: ≥ 60%; chép mọi câu sai kèm lý do vào proof"),
-  OA("oa-48",1,"Mock OA nội bộ M · 3 câu trong 60′ bằng C++ L0, không AI hay tài liệu.","","Đạt khi: Mục tiêu nội bộ ≥2/3 AC. Giữ 5′ cuối kiểm tra nộp, lưu từng câu và giờ vào proof. Chữa 20′ ở khối sau. Trong proof, chép mọi câu sai kèm lý do."),
+  OA("oa-16",1,"Mock OA dạng B, 60': 34 MCQ (C/C++/Python/cấu trúc dữ liệu/OS/kiến trúc/ML/aptitude) + 1 bài code tuỳ chọn","","Đạt khi: trên 80% số câu trong giờ, tính cả câu bỏ trống vào tổng. Lưu bản đầu, chép mọi câu sai kèm lý do và chữa lại."),
+  OA("oa-48",1,"Mock OA nội bộ M · 3 câu trong 60′ bằng C++ L0, không AI hay tài liệu.","","Đạt khi: Mục tiêu trên 80% cần 3/3 AC. Giữ 5′ cuối kiểm tra nộp, lưu từng câu và giờ vào proof. Chữa 20′ ở khối sau. Trong proof, chép mọi câu sai kèm lý do."),
   OA("oa-17",1,"Viết nhanh: đảo linked list, xoá phần tử thứ k từ cuối, phát hiện vòng (cả 3 bài trong 20')","","Đạt khi: Đúng cả 3; chép mọi câu sai kèm lý do vào proof"),
-  OA("oa-49",1,"Mock OA nội bộ L · 3 câu khác độ khó trong 60′ bằng C++ L0, không AI hay tài liệu.","","Đạt khi: Mục tiêu nội bộ ≥2/3 AC. Giữ 5′ cuối rà nộp, ghi câu bỏ lại, lý do và kết quả vào proof. Chữa 20′ ở khối sau. Trong proof, chép mọi câu sai kèm lý do."),
+  OA("oa-49",1,"Mock OA nội bộ L · 3 câu khác độ khó trong 60′ bằng C++ L0, không AI hay tài liệu.","","Đạt khi: Mục tiêu trên 80% cần 3/3 AC. Giữ 5′ cuối rà nộp, ghi câu bỏ lại, lý do và kết quả vào proof. Chữa 20′ ở khối sau. Trong proof, chép mọi câu sai kèm lý do."),
   OA("oa-29",1,"15 câu MCQ ML/xác suất + thiết kế và kiểm thử phần mềm trong 15'","","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-31",1,"Bộ bấm giờ C: 3 bài (Easy, Medium, Medium) trong 60' bằng C++ trên khung hàm có sẵn của HackerRank, chỉ viết thân hàm (thay chứng chỉ Python Basic từ 10/12)","https://www.hackerrank.com/interview/interview-preparation-kit","Đạt khi: AC ≥ 2 bài hoặc ≥ 70% test; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-50",4,"SQL bộ 2: 5 bài JOIN, GROUP BY, window function trong 30' (HackerRank SQL)","HackerRank SQL","Đạt khi: ≥ 4/5; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-37",2,"Bộ DSA theo chủ đề: danh sách liên kết và cây. 1 bài mới trong 45′ bằng C++, tự giải L0 (vd. Reverse Linked List, Merge Two Sorted Lists, Lowest Common Ancestor, Level Order Traversal)","LeetCode Top Interview 150; HackerRank Problem Solving","Đạt khi: AC trong 45′, 15′ chữa và thử ca biên. Giữ nguyên proof cũ nếu đã hoàn thành bộ hai bài trước đây. Ghi riêng local tests và mức hỗ trợ. Trong proof, chép mọi câu sai kèm lý do."),
-  OA("oa-19",1,"Mock OA #3 (dùng HackerRank \"Problem Solving (Intermediate)\" nếu làm được)","https://www.hackerrank.com/skills-verification","Đạt khi: ≥ 65%; chép mọi câu sai kèm lý do vào proof"),
+  OA("oa-19",1,"Mock OA #3 (dùng HackerRank \"Problem Solving (Intermediate)\" nếu làm được)","https://www.hackerrank.com/skills-verification","Đạt khi: trên 80% số câu trong giờ, tính cả câu bỏ trống vào tổng. Lưu bản đầu, chép mọi câu sai kèm lý do và chữa lại."),
   OA("oa-36",2,"Bộ DSA theo chủ đề: sắp xếp, khoảng và tham lam. 1 bài mới trong 45′ bằng C++, tự giải L0 (vd. Merge Intervals, Non-overlapping Intervals, Jump Game)","LeetCode Top Interview 150; HackerRank Problem Solving","Đạt khi: AC trong 45′. Dành 15′ chữa và thử ca biên, chép mọi câu sai kèm lý do vào proof. Ghi riêng lượt có trợ giúp hoặc chỉ qua test tại máy."),
   OA("oa-08",2,"20 câu kiến trúc: cache, locality, bộ nhớ","Sanfoundry Computer Architecture MCQ; GeeksforGeeks computer organization quiz","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-09",2,"20 câu kiến trúc: pipeline, số bù 2, IEEE 754","Sanfoundry Computer Architecture MCQ; GeeksforGeeks computer organization quiz","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-10",2,"20 câu aptitude trong 20': tỉ lệ, xác suất, logic","IndiaBix aptitude","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-30",3,"5 bài SQL bấm giờ trong 30' (HackerRank SQL)","HackerRank SQL","Đạt khi: ≥ 4/5; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-38",2,"Bộ DSA theo chủ đề: heap và top-k. 1 bài mới trong 45′ bằng C++, tự giải L0 (vd. Kth Largest Element in an Array, K Closest Points to Origin, Task Scheduler)","LeetCode Top Interview 150; HackerRank Problem Solving","Đạt khi: AC trong 45′. Dành 15′ chữa và thử ca biên, chép mọi câu sai kèm lý do vào proof. Ghi riêng lượt có trợ giúp hoặc chỉ qua test tại máy."),
-  OA("oa-55",2,"25 câu OS tổng hợp trong 25' (process, đồng bộ, bộ nhớ ảo, lập lịch, I/O)","","Đạt khi: ≥ 75%; chép mọi câu sai kèm lý do vào proof"),
+  OA("oa-55",2,"Ôn OS trong 30′. Thử lại trường hợp sai hoặc thay dữ liệu khi mô phỏng LRU và RR.","","Đạt khi: tự giải thích kết quả và lưu ca đã kiểm, chép mọi câu sai kèm lý do vào proof."),
   OA("oa-20",1,"Ôn lỗi cũ trong C++ · Chọn hai lỗi lặp, đổi input hoặc giới hạn và tự giải thích. Dừng sớm khi đã vững.","","Đạt khi: Tối đa 60′ gồm 15′ đọc sổ, 25′ thử biến thể, 15′ phân tích, 5′ proof và L0–L5. Không tính làm lại thành bài mới. Trong proof, chép mọi câu sai kèm lý do."),
   OA("oa-41",2,"Bộ DSA theo chủ đề: quy hoạch động hai chiều và knapsack. 2 bài (Easy + Medium) trong 45' bằng C++, chọn bài chưa làm (vd. Unique Paths, Longest Common Subsequence, Partition Equal Subset Sum)","LeetCode Top Interview 150; HackerRank Problem Solving","Đạt khi: AC cả 2 hoặc ≥ 70% test, trong 45'; chép mọi câu sai kèm lý do vào proof"),
-  OA("oa-46",1,"Mock OA bổ sung A, 60': 10 MCQ (DSA/OS/đồng thời/C/C++) + 1 việc Linux + 2 bài code bằng C++; đúng giờ, không AI, không dừng giữa chừng","","Đạt khi: Ghi lại điểm, số câu đã bỏ, thời gian từng phần; chép mọi câu sai kèm lý do vào proof"),
+  OA("oa-46",1,"Mock OA bổ sung A, 60': 10 MCQ (DSA/OS/đồng thời/C/C++) + 1 việc Linux + 2 bài code bằng C++; đúng giờ, không AI, không dừng giữa chừng","","Đạt khi: trên 80% số câu trong giờ, tính cả câu bỏ trống vào tổng. Lưu bản đầu, chép mọi câu sai kèm lý do và chữa lại."),
   OA("oa-52",2,"Shell bộ 2: 5 việc bấm giờ trong terminal WSL (awk/sed, find kèm xargs, quyền file, tiến trình, cron)","","Đạt khi: đúng ≥ 4/5; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-42",2,"Bộ DSA theo chủ đề: quay lui (backtracking). 2 bài (Easy + Medium) trong 45' bằng C++, chọn bài chưa làm (vd. Subsets, Permutations, Combination Sum, Word Search)","LeetCode Top Interview 150; HackerRank Problem Solving","Đạt khi: AC cả 2 hoặc ≥ 70% test, trong 45'; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-53",3,"Đề REST API bộ 2 bằng Python: gọi API có phân trang khác kiểu (cursor), retry có backoff, gộp dữ liệu nhiều endpoint","HackerRank REST API","Đạt khi: qua test mẫu và test tự viết trong 40'; chép mọi câu sai kèm lý do vào proof"),
-  OA("oa-21",1,"Mock OA #4, 60': dùng dạng đề cho điểm thấp hơn trong oa-13 và oa-16","","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
+  OA("oa-21",1,"Mock OA #4, 60': dùng dạng đề cho điểm thấp hơn trong oa-13 và oa-16","","Đạt khi: trên 80% số câu trong giờ, tính cả câu bỏ trống vào tổng. Lưu bản đầu, chép mọi câu sai kèm lý do và chữa lại."),
   OA("oa-43",2,"Bộ DSA theo chủ đề: prefix sum, toán và bit. 1 bài mới trong 45′ bằng C++, tự giải L0 (vd. Subarray Sum Equals K, Single Number, Counting Bits)","LeetCode Top Interview 150; HackerRank Problem Solving","Đạt khi: AC trong 45′. Dành 15′ chữa và thử ca biên, chép mọi câu sai kèm lý do vào proof. Ghi riêng lượt có trợ giúp hoặc chỉ qua test tại máy."),
   OA("oa-54",2,"15 câu MCQ ML và xác suất bộ 2 trong 15' (overfitting, metric, xác suất có điều kiện, kỳ vọng)","","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
-  OA("oa-47",1,"Mock OA bổ sung B, 60': 34 MCQ trộn (C/C++/Python/cấu trúc dữ liệu/OS/kiến trúc/ML/aptitude), đề khác oa-16","","Đạt khi: ≥ 65%; chép mọi câu sai kèm lý do vào proof"),
+  OA("oa-47",1,"Mock OA bổ sung B, 60': 34 MCQ trộn (C/C++/Python/cấu trúc dữ liệu/OS/kiến trúc/ML/aptitude), đề khác oa-16","","Đạt khi: trên 80% số câu trong giờ, tính cả câu bỏ trống vào tổng. Lưu bản đầu, chép mọi câu sai kèm lý do và chữa lại."),
   OA("oa-23",3,"Python · Đọc log theo dòng, dùng Counter đếm mã lỗi và deque giữ ba mã cuối. So sánh với vòng lặp thường.","","Đạt khi: 30′ gồm 5′ đọc, 15′ viết, 5′ test và 5′ proof. Chạy đúng với rỗng, lặp và trên ba dòng, ghi mức hỗ trợ. Chỉ dùng heapq khi cần top-k. Trong proof, chép mọi câu sai kèm lý do."),
   OA("oa-51",3,"Python · Đọc JSON danh sách {id, ms}, kiểm tra kiểu và nhóm theo id. Sắp xếp giảm theo tổng, hòa thì theo id. Không sửa đầu vào.","","Đạt khi: 60′ gồm 10′ đọc, 30′ viết, 15′ debug JSON hỏng, thiếu khóa, bool thay int và 5′ proof. Lưu test và L0–L5. Trong proof, chép mọi câu sai kèm lý do."),
   OA("oa-56",2,"15 câu hệ thống tập tin, I/O và mạng cơ bản trong 15' (file descriptor, TCP/UDP, HTTP, DNS)","","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
-  OA("oa-57",2,"10 câu tìm lỗi trong đoạn code (C và C++) trong 20'","","Đạt khi: ≥ 8/10; chép mọi câu sai kèm lý do vào proof"),
-  OA("oa-22",1,"30 câu MCQ + aptitude trộn trong 30' để giữ phong độ","","Đạt khi: ≥ 75%; chép mọi câu sai kèm lý do vào proof"),
+  OA("oa-57",2,"Gỡ lỗi C++ trong 30′. Tạo ca sai signed/unsigned và tràn tổng, sửa rồi thử lại với biên lớn.","","Đạt khi: tự giải thích kết quả và lưu ca đã kiểm, chép mọi câu sai kèm lý do vào proof."),
+  OA("oa-22",1,"Ôn lại hai đề hỗn hợp trong 60′. Đổi dữ kiện, giải thích câu sai rồi kiểm tra bằng cách khác.","","Đạt khi: tự giải thích kết quả và lưu ca đã kiểm, chép mọi câu sai kèm lý do vào proof."),
   OA("oa-44",3,"Bộ DSA theo chủ đề: mô phỏng ma trận. 1 bài mới trong 45′ bằng C++, tự giải L0 (vd. Rotate Image, Spiral Matrix, Set Matrix Zeroes)","LeetCode Top Interview 150; HackerRank Problem Solving","Đạt khi: AC trong 45′, 15′ chữa và thử ca biên. Giữ nguyên proof cũ nếu đã hoàn thành bộ hai bài trước đây. Ghi riêng local tests và mức hỗ trợ. Trong proof, chép mọi câu sai kèm lý do."),
   OA("oa-45",3,"Bộ DSA theo chủ đề: union-find và sắp xếp topo. 2 bài (Easy + Medium) trong 45' bằng C++, chọn bài chưa làm (vd. Redundant Connection, Number of Connected Components, Course Schedule II)","LeetCode Top Interview 150; HackerRank Problem Solving","Đạt khi: AC cả 2 hoặc ≥ 70% test, trong 45'; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-02",2,"20 câu MCQ C: bộ nhớ, struct, `sizeof`, alignment","Sanfoundry C Programming MCQ; GeeksforGeeks C quiz","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
@@ -1708,9 +1709,9 @@ const OA_DRILLS=[
   OA("oa-14",4,"20 câu aptitude trong 20', đề khác (chỉ làm nếu thư mời nói có phần aptitude)","IndiaBix aptitude","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-15",3,"15 câu CUDA cơ bản: thread/block/warp, shared memory, coalescing, divergence (làm sau OA)","","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
   OA("oa-58",4,"15 câu MCQ cơ sở dữ liệu trong 15' (index, transaction, isolation, chuẩn hoá)","","Đạt khi: ≥ 70%; chép mọi câu sai kèm lý do vào proof"),
-  OA("oa-59",1,"Mock OA nội bộ A · 3 câu mới trong 60′ bằng C++ L0. Không AI, tài liệu hay gợi ý chủ đề trước khi bắt đầu.","","Đạt khi: ghi kết quả từng câu, bản đầu và mốc thời gian; dành 5′ cuối kiểm tra submission. Chữa/retest trong khối 60′ riêng cùng ngày. Đây là cấu hình luyện nội bộ, chưa xác nhận cấu trúc OA NVIDIA. Trong proof, chép mọi câu sai kèm lý do."),
-  OA("oa-60",1,"Mock OA nội bộ B · 3 câu mới khác bộ A trong 60′ bằng C++ L0. Không AI, tài liệu hay gợi ý chủ đề trước khi bắt đầu.","","Đạt khi: ghi kết quả từng câu, bản đầu, lý do đổi câu và mốc thời gian; dành 5′ cuối kiểm tra submission. Chữa/retest trong khối 60′ riêng cùng ngày. Không dùng một lần đạt để suy ra xác suất đậu. Trong proof, chép mọi câu sai kèm lý do."),
-  OA("oa-61",1,"C++ · Sorting và greedy: tự giải một câu mới trong 45′, chọn Mark and Toys hoặc Two Arrays theo bài chưa gặp; giữ 15′ chữa và thử phản ví dụ.","https://www.hackerrank.com/challenges/mark-and-toys/problem","Đạt khi: ghi kết quả thật, invariant và complexity, tách platform AC với local tests; bài đã xem lời giải chỉ tính ôn. Nếu cả hai bài đã gặp, chọn câu mới cùng năng lực. Trong proof, chép mọi câu sai kèm lý do."),
+  OA("oa-59",1,"Mock OA nội bộ A · 3 câu mới trong 60′ bằng C++ L0. Không AI, tài liệu hay gợi ý chủ đề trước khi bắt đầu.","","Đạt khi: 3/3 AC để vượt 80%. Ghi kết quả từng câu, bản đầu và mốc thời gian. Dành 5′ cuối kiểm tra submission. Chữa/retest trong khối 60′ riêng cùng ngày. Đây là cấu hình luyện nội bộ, chưa xác nhận cấu trúc OA NVIDIA. Trong proof, chép mọi câu sai kèm lý do."),
+  OA("oa-60",1,"Mock OA nội bộ B · 28 trắc nghiệm + 2 câu code trong 60′ bằng C++ L0. Không AI, tài liệu hay gợi ý chủ đề trước khi bắt đầu.","","Đạt khi: trên 80%, ít nhất 25/30 và 2 AC. Ghi kết quả từng câu, bản đầu, lý do đổi câu và mốc thời gian; dành 5′ cuối kiểm tra submission. Chữa/retest trong khối 60′ riêng cùng ngày. Không dùng một lần đạt để suy ra xác suất đậu. Trong proof, chép mọi câu sai kèm lý do."),
+  OA("oa-61",1,"C++ · Sorting và greedy: tự giải một câu mới trong 45′, chọn Mark and Toys hoặc Luck Balance theo bài chưa gặp; giữ 15′ chữa và thử phản ví dụ.","https://www.hackerrank.com/challenges/mark-and-toys/problem","Đạt khi: ghi kết quả thật, invariant và complexity, tách platform AC với local tests; bài đã xem lời giải chỉ tính ôn. Nếu cả hai bài đã gặp, chọn câu mới cùng năng lực. Trong proof, chép mọi câu sai kèm lý do."),
   OA("oa-62",2,"Python 30′ · Lists: đọc lệnh và thao tác list. 20′ tự viết, 10′ kiểm tra/chữa và ghi lỗi.","https://www.hackerrank.com/challenges/python-lists/problem","Đạt khi: lưu code đầu, kết quả sample/platform, một test biên và mức hỗ trợ L0–L5; không dùng eval để chạy input. Trong proof, chép mọi câu sai kèm lý do."),
   OA("oa-63",2,"Python 30′ · Mutations: xử lý chuỗi và chỉ số. 20′ tự viết, 10′ kiểm tra/chữa và ghi lỗi.","https://www.hackerrank.com/challenges/python-mutations/problem","Đạt khi: lưu code đầu, kết quả và test ở đầu/cuối chuỗi; giải thích immutable string và mức hỗ trợ L0–L5. Trong proof, chép mọi câu sai kèm lý do."),
   OA("oa-64",2,"Python 30′ · collections.deque(): thêm/xóa ở hai đầu. 20′ tự viết, 10′ kiểm tra/chữa và ghi lỗi.","https://www.hackerrank.com/challenges/py-collections-deque/problem","Đạt khi: lưu code đầu, kết quả và một test có nhiều thao tác; giải thích khi nào dùng deque thay list, ghi L0–L5. Trong proof, chép mọi câu sai kèm lý do."),
@@ -3017,7 +3018,10 @@ function mvdHTML(day){
 function renderTodayCard(day){
   const el=document.getElementById("todayCard"); if(!el) return;
   if(day?.slice){const open=el.querySelector(".hr-summary details")?.open;el.innerHTML=HrView.summary(day.slice);if(open)el.querySelector("details").open=true;return;}
-  if(!day||day.t!==todayUTC()){el.innerHTML="";return;}
+  const stages=modeNv()&&day?.iso>HrSprint.last?new Set(day.blocks.flatMap(b=>b.items.map(it=>TASKS[it.id]?.ph))):null;
+  const phase=stages&&NV_AGENT_WEEKS.find(k=>stages.has(k));
+  const goal=phase?'<section class="hr-summary"><strong>JR2031453 · '+esc(NV_PHASES[phase].name)+'</strong><p>'+esc(NV_PHASES[phase].goal)+'</p></section>':"";
+  if(!day||day.t!==todayUTC()){el.innerHTML=goal;return;}
   const was=k=>!!(el.querySelector("details."+k)||{}).open;
   const m=nowMin(), cur=day.blocks.find(b=>m>=toMin(b.s)&&m<toMin(b.e));
   const bridge=!!cur&&cur.cat==="gold"&&/^(Cầu nối|Ôn thẻ)/.test(cur.title);
@@ -3030,7 +3034,7 @@ function renderTodayCard(day){
     (close?'<div class="today-sec"><button class="btn" type="button" data-act="note">Ghi việc đầu tiên lần sau</button></div>':'')+
     (retro?'<details class="today-sec retro-sec"'+((cur&&cur.slot==="review")||was("retro-sec")?" open":"")+'><summary>Retro tuần · 3 câu</summary>'+retroHTML(day)+'</details>':'')+
     (atRisk||data.mvd[day.iso]?mvdHTML(day):'');
-  el.innerHTML=h?'<div class="today-card">'+h+'</div>':'';
+  el.innerHTML=goal+(h?'<div class="today-card">'+h+'</div>':'');
 }
 // Việc cần làm ngay: khối học đang diễn ra → việc còn sót hôm nay → khối học tiếp theo
 function nowFocus(){
@@ -3169,7 +3173,8 @@ function renderDashboardStats(){
   }
   if(focus){
     const b=HrView.next(focus);
-    set("hudToday",focus.off?"Ngày nghỉ":focus.blocks.reduce((n,x)=>n+(!x.id||isDone(x.id)||x.run?.end?0:x.size),0)+"′ còn lại");
+    const left=HrSprint.remaining(focus,data);
+    set("hudToday",focus.off?"Ngày nghỉ":left.core+"′"+(left.extra?" + "+left.extra+"′ thêm":" còn lại"));
     set("hudLevel","OA");
     const timed=HrSprint.stats(data).cpp;
     set("hudXp",timed.length+" lượt C++ L0");

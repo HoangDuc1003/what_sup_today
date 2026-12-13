@@ -98,7 +98,7 @@ Hai nút ở thanh trên cùng: **Chế độ** (NAB | NVIDIA) và **Nhịp** (C
 - **Quy tắc OA.** Chỉ form Spring System Software 2027 nêu 60 phút HackerRank. Chưa xác nhận ngày giờ, tỷ lệ coding/MCQ, số câu, cách tính hoặc trừ điểm và ngôn ngữ từng câu. Khi có thư mời, làm theo quy chế của lượt đó. Summer AI Agent Platform là đợt riêng.
 - **Phải chỉnh khi biết thêm** (hằng số trong `index.html`): `SEM5_START` (ước lượng 4/1/2027, chưa có lịch FPTU; ngày thi thì đánh dấu nghỉ bằng nút nghỉ), `NV_OA_DATE` (điền ngày OA thì HUD đếm ngược).
 - **Khoá kế hoạch:** hướng NVIDIA được khoá tới 31/3/2027; nội dung chỉ đổi ở buổi rà soát Chủ Nhật đầu tháng (3/1, 14/2, 7/3, 4/4). Việc muốn đổi giữa tháng thì ghi lý do vào mục này.
-  - **13/12/2026 · tăng cường theo yêu cầu tiếp tục và push của Hoàng.** Nâng các ngày chưa bắt đầu lên 2–3 giờ, giữ lịch và timer của ngày đã bắt đầu. Ưu tiên thực hành có chữa, 5 mock nội bộ và Python đều đặn; sau sprint dùng một project Agent Run Comparison cho hướng Summer JR2031453. Nguyên tắc 20/80 là chọn kỹ năng có giá trị dùng lại, không phải dự đoán tỷ lệ bao phủ đề hoặc tỷ lệ đậu.
+  - **13/12/2026 · Luyện theo lỗi và đo từng đề.** Lịch gồm 34 giờ chính và 4 giờ tùy chọn, 5 mock có chữa và Python mỗi ngày. Hai mock hỗn hợp phỏng theo tường thuật năm 2024 và 2025. Mục tiêu trên 80% là do người học chọn. Sau sprint, dùng một dự án Agent Run Comparison cho hướng Summer JR2031453.
   - **13/12/2026 · đổi giữa tháng có chủ đích theo yêu cầu của Hoàng.** Ưu tiên C++ để tập trung vào tốc độ, tính đúng và nộp bài. Giữ Python cho JD. Thay bài đơn bằng bộ kín nhiều câu, cắt khối dịch tám bài và lab dài khỏi phần còn lại, giữ ID, dữ liệu và lịch NAB. Cách chấm và ngôn ngữ của OA chưa có xác nhận.
   - **9/12/2026, đổi giữa tháng theo yêu cầu của người học (đã nhắc khoá kế hoạch 1 lần):** thêm 10 task `nv-` (`nv-complexity-limits`, `nv-dsa-patterns`, `nv-regex-text`, `nv-sql-window`, `nv-shell-scripting`, `nv-weak-review-1/2/3`, `nv-fastapi-service`, `nv-ml-pipeline`) và 27 drill `oa-32` … `oa-58`, vì 31 drill và khoảng 4 mock quá mỏng cho một OA 60 phút chấm theo lượng luyện bấm giờ. Không đổi, xoá hay đánh lại id cũ; thứ tự task cũ giữ nguyên, chỉ chèn task mới vào giữa; drill được xếp lại để mock A, mock B và mock tổng duyệt đến sớm. Hardcore hết hàng đợi `nv-` vào 23/2/2027 (trước đó 11/2), Chuẩn vào 14/4. Với sức chứa cũ, hàng đợi drill sẽ tràn qua kỳ OJT (Hardcore xong 28/9/2027, Chuẩn xong 26/10/2027) vì từ 4/1 chỉ còn 2 ô drill mỗi tuần, nên cùng ngày người học đồng ý tăng ô drill (xem mục "Chế độ NVIDIA có thêm ô drill" ở trên): drill xong 19/3/2027 (Hardcore) và 30/3/2027 (Chuẩn). Cái giá là NeetCode giảm từ 3 xuống 2 bài mỗi tuần ở kỳ đi học nên xong muộn hơn khoảng 2 tháng (tháng 10–11/2027); bù lại 14 bộ DSA theo chủ đề trong drill (28 bài) cũng là luyện DSA bấm giờ.
   - **10/12/2026** Người học đề nghị đổi ngôn ngữ luyện bấm giờ từ Python sang C++ theo thế mạnh tự báo cáo. Đính chính ngày 13/12 về ngôn ngữ thi và yêu cầu JD. Lịch sử thay đổi ngày 10/12 được giữ dưới đây.
@@ -118,43 +118,58 @@ Chọn **NVIDIA** ở thanh trên. Lịch lấy ngày của máy và bản ghi v
 
 ### Ngân sách và cách áp dụng
 
-| Hạng mục | Bản trước | Bản tăng cường nếu các ngày chưa bắt đầu |
+| Hạng mục | Lịch chính | Khi dùng cả 4 giờ luyện thêm |
 |---|---:|---:|
-| Cửa sổ còn lại | 13–25/12, 13 ngày | Giữ nguyên |
-| Tổng thời gian | 1.020 phút / 17 giờ | 2.280 phút / 38 giờ |
-| Khối học có giới hạn | 20 | 51 |
-| Câu HackerRank dự kiến | 16 | 41: 33 C++ và 8 Python |
-| Mock độc lập 60 phút | 3 | 5, mỗi mock có khối chữa riêng |
-| Python | 210 phút | 390 phút, 30 phút mỗi ngày |
-| C++/OA và nền tảng | 810 phút | 1.890 phút, gồm chữa và ôn |
+| Tổng giờ | 2.040 phút / 34 giờ | 2.280 phút / 38 giờ |
+| Khối học | 47 | 51 |
+| Bài code HackerRank | 36 gồm 28 C++ và 8 Python | 40 gồm 32 C++ và 8 Python |
+| Trắc nghiệm tự soạn | 53 | 53 |
+| Mock 60 phút, mỗi mock có 60 phút chữa | 5 | 5 |
+| Python hằng ngày | 390 phút | 390 phút |
+| C++/OA và nền tảng | 1.650 phút | 1.890 phút |
 
-Ngày 13–24 tối đa **180 phút**, ngày 25 **120 phút**; không cộng lịch Hardcore, NeetCode, dự án hay thẻ ôn lên trên. Có 30 phút Python và 30 phút C/C++ hoặc OS mỗi ngày. Các câu nằm trong mock và bài kiểm lại đã được tính vào 41 câu; bài dự phòng chỉ thay bài đã gặp. Đây là inventory luyện tập, không phải điều kiện bắt buộc hay lời hứa pass. Hết timebox thì ghi kết quả thật và chữa, không kéo dài để đủ AC.
+**80/20 áp dụng cho cách chọn việc.** Ưu tiên nhóm lỗi làm mất nhiều phút nhất trong ba lượt C++ mới tự giải gần nhất. Khi bằng nhau, chọn lỗi lặp nhiều hơn. Ghi kỹ năng trong nhật ký để lần luyện sau ưu tiên đúng dạng bài. Nếu chưa có dữ liệu, học theo thứ tự mặc định và chưa kết luận điểm yếu.
 
-**Giữ nguyên ngày đã bắt đầu:** một lượt bấm giờ, bản ghi chuẩn bị Python cũ hoặc task đã hoàn thành trong ngày sẽ giữ lịch cũ của ngày đó. Mỗi lượt mới lưu `planVersion`; timer, slot và ngân sách được đọc theo phiên bản đã bắt đầu. Ngày nghỉ không bị dồn sang hôm sau. Vì vậy tổng giờ/câu thực tế có thể thấp hơn bảng, tùy tiến độ và ngày nghỉ. Ngày đã qua chỉ giữ lịch sử đã ghi.
+Ngày 16, 18, 20 và 22 có **120 phút chính và 60 phút tùy chọn**. Chỉ mở khối thêm lúc 10:15 khi lỗi còn lặp hoặc chưa thử biến thể mới. Bỏ qua khối này không tạo nợ. Các ngày khác học 180 phút, riêng ngày 25 học 120 phút. Mỗi ngày có 30 phút Python và 30 phút C/C++ hoặc OS. Bài đã gặp được đổi trong cùng giờ. Không cộng thêm lịch Hardcore, NeetCode, dự án hay thẻ ôn.
+
+**Ngày đã bắt đầu được giữ nguyên.** một lượt bấm giờ, bản ghi chuẩn bị Python cũ hoặc task đã hoàn thành trong ngày sẽ giữ lịch cũ của ngày đó. Mỗi lượt mới lưu `planVersion`; timer, slot và ngân sách được đọc theo phiên bản đã bắt đầu. Ngày nghỉ không bị dồn sang hôm sau. Vì vậy tổng giờ/câu thực tế có thể thấp hơn bảng, tùy tiến độ và ngày nghỉ. Ngày đã qua chỉ giữ lịch sử đã ghi.
 
 ### Lịch các ngày chưa bắt đầu
 
-Hai khối chính lúc **09:00–10:00** và **10:15–11:15**. Khối C/C++–OS lúc **14:00–14:30**; Python lúc **18:00–18:30**. Riêng ngày 25 chỉ có khối ôn 09:00–10:00 và hai khối 30 phút. Các khối không chồng giờ.
+Hai khung giờ buổi sáng là **09:00–10:00** và **10:15–11:15**. Khối C/C++–OS lúc **14:00–14:30**; Python lúc **18:00–18:30**. Riêng ngày 25 chỉ có khối ôn 09:00–10:00 và hai khối 30 phút. Các khối không chồng giờ.
 
 | Ngày | Hai khối chính | Nền tảng 30 phút | Python 30 phút |
 |---|---|---|---|
 | 13 | Chẩn đoán 2 câu + một drill chọn theo lỗi | STL và ca biên | List |
 | 14 | Hai drill, ưu tiên lỗi đã ghi | Pointer/mảng | Chuỗi |
-| 15 | Mock S + chữa và biến thể | Process/thread | Deque |
-| 16 | Hai drill theo nhóm còn yếu | Đồng thời | Dict và dữ liệu |
+| 15 | Mock S · 25 trắc nghiệm + 2 code, chữa và thử biến thể | Process/thread | Deque |
+| 16 | Một drill chính + một drill tùy chọn | Đồng thời | Dict và dữ liệu |
 | 17 | Mock A + chữa và biến thể | Bit | Counter và sort |
-| 18 | Hai drill theo nhóm còn yếu | Cache/locality | Đếm và thứ tự |
+| 18 | Một drill chính + một drill tùy chọn | Cache/locality | Đếm và thứ tự |
 | 19 | Mock M + chữa và biến thể | Lifetime/UB | Set |
-| 20 | Hai drill theo nhóm còn yếu | Bộ nhớ ảo | Subset |
-| 21 | Mock B + chữa và biến thể | C++ object/RAII | Ngữ nghĩa Python |
-| 22 | Hai drill theo nhóm còn yếu | Lập lịch OS | JSON và validation |
+| 20 | Một drill chính + một drill tùy chọn | Bộ nhớ ảo | Subset |
+| 21 | Mock B · 28 trắc nghiệm + 2 code, chữa và thử biến thể | C++ object/RAII | Ngữ nghĩa Python |
+| 22 | Một drill chính + một drill tùy chọn | Lập lịch OS | JSON và validation |
 | 23 | Mock L + chữa và biến thể | Nhớ lại OS | Kiểm thử Python |
 | 24 | Drill cuối + ôn câu sai/nền tảng | Tìm lỗi C/C++ | Đọc log/collections |
 | 25 | Ôn hai lỗi lặp, không thêm mock | Chọn cấu trúc dữ liệu | Viết lại thao tác thiết yếu |
 
 Một drill là **45 phút tự giải + 15 phút chữa**. Mỗi Python challenge mới là **20 phút viết + 10 phút kiểm thử/chữa**. Mỗi mock có **60 phút độc lập**, rồi khối riêng **20 phút phân tích + 35 phút thử biến thể + 5 phút proof**. Bài kiểm lại chỉ mở sau khi đã lưu kết quả và bản chữa của mock. Các nhóm được chọn theo lỗi thực tế; khi tự giải ổn thì chuyển sang phần còn yếu.
 
-S có 2 câu; A, M, B và L có 3 câu. Mục tiêu nội bộ là 2 câu AC trong giờ, kèm kiểm tra trạng thái nộp, giải thích và bản chữa. Cần nhìn nhiều phiên mới L0; không suy ra điểm chuẩn hay xác suất tuyển từ checklist. Các bộ không được coi là cùng độ khó: ví dụ A có hai Easy và một Medium, B có ba Medium theo nhãn HackerRank. Khi đã gặp đề, đổi sang bộ dự phòng và vẫn giữ đồng hồ; nếu đã biết cả hai, ghi là bài ôn/đã xem.
+### Chấm từng đề và sửa lỗi
+
+| Ngày | Bài luyện 60 phút | Mức tối thiểu để vượt 80% |
+|---|---|---|
+| 15/12 · S | 25 trắc nghiệm + 2 code theo [tường thuật ứng viên năm 2024](https://www.geeksforgeeks.org/interview-experiences/nvidia-interview-experience-for-system-software-engineer-internship/) | 22/27 |
+| 17, 19 và 23/12 · A, M, L | 3 code mỗi đề | 3/3 từng đề |
+| 21/12 · B | 28 trắc nghiệm + 2 code theo [tường thuật đợt tháng 3/2025](https://www.geeksforgeeks.org/interview-experiences/nvidia-system-software-engineer-intern-on-campus-drive-experience/) | 25/30 |
+
+Hai tường thuật cho biết cấu trúc thi ở những đợt khác. Chưa xác minh được đề gốc hoặc cấu trúc chính thức của VRDC Việt Nam. Các câu trắc nghiệm do dự án tự soạn. Phần code dùng bài luyện công khai. Mỗi câu có trọng số bằng nhau trong phép đo nội bộ. Không suy ra điểm chuẩn hoặc xác suất tuyển dụng.
+
+- Đề hỗn hợp có thể chia 3 phút quét, 21 phút trắc nghiệm, 31 phút code và 5 phút rà lại. Đổi câu sau 5 phút bế tắc. Câu chưa trả lời vẫn nằm trong mẫu số. Lựa chọn trắc nghiệm khóa ở phút 60 và hiện lời giải sau khi chốt. Nếu cần đổi bài code, đồng hồ vẫn chạy.
+- Tính tỷ lệ theo **từng đề**. Dùng điều kiện `5 × số đúng > 4 × tổng số câu`. Đúng 24/30 vẫn thiếu một câu. Tách số câu code AC trong giờ khỏi điểm trắc nghiệm. Để giữ mục tiêu luyện code, dấu đạt còn cần ít nhất 2 AC, đề mới L0, đủ 60 phút, ghi thứ tự mở câu code, kiểm tra nộp, rà ít nhất 5 phút, giải thích và chữa. Tín hiệu ổn định cần hai đề mới khác nhau liên tiếp đạt.
+- Sau đề, ưu tiên nhóm trắc nghiệm sai nhiều nhất và câu code gây mất điểm. Thu nhỏ ca sai, kiểm lại bằng cách khác rồi đổi dữ kiện vào ngày +1, +3, +7 trong giờ đã có. Không cộng điểm từ lượt chữa vào lượt đầu. Nếu chỉ qua test tại máy, ghi kết quả cục bộ. Khi đã xem đề, ghi là ôn.
+- App lưu mã bộ trắc nghiệm cùng lượt mới. Lượt đã bắt đầu theo lịch cũ giữ số câu, thời gian và bằng chứng ban đầu. Nhật ký được chấm theo mục tiêu hiện tại khi xem lại, không tự xóa các task đã đánh dấu.
 
 Các khối ôn ngắn của task `nv-` không tự hoàn thành toàn bộ lab hay kỹ năng. Chỉ đánh dấu task hoàn thành khi người học xác nhận đạt đủ mục **Đạt khi**; nếu mới làm phần ôn, nhật ký vẫn được giữ và phần còn lại ở hàng đợi. Bằng chứng Python hoặc CUDA cũ không được đổi thành bằng chứng C++/backend mới.
 
