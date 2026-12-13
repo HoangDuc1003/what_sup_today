@@ -839,7 +839,8 @@ test("Gói ôn 7 ngày (F5): câu hỏi của task đã tích 7 ngày qua, ưu t
 // Test riêng cho chế độ NVIDIA / Hardcore; không sửa test cũ. loadNv nạp thêm vài hàm nội bộ mà API ở trên chưa xuất.
 const API2 = `
 ;toast=function(){};
-Object.assign(globalThis.__app,{HrSprint,HrView,getPlan:()=>nvPlan,NV_OA_DATE,NV_TASKS,OA_DRILLS,NV_PHASES,NV_NO_CARD,NO_CARD,HC_START,SEM5_START,oaCap,inHardcore,hcCaps,hcFrom,hcFree,modeNv,inModeId,paceSuggestion,weekRate,setMode,setIntensity,xpOf,ORBIT_RINGS_NV,ORBIT_RINGS,orbitRings});`;
+Object.assign(globalThis.__app,{HrSprint,HrView,getPlan:()=>nvPlan,NV_OA_DATE,NV_TASKS,OA_DRILLS,NV_PHASES,NV_NO_CARD,NO_CARD,HC_START,SEM5_START,oaCap,inHardcore,hcCaps,hcFrom,hcFree,modeNv,inModeId,paceSuggestion,weekRate,setMode,setIntensity,xpOf,ORBIT_RINGS_NV,ORBIT_RINGS,orbitRings,
+  NV_AGENT_WEEKS:typeof NV_AGENT_WEEKS==="undefined"?[]:NV_AGENT_WEEKS,NV_AGENT_ORDER:typeof NV_AGENT_ORDER==="undefined"?[]:NV_AGENT_ORDER});`;
 function loadNv(todayIso, { mode = "nab", intensity = "chuan", fixture = true, at = "2026-12-09T05:00:00.000Z" } = {}) {
   const [y, m, d] = todayIso.split("-").map(Number);
   const fixed = Date.UTC(y, m - 1, d, 5, 0, 0);
@@ -949,8 +950,11 @@ test("NVIDIA + Hardcore: ngoài sprint, ngày học tự do có 2 task nv- + 1 d
 
 test("Task nv- và drill oa-: id duy nhất, ưu tiên P1–P5, có tiêu chí 'Đạt khi', thẻ nhớ chỉ cho task học", () => {
   const app = loadNv("2026-12-09");
-  assert.equal(app.NV_TASKS.length, 75);
-  assert.equal(app.OA_DRILLS.length, 58);
+  const preserved = ["nv-register-check", "nv-fpt-ojt", "nv-py-oa-toolkit", "nv-cpp-oa-toolkit", "nv-complexity-limits", "nv-dsa-patterns", "nv-bits", "nv-os-proc", "nv-os-sync", "nv-os-deadlock", "nv-os-vm", "nv-c-pointers", "nv-c-ub", "nv-cpp-core", "nv-arch-cache", "nv-ds-c", "nv-c-memory", "nv-linux-git", "nv-shell-scripting", "nv-http-rest", "nv-regex-text", "nv-arch-pipeline", "nv-os-sched", "nv-py-semantics", "nv-py-concurrency", "nv-ml-basics", "nv-pytest", "nv-sql-basics", "nv-sql-window", "nv-weak-review-1", "nv-oa-debrief", "nv-nbody-remeasure", "nv-bench-harness", "nv-cv", "nv-pitch", "nv-mock-tech-3", "nv-mock-tech-1", "nv-mock-tech-2", "nv-behavioral", "nv-weak-review-2", "nv-github-readme", "nv-eval-harness", "nv-fastapi-service", "nv-cuda-model", "nv-nsight", "nv-nbody-tiled-1", "nv-threads-classic", "nv-linux-tools", "nv-weak-review-3", "nv-referral", "nv-docker-basics", "nv-agent-basics", "nv-vision-basics", "nv-ml-pipeline", "nv-infer-bench", "nv-mpi-scaling", "nv-c-from-scratch", "nv-cuda-bandwidth", "nv-cuda-reduction-1", "nv-cuda-reduction-2", "nv-nbody-tiled-2", "nv-cpp-pool", "nv-lockfree-spsc", "nv-cuda-transpose", "nv-oss", "nv-lockfree-mpmc", "nv-cuda-scan", "nv-kmod-1", "nv-kmod-2", "nv-sgemm-1", "nv-sgemm-2", "nv-driver-concepts", "nv-allocator", "nv-epoll-server", "nv-ojt-list"];
+  const ids = new Set(app.NV_TASKS.map(t => t.id));
+  for (const id of preserved) assert.ok(ids.has(id), id + " lịch sử vẫn cần định nghĩa cũ");
+  for (const id of ["nv-run-core", "nv-run-store", "nv-run-async", "nv-run-tools", "nv-run-compare", "nv-run-demo"]) assert.ok(ids.has(id), id + " thuộc cùng dự án agent-platform");
+  for (let n=1;n<=58;n++) assert.ok(app.OA_DRILLS.some(t=>t.id==="oa-"+String(n).padStart(2,"0")), "giữ drill oa-"+n);
   const all = [...app.NV_TASKS, ...app.OA_DRILLS];
   assert.equal(new Set(all.map(t => t.id)).size, all.length, "id không trùng");
   for (const t of all) {
@@ -1041,17 +1045,15 @@ test("Retro: gợi ý đổi nhịp khi 2 tuần liền từ 85% (Chuẩn) hoặ
 test("Bổ sung 9/12: id mới không trùng, thứ tự task cũ giữ nguyên, giai đoạn liền khối, task ôn lại không tạo thẻ", () => {
   const app = loadNv("2026-12-09");
   const nv = J(app.NV_TASKS), oa = J(app.OA_DRILLS);
-  assert.equal(nv.length, 75);
-  assert.equal(oa.length, 58);
-  assert.equal(new Set(nv.map(t => t.id)).size, 75);
-  assert.equal(new Set(oa.map(t => t.id)).size, 58);
+  assert.equal(new Set(nv.map(t => t.id)).size, nv.length);
+  assert.equal(new Set(oa.map(t => t.id)).size, oa.length);
   const pos = id => nv.findIndex(t => t.id === id);
   // thứ tự NV0 sau lần đổi sang C++ ngày 10/12: bộ C++ ngay sau bộ Python đã xong, Python và SQL xuống cuối NV0
   const order = ["nv-py-oa-toolkit", "nv-cpp-oa-toolkit", "nv-complexity-limits", "nv-dsa-patterns", "nv-os-sync", "nv-linux-git", "nv-shell-scripting", "nv-http-rest", "nv-regex-text", "nv-py-semantics", "nv-sql-basics", "nv-sql-window", "nv-weak-review-1"];
   order.forEach((id, i) => { assert.ok(pos(id) >= 0, id); if (i) assert.ok(pos(id) > pos(order[i - 1]), id + " phải đứng sau " + order[i - 1]); });
   assert.ok(pos("nv-cpp-oa-toolkit") === pos("nv-py-oa-toolkit") + 1 && pos("nv-complexity-limits") === pos("nv-py-oa-toolkit") + 2 && pos("nv-dsa-patterns") === pos("nv-py-oa-toolkit") + 3);
-  const phases = nv.map(t => t.ph);
-  assert.equal(phases.join("").replace(/NV(\d)/g, "$1").replace(/(\d)\1+/g, "$1"), "012", "NV0, NV1, NV2 phải liền khối");
+  const phases = nv.filter(t=>["NV0","NV1","NV2"].includes(t.ph)).map(t => t.ph);
+  assert.equal(phases.join("").replace(/NV(\d)/g, "$1").replace(/(\d)\1+/g, "$1"), "012", "task cũ còn lại vẫn giữ thứ tự NV0, NV1, NV2 sau khi đưa phần dùng chung sang tuần 3–8");
   for (const t of nv.concat(oa)) assert.ok(/^Đạt khi/.test(t.dod), t.id + " thiếu Đạt khi");
   for (const t of oa) assert.match(t.dod, /chép mọi câu sai|có 5 dòng rút kinh nghiệm|qua test mẫu|có chứng chỉ/, t.id);
   for (const id of ["nv-weak-review-1", "nv-weak-review-2", "nv-weak-review-3"]) {
@@ -1071,7 +1073,7 @@ test("Bổ sung 9/12: mock OA đến sớm và hàng đợi NVIDIA vẫn xong tr
   const chuan = loadNv("2026-12-09", { mode: "nvidia" });
   const lastC = Object.keys(chuan.ROLL.be).sort().reverse().find(iso => J(chuan.ROLL.be[iso] || []).some(i => chuan.SEQ[i].task.id.startsWith("nv-")));
   assert.ok(lastC <= "2027-04-30", "Chuẩn phải xong task nv- trước 30/4/2027, thực tế " + lastC);
-  assert.equal(allScheduled(app, "oa", "2026-12-09").length, 58, "mọi drill đều có ngày");
+  assert.deepEqual(allScheduled(app,"oa","2026-12-09").sort(),J(app.OA_DRILLS).map(t=>t.id).sort(),"mọi drill đều có ngày, không bỏ hay nhân đôi ID");
 });
 
 // ===== NVIDIA: thêm ô OA drill (9/12/2026) =====
@@ -1131,12 +1133,14 @@ test("NVIDIA: khung giờ có ô drill thứ Tư và tối thứ Bảy, NAB và 
   assert.equal(late.oaCap(T(2027, 1, 27)), 1);
 });
 
-test("NVIDIA: hàng đợi drill xong trước 31/3/2027 ở cả hai nhịp", () => {
+test("NVIDIA: 58 drill cũ giữ hạn 31/3, mọi drill mới vẫn có ngày ở cả hai nhịp", () => {
   for (const intensity of ["hardcore", "chuan"]) {
     const a = loadNv("2026-12-09", { mode: "nvidia", intensity });
     const days = Object.keys(a.ROLL.oa).filter(k => k >= "2026-12-09" && (a.ROLL.oa[k] || []).length).sort();
-    assert.equal(days.reduce((n, k) => n + a.ROLL.oa[k].length, 0), 58);
-    assert.ok(days.at(-1) <= "2027-03-31", intensity + ": drill cuối " + days.at(-1));
+    const all=days.flatMap(k=>J(a.ROLL.oa[k]));
+    assert.deepEqual(all.slice().sort(),J(a.OA_DRILLS).map(t=>t.id).sort());
+    const legacy=days.filter(k=>a.ROLL.oa[k].some(id=>Number(id.slice(3))<=58));
+    assert.ok(legacy.at(-1) <= "2027-03-31", intensity + ": drill cũ cuối " + legacy.at(-1));
   }
 });
 
@@ -1147,7 +1151,7 @@ test("NVIDIA: mọi đề mock 60' nằm trong khối dài ít nhất 60', ngày
   for (const intensity of ["hardcore", "chuan"]) {
     const a = loadNv("2026-12-09", { mode: "nvidia", intensity });
     const mocks = J(a.OA_DRILLS).filter(t => /^Mock OA/.test(t.t)).map(t => t.id);
-    assert.equal(mocks.length, 8, "8 đề mock");
+    for(const id of ["oa-13","oa-16","oa-48","oa-49","oa-19","oa-46","oa-21","oa-47"]) assert.ok(mocks.includes(id),id+" mock cũ vẫn còn");
     let seen = 0;
     for (const iso of Object.keys(a.ROLL.oa).filter(k => k >= "2026-12-09").sort()) {
       const hit = J(a.ROLL.oa[iso]).filter(id => mocks.includes(id));
@@ -1160,7 +1164,7 @@ test("NVIDIA: mọi đề mock 60' nằm trong khối dài ít nhất 60', ngày
         seen++;
       }
     }
-    assert.equal(seen, 8, intensity + ": cả 8 mock đều có ngày");
+    assert.equal(seen, mocks.length, intensity + ": mọi mock đều có ngày đủ giờ");
   }
   const nv = loadNv("2026-12-09", { mode: "nvidia", intensity: "hardcore" });
   const day = nv.buildDay(T(2026, 12, 15));
@@ -1208,10 +1212,10 @@ test("Đổi sang C++ 10/12: drill code bằng C++, Python và SQL xuống cuố
 });
 
 // 13/12 · cùng bộ xếp lịch, trạng thái v2 và dữ liệu giả như các test phía trên.
-test("Sprint NVIDIA: đúng sức chứa, 3 mock độc lập, không có lịch song song", () => {
+test("Sprint NVIDIA tăng cường: một ngân sách, Python và systems hằng ngày, 5 mock độc lập", () => {
   for (const intensity of ["chuan", "hardcore"]) {
     const a=loadNv("2026-12-13",{mode:"nvidia",intensity,fixture:false});
-    const days=Object.values(a.getPlan()), used=[];
+    const days=Object.values(a.getPlan()), used=[], mockDays=[], primary=[];
     let total=0, py=0;
     assert.equal(a.NV_OA_DATE,null);
     assert.equal(days.length,13);
@@ -1220,7 +1224,11 @@ test("Sprint NVIDIA: đúng sức chứa, 3 mock độc lập, không có lịch
       assert.equal(scheduled.blocks.reduce((m,b)=>{
         const mins=t=>+t.slice(0,2)*60 + +t.slice(-2);
         return m+mins(b.e)-mins(b.s);
-      },0),["2026-12-13","2026-12-20"].includes(d.iso)?180:60);
+      },0),d.iso==="2026-12-25"?120:180);
+      const ordered=[...d.blocks].sort((x,y)=>x.from-y.from);
+      for(let i=1;i<ordered.length;i++) assert.ok(ordered[i].from>=ordered[i-1].from+ordered[i-1].size,d.iso+" không chồng giờ");
+      assert.equal(d.blocks.filter(b=>a.HrSprint.python(b.kind)).reduce((m,b)=>m+b.size,0),30,d.iso+" có 30 phút Python");
+      assert.ok(d.blocks.some(b=>!a.HrSprint.python(b.kind)&&!a.HrSprint.questions(b.kind,b.id).length&&b.size===30),d.iso+" có một khối systems 30 phút");
       const ids=scheduled.blocks.flatMap(b=>b.items.map(x=>x.id));
       assert.deepEqual(J(ids).sort(),[...nvIds(a,d.iso),...J(a.ROLL.oa[d.iso])].sort());
       assert.equal(a.ROLL.lc[d.iso].length+a.ROLL.cod[d.iso].length,0);
@@ -1230,17 +1238,27 @@ test("Sprint NVIDIA: đúng sức chứa, 3 mock độc lập, không có lịch
         assert.ok(!used.includes(b.id));
         used.push(b.id);
         total+=b.size;if(b.language==="Python 3")py+=b.size;
+        primary.push(...a.HrSprint.questions(b.kind,b.id));
+        assert.equal(b.planVersion,2,"lượt chưa bắt đầu dùng kế hoạch tăng cường");
         if(a.HrSprint.mock(b.kind)){
           assert.equal(b.size,60);
-          assert.equal(a.HrSprint.budget(b.kind),60);
+          assert.equal(a.HrSprint.budget(b.kind,b.planVersion),60);
           assert.ok(a.HrSprint.questions(b.kind,b.id).length>=2);
           const html=vm.runInNewContext("f(b)",{f:a.HrView.label,b});
           assert.doesNotMatch(html,/challenges|stack|sort|binary|array|graph/i);
+          mockDays.push(d.iso);
+          const following=ordered[ordered.indexOf(b)+1];
+          assert.ok(following&&a.HrSprint.follows[following.kind]===b.kind,"mock có khối chữa và biến thể riêng cùng ngày");
+          assert.equal(following.size,60);
+          assert.ok(following.from>=b.from+60,"không chữa trong giờ mock");
         }
       }
     }
-    assert.deepEqual([total-py,py,total],[810,210,1020]);
-    assert.deepEqual(used.filter(id=>/^Mock OA/.test(a.TASKS[id].t)),["oa-13","oa-48","oa-49"]);
+    assert.deepEqual([total-py,py,total],[1890,390,2280]);
+    assert.deepEqual(mockDays,["2026-12-15","2026-12-17","2026-12-19","2026-12-21","2026-12-23"]);
+    assert.equal(primary.length,41,"inventory luyện tập không phải điều kiện sẵn sàng");
+    assert.equal(new Set(primary).size,primary.length,"không tính bài lặp thành câu mới trong inventory");
+    assert.equal(a.HrSprint.stats(a.data).eligible,false,"lên lịch đủ câu không tự đạt gate");
     for (const id of ["nv-vision-basics","nv-fastapi-service","nv-ml-pipeline","nv-nbody-remeasure","nv-sql-window","nv-shell-scripting","nv-docker-basics","nv-agent-basics","nv-register-check"]){
       assert.ok(a.plannedDates()[id]>"2026-12-25",id);
       assert.ok(!a.data.done[id]&&!a.data.cut.includes(id));
@@ -1258,7 +1276,7 @@ test("Không khởi động lại sprint, không dồn ngày nghỉ, không đ�
   const p=J(a.data.proof),before=J(a.data.at);
   assert.equal(Object.keys(a.getPlan())[0],"2026-12-16");
   assert.equal(a.getPlan()["2026-12-18"].blocks.length,0);
-  assert.equal(a.getPlan()["2026-12-19"].blocks.reduce((s,b)=>s+b.size,0),60);
+  assert.equal(a.getPlan()["2026-12-19"].blocks.reduce((s,b)=>s+b.size,0),180,"nghỉ hôm trước không tăng giờ hôm sau");
   assert.equal(a.HrSprint.stats(a.data).cpp.length,0);
   assert.ok(nvIds(a,date).includes(id));
   const dates=J(a.plannedDates());
@@ -1346,14 +1364,15 @@ test("Giữ giờ Python cũ và task xong hôm nay, ưu tiên đủ khối đo 
 });
 
 test("Bài kiểm lại theo câu đã chữa, giữ đúng bộ sau xuất nhập và đổi đề",()=>{
-  const a=loadNv("2026-12-16",{mode:"nvidia",fixture:false}),h=a.HrSprint;
-  const seen=new Set(["diag","S","M","L"].flatMap(k=>[...h.questions(k,""),...h.questions(k,"",true)]));
-  const start=Date.parse("2026-12-16T12:15Z");
+  const a=loadNv("2026-12-13",{mode:"nvidia",fixture:false}),h=a.HrSprint;
+  const seen=new Set(["diag","S","A","M","B","L"].flatMap(k=>[...h.questions(k,""),...h.questions(k,"",true)]));
   for(const [kind,source] of Object.entries(h.follows)){
-    const set=a.getPlan()[{S:"2026-12-16",M:"2026-12-20",L:"2026-12-23"}[source]].blocks[0];
+    const set=Object.values(a.getPlan()).flatMap(d=>d.blocks).find(b=>b.kind===source);
+    assert.ok(set,source+" có mock trước lần chuyển giao");
+    const start=Date.parse(set.iso+"T06:30Z");
     for(const alt of [false,true]){
       const q=h.questions(source,set.id).map((_,i)=>i?{result:"wrong",submit:22}:{result:"ac",submit:8,ac:9});
-      const r={id:set.id,slot:set.slot,iso:set.iso,kind:source,start,end:start+3600000,level:0,cause:"edge",alt,
+      const r={id:set.id,slot:set.slot,iso:set.iso,kind:source,planVersion:2,start,end:start+3600000,level:0,cause:"edge",alt,
         proof:"original",novelty:"new",q};
       const key=start+"-"+set.id, raw=entry=>({runs:{[key]:entry}});
       assert.equal(h.scorecard(r).submitted,q.length);assert.equal(h.scorecard(r).first,9);
@@ -1372,4 +1391,170 @@ test("Bài kiểm lại theo câu đã chữa, giữ đúng bộ sau xuất nh�
       }
     }
   }
+});
+
+test("Lượt cũ không có version giữ timer, câu hỏi, proof và ngân sách cũ qua nhập lại",()=>{
+  const a=loadNv("2026-12-13",{mode:"nvidia",fixture:false}),h=a.HrSprint;
+  const start=Date.parse("2026-12-13T02:00Z");
+  const raw={id:"nv-py-oa-toolkit",kind:"py",iso:"2026-12-13",slot:2,start};
+  const key=start+"-"+raw.id;
+  const draft=h.normalize({runs:{[key]:raw}});
+  assert.equal(draft.runs[key].planVersion,1,"unversioned là bản cũ, không tự nâng cấp");
+  assert.equal(h.budget("py",1),60);
+  assert.equal(h.budget("py",2),30);
+  assert.equal(h.minutes("memory",1),30);
+  assert.equal(h.minutes("tools",1),60);
+  a.data.hrSprint=draft;a.buildRoll();
+  const active=a.getPlan()[raw.iso].blocks.find(b=>b.id===raw.id);
+  assert.equal(active.run.start,start);
+  assert.equal(active.size,60);
+  assert.equal(active.planVersion,1);
+  const saved=J(a.data);
+  const reloaded=loadNv("2026-12-13",{mode:"nvidia",fixture:false});
+  reloaded.data=reloaded.normalize(saved);reloaded.buildRoll();
+  const again=reloaded.getPlan()[raw.iso].blocks.find(b=>b.id===raw.id);
+  assert.deepEqual(J(again),J(active),"reload không reset timer hay đổi slot của lượt đang mở");
+  const ended={...raw,end:start+60*60000,level:0,novelty:"new",cause:"none",proof:"old-python-first.py",q:[{result:"local",idea:3,run:18,sample:29}]};
+  const closed=h.merge(draft,{runs:{[key]:ended}});
+  const reviewed=h.merge(closed,{runs:{[key]:{...ended,reviewed:ended.end+60000,fix:"old counterexample",explained:true}}});
+  assert.equal(reviewed.runs[key].planVersion,1);
+  assert.equal(reviewed.runs[key].proof,ended.proof);
+  assert.deepEqual(J(reviewed.runs[key].q),J(closed.runs[key].q));
+  assert.deepEqual(J(h.merge(reviewed,draft)),J(reviewed),"bản nháp cũ không làm mất bản chữa");
+  assert.deepEqual(J(h.normalize(reviewed)),J(reviewed),"normalize idempotent");
+  assert.equal(h.normalize({runs:{[key]:{...raw,planVersion:null}}}).runs[key].planVersion,1,"null từ bản export cũ được đọc như thiếu version");
+  for(const planVersion of [0,3,-1,1.5,"2"]){
+    const bad=h.normalize({runs:{[key]:{...raw,planVersion}}});
+    assert.equal(bad.runs?.[key],undefined,"không nhận planVersion lạ: "+JSON.stringify(planVersion));
+  }
+  const v2={id:"oa-26",kind:"diag",iso:"2026-12-13",slot:0,start,planVersion:2};
+  const v2key=start+"-"+v2.id;
+  const oldClient={id:v2.id,kind:v2.kind,iso:v2.iso,slot:v2.slot,start,end:start+45*60000,
+    level:0,novelty:"new",cause:"edge",proof:"v2-first.cpp",q:[{result:"ac",submit:9,ac:10},{result:"wrong"}]};
+  for(const merged of [h.merge({runs:{[v2key]:v2}},{runs:{[v2key]:oldClient}}),h.merge({runs:{[v2key]:oldClient}},{runs:{[v2key]:v2}})]){
+    assert.equal(merged.runs[v2key].planVersion,2,"client cũ bỏ trường version không hạ phiên bản lượt đã biết");
+    assert.equal(merged.runs[v2key].start,start);
+    assert.equal(merged.runs[v2key].proof,oldClient.proof);
+    const withReview=h.merge(merged,{runs:{[v2key]:{...oldClient,reviewed:oldClient.end+60000,fix:"postmortem"}}});
+    assert.equal(withReview.runs[v2key].planVersion,2);
+    assert.equal(withReview.runs[v2key].fix,"postmortem");
+  }
+});
+
+test("Ngày đã bắt đầu khoá đúng phiên bản; ngày chưa bắt đầu mới nhận ngân sách tăng cường",()=>{
+  const a=loadNv("2026-12-13",{mode:"nvidia",fixture:false}),h=a.HrSprint;
+  const date="2026-12-13",start=Date.parse(date+"T02:00Z");
+  const old={id:"oa-26",kind:"diag",iso:date,slot:0,start};
+  a.data.hrSprint=h.normalize({runs:{[start+"-"+old.id]:old}});a.buildRoll();
+  assert.equal(h.versionForDay(date,a.data),1);
+  assert.deepEqual(J(a.getPlan()[date].blocks.map(b=>[b.kind,b.size,b.planVersion])),[["diag",60,1],["tools",60,1],["py",60,1]]);
+  assert.ok(a.getPlan()["2026-12-14"].blocks.every(b=>b.planVersion===2));
+  const legacyData=a.emptyData();legacyData.mode="nvidia";
+  for(const legacy of [{updatedAt:start,started:start},{updatedAt:start,prep:1}]){
+    legacyData.hrSprint=h.normalize({[date]:legacy});
+    assert.equal(h.versionForDay(date,legacyData),1,"log Python cũ khoá ngày đã học");
+  }
+  legacyData.hrSprint={};
+  for(const id of ["nv-py-oa-toolkit","oa-12","lc-1","cod-3"]){
+    legacyData.done={[id]:1};legacyData.at={[id]:date};
+    assert.equal(h.versionForDay(date,legacyData),1,"giữ thời lượng của ngày đã hoàn thành "+id);
+    assert.equal(h.versionForDay("2026-12-14",legacyData),2,"lịch sử hôm qua không khoá ngày mới");
+  }
+  const fresh=a.emptyData();fresh.mode="nvidia";
+  fresh.notes[date]="chưa học";fresh.proof["nv-cpp-oa-toolkit"]={reason:"ghi chú nháp"};
+  assert.equal(h.versionForDay(date,fresh),2,"ghi chú không phải bằng chứng đã bắt đầu");
+  const newRun={...old,planVersion:2,start:start+60000};
+  fresh.hrSprint=h.normalize({runs:{[newRun.start+"-"+newRun.id]:newRun,[start+"-"+old.id]:old}});
+  assert.equal(h.versionForDay(date,fresh),1,"lấy lượt hợp lệ đầu tiên theo thời gian, không theo thứ tự import");
+  const firstNew={...newRun,start:start-60000};
+  fresh.hrSprint=h.normalize({runs:{[start+"-"+old.id]:old,[firstNew.start+"-"+firstNew.id]:firstNew}});
+  assert.equal(h.versionForDay(date,fresh),2,"lượt v2 đã bắt đầu cũng không bị đổi khi sync lượt v1 muộn hơn");
+});
+
+test("Một khối nhỏ không tự hoàn thành toàn bộ task nền; chỉ evidence độc lập mới được tính",()=>{
+  const a=loadNv("2026-12-13",{mode:"nvidia",fixture:false}),h=a.HrSprint;
+  const block=Object.values(a.getPlan()).flatMap(d=>d.blocks).find(b=>b.id.startsWith("nv-")&&b.size===30&&!h.questions(b.kind,b.id).length);
+  assert.ok(block,"có lát học 30 phút trên task nv- hiện hữu");
+  const start=Date.parse(block.iso+"T10:00Z");
+  const partial={id:block.id,kind:block.kind,iso:block.iso,slot:block.slot,planVersion:2,start,end:start+30*60000,
+    novelty:"new",level:0,cause:"none",proof:"slice-test",q:[{result:"local"}]};
+  assert.equal(h.completesTask(partial),false,"xong 30 phút không đồng nghĩa đạt toàn bộ Đạt khi");
+  assert.equal(h.completesTask({...partial,criteriaMet:true}),true);
+  for(const change of [{level:1},{novelty:"seen"},{novelty:"repeat"},{q:[{result:"wrong"}]},{end:undefined}]){
+    assert.equal(h.completesTask({...partial,criteriaMet:true,...change}),false,JSON.stringify(change));
+  }
+  assert.equal(h.completesTask({...partial,planVersion:1}),true,"giữ nguyên cách đọc kết quả bản cũ");
+  const key=start+"-"+partial.id;
+  const stored=h.normalize({runs:{[key]:{...partial,criteriaMet:true}}});
+  assert.equal(stored.runs[key].criteriaMet,true);
+  assert.equal(h.normalize({runs:{[key]:partial}}).runs[key].criteriaMet,false);
+});
+
+test("Sau sprint ưu tiên một dự án JR2031453 theo dependency, bảo toàn backlog HPC và NAB",()=>{
+  const a=loadNv("2026-12-28",{mode:"nvidia",fixture:false});
+  assert.deepEqual(J(a.NV_AGENT_WEEKS),["NV3","NV4","NV5","NV6","NV7","NV8"]);
+  const wanted=J(a.NV_AGENT_ORDER);
+  assert.ok(wanted.length>6,"gồm nền tảng và các mốc dự án, không chỉ một danh sách headline");
+  assert.equal(new Set(wanted).size,wanted.length);
+  const project=["nv-run-core","nv-run-store","nv-run-async","nv-run-tools","nv-run-compare","nv-run-demo"];
+  for(let i=0;i<project.length;i++){
+    assert.ok(wanted.includes(project[i]),project[i]);
+    if(i)assert.ok(wanted.indexOf(project[i-1])<wanted.indexOf(project[i]),"mốc dữ liệu/runtime đi trước công cụ và so sánh");
+  }
+  for(const week of a.NV_AGENT_WEEKS){
+    assert.ok(a.NV_PHASES[week].taskIds.length,"tuần có task tích hợp được xếp lịch");
+    for(const id of a.NV_PHASES[week].taskIds) assert.ok(a.TASKS[id],week+": task phải tồn tại");
+  }
+  const all=allScheduled(a,"be","2026-12-28");
+  assert.deepEqual(all.slice(0,wanted.length),wanted,"không để NV0 cũ chặn hướng agent-platform sau sprint");
+  for(const id of ["nv-nbody-remeasure","nv-kmod-1","nv-sgemm-1","nv-ojt-list"]){
+    assert.ok(a.TASKS[id],id+" còn trong bản đồ");
+    assert.ok(!a.data.done[id]&&!a.data.cut.includes(id),id+" không tự đánh dấu hoàn thành hoặc xoá");
+  }
+  const first=wanted[0];
+  a.data.done[first]=1;a.data.at[first]="2026-12-28";a.data.proof[first]={reason:"independent proof"};
+  a.buildRoll();
+  const future=allScheduled(a,"be","2026-12-28").filter(id=>id!==first);
+  assert.deepEqual(future.slice(0,wanted.length-1),wanted.slice(1),"hoàn thành một prerequisite không đảo thứ tự phần còn lại");
+  const saved=J(a.data);
+  a.setMode("nab");
+  assert.ok(allScheduled(a,"be","2026-12-28").filter(id=>!a.data.done[id]).every(id=>!id.startsWith("nv-")),"mode NAB chỉ lên lịch mới cho NAB; NV đã xong hôm nay vẫn là lịch sử");
+  a.setMode("nvidia");
+  assert.equal(a.data.done[first],1);assert.equal(a.data.at[first],saved.at[first]);
+  assert.deepEqual(J(a.data.proof[first]),saved.proof[first]);
+});
+
+test("Sync nhiều phiên bản trong một ngày giữ từng lượt gốc và không nhận thêm việc vượt ngân sách",()=>{
+  const a=loadNv("2026-12-13",{mode:"nvidia",fixture:false}),h=a.HrSprint;
+  const date="2026-12-13",start=Date.parse(date+"T02:00Z");
+  const diag={id:"oa-26",kind:"diag",iso:date,slot:0,start,planVersion:2,end:start+45*60000,
+    level:0,novelty:"new",cause:"edge",proof:"diag-original.cpp",q:[{result:"ac",submit:9,ac:10},{result:"wrong"}]};
+  const pyStart=Date.parse(date+"T11:00Z");
+  const python={id:"nv-py-oa-toolkit",kind:"py",iso:date,slot:2,start:pyStart,end:pyStart+60*60000,
+    level:0,novelty:"new",cause:"none",proof:"legacy-original.py",q:[{result:"local",idea:2,run:15,sample:20}]};
+  const install=records=>{
+    a.data.hrSprint=h.normalize({runs:Object.fromEntries(records.map(r=>[r.start+"-"+r.id,r]))});
+    const before=J(a.data.hrSprint);a.buildRoll();
+    assert.deepEqual(J(a.data.hrSprint),before,"xếp lịch không sửa bản gốc, proof hay phiên bản từng lượt");
+    const day=a.getPlan()[date];
+    assert.equal(day.planVersion,2,"phiên bản chính của ngày lấy từ lượt hợp lệ đầu tiên");
+    assert.equal(day.blocks.filter(b=>b.run).length,records.length,"mọi lượt đã bắt đầu đều phải có đường xem lại");
+    assert.ok(day.blocks.reduce((n,b)=>n+b.size,0)<=day.budget,"chỉ nhận thêm việc trong phần ngân sách còn lại");
+    return day;
+  };
+  const mixed=install([diag,python]);
+  const pyBlock=mixed.blocks.find(b=>b.run?.id===python.id);
+  assert.deepEqual(J({kind:pyBlock.kind,language:pyBlock.language,size:pyBlock.size,planVersion:pyBlock.planVersion,from:pyBlock.from}),
+    {kind:"py",language:"Python 3",size:60,planVersion:1,from:1080},"lượt Python cũ không biến thành tools/C++/30 phút của slot mới");
+  assert.equal(pyBlock.run.proof,python.proof);
+  const drillStart=Date.parse(date+"T03:15Z"),toolsStart=Date.parse(date+"T07:00Z");
+  const drill={id:"oa-32",kind:"drill",iso:date,slot:1,planVersion:2,start:drillStart,end:drillStart+45*60000,
+    level:0,novelty:"new",cause:"none",proof:"drill-original.cpp",q:[{result:"ac",submit:25,ac:27}]};
+  const tools={id:"nv-cpp-oa-toolkit",kind:"tools",iso:date,slot:1,start:toolsStart,end:toolsStart+60*60000,
+    level:0,novelty:"new",cause:"none",proof:"tools-original.cpp",q:[{result:"local"}]};
+  const collided=install([tools,diag,drill]);
+  const slotOne=collided.blocks.filter(b=>b.run&&b.slot===1).sort((x,y)=>x.from-y.from);
+  assert.deepEqual(J(slotOne.map(b=>[b.id,b.kind,b.from,b.size,b.planVersion])),
+    [[drill.id,"drill",615,60,2],[tools.id,"tools",840,60,1]],"cùng slot number nhưng khác lịch vẫn giữ cả hai lượt");
+  assert.ok(collided.blocks.every(b=>b.run),"ba lượt đã chiếm đủ 180 phút, không tạo thêm task mới");
 });

@@ -7,12 +7,23 @@ const HrSprint=(()=>{
   const causes={none:"Không mất điểm",reading:"Đọc đề / I/O",logic:"Ý tưởng",cost:"Độ phức tạp",edge:"Ca biên",language:"Cú pháp / STL / API",debug:"Gỡ lỗi",clock:"Chia giờ / nộp"};
   const outcomes={ac:"AC trên nền tảng",local:"Qua test cục bộ",partial:"Một phần",wrong:"Sai / lỗi",open:"Chưa nộp"};
   // Each cell is one bounded piece of the existing queue, including review.
-  const slots={
+  const legacySlots={
     13:["diag","tools","py"],14:["drill"],15:["memory","sem"],16:["S"],
     17:["repair"],18:["drill"],19:["systems","collections"],20:["M","limits","json"],
     21:["drill"],22:["bits","debug"],23:["L"],24:["transfer"],25:["recall"]
   };
-  const drills=["oa-32","oa-33","oa-35","oa-36","oa-38","oa-39","oa-43","oa-34"];
+  // A started day is immutable. New days use the explicitly requested 3-hour
+  // schedule; Dec 25 is a 2-hour consolidation day, not an assumed exam date.
+  const slots={
+    13:["diag","drill","tools","pyA"],14:["drill","drill","memory","pyB"],
+    15:["S","repair","proc","pyC"],16:["drill","drill","systems","pyD"],
+    17:["A","reviewA","bits","pyE"],18:["drill","drill","arch","pyF"],
+    19:["M","limits","lifetime","pyG"],20:["drill","drill","vm","pyH"],
+    21:["B","reviewB","cppcore","sem"],22:["drill","drill","schedule","json"],
+    23:["L","transfer","osreview","debug"],24:["drill","recap","debugcpp","pyreview"],
+    25:["recall","cpprecall","pyrecall"]
+  };
+  const drills=["oa-32","oa-33","oa-35","oa-36","oa-38","oa-39","oa-43","oa-34","oa-37","oa-44","oa-40","oa-61"];
   const catalog={
     diag:["oa-26","oa-27"], tools:["nv-cpp-oa-toolkit"],
     py:["nv-py-oa-toolkit"], sem:["nv-py-semantics"], collections:["oa-23"],json:["oa-51"],debug:["nv-pytest"],
@@ -20,17 +31,32 @@ const HrSprint=(()=>{
     systems:["nv-os-sync","nv-arch-cache"],
     bits:["nv-bits"], S:["oa-13"], M:["oa-48"], L:["oa-49"],
     repair:["nv-weak-review-1"],limits:["nv-complexity-limits"],transfer:["nv-dsa-patterns"],recall:["oa-20"],
-    drill:drills
+    drill:drills,A:["oa-59"],B:["oa-60"],
+    reviewA:["nv-weak-review-2"],reviewB:["nv-weak-review-3"],
+    proc:["nv-os-proc"],arch:["nv-arch-cache"],lifetime:["nv-c-ub"],vm:["nv-os-vm"],
+    cppcore:["nv-cpp-core"],schedule:["nv-os-sched"],osreview:["oa-55"],debugcpp:["oa-57"],
+    cpprecall:["oa-28"],recap:["oa-22"],pyreview:["oa-23"],pyrecall:["nv-py-oa-toolkit"],
+    pyA:["oa-62"],pyB:["oa-63"],pyC:["oa-64"],pyD:["oa-65"],
+    pyE:["oa-66"],pyF:["oa-67"],pyG:["oa-68"],pyH:["oa-69"]
   };
-  const minutes=k=>["memory","sem","systems","collections","bits","debug"].includes(k)?30:60;
-  const python=k=>["py","sem","collections","json","debug"].includes(k);
+  const oldMinutes=k=>["memory","sem","systems","collections","bits","debug"].includes(k)?30:60;
+  const python=k=>["py","sem","collections","json","debug","pyreview","pyrecall"].includes(k)||/^py[A-H]$/.test(k);
+  const minutes=(k,version=2)=>version===1?oldMinutes(k):
+    ["diag","drill","S","A","M","B","L","repair","reviewA","limits","reviewB","transfer","recap","recall"].includes(k)?60:30;
   const lang=k=>python(k)?"Python 3":"C++";
+  const schedule=(iso,version=2)=>((version===1?legacySlots:slots)[+iso.slice(-2)]||[]).map((kind,slot)=>({
+    kind,slot,size:minutes(kind,version),from:version===1?
+      ([13,20].includes(+iso.slice(-2))?[540,840,1080][slot]:1155+slot*30):
+      (iso.endsWith("25")?[540,840,1080][slot]:[540,615,840,1080][slot])
+  }));
   // Only public practice problems. Never render their URLs before a deliberate start.
   const packs={
     diag:[["compare-the-triplets","sparse-arrays"],["time-conversion","birthday-cake-candles"]],
     S:[["caesar-cipher-1","non-divisible-subset"],["migratory-birds","the-grid-search"]],
     M:[["lonely-integer","the-love-letter-mystery","organizing-containers-of-balls"],["two-strings","alternating-characters","sherlock-and-valid-string"]],
-    L:[["journey-to-the-moon","minimum-absolute-difference-in-an-array","equal-stacks"],["components-in-graph","grading","anagram"]]
+    L:[["journey-to-the-moon","minimum-absolute-difference-in-an-array","equal-stacks"],["components-in-graph","grading","anagram"]],
+    A:[["jumping-on-the-clouds","encryption","kaprekar-numbers"],["drawing-book","library-fine","append-and-delete"]],
+    B:[["climbing-the-leaderboard","queens-attack-2","the-time-in-words"],["save-the-prisoner","priyanka-and-toys","bigger-is-greater"]]
   };
   const single={
     "oa-32":["ctci-ransom-note","sock-merchant"],"oa-33":["the-birthday-bar","picking-numbers"],
@@ -38,11 +64,20 @@ const HrSprint=(()=>{
     "oa-38":["jesse-and-cookies","qheap1"],"oa-39":["bfsshortreach","ctci-bfs-shortest-reach"],
     "oa-43":["sherlock-and-array","flipping-bits"],"oa-34":["camelcase","strong-password"],
     "oa-40":["max-array-sum","common-child"],repair:["pairs","minimum-swaps-2"],
-    limits:["hackerland-radio-transmitters","larrys-array"],transfer:["frequency-queries","count-triplets-1"]
+    limits:["hackerland-radio-transmitters","larrys-array"],transfer:["frequency-queries","count-triplets-1"],
+    reviewA:["beautiful-triplets","strange-advertising"],reviewB:["runningtime","insertion-sort"],
+    "oa-37":["reverse-a-linked-list","delete-a-node-from-a-linked-list"],
+    "oa-44":["3d-surface-area","grid-challenge"],"oa-61":["mark-and-toys","two-arrays"],
+    "oa-62":["python-lists","python-tuples"],"oa-63":["python-mutations","string-validators"],
+    "oa-64":["py-collections-deque","py-collections-namedtuple"],
+    "oa-65":["finding-the-percentage","nested-list"],"oa-66":["most-commons","py-collections-ordereddict"],
+    "oa-67":["word-order","defaultdict-tutorial"],
+    "oa-68":["py-set-intersection-operation","py-set-difference-operation"],
+    "oa-69":["py-check-subset","py-check-strict-superset"]
   };
   // Each mock question has fresh transfer problems. Persist the chosen pair when
   // starting the retest so a later sync cannot silently change its problem.
-  const follows={repair:"S",limits:"M",transfer:"L"};
+  const follows={repair:"S",limits:"M",transfer:"L",reviewA:"A",reviewB:"B"};
   const connected=["find-the-nearest-clone","connected-cell-in-a-grid"];
   const variants={
     repair:[
@@ -52,6 +87,14 @@ const HrSprint=(()=>{
     limits:[
       ["sum-vs-xor","counter-game"],["palindrome-index","two-characters"],["almost-sorted","absolute-permutation"],
       ["gem-stones","string-construction"],["beautiful-binary-string","repeated-string"],["making-anagrams","sherlock-and-anagrams"]
+    ],
+    reviewA:[
+      ["beautiful-triplets","strange-advertising"],["insertionsort1","countingsort3"],["permutation-equation","circular-array-rotation"],
+      ["utopian-tree","angry-professor"],["find-digits","extra-long-factorials"],["reduced-string","beautiful-pairs"]
+    ],
+    reviewB:[
+      ["runningtime","insertion-sort"],["2d-array","service-lane"],["day-of-the-programmer","sherlock-and-squares"],
+      ["halloween-sale","chocolate-feast"],["cut-the-sticks","acm-icpc-team"],["bomber-man","happy-ladybugs"]
     ],
     transfer:[
       connected,["closest-numbers","big-sorting"],["game-of-two-stacks","maximum-element"],
@@ -69,14 +112,23 @@ const HrSprint=(()=>{
     const failed=prior.q.findIndex(q=>q.result!=="ac");
     return (prior.alt?prior.q.length:0)+(prior.pivot??Math.max(0,failed));
   }
-  const mock=k=>["S","M","L"].includes(k);
-  const budget=k=>mock(k)?60:k==="diag"||k==="drill"?45:["repair","limits","transfer"].includes(k)?35:minutes(k);
-  const isBlind=k=>!!packs[k]||k==="drill";
+  const mock=k=>["S","A","M","B","L"].includes(k);
+  const budget=(k,version=2)=>mock(k)?60:k==="diag"||k==="drill"?45:follows[k]?35:
+    version===2&&/^py[A-H]$/.test(k)?20:minutes(k,version);
+  const isBlind=k=>!!packs[k]||k==="drill"||/^py[A-H]$/.test(k);
   const add=(iso,n)=>new Date(Date.parse(iso)+n*86400000).toISOString().slice(0,10);
   const num=x=>Number.isFinite(x)&&x>=0&&x<=999?x:null;
   const validStamp=t=>Number.isSafeInteger(t)&&t>0&&t<4102444800000;
   const str=x=>typeof x==="string"?x.trim().slice(0,260):"";
   const own=(obj,k)=>typeof k==="string"&&Object.hasOwn(obj,k);
+  function versionForDay(iso,data){
+    const records=Object.values(data.hrSprint?.runs||{}).filter(r=>r.iso===iso&&validStamp(r.start)).sort((a,b)=>a.start-b.start);
+    if(records.length)return records[0].planVersion===2?2:1;
+    const legacy=data.hrSprint?.[iso];
+    if(legacy?.started||legacy?.prep)return 1;
+    if(Object.keys(data.done||{}).some(id=>data.done[id]&&data.at?.[id]===iso&&/^(nv-|oa-|lc-|cod-)/.test(id)))return 1;
+    return 2;
+  }
   function normalize(raw){
     const out={};
     // Preserve the original 450-character notes in the Python-only log.
@@ -96,11 +148,12 @@ const HrSprint=(()=>{
         after:oldText(old.after),explained:old.explained===true,next:oldText(old.next),recalled:old.recalled===true});
     }
     for(const [key,r] of Object.entries(raw?.runs||{})){
-      if(!r||!own(catalog,r.kind)||!validStamp(r.start)||key!==r.start+"-"+r.id||
+      const version=r?.planVersion??1;
+      if(!r||![1,2].includes(version)||!own(catalog,r.kind)||!validStamp(r.start)||key!==r.start+"-"+r.id||
         !/^2026-12-(1[3-9]|2[0-5])$/.test(r.iso)||!Number.isInteger(r.slot)||
-        slots[+r.iso.slice(-2)][r.slot]!==r.kind||!(catalog[r.kind].includes(r.id)||
+        (version===1?legacySlots:slots)[+r.iso.slice(-2)][r.slot]!==r.kind||!(catalog[r.kind].includes(r.id)||
         (r.kind==="drill"&&r.id==="oa-40")))continue;
-      const a={id:r.id,kind:r.kind,iso:r.iso,slot:r.slot,start:r.start,alt:r.alt===true};
+      const a={id:r.id,kind:r.kind,iso:r.iso,slot:r.slot,start:r.start,alt:r.alt===true,planVersion:version};
       if(Number.isInteger(r.pair)&&variants[r.kind]?.[r.pair])a.pair=r.pair;
       (out.runs??={})[key]=a;
       if(!validStamp(r.end)||r.end<r.start||!Number.isInteger(r.level)||r.level<0||r.level>5||
@@ -112,7 +165,7 @@ const HrSprint=(()=>{
       Object.assign(a,{end:r.end,level:r.level,novelty:r.novelty,cause:r.cause,detail:str(r.detail),proof:str(r.proof),
         impl:num(r.impl),debug:num(r.debug),lost:num(r.lost),scan:num(r.scan),abandoned:num(r.abandoned),
         idle:num(r.idle),review:num(r.review),score:str(r.score),order:str(r.order),checked:r.checked===true,
-        explained:r.explained===true,pattern:str(r.pattern),q});
+        explained:r.explained===true,criteriaMet:r.criteriaMet===true,pattern:str(r.pattern),q});
       if(validStamp(r.reviewed)&&r.reviewed>=r.end&&str(r.fix)){
         Object.assign(a,{reviewed:r.reviewed,fix:str(r.fix)});
         if(mock(r.kind)&&Number.isInteger(r.pivot)&&q[r.pivot])a.pivot=r.pivot;
@@ -131,12 +184,16 @@ const HrSprint=(()=>{
     }
     for(const [key,r] of Object.entries(other.runs||{})){
       const old=(out.runs??={})[key];
+      const version=Math.max(old?.planVersion||1,r.planVersion||1);
       if(!old||(!old.end&&r.end))out.runs[key]=r;
       else if(!old.end&&r.alt)old.alt=true;
       else if(old.end&&!old.reviewed&&r.reviewed&&r.end===old.end){
         Object.assign(old,{reviewed:r.reviewed,fix:r.fix,explained:r.explained});
         if(r.pivot!=null)old.pivot=r.pivot;
       }
+      // Older clients omit this field; they must not downgrade an existing
+      // versioned run when syncing its result or review back to this client.
+      out.runs[key].planVersion=version;
     }
     return out;
   }
@@ -147,7 +204,7 @@ const HrSprint=(()=>{
     return a.every((v,i)=>num(v)!==null&&(!i||v>=a[i-1]));
   };
   function scorecard(r){
-    const limit=Math.min(budget(r.kind),Math.ceil((r.end-r.start)/60000));
+    const limit=Math.min(budget(r.kind,r.planVersion??1),Math.ceil((r.end-r.start)/60000));
     const submitted=r.q.filter(q=>q.submit!=null&&q.submit<=limit&&validTimes(q));
     const accepted=submitted.filter(q=>q.result==="ac"&&q.ac!=null&&q.ac<=limit);
     const independent=measured(r)&&questions(r.kind,r.id).length>0;
@@ -155,6 +212,10 @@ const HrSprint=(()=>{
       solved:independent?accepted.length:0};
   }
   const solved=r=>scorecard(r).solved;
+  function completesTask(r){
+    if(!measured(r)||r.planVersion===2&&r.id.startsWith("nv-")&&!r.criteriaMet)return false;
+    return questions(r.kind,r.id).length?solved(r)>=(mock(r.kind)?2:r.q.length)&&(!mock(r.kind)||r.checked):r.q[0].result==="local";
+  }
   function qualifies(r){
     return mock(r.kind)&&measured(r)&&r.q.length===questions(r.kind,r.id).length&&solved(r)>=2&&
       r.end-r.start>=60*60000&&r.review>=5&&r.review<=60&&r.checked&&r.explained&&!!r.reviewed&&
@@ -175,7 +236,7 @@ const HrSprint=(()=>{
     if(data.mode!=="nvidia"||today<first)return days;
     const take=list=>list.find(id=>hasTask(id)&&!held.has(id)&&!data.cut.includes(id)&&!data.done[id]);
     const history=logs.filter(r=>r.iso<=today);
-    history.forEach(r=>held.add(r.id));
+    logs.forEach(r=>held.add(r.id));
     const priority=focus(history);
     const prefer={cost:"oa-35",reading:"oa-34",edge:"oa-33",logic:"oa-43",language:"oa-32",clock:"oa-36",debug:"oa-39"};
     const next=history.filter(r=>measured(r)&&!python(r.kind)).at(-1);
@@ -186,7 +247,8 @@ const HrSprint=(()=>{
       const records=logs.filter(r=>r.iso===iso);
       if(iso<today&&!records.length)continue;
       const past=iso<today, off=!!data.off[iso];
-      const day=days[iso]={iso,off,blocks:[],priority};
+      const version=versionForDay(iso,data), timetable=schedule(iso,version);
+      const day=days[iso]={iso,off,blocks:[],priority,planVersion:version,budget:timetable.reduce((n,b)=>n+b.size,0)};
       if(!past&&oaDate&&add(iso,1)>=oaDate){
         day.taper=iso<=oaDate;day.after=iso>oaDate;
       }
@@ -197,29 +259,39 @@ const HrSprint=(()=>{
       let spent=legacy?.started?60:0;
       // Four optional Python blocks existed only on the first Sunday.
       if(i===13)[35,30,25,30].forEach((m,j)=>{if(legacy?.prep&(1<<j))spent+=m;});
+      let accounted=spent;
       for(const id of previous){
-        const index=slots[i].findIndex(kind=>catalog[kind].includes(id));
-        if(index<0||skipped.has(index))spent+=60;
-        else skipped.add(index);
+        const index=timetable.findIndex(b=>catalog[b.kind].includes(id));
+        if(index<0||skipped.has(index)){spent+=60;accounted+=60;}
+        else{skipped.add(index);accounted+=timetable[index].size;}
       }
+      // Imported runs can come from two clients on different timetable versions.
+      // Render every saved run using its own original slot/kind/duration; a slot
+      // number alone is not a session identity and must never relabel Python as C++.
+      for(const run of records){
+        const ownVersion=run.planVersion??1, ownSlot=schedule(iso,ownVersion)[run.slot];
+        if(!ownSlot)continue;
+        day.blocks.push({id:run.id,iso,slot:run.slot,from:ownSlot.from,kind:run.kind,size:ownSlot.size,
+          run,language:lang(run.kind),planVersion:ownVersion});
+      }
+      let remaining=Math.max(0,day.budget-accounted-day.blocks.reduce((n,b)=>n+b.size,0));
       // Keep the diagnostic or mock if a whole block still fits. No double
       // charge for an earlier completion of today's matching task.
-      for(let j=slots[i].length-1;j>=0&&spent>0;j--){
-        if(skipped.has(j)||records.some(r=>r.slot===j))continue;
-        skipped.add(j);spent-=minutes(slots[i][j]);
+      for(let j=timetable.length-1;j>=0&&spent>0;j--){
+        if(skipped.has(j)||records.some(r=>r.slot===j&&(r.planVersion??1)===version))continue;
+        skipped.add(j);spent-=timetable[j].size;
       }
-      slots[i].forEach((kind,slot)=>{
-        const from=(i===13||i===20)?[540,840,1080][slot]:1155+slot*30;
-        const size=minutes(kind);
-        const run=records.find(r=>r.slot===slot);
-        if(!run&&(past||off||day.after||day.taper))return;
-        if(!run&&skipped.has(slot))return;
+      timetable.forEach(({kind,slot,from,size})=>{
+        if(past||off||day.after||day.taper||skipped.has(slot)||size>remaining)return;
+        if(day.blocks.some(b=>from<b.from+b.size&&b.from<from+size))return;
         const pool=kind==="drill"?queue:catalog[kind];
         const known=kind==="diag"&&history.some(r=>measured(r)&&r.q.length>1&&r.impl!=null&&r.debug!=null&&r.q.some(q=>q.idea!=null));
-        const id=run?.id||(!known&&take(pool));
+        const id=!known&&take(pool);
         if(id)held.add(id);
-        day.blocks.push({id:id||"",iso,slot,from,kind,size,run,language:lang(kind)});
+        day.blocks.push({id:id||"",iso,slot,from,kind,size,language:lang(kind),planVersion:version});
+        remaining-=size;
       });
+      day.blocks.sort((a,b)=>a.from-b.from||(a.run?.start||0)-(b.run?.start||0));
     }
     return days;
   }
@@ -230,6 +302,6 @@ const HrSprint=(()=>{
     const eligible=mocks.length>=2&&mocks.slice(-2).every(qualifies)&&new Set(mocks.slice(-2).map(r=>r.kind)).size===2;
     return {mocks,cpp,eligible};
   }
-  return {stats,scorecard,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
+  return {stats,scorecard,completesTask,schedule,versionForDay,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
     normalize,merge,rows,measured,validTimes,solved,qualifies,focus,plan,add};
 })();

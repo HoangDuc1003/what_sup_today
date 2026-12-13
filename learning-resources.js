@@ -223,6 +223,30 @@
       doc("Your AI product needs evals","Hamel Husain","https://hamel.dev/blog/posts/evals/","Đọc ~20': bắt đầu từ việc xem dữ liệu, test có thể chạy tự động, cách theo dõi độ chính xác. Dựng bộ 20 ca kiểm có đáp án trước."),
       doc("Using LLM-as-a-Judge","Hamel Husain","https://hamel.dev/blog/posts/llm-judge/","Chỉ đọc khi bộ kiểm tra tự động không đủ; luôn đối chiếu một mẫu với đánh giá của chính bạn.")
     ],
+    nvRunCore:[
+      doc("json · JSON encoder and decoder","Python docs · Official","https://docs.python.org/3/library/json.html","Đọc run JSON, xử lý JSONDecodeError; kiểm tra schema riêng, không coi parse thành công là dữ liệu hợp lệ. Giữ fixture mô phỏng được ghi nhãn."),
+      doc("pytest · Get started","pytest · Official","https://docs.pytest.org/en/stable/getting-started.html","Viết test cho case thiếu, trùng id, JSON hỏng và so sánh ổn định; chạy cùng CLI trong một repo.")
+    ],
+    nvRunStore:[
+      doc("FastAPI · Testing","FastAPI · Official","https://fastapi.tiangolo.com/tutorial/testing/","Test API contract và lỗi đầu vào; gọi lại core Run Comparison, không sao chép logic sang route."),
+      doc("PostgreSQL · Constraints","PostgreSQL · Official","https://www.postgresql.org/docs/current/ddl-constraints.html","Chọn primary/foreign/unique keys cho run, version và case; chứng minh bằng integration test trên database thật.")
+    ],
+    nvRunAsync:[
+      doc("asyncio · Coroutines and Tasks","Python docs · Official","https://docs.python.org/3/library/asyncio-task.html","Đọc task, cancellation và timeout; chỉ dùng concurrency cho I/O có giới hạn và viết test failure path."),
+      doc("PostgreSQL · Constraints","PostgreSQL · Official","https://www.postgresql.org/docs/current/ddl-constraints.html","Ràng buộc dữ liệu là lớp bảo vệ khi request trùng chạy đồng thời; giải thích transaction và hành vi retry trong project.")
+    ],
+    nvRunTools:[
+      doc("Docker Compose · Quickstart","Docker · Official","https://docs.docker.com/compose/gettingstarted/","Dùng một cấu hình chạy API, PostgreSQL và tests. Giữ secret ngoài image và repo, không thêm Kubernetes cho bài tập này."),
+      doc("Tool use overview","Claude Docs · Official","https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview","Schema công cụ, input/output và lỗi. Có thể dùng adapter giả lập có test; MCP là phần mở rộng tùy chọn.")
+    ],
+    nvRunCompare:[
+      doc("The Python Profilers","Python docs · Official","https://docs.python.org/3/library/profile.html","Đo một workload cố định, chọn bottleneck có bằng chứng rồi so before/after. Không suy ra cost model từ dữ liệu mô phỏng."),
+      doc("PostgreSQL · Using EXPLAIN","PostgreSQL · Official","https://www.postgresql.org/docs/current/using-explain.html","Nếu query là bottleneck, đọc plan và đo lại trên cùng dataset. Ghi số mẫu, môi trường và giới hạn của kết quả.")
+    ],
+    nvRunDemo:[
+      doc("About READMEs","GitHub Docs · Official","https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes","Viết setup, demo, tests, thiết kế, số đo và giới hạn cho đúng một project đã làm. Kiểm tra bằng clone sạch."),
+      doc("pytest · Get started","pytest · Official","https://docs.pytest.org/en/stable/getting-started.html","Tái hiện một lỗi mới, giữ test đỏ và bản sửa để dùng trong phần giải thích kỹ thuật độc lập.")
+    ],
     nvC:[
       doc("Beej's Guide to C Programming","Brian “Beej” Hall","https://beej.us/guide/bgc/","Đọc chương con trỏ, mảng, chuỗi, cấp phát bộ nhớ. Sau mỗi chương tự viết lại ví dụ và chạy với valgrind hoặc -fsanitize=address."),
       doc("Computer Systems: A Programmer's Perspective","CMU · CS:APP","https://csapp.cs.cmu.edu/","Tài liệu nền cho biểu diễn dữ liệu, bộ nhớ, liên kết. Chỉ đọc chương liên quan tới task, không đọc cả sách.")
@@ -514,13 +538,21 @@
     "nv-weak-review-2":"none",
     "nv-weak-review-3":"none",
     "nv-fastapi-service":"nvFastapi",
-    "nv-ml-pipeline":"nvMlPipe"
+    "nv-ml-pipeline":"nvMlPipe",
+    "nv-run-core":"nvRunCore",
+    "nv-run-store":"nvRunStore",
+    "nv-run-async":"nvRunAsync",
+    "nv-run-tools":"nvRunTools",
+    "nv-run-compare":"nvRunCompare",
+    "nv-run-demo":"nvRunDemo",
+    "oa-62":"nvPy","oa-63":"nvPy","oa-64":"nvPy","oa-65":"nvPy",
+    "oa-66":"nvPy","oa-67":"nvPy","oa-68":"nvPy","oa-69":"nvPy"
   };
   function taskCategory(id,text,kind){
     const key=String(id||"");
     if(/^lc-/.test(key)||kind==="lc")return "dsa";
     if(/^cod-/.test(key)||kind==="cod")return "codility";
-    if(/^oa-/.test(key)||kind==="drill")return "nvOa";
+    if(/^oa-/.test(key)||kind==="drill")return TASK_TOPIC[key]||"nvOa";
     if(/\|(en|mock)$/.test(key)||kind==="en"||kind==="mock")return "english";
     if(TASK_TOPIC[key])return TASK_TOPIC[key];
     if(/p2-starcamp-apply/.test(key))return "career";
