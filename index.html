@@ -4,8 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hôm nay làm gì – Lộ trình Backend 16 tuần</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.json?v=2">
 <meta name="theme-color" content="#1F3A5F">
 <meta name="color-scheme" content="light dark">
 <script>try{var th=localStorage.getItem("hoang-theme");document.documentElement.dataset.theme=(th==="light"||th==="dark")?th:"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
@@ -298,7 +299,7 @@ body{min-height:100vh;background:var(--paper);color:var(--ink)}
 .app-shell{width:100%;max-width:none;margin:0;padding:0 clamp(10px,2vw,28px) 32px}
 .topbar{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:minmax(210px,1fr) auto minmax(190px,1fr);align-items:center;gap:16px;min-height:70px;padding:9px 0;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(16px)}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;min-width:0}
-.brand-icon{display:grid;place-items:center;width:41px;height:41px;border-radius:13px;background:linear-gradient(145deg,#8b5cf6,#5b4b9a);color:#fff;font-size:24px;font-weight:800}
+.brand-icon{display:block;flex:none;width:41px;height:41px;border-radius:13px}
 .brand strong{display:block;font-size:15px;letter-spacing:.025em;white-space:nowrap}
 .brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.11em;font-weight:700}
 .date-controls{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
@@ -372,7 +373,7 @@ body{min-height:100vh;background:var(--paper);color:var(--ink)}
 @media(max-width:560px){
  .app-shell{padding:0 8px 22px}
  .topbar{gap:7px;min-height:60px}
- .brand-icon{width:34px;height:34px;font-size:20px}
+ .brand-icon{width:34px;height:34px}
  .brand strong{font-size:11px}
  .brand small{font-size:7px}
  .top-actions{gap:4px}
@@ -603,7 +604,7 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 :root[data-mode="nvidia"] :is(.panel,.hud-item){background:var(--surface);border-color:var(--line);box-shadow:none}
 :root[data-mode="nvidia"] :is(.nav-btn,.hud-ico,.date-controls input){background:var(--navy);color:var(--ink);border-color:var(--line);color-scheme:inherit}
 :root[data-mode="nvidia"] :is(.mode-btn[data-on="1"],.nav-btn:hover,.hud-next:hover,.btn:hover){border-color:var(--accent);color:var(--accent)}
-:root[data-mode="nvidia"] :is(.brand-icon,.hud-badge,.btn.primary,.hr-go,#hrLog .hr-go){
+:root[data-mode="nvidia"] :is(.hud-badge,.btn.primary,.hr-go,#hrLog .hr-go){
   background:var(--lime);color:var(--on-lime);border-color:var(--lime);box-shadow:none
 }
 :root[data-mode="nvidia"] :is(.hr-go,.btn.primary,#hrLog .hr-go):hover{background:#baef87;color:var(--on-lime)}
@@ -631,7 +632,7 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 <div class="app-shell" id="top">
   <header class="topbar">
     <a class="brand" href="#top" aria-label="What's Up Today - Trang chủ">
-      <span class="brand-icon">⌘</span>
+      <img class="brand-icon" src="favicon.svg?v=2" width="41" height="41" alt="" aria-hidden="true">
       <span><strong>WHAT'S UP TODAY</strong><small id="brandSub">BACKEND · MINIPAY ROADMAP</small></span>
     </a>
     <div class="date-controls" aria-label="Điều hướng lịch">
