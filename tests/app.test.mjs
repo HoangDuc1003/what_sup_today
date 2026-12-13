@@ -1579,7 +1579,7 @@ test("80/20 · tách 34 giờ chính khỏi 4 khối tùy chọn, ưu tiên phú
     assert.equal(h.remaining(day,a.data).next.id,b.id,"đang làm thì có thể quay lại");
   }
   assert.deepEqual([core,extra,count],[2040,240,36]);
-  const r={id:"oa-26",iso:"2026-12-13",kind:"diag",start:1,end:10,level:0,novelty:"new",cause:"edge",lost:4};
+  const r={id:"oa-26",iso:"2026-12-13",kind:"diag",start:1,end:45*60000+1,level:0,novelty:"new",cause:"edge",lost:4,q:[{result:"local"},{result:"local"}]};
   const slow={...r,cause:"debug",lost:13,pattern:"BFS",start:3};
   const history=[r,{...r,start:2},slow,{...r,cause:"logic",lost:44,level:1},{...r,kind:"pyA",lost:12},{...r,novelty:"repeat"}];
   assert.equal(h.focus(history),"debug");

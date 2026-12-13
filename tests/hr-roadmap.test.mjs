@@ -190,3 +190,92 @@ test("The preview does not expose unopened challenge names, URLs or answer keys"
   assert.equal(hidden.next, null);
   assert.deepEqual(J(hidden.remaining), {core: 0, extra: 0});
 });
+
+
+test("Coaching rejects impossible or assisted timing for priority, without deleting history", () => {
+  const data=empty(), p=planFor("2026-12-13",data);
+  const valid=runFor(p["2026-12-13"].blocks[0],{cause:"language",lost:8});
+  const invalid=runFor(p["2026-12-13"].blocks[1],{cause:"debug",lost:90,pattern:"BFS"});
+  saveRuns(data,[valid,invalid]);
+  assert.equal(H.focus(H.rows(data)),"language");
+  assert.equal(H.stats(data).cpp.length,1);
+  assert.equal(H.rows(data).length,2);
+  assert.equal(H.focus([{...valid,level:1}]),"");
+  assert.equal(H.focus([{...valid,novelty:"repeat"}]),"");
+  assert.equal(H.focus([{...valid,q:[]}]),"");
+  assert.equal(modelFor("2026-12-14",data).guidance.cause,"language");
+});
+
+test("Every protocol fits its original timebox and does not reveal upcoming problems", () => {
+  const data=empty(), p=planFor("2026-12-13",data);
+  let count=0;
+  for(const b of Object.values(p).flatMap(d=>d.blocks)){
+    const flow=H.protocol(b);
+    if(!flow.length)continue;
+    count++;
+    assert.equal(flow.reduce((n,x)=>n+x[0],0),b.size);
+    assert.doesNotMatch(JSON.stringify(flow),/hackerrank\.com\/challenges|answerKey/);
+    for(const slug of H.coding(b))assert.equal(JSON.stringify(flow).includes(slug),false);
+    if(b.kind==="diag"||b.kind==="drill")assert.equal(flow.slice(0,3).reduce((n,x)=>n+x[0],0),45);
+    if(/^py[A-H]$/.test(b.kind))assert.equal(flow.slice(0,3).reduce((n,x)=>n+x[0],0),20);
+  }
+  assert.ok(count>=20);
+  assert.equal(H.protocol({kind:"drill",id:"oa-32",planVersion:1,size:60}).length,0);
+});
+
+test("S and S+ require consecutive distinct valid mocks, mixed and coding, and all AC", () => {
+  const p=planFor("2026-12-13",empty());
+  const mockRun=(d,miss=0)=>{
+    const b=p["2026-12-"+d].blocks[0];
+    const q=H.coding(b).map((_,i)=>({result:"ac",open:i*5,submit:10+i*5,ac:11+i*5}));
+    const start=Date.parse(b.iso+"T02:00Z"), answers=H.bank(b).map((x,i)=>i<miss?(x[3]+1)%4:x[3]);
+    return runFor(b,{q,start,end:start+3600000,review:5,scan:5,checked:true,order:q.map((_,i)=>i+1).join(","),
+      reviewed:start+3600001,explained:true,fix:"new counterexample",answers,answeredAt:start+300000});
+  };
+  const a=mockRun(19),b=mockRun(21),c=mockRun(23);
+  assert.equal(H.readiness([]).rank,"unmeasured");
+  assert.equal(H.readiness([a]).rank,"building");
+  assert.equal(H.readiness([a,b]).rank,"S");
+  assert.equal(H.readiness([a,b,c]).rank,"S+");
+  assert.equal(H.readiness([a,mockRun(21,2),c]).rank,"S");
+  assert.equal(H.readiness([a,b,{...c,level:1}]).rank,"building");
+  assert.equal(H.readiness([a,b,{...c,novelty:"repeat"}]).rank,"building");
+  assert.equal(H.readiness([a,b,{...c,q:c.q.map((x,i)=>i?x:{result:"local"})}]).rank,"building");
+  assert.equal(H.readiness([a,b,{...c,review:0}]).rank,"building");
+  assert.equal(H.readiness([a,c]).rank,"building");
+  assert.equal(H.readiness([b,{...b,start:b.start+1,end:b.end+1,reviewed:b.reviewed+1}]).rank,"building");
+  assert.equal(H.readiness([a,b,{...c,end:c.start+1000}]).rank,"building");
+  assert.equal(H.readiness([a,b,{...c,lost:70}]).rank,"building");
+});
+
+test("Bounded recall uses +1/+3/+7, permits assisted repair, and keeps unknown time null", () => {
+  const p=planFor("2026-12-13",empty()), b=p["2026-12-13"].blocks[0];
+  const a=runFor(b,{cause:"edge",lost:5});
+  const review=runFor(b,{cause:"language",lost:null,level:5});
+  const cost=runFor(b,{cause:"cost",lost:3});
+  const invalid=runFor(b,{cause:"debug",lost:80});
+  assert.deepEqual(J(H.recallFocus([a,review,cost,invalid],"2026-12-14").map(x=>x.cause)),["edge","cost"]);
+  assert.equal(H.recallFocus([review],"2026-12-16")[0].lost,null);
+  assert.equal(H.recallFocus([a],"2026-12-20").length,1);
+  assert.equal(H.recallFocus([a],"2026-12-15").length,0);
+});
+
+test("Coaching preserves saved progress and closes suggestions on rest or active attempts", () => {
+  const data=empty(), p=planFor("2026-12-13",data), first=p["2026-12-13"].blocks[0];
+  const closed=runFor(first,{cause:"edge",lost:4});
+  saveRuns(data,[closed]);
+  const d=planFor("2026-12-14",data)["2026-12-14"];
+  const before=J({data,d});freeze(data);freeze(d);
+  const c=H.coaching(d,data);
+  assert.equal(c.recall.length,1);
+  assert.equal(c.independent,1);
+  assert.deepEqual(J({data,d}),before);
+  assert.equal(H.coaching({...d,off:true},data).recall.length,0);
+  assert.equal(H.coaching({...d,taper:true},data).reason,"");
+  const other=empty(), ongoing={...closed};delete ongoing.end;
+  saveRuns(other,[ongoing]);
+  const live=H.coaching(d,other);
+  assert.equal(live.busy,true);
+  assert.equal(live.recall.length,0);
+  assert.equal(live.reason,"");
+});

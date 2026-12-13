@@ -38,12 +38,14 @@ const HrRoadmapView=(()=>{
       const available=unfinished()?[]:cards(b), before=available.flatMap(c=>c.prerequisites);
       const prerequisite=before.length?[...new Set(before)].join("; "):H.follows[b.kind]?"Đã lưu kết quả và bản chữa mock "+H.follows[b.kind]:
         H.mock(b.kind)?"Có môi trường chạy và nơi lưu bản đầu; chọn bộ chưa từng xem.":"Đọc input/output; chuẩn bị môi trường và nơi lưu bản đầu.";
+      const protocol=H.protocol(b);
+      const flow=protocol.length?'<details><summary>Quy trình theo phút</summary><ol>'+protocol.map(([m,t])=>'<li>'+m+'′ · '+esc(t)+'</li>').join("")+'</ol></details>':"";
       return '<li class="hr-roadmap-block"><div class="hr-roadmap-block-head"><span>'+clock(b.from)+'–'+clock(b.from+b.size)+
         '</span><span class="hr-tag'+(b.extra?' hr-tag-extra':'')+'">'+(b.extra?'Tùy chọn':'Chính')+' · '+b.size+'′</span></div>'+
         '<h4>'+esc(b.id?HrView.label(b):"Nghỉ · không thêm việc")+'</h4><p class="small">'+esc(blockText[b.status])+ (b.id?' · '+esc(b.id):'')+'</p>'+
-        (b.id?'<p><b>Cần trước:</b> '+esc(prerequisite)+'</p><p><b>Tự kiểm:</b> '+esc(criterion(b))+'</p>'+lessonButton(b):'')+'</li>';
+        (b.id?'<p><b>Cần trước:</b> '+esc(prerequisite)+'</p><p><b>Tự kiểm:</b> '+esc(criterion(b))+'</p>'+flow+lessonButton(b):'')+'</li>';
     }).join("");
-    const recall=day.recall.length?'<aside class="hr-roadmap-note"><b>Ôn đến hạn trong giờ chữa đã có</b><p>'+day.recall.map(r=>esc(r.id+" · "+r.cause)).join("; ")+'. Đổi dữ kiện, tự làm trước khi mở bản chữa. Không cộng thêm giờ.</p></aside>':"";
+    const recall=day.recall.length&&!unfinished()?'<aside class="hr-roadmap-note"><b>Ôn đến hạn trong giờ chữa đã có</b><p>'+day.recall.map(r=>esc(r.id+" · "+r.cause)).join("; ")+'. Đổi dữ kiện, tự làm trước khi mở bản chữa. Không cộng thêm giờ.</p></aside>':"";
     return info+load+quiet+(blocks?'<ol class="hr-roadmap-blocks">'+blocks+'</ol>':"")+recall+
       '<div class="btnrow">'+button("day",day.iso,"Xem lịch ngày "+dateLabel(day.iso))+'</div>';
   }
@@ -61,12 +63,14 @@ const HrRoadmapView=(()=>{
     if(!model.days.some(d=>d.iso===selected))selected=H.inWindow(today())?today():H.last;
     const day=model.days.find(d=>d.iso===selected);
     lesson=null;blockedAtOpen=unfinished();
+    const gate={unmeasured:"Chưa đủ mock",building:"Đang đo",S:"S · 2 mock","S+":"S+ · 3 mock"}[model.readiness.rank];
     dialog.innerHTML='<div class="hr-roadmap-head"><div><p class="hr-roadmap-eyebrow">NVIDIA · 13–25/12/2026</p><h2 id="hrRoadmapTitle">Roadmap · học gì, kiểm ra sao</h2></div>'+button("close","","Đóng")+'</div>'+
       '<div class="hr-roadmap-body"><div class="hr-roadmap-stats">'+
       '<div><b>'+minutes(model.baseline.core)+'</b><span>khung học chính</span></div>'+
       '<div><b>'+minutes(model.remaining.core)+'</b><span>chính còn trong lịch</span></div>'+
       '<div><b>'+minutes(model.remaining.extra)+'</b><span>tùy chọn còn lại / '+minutes(model.baseline.extra)+'</span></div>'+
       '<div><b>'+model.independentMocks+'</b><span>mock mới L0 đã tự ghi</span></div></div>'+
+      '<p class="small"><b>Chuẩn nội bộ:</b> '+esc(gate)+' · S: 2 đề mới khác nhau ≥90%; S+: 3 đề mới khác nhau ≥95%; đủ code AC trong giờ, có cả đề hỗn hợp và thuần code, có rà nộp và chữa. Không phải xác suất đỗ.</p>'+
       '<p class="small">34 giờ là khung đủ 13 ngày. Lịch thực tế theo tiến độ, ngày nghỉ và phiên đã bắt đầu. 25/12 là cuối sprint; ngày thi và ngôn ngữ còn chờ thư mời.</p>'+
       '<aside class="hr-roadmap-note"><b>'+esc(model.guidance.cause?'Ưu tiên · '+H.causes[model.guidance.cause]:'Bước tiếp theo')+'</b><p>'+esc(model.guidance.text)+
       (model.guidance.topic?' Nhóm cần chữa trong mock hỗn hợp mới nhất: '+esc(model.guidance.topic)+'.':'')+'</p>'+

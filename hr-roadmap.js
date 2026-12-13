@@ -34,7 +34,7 @@ const HrRoadmap=(()=>{
   function build({today,data,plan,oaDate=null}){
     if(data.mode!=="nvidia")return {days:[],baseline:{core:0,extra:0},remaining:{core:0,extra:0},recorded:0,independentMocks:0,next:null,guidance:{cause:"",topic:"",text:""}};
     const rows=H.rows(data).filter(r=>r.iso<=today);
-    const measured=rows.filter(r=>H.measured(r)&&!H.sessionError(r));
+    const measured=rows.filter(H.usable);
     const cause=H.focus(measured);
     const mixed=measured.findLast(r=>H.mock(r.kind)&&H.bank(r).length);
     const topic=mixed?H.grade(mixed).missed[0]?.[0]||"":"";
@@ -61,7 +61,7 @@ const HrRoadmap=(()=>{
     const next=Object.values(plan).filter(d=>d.iso>=today).sort((a,b)=>a.iso.localeCompare(b.iso))
       .map(d=>H.remaining(d,data).next).find(Boolean)||null;
     return {days,baseline:total("baseline"),remaining:total("remaining"),next,guidance,
-      recorded:rows.filter(r=>r.end).length,independentMocks:measured.filter(r=>H.mock(r.kind)).length};
+      recorded:rows.filter(r=>r.end).length,independentMocks:measured.filter(r=>H.mock(r.kind)).length,readiness:H.readiness(rows)};
   }
   return {build};
 })();

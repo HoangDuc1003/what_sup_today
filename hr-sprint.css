@@ -74,3 +74,8 @@
 .hr-lessons details+details{border-top:1px solid var(--nv-line)}
 .hr-lessons [lang=en]{font-size:13px;font-style:italic}
 .hr-lessons pre{max-width:100%;overflow:auto;line-height:1.55;font-size:13px;padding:10px;border-radius:8px;background:color-mix(in srgb,var(--nv-accent) 8%,var(--surface))}
+
+/* Compact, read-only coaching; stays in the existing summary. */
+.hr-coach{border-top:1px solid var(--nv-line);padding-top:7px;margin-top:7px;overflow-wrap:anywhere}
+.hr-coach>summary{font-weight:700;color:var(--nv-accent);min-height:32px;display:list-item;align-content:center}
+.hr-roadmap-block details ol{padding-inline-start:1.35em;font-size:12px;line-height:1.6}

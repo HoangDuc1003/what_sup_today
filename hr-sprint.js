@@ -258,6 +258,11 @@ const HrSprint=(()=>{
     }
     return "";
   }
+  // Only structurally complete, time-consistent first attempts can drive coaching.
+  // A self-reported local pass is still NOT a platform AC.
+  const validRecord=r=>!!r.end&&validStamp(r.start)&&validStamp(r.end)&&r.end>=r.start&&
+    Array.isArray(r.q)&&r.q.length===(coding(r).length||1)&&!sessionError(r);
+  const usable=r=>measured(r)&&validRecord(r);
   function scorecard(r){
     const limit=Math.min(budget(r.kind,r.planVersion??1),Math.ceil((r.end-r.start)/60000));
     const submitted=r.q.filter(q=>q.submit!=null&&q.submit<=limit&&validTimes(q));
@@ -297,7 +302,7 @@ const HrSprint=(()=>{
   }
   // Prioritize one observed, repeated loss. No session implies an unknown baseline.
   function focus(history){
-    const recent=history.filter(r=>measured(r)&&!python(r.kind)&&questions(r.kind,r.id).length).slice(-3);
+    const recent=history.filter(r=>usable(r)&&!python(r.kind)&&questions(r.kind,r.id).length).slice(-3);
     // Prefer measured minutes lost, use recurrence when time was not logged.
     const loss={};
     for(const r of recent)if(r.cause!=="none"){
@@ -317,7 +322,7 @@ const HrSprint=(()=>{
     const match=[[/hash|map|\bset\b/i,"oa-32"],[/two pointer|sliding|cửa sổ|hai con trỏ/i,"oa-33"],
       [/stack|binary|nhị phân/i,"oa-35"],[/heap|priority_queue/i,"oa-38"],[/bfs|dfs|graph|đồ thị/i,"oa-39"],
       [/prefix|tổng tiền tố/i,"oa-43"],[/sort|greedy|sắp xếp/i,"oa-36"],[/string|parse|chuỗi/i,"oa-34"]];
-    const target=priority&&history.findLast(r=>measured(r)&&!python(r.kind)&&questions(r.kind,r.id).length&&r.cause===priority);
+    const target=priority&&history.findLast(r=>usable(r)&&!python(r.kind)&&questions(r.kind,r.id).length&&r.cause===priority);
     const specific=target?.cause==="logic"&&/^(dp|quy hoạch động)$/i.test(target.pattern)?"oa-40":
       match.find(([re])=>re.test(target?.pattern||""))?.[1]||prefer[priority];
     const queue=[...new Set([specific,...drills].filter(Boolean))];
@@ -366,7 +371,7 @@ const HrSprint=(()=>{
         if(day.blocks.some(b=>from<b.from+b.size&&b.from<from+size))return;
         const extra=isExtra({iso,slot,kind,planVersion:version});
         const pool=kind==="drill"?(extra?extension:queue):catalog[kind];
-        const known=kind==="diag"&&history.some(r=>measured(r)&&r.q.length>1&&r.impl!=null&&r.debug!=null&&r.q.some(q=>q.idea!=null));
+        const known=kind==="diag"&&history.some(r=>usable(r)&&r.q.length>1&&r.impl!=null&&r.debug!=null&&r.q.some(q=>q.idea!=null));
         const id=!known&&take(pool);
         if(id)held.add(id);
         day.blocks.push({id:id||"",iso,slot,from,kind,size,paper:paperFor(kind,version),language:lang(kind),planVersion:version});
@@ -379,9 +384,90 @@ const HrSprint=(()=>{
   function stats(data){
     const a=rows(data).filter(r=>r.end);
     const mocks=a.filter(r=>mock(r.kind));
-    const cpp=a.filter(r=>measured(r)&&!python(r.kind)&&questions(r.kind,r.id).length);
+    const cpp=a.filter(r=>usable(r)&&!python(r.kind)&&questions(r.kind,r.id).length);
     const eligible=mocks.length>=2&&mocks.slice(-2).every(qualifies)&&new Set(mocks.slice(-2).map(r=>r.kind)).size===2;
     return {mocks,cpp,eligible};
+  }
+  // Coaching is derived, never persisted. It cannot award tasks or alter a run.
+  // S/S+ are internal evidence gates, separate from the existing >80% target.
+  function readiness(history){
+    const completed=history.filter(r=>r.end&&mock(r.kind)).slice().sort(runOrder);
+    const last=completed.slice(-3).map(r=>{
+      const valid=usable(r)&&r.planVersion===2&&r.end-r.start>=3600000;
+      const g=valid?grade(r):null;
+      const allCode=!!g&&g.code===coding(r).length;
+      return {kind:r.kind,iso:r.iso,valid,mixed:bank(r).length>0,
+        correct:g?.correct??null,total:g?.total??null,code:g?.code??null,
+        codeTotal:coding(r).length,qualified:valid&&allCode&&qualifies(r)};
+    });
+    const gate=(count,threshold)=>{
+      const a=last.slice(-count);
+      return a.length===count&&new Set(a.map(r=>r.kind)).size===count&&
+        a.some(r=>r.mixed)&&a.some(r=>!r.mixed)&&
+        a.every(r=>r.qualified&&100*r.correct>=threshold*r.total);
+    };
+    return {rank:gate(3,95)?"S+":gate(2,90)?"S":last.some(r=>r.valid)?"building":"unmeasured",last};
+  }
+  // Recall is allowed after assisted learning, but never counts as new L0.
+  // Two distinct causes at most; unknown lost minutes remain unknown.
+  function recallFocus(history,iso){
+    const eligible=history.filter(r=>validRecord(r)&&r.cause!=="none"&&
+      Object.hasOwn(causes,r.cause)&&[1,3,7].some(n=>add(r.iso,n)===iso));
+    const groups=new Map();
+    for(const r of eligible){
+      let g=groups.get(r.cause);
+      if(!g){g={cause:r.cause,count:0,lost:null,iso:r.iso,id:r.id};groups.set(r.cause,g);}
+      g.count++;
+      if(r.lost!=null)g.lost=(g.lost??0)+r.lost;
+      if(r.iso>g.iso){g.iso=r.iso;g.id=r.id;}
+    }
+    return [...groups.values()].sort((a,b)=>(b.lost??0)-(a.lost??0)||b.count-a.count||
+      b.iso.localeCompare(a.iso)||a.cause.localeCompare(b.cause)).slice(0,2);
+  }
+  // Exact timeboxes within existing blocks; no additional sessions.
+  // The first-attempt cutoff is the existing budget(), not the block size.
+  function protocol(b){
+    if(b.planVersion!==2||!b.id)return [];
+    const steps=mock(b.kind)?[
+      [5,"Quét đề, chọn thứ tự; không mở lời giải"],
+      [50,"Tự làm; đổi câu nếu bế tắc 5′, giữ bản đầu"],
+      [5,"Rà nộp, lưu kết quả thật trước khi chữa"]
+    ]:b.kind==="diag"||b.kind==="drill"?[
+      [5,"Đọc contract, constraints và ví dụ; nêu hướng/chi phí"],
+      [35,"Tự viết, chạy và debug L0"],
+      [5,"Thử biên, nộp; chốt bản đầu và mốc giờ"],
+      [4,"Nhớ lại tối đa hai lỗi đến hạn (hoặc tự tạo ca biên)"],
+      [6,"Chữa lỗi chính bằng phản ví dụ, đổi một dữ kiện"],
+      [5,"Ghi proof, kết quả trước/sau, mức hỗ trợ"]
+    ]:follows[b.kind]?[
+      [5,"Tự nhớ lại lỗi và dự đoán phản ví dụ"],
+      [15,"Chữa lỗi làm mất điểm; lưu bản sửa riêng"],
+      [35,"Đóng lời giải, tự giải biến thể mới"],
+      [5,"Đối chiếu, ghi proof; không cộng vào điểm mock"]
+    ]:/^py[A-H]$/.test(b.kind)?[
+      [3,"Đọc I/O và contract"],
+      [14,"Tự viết không gợi ý"],
+      [3,"Kiểm mẫu; chốt bản đầu"],
+      [5,"Chữa lỗi, thử ca biên"],
+      [3,"Đổi dữ kiện và giải thích"],
+      [2,"Lưu proof và L0–L5"]
+    ]:[];
+    return steps.reduce((n,x)=>n+x[0],0)===b.size?steps:[];
+  }
+  function coaching(day,data){
+    const all=rows(data);
+    const busy=all.some(r=>!r.end);
+    const history=all.filter(r=>r.iso<=day.iso);
+    const {core,extra}=remaining(day,data);
+    const closed=day.off||day.taper||day.after;
+    const recent=history.filter(r=>usable(r)&&!python(r.kind)&&coding(r).length).slice(-3);
+    const recall=closed||busy||!core?[]:recallFocus(history,day.iso);
+    const reason=focus(recent);
+    const hasUnresolved=recent.some(r=>r.cause!=="none"||solved(r)<coding(r).length);
+    return {busy,readiness:readiness(history),independent:recent.length,
+      reason:busy||closed?"":reason,recall,
+      optional:!extra||closed?"none":busy?"resume":hasUnresolved?"targeted":"rest",
+      first:busy||closed?"":remaining(day,data).next?.kind||""};
   }
   function remaining(day,data){
     const open=day.blocks.filter(b=>b.id&&!b.run?.end&&!data.done[b.id]);
@@ -390,6 +476,6 @@ const HrSprint=(()=>{
     const sum=blocks=>blocks.reduce((n,b)=>n+b.size,0);
     return {core:sum(core),extra:sum(more),next:open.find(b=>b.run)||core[0]};
   }
-  return {stats,scorecard,coding,bank,grade,minimum,sessionError,isExtra,remaining,completesTask,schedule,versionForDay,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
+  return {stats,scorecard,coding,bank,grade,minimum,sessionError,validRecord,usable,readiness,recallFocus,protocol,coaching,isExtra,remaining,completesTask,schedule,versionForDay,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
     normalize,merge,rows,measured,validTimes,solved,qualifies,focus,plan,add};
 })();

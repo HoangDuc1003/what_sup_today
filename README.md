@@ -110,6 +110,10 @@ Khi mở ứng dụng, nhập JSON, khôi phục bản sao lưu hoặc nhận d�
 
 Chọn **NVIDIA** ở thanh trên. Lịch lấy ngày của máy và bản ghi v2 trên thiết bị, không khởi động lại ngày 12. Bấm **Bắt đầu** trên dòng đầu còn mở, chỉ mở đề sau khi đồng hồ chạy. Giữ bản nộp đầu trong file riêng. Mức hỗ trợ, bài làm lại và kết quả sau chữa được ghi riêng. Thời lượng dưới đây đã gồm đọc, làm, kiểm thử và chữa. Chỉ dùng bài công khai; trong lượt đo không dùng AI, gợi ý, Editorial hoặc Discussions.
 
+### Luyện tối ưu theo bằng chứng
+
+Mở **Chế độ luyện tối ưu** trong tóm tắt sprint để xem bằng chứng mock gần nhất, tối đa hai lỗi cần ôn, quy trình chữa và cách lưu proof. Mỗi drill vẫn 45′ tự làm + 15′ chữa; không tăng giờ học. S/S+ là ngưỡng nội bộ bổ sung, không đổi mục tiêu >80% hiện có. [Thiết kế và cơ sở nghiên cứu (11 góc độ)](reports/2026-12-14-learning-optimization.md).
+
 ### Mở roadmap và bài học
 
 Trong phần tóm tắt sprint, bấm **Roadmap · 34 giờ** để xem đủ 13 ngày và chi tiết từng khối. Roadmap lấy lịch, số phút còn lại và trạng thái từ cùng `HrSprint.plan`/nhật ký mà lịch ngày đang dùng. **34 giờ là ngân sách của kế hoạch đầy đủ**, không phải số giờ phải học bù nếu đã bắt đầu muộn, nghỉ hoặc có kết quả cũ. Khối tùy chọn được ghi riêng; ngày đã qua không tự sinh kết quả.
