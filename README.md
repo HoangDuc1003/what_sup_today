@@ -110,6 +110,10 @@ Khi mở ứng dụng, nhập JSON, khôi phục bản sao lưu hoặc nhận d�
 
 Chọn **NVIDIA** ở thanh trên. Lịch lấy ngày của máy và bản ghi v2 trên thiết bị, không khởi động lại ngày 12. Bấm **Bắt đầu** trên dòng đầu còn mở, chỉ mở đề sau khi đồng hồ chạy. Giữ bản nộp đầu trong file riêng. Mức hỗ trợ, bài làm lại và kết quả sau chữa được ghi riêng. Thời lượng dưới đây đã gồm đọc, làm, kiểm thử và chữa. Chỉ dùng bài công khai; trong lượt đo không dùng AI, gợi ý, Editorial hoặc Discussions.
 
+### Audit Pareto · kiểm soát chất lượng đo
+
+[Audit vòng 2 theo 11 góc độ](reports/2026-12-14-pareto-audit.md): chỉ chọn chủ đề khi có ghi nhận cụ thể, phân biệt phút đã đo/chưa đo, không suy ra tiến bộ từ bài quen, đồng bộ pha đồng hồ và thêm nút ghi phút nộp/AC. Chốt tất cả lượt đang mở trước khi đọc lời giải cũ; lịch cũ và dữ liệu vẫn giữ nguyên.
+
 ### Luyện tối ưu theo bằng chứng
 
 Mở **Chế độ luyện tối ưu** trong tóm tắt sprint để xem bằng chứng mock gần nhất, tối đa hai lỗi cần ôn, quy trình chữa và cách lưu proof. Mỗi drill vẫn 45′ tự làm + 15′ chữa; không tăng giờ học. S/S+ là ngưỡng nội bộ bổ sung, không đổi mục tiêu >80% hiện có. [Thiết kế và cơ sở nghiên cứu (11 góc độ)](reports/2026-12-14-learning-optimization.md).

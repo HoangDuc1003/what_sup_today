@@ -79,3 +79,8 @@
 .hr-coach{border-top:1px solid var(--nv-line);padding-top:7px;margin-top:7px;overflow-wrap:anywhere}
 .hr-coach>summary{font-weight:700;color:var(--nv-accent);min-height:32px;display:list-item;align-content:center}
 .hr-roadmap-block details ol{padding-inline-start:1.35em;font-size:12px;line-height:1.6}
+
+/* Phase clock and timestamp shortcuts stay compact on phone. */
+#hrStage{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-height:1.5em}
+.hr-stamps{display:flex;flex-wrap:wrap;gap:6px;margin-block:4px 8px}
+.hr-stamps .btn{font-size:12px;min-height:32px}

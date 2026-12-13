@@ -262,7 +262,10 @@ const HrSprint=(()=>{
   // A self-reported local pass is still NOT a platform AC.
   const validRecord=r=>!!r.end&&validStamp(r.start)&&validStamp(r.end)&&r.end>=r.start&&
     Array.isArray(r.q)&&r.q.length===(coding(r).length||1)&&!sessionError(r);
-  const usable=r=>measured(r)&&validRecord(r);
+  // Old records remain visible with their original denominator. A version-2
+  // mixed mock without its assigned paper cannot establish current readiness.
+  const paperMatches=r=>r.planVersion!==2||!paperFor(r.kind,2)||r.paper===paperFor(r.kind,2);
+  const usable=r=>measured(r)&&validRecord(r)&&paperMatches(r);
   function scorecard(r){
     const limit=Math.min(budget(r.kind,r.planVersion??1),Math.ceil((r.end-r.start)/60000));
     const submitted=r.q.filter(q=>q.submit!=null&&q.submit<=limit&&validTimes(q));
@@ -286,7 +289,7 @@ const HrSprint=(()=>{
     return {correct,total,code,right,missed,need:minimum(total),over:correct>=minimum(total)};
   }
   function completesTask(r){
-    if(!measured(r)||r.planVersion===2&&r.id.startsWith("nv-")&&!r.criteriaMet)return false;
+    if(!usable(r)||r.planVersion===2&&r.id.startsWith("nv-")&&!r.criteriaMet)return false;
     if(mock(r.kind)){
       if(r.end-r.start<3600000||!r.checked||r.q.length!==coding(r).length||sessionError(r))return false;
       // Keep coding evidence separate. A perfect MCQ section alone could
@@ -300,31 +303,64 @@ const HrSprint=(()=>{
     return mock(r.kind)&&completesTask(r)&&r.review>=5&&r.explained&&r.reviewed>=r.end&&
       r.cause!=="language"&&r.cause!=="reading"&&r.scan!=null&&!!r.order?.trim();
   }
-  // Prioritize one observed, repeated loss. No session implies an unknown baseline.
-  function focus(history){
-    const recent=history.filter(r=>usable(r)&&!python(r.kind)&&questions(r.kind,r.id).length).slice(-3);
-    // Prefer measured minutes lost, use recurrence when time was not logged.
-    const loss={};
-    for(const r of recent)if(r.cause!=="none"){
-      const c=loss[r.cause]??={times:0,minutes:0};
-      c.times++;c.minutes+=r.lost||0;
-    }
-    return Object.keys(loss).sort((a,b)=>loss[b].minutes-loss[a].minutes||loss[b].times-loss[a].times)[0]||"";
+  // Do not map a generic debugging or complexity failure to an unrelated
+  // algorithm. Only an explicitly logged pattern can steer topic selection.
+  const patternTask=[
+    [/\b(two.pointer|sliding.window)\b|cửa sổ|hai con trỏ/i,"oa-33"],
+    [/\b(prefix.sum|prefix|xor|bit)\b|tổng tiền tố/i,"oa-43"],
+    [/\b(stack|binary.search|binary)\b|nhị phân/i,"oa-35"],
+    [/\b(heap|priority_queue|top.k)\b/i,"oa-38"],
+    [/\b(bfs|dfs|graph|grid)\b|đồ thị/i,"oa-39"],
+    [/\b(sort|sorting|greedy)\b|sắp xếp|tham lam/i,"oa-36"],
+    [/\b(string|parse|parsing)\b|chuỗi/i,"oa-34"],
+    [/\b(linked.list|tree)\b|danh sách liên kết|cây/i,"oa-37"],
+    [/\b(hash|hashmap|unordered_map|unordered_set|map|set|array|two.sum)\b|mảng/i,"oa-32"],
+    [/^(dp|quy hoạch động)$/i,"oa-40"]
+  ];
+  const patternKey=r=>String(r.pattern||"").trim().toLowerCase().replace(/\s+/g," ");
+  const topicTask=r=>patternTask.find(([re])=>re.test(patternKey(r)))?.[1]||"";
+  const recentCoding=history=>history.filter(r=>usable(r)&&!python(r.kind)&&coding(r).length)
+    .slice().sort(runOrder).slice(-3);
+  function unresolved(history){
+    const recent=recentCoding(history);
+    return recent.filter((r,i)=>{
+      if(r.cause==="none"&&solved(r)===coding(r).length)return false;
+      const p=patternKey(r);
+      // A later clean, different-problem L0 AC on a different day is positive
+      // transfer evidence for the same explicitly recorded pattern only.
+      // It does not prove that unrelated errors or all of C++ are mastered.
+      return !p||!recent.slice(i+1).some(n=>n.iso>r.iso&&patternKey(n)===p&&
+        n.cause==="none"&&solved(n)===coding(n).length&&
+        coding(n).every(q=>!coding(r).includes(q)));
+    });
   }
+  function priorities(history){
+    const groups=new Map();
+    for(const r of unresolved(history)){
+      if(!own(causes,r.cause)||r.cause==="none")continue;
+      let g=groups.get(r.cause);
+      if(!g){g={cause:r.cause,count:0,minutes:0,unknown:0,topic:"",topicWeight:-1};groups.set(r.cause,g);}
+      g.count++;
+      if(r.lost==null)g.unknown++;
+      else g.minutes+=r.lost;
+      const topic=topicTask(r),weight=r.lost??0;
+      if(topic&&weight>=g.topicWeight){g.topic=topic;g.topicWeight=weight;}
+    }
+    return [...groups.values()].sort((a,b)=>b.minutes-a.minutes||b.count-a.count||
+      a.cause.localeCompare(b.cause)).map(({topicWeight,...g})=>g);
+  }
+  const focus=history=>priorities(history)[0]?.cause||"";
   function plan(today,data,hasTask,oaDate){
     const days={}, held=new Set(), logs=rows(data);
     if(data.mode!=="nvidia"||today<first)return days;
     const take=list=>list.find(id=>hasTask(id)&&!held.has(id)&&!data.cut.includes(id)&&!data.done[id]);
     const history=logs.filter(r=>r.iso<=today);
     logs.forEach(r=>held.add(r.id));
-    const priority=focus(history);
-    const prefer={cost:"oa-35",reading:"oa-34",edge:"oa-33",logic:"oa-43",language:"oa-32",clock:"oa-36",debug:"oa-39"};
-    const match=[[/hash|map|\bset\b/i,"oa-32"],[/two pointer|sliding|cửa sổ|hai con trỏ/i,"oa-33"],
-      [/stack|binary|nhị phân/i,"oa-35"],[/heap|priority_queue/i,"oa-38"],[/bfs|dfs|graph|đồ thị/i,"oa-39"],
-      [/prefix|tổng tiền tố/i,"oa-43"],[/sort|greedy|sắp xếp/i,"oa-36"],[/string|parse|chuỗi/i,"oa-34"]];
-    const target=priority&&history.findLast(r=>usable(r)&&!python(r.kind)&&questions(r.kind,r.id).length&&r.cause===priority);
-    const specific=target?.cause==="logic"&&/^(dp|quy hoạch động)$/i.test(target.pattern)?"oa-40":
-      match.find(([re])=>re.test(target?.pattern||""))?.[1]||prefer[priority];
+    const primary=priorities(history)[0];
+    const priority=primary?.cause||"";
+    const specific=primary?.topic||"";
+    // An already used topic is not silently counted as new work. Fall back
+    // to the existing unseen queue rather than replaying a completed task.
     const queue=[...new Set([specific,...drills].filter(Boolean))];
     const extension=[...new Set([specific,...extraDrills,...coreDrills].filter(Boolean))];
     for(let i=13;i<=25;i++){
@@ -402,7 +438,7 @@ const HrSprint=(()=>{
     });
     const gate=(count,threshold)=>{
       const a=last.slice(-count);
-      return a.length===count&&new Set(a.map(r=>r.kind)).size===count&&
+      return a.length===count&&new Set(a.map(r=>r.kind)).size===count&&new Set(a.map(r=>r.iso)).size===count&&
         a.some(r=>r.mixed)&&a.some(r=>!r.mixed)&&
         a.every(r=>r.qualified&&100*r.correct>=threshold*r.total);
     };
@@ -428,7 +464,12 @@ const HrSprint=(()=>{
   // The first-attempt cutoff is the existing budget(), not the block size.
   function protocol(b){
     if(b.planVersion!==2||!b.id)return [];
-    const steps=mock(b.kind)?[
+    const steps=mock(b.kind)&&bank(b).length?[
+      [3,"Quét đề và xác định thứ tự"],
+      [21,"Trắc nghiệm; bỏ qua câu bế tắc để quay lại nếu còn giờ"],
+      [31,"Coding độc lập; kiểm ca biên, không dùng gợi ý"],
+      [5,"Rà nộp và khóa bản đầu"]
+    ]:mock(b.kind)?[
       [5,"Quét đề, chọn thứ tự; không mở lời giải"],
       [50,"Tự làm; đổi câu nếu bế tắc 5′, giữ bản đầu"],
       [5,"Rà nộp, lưu kết quả thật trước khi chữa"]
@@ -454,19 +495,48 @@ const HrSprint=(()=>{
     ]:[];
     return steps.reduce((n,x)=>n+x[0],0)===b.size?steps:[];
   }
+  // Only show the phase of the current timed attempt, not the full block
+  // including review. Both display and timestamps use the original cutoff.
+  function activeProtocol(r){
+    const all=protocol({...r,size:minutes(r.kind,r.planVersion??1)});
+    if(follows[r.kind]&&all.length)return [all[2]];
+    let elapsed=0;
+    return all.filter(([n])=>{elapsed+=n;return elapsed<=budget(r.kind,r.planVersion??1);});
+  }
+  function stage(r,now){
+    const cap=budget(r.kind,r.planVersion??1)*60000;
+    const elapsed=Math.max(0,now-r.start);
+    if(elapsed>=cap)return {text:"Hết lượt đo · lưu bản đầu, chưa chữa",seconds:0,ended:true};
+    let end=0;
+    for(const [n,t] of activeProtocol(r)){
+      end+=n*60000;
+      if(elapsed<end)return {text:t,seconds:Math.ceil((end-elapsed)/1000),ended:false};
+    }
+    return {text:"Tự làm trong giới hạn lượt đo",seconds:Math.ceil((cap-elapsed)/1000),ended:false};
+  }
+  function stampMinute(r,now){
+    if(!r||r.end||!validStamp(r.start)||!validStamp(now)||now<r.start||
+      now-r.start>=budget(r.kind,r.planVersion??1)*60000)return null;
+    return Math.floor((now-r.start)/60000);
+  }
+  // All unfinished runs must be closed, including expired and imported runs.
+  // With multiple unfinished imported runs, each can still be closed.
+  const hasUnfinished=history=>history.some(r=>!r.end);
+  function mayOpen(history,r){return !r.end||!hasUnfinished(history);}
   function coaching(day,data){
     const all=rows(data);
-    const busy=all.some(r=>!r.end);
+    const busy=hasUnfinished(all);
     const history=all.filter(r=>r.iso<=day.iso);
     const {core,extra}=remaining(day,data);
     const closed=day.off||day.taper||day.after;
-    const recent=history.filter(r=>usable(r)&&!python(r.kind)&&coding(r).length).slice(-3);
+    const recent=recentCoding(history);
     const recall=closed||busy||!core?[]:recallFocus(history,day.iso);
     const reason=focus(recent);
-    const hasUnresolved=recent.some(r=>r.cause!=="none"||solved(r)<coding(r).length);
+    const hasUnresolved=unresolved(recent).length>0;
+    const top=busy||closed?[]:priorities(recent).slice(0,2);
     return {busy,readiness:readiness(history),independent:recent.length,
-      reason:busy||closed?"":reason,recall,
-      optional:!extra||closed?"none":busy?"resume":hasUnresolved?"targeted":"rest",
+      reason:busy||closed?"":reason,recall,top,
+      optional:!extra||closed?"none":busy?"resume":!recent.length?"unknown":hasUnresolved?"targeted":"rest",
       first:busy||closed?"":remaining(day,data).next?.kind||""};
   }
   function remaining(day,data){
@@ -476,6 +546,6 @@ const HrSprint=(()=>{
     const sum=blocks=>blocks.reduce((n,b)=>n+b.size,0);
     return {core:sum(core),extra:sum(more),next:open.find(b=>b.run)||core[0]};
   }
-  return {stats,scorecard,coding,bank,grade,minimum,sessionError,validRecord,usable,readiness,recallFocus,protocol,coaching,isExtra,remaining,completesTask,schedule,versionForDay,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
+  return {stats,scorecard,coding,bank,grade,minimum,sessionError,validRecord,usable,readiness,recallFocus,protocol,activeProtocol,stage,stampMinute,hasUnfinished,mayOpen,priorities,unresolved,coaching,isExtra,remaining,completesTask,schedule,versionForDay,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
     normalize,merge,rows,measured,validTimes,solved,qualifies,focus,plan,add};
 })();

@@ -52,8 +52,7 @@ const HrRoadmap=(()=>{
       const status=iso<today?"past":rest?"rest":after?"after":taper?"taper":iso===today?"active":"upcoming";
       const open=iso>=today?blocks.filter(b=>b.id&&!b.run?.end&&!data.done[b.id]&&
         (b.run||!["rest","taper","after"].includes(status))):[];
-      const recall=iso>=today&&!rest&&!after?rows.filter(r=>r.end&&r.cause!=="none"&&
-        [1,3,7].some(n=>H.add(r.iso,n)===iso)).map(r=>({id:r.id,iso:r.iso,cause:H.causes[r.cause]})):[];
+      const recall=iso>=today&&!rest&&!after&&!taper?H.recallFocus(rows,iso).map(r=>({id:r.id,iso:r.iso,cause:H.causes[r.cause]})):[];
       days.push({iso,title:goals[d][0],goal:goals[d][1],phase:phase(d),status,blocks,baseline,remaining:sum(open),recall,
         planVersion:actual?.planVersion||null});
     }

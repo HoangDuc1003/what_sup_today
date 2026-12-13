@@ -63,7 +63,7 @@ const HrRoadmapView=(()=>{
     if(!model.days.some(d=>d.iso===selected))selected=H.inWindow(today())?today():H.last;
     const day=model.days.find(d=>d.iso===selected);
     lesson=null;blockedAtOpen=unfinished();
-    const gate={unmeasured:"Chưa đủ mock",building:"Đang đo",S:"S · 2 mock","S+":"S+ · 3 mock"}[model.readiness.rank];
+    const gate=blockedAtOpen?"Đang đo độc lập":{unmeasured:"Chưa đủ mock",building:"Đang đo",S:"S · 2 mock","S+":"S+ · 3 mock"}[model.readiness.rank];
     dialog.innerHTML='<div class="hr-roadmap-head"><div><p class="hr-roadmap-eyebrow">NVIDIA · 13–25/12/2026</p><h2 id="hrRoadmapTitle">Roadmap · học gì, kiểm ra sao</h2></div>'+button("close","","Đóng")+'</div>'+
       '<div class="hr-roadmap-body"><div class="hr-roadmap-stats">'+
       '<div><b>'+minutes(model.baseline.core)+'</b><span>khung học chính</span></div>'+
@@ -73,7 +73,7 @@ const HrRoadmapView=(()=>{
       '<p class="small"><b>Chuẩn nội bộ:</b> '+esc(gate)+' · S: 2 đề mới khác nhau ≥90%; S+: 3 đề mới khác nhau ≥95%; đủ code AC trong giờ, có cả đề hỗn hợp và thuần code, có rà nộp và chữa. Không phải xác suất đỗ.</p>'+
       '<p class="small">34 giờ là khung đủ 13 ngày. Lịch thực tế theo tiến độ, ngày nghỉ và phiên đã bắt đầu. 25/12 là cuối sprint; ngày thi và ngôn ngữ còn chờ thư mời.</p>'+
       '<aside class="hr-roadmap-note"><b>'+esc(model.guidance.cause?'Ưu tiên · '+H.causes[model.guidance.cause]:'Bước tiếp theo')+'</b><p>'+esc(model.guidance.text)+
-      (model.guidance.topic?' Nhóm cần chữa trong mock hỗn hợp mới nhất: '+esc(model.guidance.topic)+'.':'')+'</p>'+
+      (!blockedAtOpen&&model.guidance.topic?' Nhóm cần chữa trong mock hỗn hợp mới nhất: '+esc(model.guidance.topic)+'.':'')+'</p>'+
       (model.next?'<p class="small">Theo lịch: '+dateLabel(model.next.iso)+' · '+esc(HrView.label(model.next))+'</p>':'')+'</aside>'+
       '<nav class="hr-roadmap-days" aria-label="Chọn ngày trong roadmap">'+model.days.map(d=>
         '<button type="button" data-roadmap="select" data-roadmap-id="'+d.iso+'" aria-pressed="'+(d.iso===selected)+'"'+

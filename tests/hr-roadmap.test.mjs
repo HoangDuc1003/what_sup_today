@@ -279,3 +279,81 @@ test("Coaching preserves saved progress and closes suggestions on rest or active
   assert.equal(live.recall.length,0);
   assert.equal(live.reason,"");
 });
+
+
+test("Pareto selects observed patterns only and prioritizes measured loss",()=>{
+  const p=planFor("2026-12-13",empty()), d=p["2026-12-13"].blocks[0];
+  const generic=runFor(d,{cause:"debug",lost:12,pattern:""});
+  assert.equal(H.priorities([generic])[0].topic,"");
+  const a=runFor(d,{cause:"debug",lost:8,pattern:"BFS"});
+  const b=runFor(d,{cause:"language",lost:null,pattern:"map"});
+  assert.equal(H.priorities([a,b])[0].cause,"debug");
+  assert.equal(H.priorities([a,b])[0].topic,"oa-39");
+  assert.equal(H.priorities([a,b])[1].unknown,1);
+  const data=empty();saveRuns(data,[generic]);
+  assert.equal(planFor("2026-12-14",data)["2026-12-14"].blocks[0].id,"oa-32","no arbitrary BFS inference");
+});
+
+test("Only delayed clean AC on a distinct problem of the same logged pattern suppresses optional repair",()=>{
+  const p=planFor("2026-12-13",empty()), a=runFor(p["2026-12-13"].blocks[0],{cause:"language",lost:8,pattern:"hash"});
+  const b=runFor(p["2026-12-14"].blocks[0],{pattern:"HASH",cause:"none"});
+  b.q=b.q.map(()=>({result:"ac",submit:8,ac:9}));
+  assert.ok(H.unresolved([a,b]).length===0);
+  assert.equal(H.focus([a,b]),"");
+  assert.equal(H.focus([a,{...b,iso:a.iso}]),"language");
+  assert.equal(H.focus([a,{...b,pattern:"BFS"}]),"language");
+  assert.equal(H.focus([a,{...b,level:1}]),"language");
+  assert.equal(H.focus([a,{...b,q:b.q.map(()=>({result:"local"}))}]),"language");
+});
+
+test("Mixed mock missing paper cannot earn the current gate; preserve historic record",()=>{
+  const p=planFor("2026-12-13",empty()), d=p["2026-12-15"].blocks[0];
+  const q=H.coding(d).map(()=>({result:"ac",submit:10,ac:12}));
+  const r=runFor(d,{paper:undefined,q,review:5,scan:5,checked:true,order:"1,2",explained:true});
+  assert.equal(H.validRecord(r),true);
+  assert.equal(H.usable(r),false);
+  assert.equal(H.completesTask(r),false);
+  assert.equal(H.readiness([r]).rank,"unmeasured");
+  const data=empty();saveRuns(data,[r]);
+  assert.equal(H.rows(data).length,1);
+  assert.equal(H.stats(data).cpp.length,0);
+});
+
+test("Phase and timestamps share the actual cutoff, including mixed papers and retests",()=>{
+  const p=planFor("2026-12-13",empty());
+  for(const d of Object.values(p))for(const b of d.blocks){
+    const flow=H.activeProtocol(b);
+    if(!flow.length)continue;
+    assert.equal(flow.reduce((n,x)=>n+x[0],0),H.budget(b.kind,b.planVersion));
+    const run=runFor(b);delete run.end;
+    assert.equal(H.stage(run,run.start).ended,false);
+    assert.equal(H.stampMinute(run,run.start),0);
+    const end=run.start+H.budget(run.kind,run.planVersion)*60000;
+    assert.equal(H.stampMinute(run,end-1),H.budget(run.kind,run.planVersion)-1);
+    assert.equal(H.stampMinute(run,end),null);
+    assert.equal(H.stage(run,end).ended,true);
+    assert.equal(H.stampMinute(run,run.start-1),null);
+    assert.equal(H.stampMinute({...run,end},run.start+1),null);
+  }
+  assert.deepEqual(J(H.activeProtocol(p["2026-12-15"].blocks[0]).map(x=>x[0])),[3,21,31,5]);
+  assert.deepEqual(J(H.activeProtocol(p["2026-12-15"].blocks[1]).map(x=>x[0])),[35]);
+});
+
+test("Unfinished attempts block historic answer review even after deadline; imported active runs remain closable",()=>{
+  const p=planFor("2026-12-13",empty()), a=runFor(p["2026-12-13"].blocks[0]), b=runFor(p["2026-12-13"].blocks[1]);
+  const ended={...a};delete a.end;delete b.end;
+  assert.equal(H.hasUnfinished([a,ended]),true);
+  assert.equal(H.mayOpen([a,ended],ended),false);
+  assert.equal(H.mayOpen([a,b],a),true);
+  assert.equal(H.mayOpen([a,b],b),true);
+  assert.equal(H.mayOpen([ended],ended),true);
+  assert.equal(H.hasUnfinished([ended]),false);
+});
+
+test("Roadmap recall agrees with bounded coaching and does not add work in taper",()=>{
+  const data=empty(), p=planFor("2026-12-13",data), blocks=p["2026-12-13"].blocks;
+  const records=blocks.slice(0,3).map((b,i)=>runFor(b,{cause:["debug","language","edge"][i],lost:i+1}));
+  saveRuns(data,records);
+  assert.equal(day(modelFor("2026-12-14",data),"2026-12-14").recall.length,2);
+  assert.equal(day(modelFor("2026-12-14",data,"2026-12-15"),"2026-12-14").recall.length,0);
+});
