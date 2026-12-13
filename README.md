@@ -98,6 +98,7 @@ Hai nút ở thanh trên cùng: **Chế độ** (NAB | NVIDIA) và **Nhịp** (C
 - **Quy tắc OA.** Chỉ form Spring System Software 2027 nêu 60 phút HackerRank. Chưa xác nhận ngày giờ, tỷ lệ coding/MCQ, số câu, cách tính hoặc trừ điểm và ngôn ngữ từng câu. Khi có thư mời, làm theo quy chế của lượt đó. Summer AI Agent Platform là đợt riêng.
 - **Phải chỉnh khi biết thêm** (hằng số trong `index.html`): `SEM5_START` (ước lượng 4/1/2027, chưa có lịch FPTU; ngày thi thì đánh dấu nghỉ bằng nút nghỉ), `NV_OA_DATE` (điền ngày OA thì HUD đếm ngược).
 - **Khoá kế hoạch:** hướng NVIDIA được khoá tới 31/3/2027; nội dung chỉ đổi ở buổi rà soát Chủ Nhật đầu tháng (3/1, 14/2, 7/3, 4/4). Việc muốn đổi giữa tháng thì ghi lý do vào mục này.
+  - **13/12/2026 · Roadmap và bài học theo yêu cầu tiếp tục nghiên cứu của Hoàng.** Thêm bản xem đủ 13 ngày, đọc trực tiếp lịch sprint và nhật ký hiện có; giữ 34 giờ chính, 4 giờ tùy chọn, task ID và ngày đã bắt đầu. Bổ sung mục tiêu, kiến thức tiên quyết, bài tự kiểm và tài liệu gốc. Khối 13/12 dành 20 phút C++ + 10 phút xác suất; khối 14/12 dành 20 phút bộ nhớ + 10 phút SQL. Việc sửa ứng dụng/kiểm thử không tính vào giờ học. Không dùng điểm của chương trình mô phỏng làm năng lực hay xác suất đỗ của người học; xem [báo cáo triển khai](reports/2026-12-13-oa-roadmap.md).
   - **13/12/2026 · Luyện theo lỗi và đo từng đề.** Lịch gồm 34 giờ chính và 4 giờ tùy chọn, 5 mock có chữa và Python mỗi ngày. Hai mock hỗn hợp phỏng theo tường thuật năm 2024 và 2025. Mục tiêu trên 80% là do người học chọn. Sau sprint, dùng một dự án Agent Run Comparison cho hướng Summer JR2031453.
   - **13/12/2026 · đổi giữa tháng có chủ đích theo yêu cầu của Hoàng.** Ưu tiên C++ để tập trung vào tốc độ, tính đúng và nộp bài. Giữ Python cho JD. Thay bài đơn bằng bộ kín nhiều câu, cắt khối dịch tám bài và lab dài khỏi phần còn lại, giữ ID, dữ liệu và lịch NAB. Cách chấm và ngôn ngữ của OA chưa có xác nhận.
   - **9/12/2026, đổi giữa tháng theo yêu cầu của người học (đã nhắc khoá kế hoạch 1 lần):** thêm 10 task `nv-` (`nv-complexity-limits`, `nv-dsa-patterns`, `nv-regex-text`, `nv-sql-window`, `nv-shell-scripting`, `nv-weak-review-1/2/3`, `nv-fastapi-service`, `nv-ml-pipeline`) và 27 drill `oa-32` … `oa-58`, vì 31 drill và khoảng 4 mock quá mỏng cho một OA 60 phút chấm theo lượng luyện bấm giờ. Không đổi, xoá hay đánh lại id cũ; thứ tự task cũ giữ nguyên, chỉ chèn task mới vào giữa; drill được xếp lại để mock A, mock B và mock tổng duyệt đến sớm. Hardcore hết hàng đợi `nv-` vào 23/2/2027 (trước đó 11/2), Chuẩn vào 14/4. Với sức chứa cũ, hàng đợi drill sẽ tràn qua kỳ OJT (Hardcore xong 28/9/2027, Chuẩn xong 26/10/2027) vì từ 4/1 chỉ còn 2 ô drill mỗi tuần, nên cùng ngày người học đồng ý tăng ô drill (xem mục "Chế độ NVIDIA có thêm ô drill" ở trên): drill xong 19/3/2027 (Hardcore) và 30/3/2027 (Chuẩn). Cái giá là NeetCode giảm từ 3 xuống 2 bài mỗi tuần ở kỳ đi học nên xong muộn hơn khoảng 2 tháng (tháng 10–11/2027); bù lại 14 bộ DSA theo chủ đề trong drill (28 bài) cũng là luyện DSA bấm giờ.
@@ -116,6 +117,14 @@ Hai nút ở thanh trên cùng: **Chế độ** (NAB | NVIDIA) và **Nhịp** (C
 
 Chọn **NVIDIA** ở thanh trên. Lịch lấy ngày của máy và bản ghi v2 trên thiết bị, không khởi động lại ngày 12. Bấm **Bắt đầu** trên dòng đầu còn mở, chỉ mở đề sau khi đồng hồ chạy. Giữ bản nộp đầu trong file riêng. Mức hỗ trợ, bài làm lại và kết quả sau chữa được ghi riêng. Thời lượng dưới đây đã gồm đọc, làm, kiểm thử và chữa. Chỉ dùng bài công khai; trong lượt đo không dùng AI, gợi ý, Editorial hoặc Discussions.
 
+### Mở roadmap và bài học
+
+Trong phần tóm tắt sprint, bấm **Roadmap · 34 giờ** để xem đủ 13 ngày và chi tiết từng khối. Roadmap lấy lịch, số phút còn lại và trạng thái từ cùng `HrSprint.plan`/nhật ký mà lịch ngày đang dùng. **34 giờ là ngân sách của kế hoạch đầy đủ**, không phải số giờ phải học bù nếu đã bắt đầu muộn, nghỉ hoặc có kết quả cũ. Khối tùy chọn được ghi riêng; ngày đã qua không tự sinh kết quả.
+
+Mỗi khối nền tảng có **Bài học · tự kiểm**: mục tiêu, kiến thức cần trước, các bước vừa thời lượng, câu tự giải thích và nguồn đọc. Tự trả lời trước khi mở phần đối chiếu. Với tám bài Python bấm giờ, thẻ bài học chỉ phục vụ chữa sau lượt làm; không mở lời giải trong lượt đo. Khi còn lượt sprint chưa chốt, ứng dụng chặn mở bài học để giữ lần làm độc lập. Xem roadmap hoặc bài học không đánh dấu task hoàn thành.
+
+Chỉ dùng số liệu của các lượt mới, tự làm để chọn phần cần sửa; chưa có lượt phù hợp thì hiện chưa đủ dữ liệu. Ngày +1, +3, +7 kiểm lại lỗi bằng dữ kiện mới trong thời gian chữa/ôn đã có. Dấu hoàn thành, số AC trong giờ và tiêu chí tự kiểm là các thông tin riêng; không quy đổi thành phần trăm cơ hội tuyển dụng.
+
 ### Ngân sách và cách áp dụng
 
 | Hạng mục | Lịch chính | Khi dùng cả 4 giờ luyện thêm |
@@ -130,7 +139,7 @@ Chọn **NVIDIA** ở thanh trên. Lịch lấy ngày của máy và bản ghi v
 
 **80/20 áp dụng cho cách chọn việc.** Ưu tiên nhóm lỗi làm mất nhiều phút nhất trong ba lượt C++ mới tự giải gần nhất. Khi bằng nhau, chọn lỗi lặp nhiều hơn. Ghi kỹ năng trong nhật ký để lần luyện sau ưu tiên đúng dạng bài. Nếu chưa có dữ liệu, học theo thứ tự mặc định và chưa kết luận điểm yếu.
 
-Ngày 16, 18, 20 và 22 có **120 phút chính và 60 phút tùy chọn**. Chỉ mở khối thêm lúc 10:15 khi lỗi còn lặp hoặc chưa thử biến thể mới. Bỏ qua khối này không tạo nợ. Các ngày khác học 180 phút, riêng ngày 25 học 120 phút. Mỗi ngày có 30 phút Python và 30 phút C/C++ hoặc OS. Bài đã gặp được đổi trong cùng giờ. Không cộng thêm lịch Hardcore, NeetCode, dự án hay thẻ ôn.
+Ngày 16, 18, 20 và 22 có **120 phút chính và 60 phút tùy chọn**. Chỉ mở khối thêm lúc 10:15 khi lỗi còn lặp hoặc chưa thử biến thể mới. Bỏ qua khối này không tạo nợ. Các ngày khác học 180 phút, riêng ngày 25 học 120 phút. Mỗi ngày có 30 phút Python và 30 phút nền tảng C/C++–OS; ngày 13 và 14 chia khối nền tảng để giới thiệu thêm xác suất và SQL. Bài đã gặp được đổi trong cùng giờ. Không cộng thêm lịch Hardcore, NeetCode, dự án hay thẻ ôn.
 
 **Ngày đã bắt đầu được giữ nguyên.** một lượt bấm giờ, bản ghi chuẩn bị Python cũ hoặc task đã hoàn thành trong ngày sẽ giữ lịch cũ của ngày đó. Mỗi lượt mới lưu `planVersion`; timer, slot và ngân sách được đọc theo phiên bản đã bắt đầu. Ngày nghỉ không bị dồn sang hôm sau. Vì vậy tổng giờ/câu thực tế có thể thấp hơn bảng, tùy tiến độ và ngày nghỉ. Ngày đã qua chỉ giữ lịch sử đã ghi.
 
@@ -140,8 +149,8 @@ Hai khung giờ buổi sáng là **09:00–10:00** và **10:15–11:15**. Khối
 
 | Ngày | Hai khối chính | Nền tảng 30 phút | Python 30 phút |
 |---|---|---|---|
-| 13 | Chẩn đoán 2 câu + một drill chọn theo lỗi | STL và ca biên | List |
-| 14 | Hai drill, ưu tiên lỗi đã ghi | Pointer/mảng | Chuỗi |
+| 13 | Chẩn đoán 2 câu + một drill chọn theo lỗi | STL/ca biên 20′ + xác suất 10′ | List |
+| 14 | Hai drill, ưu tiên lỗi đã ghi | Pointer/mảng 20′ + SQL 10′ | Chuỗi |
 | 15 | Mock S · 25 trắc nghiệm + 2 code, chữa và thử biến thể | Process/thread | Deque |
 | 16 | Một drill chính + một drill tùy chọn | Đồng thời | Dict và dữ liệu |
 | 17 | Mock A + chữa và biến thể | Bit | Counter và sort |
@@ -299,9 +308,17 @@ npx vercel --prod
 | File | Vai trò |
 |------|---------|
 | `index.html` | Toàn bộ ứng dụng (HTML + CSS + JS trong một file) |
+| `hr-sprint.js`, `hr-papers.js` | Lịch sprint, phiên bản lượt làm, chấm điểm và câu trắc nghiệm tự soạn |
+| `hr-roadmap.js`, `hr-lessons.js` | Roadmap đọc từ lịch hiện tại và thẻ học có mục tiêu/tự kiểm/nguồn |
+| `hr-ui.js`, `hr-roadmap-ui.js`, `hr-sprint.css` | Lượt bấm giờ, nhật ký, hộp roadmap và bài học |
+| `reports/2026-12-13-oa-roadmap.md` | Quyết định thiết kế, lịch 34 giờ, giới hạn bằng chứng và kiểm định |
 | `tests/` | Test logic bằng `node --test` |
 | `vercel.json` | Cấu hình Vercel (clean URLs, cache) |
 | `.vercelignore` | Không deploy thư mục test |
+
+### Kiểm tra bản thay đổi
+
+`node --test` chạy regression, dữ liệu roadmap và ví dụ học. Có `g++` cùng `python3` thì chạy đủ ví dụ C++17/Python/SQL; CI kiểm Node 22 và 24. Kiểm UI riêng bằng `node tools/check-roadmap-ui.mjs` trong môi trường có Playwright + Chromium, không thêm dependency chạy ứng dụng. Script dùng server cục bộ và browser context tách biệt; kiểm desktop/mobile, điều hướng, phím tắt khi mở hộp, khóa bài học và giữ tiến độ sau tải lại. Có thể đặt `PLAYWRIGHT_CHROMIUM_EXECUTABLE` và `HR_UI_ARTIFACT_DIR` để chọn binary và nơi lưu ảnh kiểm tra.
 
 
 ## Video learning and timetable time slots

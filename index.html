@@ -728,6 +728,7 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   <form method="dialog"><button class="btn primary" type="submit">Đóng</button></form>
 </dialog>
 <dialog class="study" id="hrLog" aria-labelledby="hrTitle"></dialog>
+<dialog class="study" id="hrRoadmap" aria-labelledby="hrRoadmapTitle"></dialog>
 <dialog class="study" id="studyDlg" aria-labelledby="studyTitle">
   <div id="studyContent"></div>
 </dialog>
@@ -737,6 +738,9 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 <script src="./skill-data.js"></script>
 <script src="./hr-papers.js"></script>
 <script src="./hr-sprint.js"></script>
+<script src="./hr-lessons.js"></script>
+<script src="./hr-roadmap.js"></script>
+<script src="./hr-roadmap-ui.js"></script>
 <script src="./hr-ui.js"></script>
 <script>
 /* ============ LỊCH & MỐC THỜI GIAN ============ */
@@ -4194,7 +4198,7 @@ async function init(){
     if(e.ctrlKey||e.metaKey||e.altKey||document.getElementById("hrLog").open) return;
     const tg=e.target;
     if(tg&&((tg.tagName==="INPUT"&&tg.type!=="checkbox")||tg.tagName==="TEXTAREA"||tg.isContentEditable)){if(e.key==="Escape")tg.blur();return;}
-    if(document.getElementById("helpDlg").open||document.getElementById("studyDlg").open) return;
+    if(document.getElementById("helpDlg").open||document.getElementById("studyDlg").open||document.getElementById("hrRoadmap").open) return;
     const k=e.key; let hit=true;
     if(k==="Escape"&&state.planet) closePlanet();
     else if(k==="ArrowLeft") go(-1);

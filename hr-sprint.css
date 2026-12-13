@@ -27,3 +27,44 @@
 #hrLog .hr-quiz label:has(:checked){border-color:var(--nv-accent);background:color-mix(in srgb,var(--nv-accent) 10%,var(--surface))}
 #hrLog .hr-quiz input{accent-color:var(--nv-accent);vertical-align:middle}
 #hrLog li{margin-bottom:10px}
+.hr-summary-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hr-summary-head strong{flex:1;min-width:0}
+.hr-summary-head .btn{flex-shrink:0;font-size:12px;padding:6px 9px}
+#hrRoadmap{--nv-accent:#3a7118;--nv-line:#a6cc8b;width:min(1040px,96vw);max-width:1040px;max-height:92dvh}
+:root[data-theme=dark] #hrRoadmap{--nv-accent:#b2eb78;--nv-line:#416b3b}
+.hr-roadmap-head{display:flex;gap:16px;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--nv-line);z-index:2;padding:16px 20px}
+.hr-roadmap-head h2{margin:0;font-size:21px;line-height:1.3}
+.hr-roadmap-head .btn{flex-shrink:0}
+.hr-roadmap-eyebrow{font-size:11px!important;letter-spacing:.07em;font-weight:750;color:var(--nv-accent);margin:0 0 5px!important}
+.hr-roadmap-body{padding:18px 20px;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+.hr-roadmap-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.hr-roadmap-stats>div{padding:13px;border:1px solid var(--nv-line);border-radius:12px;background:color-mix(in srgb,var(--nv-accent) 5%,var(--surface))}
+.hr-roadmap-stats b{display:block;font-size:23px;color:var(--nv-accent);line-height:1.2}
+.hr-roadmap-stats span{display:block;font-size:12px;color:var(--muted);margin-top:7px}
+.hr-roadmap-note{border-left:3px solid var(--nv-accent);padding:10px 14px;margin:14px 0;background:color-mix(in srgb,var(--nv-accent) 7%,var(--surface));border-radius:0 10px 10px 0}
+.hr-roadmap-note p{margin:4px 0}
+.hr-roadmap-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:18px 0}
+.hr-roadmap-days button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:9px 4px;min-width:0}
+.hr-roadmap-days button.is-selected{border-color:var(--nv-accent);background:color-mix(in srgb,var(--nv-accent) 14%,var(--surface));box-shadow:inset 0 0 0 1px var(--nv-accent)}
+.hr-roadmap-days b,.hr-roadmap-days span{display:block}
+.hr-roadmap-days span{font-size:10px;margin-top:4px;color:var(--muted)}
+#hrRoadmap :is(button,a,summary):focus-visible{outline:3px solid var(--nv-accent);outline-offset:3px}
+.hr-roadmap-day h3{font-size:19px;margin:4px 0}
+.hr-roadmap-blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;list-style:none;margin:14px 0;padding:0}
+.hr-roadmap-block{border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
+.hr-roadmap-block-head{display:flex;gap:5px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:12px;font-weight:650}
+.hr-roadmap-block h4{font-size:15px;margin:9px 0 5px;color:var(--nv-accent)}
+.hr-roadmap-block p{margin:6px 0;font-size:13px}
+.hr-tag{font-size:10px;border-radius:6px;background:color-mix(in srgb,var(--nv-accent) 12%,var(--surface));padding:3px 6px;color:var(--nv-accent)}
+.hr-tag-extra{background:var(--surface);color:var(--muted);border:1px dashed var(--line)}
+.hr-roadmap-followup{border-top:1px solid var(--line);margin-top:20px;padding-top:15px}
+.hr-roadmap-followup summary,.hr-lesson summary{cursor:pointer;font-weight:700;color:var(--nv-accent)}
+.hr-roadmap-followup li{margin:13px 0}
+.hr-roadmap-followup p{margin:5px 0}
+.hr-lesson{border-top:1px solid var(--line);padding:16px 0}
+.hr-lesson h3{margin:0;color:var(--nv-accent)}
+.hr-lesson li{margin:6px 0}
+.hr-lesson a{display:inline-block;margin-top:12px;color:var(--link)}
+.hr-lesson pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-radius:8px;background:color-mix(in srgb,var(--nv-accent) 7%,var(--surface));font-size:12px}
+.hr-recall{padding:10px;border-left:3px solid var(--nv-line)}
+@media(max-width:620px){.hr-roadmap-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hr-roadmap-days{grid-template-columns:repeat(4,minmax(0,1fr))}.hr-roadmap-blocks{grid-template-columns:1fr}.hr-roadmap-body{padding:14px}.hr-roadmap-head{padding:13px 14px}.hr-roadmap-head h2{font-size:18px}.hr-summary-head strong{font-size:11px}.hr-summary-head .btn{font-size:10px}}

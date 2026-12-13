@@ -15,7 +15,7 @@ const INDEX_HTML = fs.readFileSync(new URL("../index.html", import.meta.url), "u
 
 
 
-const HR_SRC=["hr-papers.js","hr-sprint.js","hr-ui.js"].map(f=>fs.readFileSync(new URL("../"+f,import.meta.url),"utf8")).join("\n");
+const HR_SRC=["hr-papers.js","hr-sprint.js","hr-lessons.js","hr-roadmap.js","hr-roadmap-ui.js","hr-ui.js"].map(f=>fs.readFileSync(new URL("../"+f,import.meta.url),"utf8")).join("\n");
 const API = `
 ;render=function(){buildRoll();};
 globalThis.__app={

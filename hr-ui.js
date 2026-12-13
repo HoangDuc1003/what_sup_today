@@ -2,8 +2,8 @@
 const HrView=(()=>{
   "use strict";
   const H=HrSprint, today=()=>isoOf(todayUTC()), runs=()=>H.rows(data);
-  const titles={diag:"Chẩn đoán · 2 câu mới",tools:"C++ · STL và biên số",py:"Python · viết hàm",
-    memory:"C/C++ · bộ nhớ",sem:"Python · sửa lỗi",systems:"C++ · đồng thời",collections:"Python · collections",
+  const titles={diag:"Chẩn đoán · 2 câu mới",tools:"C++ và xác suất cơ bản",py:"Python · viết hàm",
+    memory:"Bộ nhớ và SQL cơ bản",sem:"Python · sửa lỗi",systems:"C++ · đồng thời",collections:"Python · collections",
     repair:"Chữa S và thử biến thể",limits:"Chữa M và kiểm tra chi phí",transfer:"Chữa L và chuyển giao",
     drill:"Tự giải · bài mới",bits:"C++ · bit cơ bản",json:"Python · JSON",debug:"Python · kiểm thử",recall:"Ôn hai lỗi lặp",
     reviewA:"Chữa A và thử biến thể",reviewB:"Chữa B và thử biến thể",proc:"OS · process và thread",
@@ -14,7 +14,8 @@ const HrView=(()=>{
     pyA:"Python · list",pyB:"Python · chuỗi",pyC:"Python · deque",pyD:"Python · dict và dữ liệu",
     pyE:"Python · Counter và sort",pyF:"Python · đếm và thứ tự",pyG:"Python · tập hợp",pyH:"Python · subset"};
   const limit=r=>H.budget(r.kind,r.planVersion??1);
-  const label=b=>H.isExtra(b)?"Luyện thêm · C++ 60′":H.mock(b.kind)?"Mock nội bộ "+b.kind+" · "+(H.bank(b).length+H.coding(b).length)+" câu":titles[b.kind];
+  const label=b=>H.isExtra(b)?"Luyện thêm · C++ 60′":H.mock(b.kind)?"Mock nội bộ "+b.kind+" · "+(H.bank(b).length+H.coding(b).length)+" câu":
+    (b.planVersion===1?{tools:"C++ · STL và biên số",memory:"C/C++ · bộ nhớ"}[b.kind]:null)||titles[b.kind];
   const coach={
     reading:"Trước khi viết, tự nêu kiểu trả về và thử một mẫu bằng tay.",
     logic:"Dùng dữ liệu nhỏ để bác bỏ ý tưởng sai. Giải thích vì sao bản sửa luôn đúng.",
@@ -31,8 +32,8 @@ const HrView=(()=>{
   const button=(act,id,txt,main=false)=>'<button type="button" class="btn '+(main?"hr-go":"")+'" data-hr="'+act+'" data-hr-id="'+esc(id)+'">'+esc(txt)+'</button>';
   // Keep 30-minute slices actionable when the underlying lab spans several hours.
   const practice={
-    tools:"5′ đọc chữ ký hàm, 15′ viết lại phép cộng 64-bit và vòng xóa phần tử, 5′ thử rỗng và tràn số, 5′ lưu ca sai. Dùng 0LL và iterator trả về từ erase.",
-    memory:"10′ so sánh mảng tại chỗ với tham số mảng, 15′ sửa tham chiếu treo rồi thử trên hai kích thước, 5′ giải thích vì sao không thể suy ra độ dài mảng từ sizeof con trỏ.",
+    tools:"20′ tự viết phép cộng 64-bit, xóa phần tử và kiểm ca biên; 10′ liệt kê không gian mẫu nhỏ, phân biệt xác suất có điều kiện và độc lập. Mở Bài học để tự kiểm từng phần.",
+    memory:"20′ phân biệt mảng/con trỏ và sửa lifetime; 10′ tự tính SELECT, WHERE, COUNT với NULL trên bảng nhỏ. Đây là phần ôn nền trước mock, không hoàn thành cả lab SQL hay bộ nhớ.",
     proc:"10′ vẽ process và hai thread, 15′ dự đoán thứ tự in khi có và không có wait, 5′ ghi điều kiện đảm bảo thứ tự và tài nguyên dùng chung.",
     systems:"10′ viết hai lịch xen kẽ làm mất một lượt tăng, 15′ sửa bằng khóa chung rồi thử, 5′ giải thích thứ tự lấy khóa để tránh vòng chờ.",
     bits:"5′ biểu diễn nhị phân, 15′ rút gọn XOR khi giá trị lặp, 5′ đối chiếu vét cạn mảng chẵn và lẻ, 5′ giải thích bất biến.",
@@ -69,7 +70,7 @@ const HrView=(()=>{
       r?button("open",key(r),"Tiếp tục · ghi kết quả",true):available&&!blocked?button("start",b.id,"Bắt đầu · "+H.budget(k,b.planVersion)+"′",true):"";
     return '<div class="hr-item" data-hr-task="'+esc(b.id)+'"><b>'+esc(b.language)+' · '+b.size+' phút · '+esc(b.id)+'</b><p>'+esc(note)+'</p>'+
       (blocked&&!repair&&!r?'<p>Hoàn thành và ghi bản chữa mock '+esc(fixes[k])+' trước khi mở bài kiểm lại.</p>':"")+
-      (r?.end?'<p>'+esc(result(r))+'</p>':"")+'<div class="btnrow">'+repair+actions+'</div></div>';
+      (r?.end?'<p>'+esc(result(r))+'</p>':"")+'<div class="btnrow">'+repair+actions+HrRoadmapView.lessonButton(b)+'</div></div>';
   }
   const result=r=>H.lang(r.kind)+" · L"+r.level+" · "+({new:"mới",seen:"đã xem",repeat:"ôn lại"})[r.novelty]+" · "+
     r.q.map((q,i)=>"Q"+(i+1)+" "+H.outcomes[q.result]).join(", ")+" · "+H.causes[r.cause];
@@ -93,7 +94,7 @@ const HrView=(()=>{
     const {core:remaining,extra}=H.remaining(day,data);
     const headline=day.iso<today()?"Lịch sử":day.off?"Ngày nghỉ":day.taper?"Ôn nhẹ · tối đa 25′":day.after?"Chuyển sang luyện phỏng vấn":extra?"Còn "+remaining+"′ chính + "+extra+"′ tùy chọn":remaining?"Còn "+remaining+"′ theo lịch":"Không cần học bù";
     const lead=day.priority?"Sửa trước · "+H.causes[day.priority]:measured.length?"Kiểm tra trên bài mới":"Chưa đủ dữ liệu C++ L0";
-    return '<section class="hr-summary"><strong>'+H.status+'</strong><p>'+headline+' · '+lead+'</p>'+
+    return '<section class="hr-summary"><div class="hr-summary-head"><strong>'+H.status+'</strong><button type="button" class="btn" data-roadmap="open">Roadmap · 34 giờ</button></div><p>'+headline+' · '+lead+'</p>'+
       (weak&&remaining?'<p>Trong giờ chữa, ôn '+esc(weak[0])+' trước · '+weak[1]+' câu sai hoặc bỏ trống ở '+mixed.kind+'. Tự giải thích rồi đổi dữ kiện và làm lại.</p>':"")+
       (day.priority&&remaining?'<p>'+esc(coach[day.priority])+'</p>':"")+
       (due.length?'<p>Ôn trong giờ chữa · đổi dữ liệu hoặc ràng buộc của '+due.map(r=>esc(r.id)).join(", ")+'</p>':"")+
@@ -289,6 +290,7 @@ const HrView=(()=>{
   }
   function init(){
     dlg=document.getElementById("hrLog");
+    HrRoadmapView.init();
     document.addEventListener("click",handle);
     dlg.addEventListener("input",draftInput);
     dlg.addEventListener("submit",submit);
