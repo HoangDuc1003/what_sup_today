@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-mode="nvidia">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hôm nay làm gì – Lộ trình Backend 16 tuần</title>
+<title>Hôm nay làm gì – NVIDIA · Hardcore</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.json?v=2">
@@ -310,9 +310,17 @@ body{min-height:100vh;background:var(--paper);color:var(--ink)}
 .date-label{font-size:11px;color:var(--muted);white-space:nowrap}
 .top-actions{display:flex;justify-content:flex-end;gap:6px}
 .top-actions .icon-btn{min-width:36px;padding:7px}
-.top-actions{flex-wrap:wrap}.mode-btn{white-space:nowrap}.mode-btn[data-on="1"]{border-color:#76b900;color:#76b900}
-/* Điện thoại: bỏ chữ thương hiệu để hai nút chế độ nằm chung hàng với các nút cũ, header sticky không cao thêm */
-@media(max-width:560px){.mode-pre{display:none}.mode-btn{padding:6px 8px}.brand strong,.brand small{display:none}}
+ .top-actions{flex-wrap:wrap}
+#deviceBtn{white-space:nowrap;color:var(--accent)}
+#devices{max-width:480px;max-height:88dvh;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#devices .btnrow{display:flex;flex-wrap:wrap;gap:7px;margin-block:10px}
+#devices summary{cursor:pointer;font-weight:700}
+#devices label,#devices details{display:block;margin-top:12px}
+#devices input{box-sizing:border-box;width:100%;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px;color:var(--ink);font-size:16px}
+#deviceCode{font-weight:800;color:var(--accent);letter-spacing:.08em}
+#deviceClose{float:right;margin:0 0 8px 8px}
+#deviceTasks,#deviceAccount{font-size:12px;color:var(--muted)}
+@media(max-width:560px){#deviceBtn{padding:6px 8px}.brand strong,.brand small{display:none}}
 .dashboard-banners{display:grid;gap:8px;margin-top:12px}
 .dashboard-banners:empty{display:none}
 .dashboard-banners .banner{margin:0}
@@ -603,7 +611,7 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 :root[data-mode="nvidia"] :is(body,.topbar){background:var(--paper)}
 :root[data-mode="nvidia"] :is(.panel,.hud-item){background:var(--surface);border-color:var(--line);box-shadow:none}
 :root[data-mode="nvidia"] :is(.nav-btn,.hud-ico,.date-controls input){background:var(--navy);color:var(--ink);border-color:var(--line);color-scheme:inherit}
-:root[data-mode="nvidia"] :is(.mode-btn[data-on="1"],.nav-btn:hover,.hud-next:hover,.btn:hover){border-color:var(--accent);color:var(--accent)}
+:root[data-mode="nvidia"] :is(.nav-btn:hover,.hud-next:hover,.btn:hover){border-color:var(--accent);color:var(--accent)}
 :root[data-mode="nvidia"] :is(.hud-badge,.btn.primary,.hr-go,#hrLog .hr-go){
   background:var(--lime);color:var(--on-lime);border-color:var(--lime);box-shadow:none
 }
@@ -633,7 +641,7 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   <header class="topbar">
     <a class="brand" href="#top" aria-label="What's Up Today - Trang chủ">
       <img class="brand-icon" src="favicon.svg?v=2" width="41" height="41" alt="" aria-hidden="true">
-      <span><strong>WHAT'S UP TODAY</strong><small id="brandSub">BACKEND · MINIPAY ROADMAP</small></span>
+      <span><strong>WHAT'S UP TODAY</strong><small id="brandSub">NVIDIA · HARDCORE</small></span>
     </a>
     <div class="date-controls" aria-label="Điều hướng lịch">
       <button id="prev" class="nav-btn" type="button" title="Ngày trước">‹</button>
@@ -643,8 +651,7 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
       <span id="scheduleDate" class="date-label"></span>
     </div>
     <div class="top-actions">
-      <button id="modeBtn" class="nav-btn mode-btn" type="button" title="Chế độ học: NAB hoặc NVIDIA. Tiến độ mỗi chế độ được giữ nguyên"></button>
-      <button id="intensityBtn" class="nav-btn mode-btn" type="button" title="Nhịp học: Chuẩn hoặc Hardcore (từ 10/12/2026)"></button>
+      <button id="deviceBtn" class="nav-btn" type="button" aria-haspopup="dialog" aria-controls="devices">Thiết bị</button>
       <button id="themeBtn" class="nav-btn icon-btn" type="button" aria-label="Đổi giao diện sáng tối" title="Sáng / tối (D)">◐</button>
       <button id="helpBtn" class="nav-btn icon-btn" type="button" aria-label="Phím tắt" title="Phím tắt (?)">?</button>
       <button id="exportBtn" class="nav-btn" type="button">Xuất</button>
@@ -714,6 +721,31 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   <section class="notes" id="notes"></section>
 </div>
 <div class="heat-tip" id="heatTip" role="tooltip"></div>
+<dialog class="help" id="devices" aria-labelledby="deviceTitle">
+  <button type="button" class="btn" id="deviceClose">Đóng</button>
+  <h3 id="deviceTitle">Lịch trên thiết bị</h3>
+  <strong>NVIDIA · Hardcore</strong><div id="deviceDate"></div>
+  <div>Mã đối chiếu lịch <code id="deviceCode"></code></div>
+  <details><summary>So thứ tự task</summary>
+    <p>Chọn cùng ngày ở hai máy. Mã tính theo giờ và thứ tự task, chưa tính dấu tích hay ghi chú.</p>
+    <p id="deviceTasks"></p>
+  </details>
+  <p id="deviceState" role="status"></p><div id="deviceAccount"></div>
+  <div class="btnrow"><button class="btn primary" id="devicePull" type="button">Đồng bộ ngay</button></div>
+  <details><summary>Chuyển tiến độ bằng tệp JSON</summary>
+    <p>Sao lưu cả hai máy trước. Xuất tệp ở một máy rồi nhập để gộp trên máy kia. Xuất bản đã gộp và nhập lại trên máy đầu tiên. Tệp chứa ghi chú cá nhân, hãy giữ riêng.</p>
+    <div class="btnrow"><button class="btn" type="button" id="deviceExport">Xuất JSON</button><button class="btn" type="button" id="deviceImport">Nhập và gộp</button></div>
+  </details>
+  <details><summary>Kết nối Supabase</summary>
+    <p>Dùng cùng dự án đã tạo bảng tiến độ và cùng tài khoản trên hai máy. Khi đăng nhập, tiến độ, bằng chứng và ghi chú sẽ tự gộp qua dự án này.</p>
+    <form id="deviceForm">
+      <label>URL dự án<input type="url" id="deviceUrl" placeholder="https://…supabase.co" required></label>
+      <label>Khóa publishable hoặc anon<input type="password" id="deviceKey" autocomplete="off" required></label>
+      <label>Email đăng nhập<input type="email" id="deviceEmail" autocomplete="email" required></label>
+      <div class="btnrow"><button class="btn" type="submit">Lưu cấu hình</button><button type="button" class="btn" id="deviceLink">Gửi liên kết đăng nhập</button></div>
+    </form>
+  </details>
+</dialog>
 <dialog class="help" id="helpDlg" aria-labelledby="h-help">
   <h3 id="h-help">Phím tắt</h3>
   <dl>
@@ -740,7 +772,9 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 <script src="./hr-lessons.js"></script>
 <script src="./hr-roadmap.js"></script>
 <script src="./hr-roadmap-ui.js"></script>
+<script src="./hr-recall.js"></script>
 <script src="./hr-ui.js"></script>
+<script src="./device-sync.js"></script>
 <script>
 /* ============ LỊCH & MỐC THỜI GIAN ============ */
 const DAY = 86400000;
@@ -770,8 +804,7 @@ function inOjt(t){return t>=OJT_START&&t<=OJT_END;}
 const SPRINT_END = HORIZON;
 const HOLIDAYS = {"2027-01-01":"Tết Dương lịch, nghỉ lễ"};
 for(let d=4;d<=10;d++) HOLIDAYS["2027-02-"+String(d).padStart(2,"0")]="Tết Nguyên đán, nghỉ hẳn (muốn thì 10 phút cầu nối)";
-// Chế độ NVIDIA + nhịp Hardcore (prompt-lo-trinh-nvidia-nab.md). Mặc định NAB + Chuẩn giữ nguyên mọi hành vi cũ.
-// Hardcore áp dụng từ HC_START (hoặc từ ngày bật nếu bật muộn hơn); ngày trước đó giữ lịch cũ.
+// Dữ liệu cũ giữ nguyên lịch sử. Lịch NVIDIA dùng cùng mốc Hardcore trên mọi thiết bị.
 const HC_START=Date.UTC(2026,11,10);
 // shortcut: kỳ 5 bắt đầu 4/1/2027 là ước lượng; sửa SEM5_START khi FPTU công bố lịch. Ngày thi: đánh dấu nghỉ bằng "off".
 const SEM5_START=Date.UTC(2027,0,4);
@@ -782,7 +815,11 @@ function modeNv(){return data.mode==="nvidia";}
 function nvX(t){return modeNv()&&t>=todayUTC();}
 function isNvId(id){return /^nv-/.test(id);}
 function inModeId(id){return isNvId(id)===modeNv();}
-function hcFrom(){const d=new Date(data.intensityAt||"");return isNaN(d)?HC_START:Math.max(HC_START,Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));}
+function hcFrom(){
+  if(modeNv())return HC_START;
+  const d=new Date(data.intensityAt||"");
+  return isNaN(d)?HC_START:Math.max(HC_START,Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+}
 function inHardcore(t){return data.intensity==="hardcore"&&t>=hcFrom()&&t<=HORIZON&&!inOjt(t);}
 function hcFree(t){return t>=FOCUS_START&&t<SEM5_START;}
 // Sức chứa Hardcore (bảng Mục 4): ngày không lên lớp 2 task sâu + 1 DSA + 1 drill; ngày đi học 1 task, DSA T2/T4/T5, drill T3/T6; thứ Bảy 1 task; Chủ Nhật 0
@@ -910,7 +947,7 @@ const HC_SCHOOL={1:fDay(NC),2:FOCUS_TPL[2],3:fDay(NC),4:fDay(NC),5:fDay(COD1)};
 const HC_SAT=[FOCUS_TPL[6][0],FOCUS_TPL[6][1],FOCUS_TPL[6][2],T("11:00","13:30","free","Nghỉ trưa, tự do"),
   T("13:30","15:00","be","Khối 1: đoán trước, đọc có câu hỏi, tự làm","be1"),T("15:00","15:15","rest","Nghỉ, rời màn hình"),
   T("15:15","16:45","be","Khối 2 (cùng task): phá bằng test, viết proof, giải thích 2 phút không nhìn note"),T("16:45","19:15","free","Tự do"),
-  T("19:15","21:15","free","Tuỳ chọn: Codility timed set (NAB) hoặc Codeforces virtual contest Div. 2/3 rồi upsolve 1 bài (NVIDIA)"),WIND];
+  T("19:15","21:15","free","Tuỳ chọn · Codeforces virtual contest Div. 2/3 rồi chữa 1 bài"),WIND];
 // Khung giờ riêng của NVIDIA: thứ Tư đi học dùng ô 60' cho drill; tối thứ Bảy có drill 60' rồi 1 giờ tuỳ chọn
 const NV_WED=fDay(COD1);
 const NV_SAT_DRILL=T("19:15","20:15","dsa",COD1.title,"drill");
@@ -2420,6 +2457,7 @@ const PROGRESS_SNAPSHOT = {
 };
 function emptyData(){return {schemaVersion:2,unifiedVersion:1,mode:"nab",modeAt:null,intensity:"chuan",intensityAt:null,done:{},at:{},proof:{},notes:{},shifts:[],cut:[],off:{},reviews:{},retro:{},mvd:{},archive:{},skillGraph:{schemaVersion:1,current:"java",nodes:{},legacyMigration:null},planner:{entries:[]},activity:[],migratedFromV1:null,snapshotImportedAt:null};}
 let data=emptyData();
+let deviceSync=null;
 let justMigrated=false;
 function isDone(id){return !!data.done[id];}
 const hasLS=(()=>{try{const k="__probe__";localStorage.setItem(k,"1");localStorage.removeItem(k);return true;}catch(e){return false;}})();
@@ -2436,12 +2474,13 @@ async function readStore(key){
   }
   return null;
 }
-async function saveData(){
+async function saveData(fromCloud=false){
   if(!storageOK) return; // không có nơi lưu — banner đã báo
   let ok=false; const s=JSON.stringify(data);
   if(hasLS){try{localStorage.setItem(KEY2,s);ok=true;}catch(e){/* đầy hoặc bị chặn */}}
   if(hasWS){try{const r=await window.storage.set(KEY2,s,false);if(r)ok=true;}catch(e){/* window.storage lỗi */}}
   if(!ok) toast("Chưa lưu được tiến độ, thử lại sau.");
+  else if(!fromCloud)deviceSync?.changed();
 }
 function isObj(x){return !!x&&typeof x==="object"&&!Array.isArray(x);}
 function normalize(x){
@@ -2494,7 +2533,45 @@ function recordActivity(type,entityType,entityId,source,details={}){
 function mergeActivity(a,b){
   const map=new Map();
   [...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].forEach(e=>{if(e&&typeof e.id==="string")map.set(e.id,e);});
-  return [...map.values()].sort((x,y)=>x.at.localeCompare(y.at)).slice(-500);
+  return [...map.values()].sort((x,y)=>compareKey(x.at,y.at)||compareKey(x.id,y.id)).slice(-500);
+}
+function compareKey(a,b){return a<b?-1:a>b?1:0;}
+function planOrder(a,b){
+  return compareKey(a.date,b.date)||compareKey(a.time,b.time)||compareKey(a.createdAt,b.createdAt)||compareKey(a.id,b.id)||compareKey(a.taskId,b.taskId);
+}
+function manualEntries(iso){return data.planner.entries.filter(e=>e.date===iso).sort(planOrder);}
+// Replaying recorded reversals after the union keeps stale clients from
+// restoring a removed task, cut or day off. Older backups have no events.
+function applyScheduleEvents(target){
+  const cut=new Set(target.cut),removed=new Set();
+  for(const {type,entityId:id,details} of target.activity){
+    if(type==="planner.remove")removed.add(id);
+    if(type==="planner.add")removed.delete(id);
+    if(type==="schedule.optional-restored")cut.clear();
+    if(type==="schedule.optional-cut"&&Array.isArray(details?.taskIds)){
+      for(const task of details.taskIds)if(typeof task==="string")cut.add(task);
+    }
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(id))continue;
+    if(type==="schedule.off-cleared"){
+      for(const date of Object.keys(target.off))if(date>=id)delete target.off[date];
+    }
+    if(type==="schedule.day-on"||type==="schedule.day-off"){
+      const start=Date.parse(id+"T00:00:00Z");
+      if(!Number.isFinite(start))continue;
+      const end=details?.toSunday?start+((7-dow(start))%7)*DAY:start;
+      for(let date=start;date<=end;date+=DAY){
+        if(type==="schedule.day-on")delete target.off[isoOf(date)];
+        else target.off[isoOf(date)]=1;
+      }
+    }
+  }
+  target.cut=[...cut].sort();
+  const ids=new Set(),slots=new Set();
+  target.planner.entries=target.planner.entries.sort(planOrder).filter(e=>{
+    const key=JSON.stringify([e.taskId,e.date,e.time]);
+    if(removed.has(e.id)||(e.id&&ids.has(e.id))||slots.has(key))return false;
+    ids.add(e.id);slots.add(key);return true;
+  });
 }
 function applyTaskEvents(target){
   const latest=new Map();
@@ -2536,7 +2613,7 @@ function mergeData(a,b){
   for(const k in b.mvd) if(b.mvd[k]) o.mvd[k]=1;
   for(const k in b.archive) if(!o.archive[k]) o.archive[k]=b.archive[k];
   o.skillGraph=mergeSkillGraph(o.skillGraph,b.skillGraph);
-  o.planner.entries=[...(o.planner.entries||[]),...(b.planner.entries||[])].filter((e,i,a)=>a.findIndex(x=>x.id===e.id||(x.taskId===e.taskId&&x.date===e.date&&x.time===e.time))===i);
+  o.planner.entries.push(...b.planner.entries);
   o.activity=mergeActivity(o.activity,b.activity);
   // Chế độ và nhịp: bên có dấu thời gian mới hơn thắng; hoà thì lấy giá trị lớn hơn theo thứ tự chữ để gộp nhiều lần vẫn ra cùng kết quả
   [["mode","modeAt"],["intensity","intensityAt"]].forEach(([f,fAt])=>{
@@ -2544,6 +2621,7 @@ function mergeData(a,b){
     if(c>a||(c===a&&b[f]>o[f])){o[f]=b[f];o[fAt]=b[fAt];}
   });
   applyTaskEvents(o);
+  applyScheduleEvents(o);
   if(!o.migratedFromV1&&b.migratedFromV1) o.migratedFromV1=b.migratedFromV1;
   if(!o.snapshotImportedAt&&b.snapshotImportedAt) o.snapshotImportedAt=b.snapshotImportedAt;
   return o;
@@ -2951,7 +3029,7 @@ function renderBanners(day,t){
   if(data.migratedFromV1&&!data.snapshotImportedAt&&!bannerHidden()) h+='<div class="banner info">Đã chuyển tiến độ sang dữ liệu v2 (lộ trình mới từ 6/10). Dữ liệu v1 vẫn còn nguyên trong trình duyệt này.'+
     '<div class="btnrow"><button class="btn" type="button" data-act="backup-v1">Tải bản sao lưu v1</button><button class="btn" type="button" data-act="hide-banner">Ẩn</button></div></div>';
   if(day&&day.t===todayUTC()&&day.t===SPRINT_HANDOFF) h+='<div class="banner info"><strong>Hôm nay chuyển lịch.</strong> Việc chưa làm hôm nay được dồn sang ngày mai. Từ 1/12, 7:00–11:00 thứ Hai–thứ Sáu là giờ học trên trường; thứ Bảy học buổi sáng, Chủ Nhật nghỉ.</div>';
-  else if(day&&day.t===todayUTC()&&inHardcore(day.t)) h+='<details class="banner info banner-mini"><summary><strong>Nhịp Hardcore: 2 task sâu/ngày</strong> · 4 khối 90\' + 1 drill 45\' + 1 bài DSA</summary><p>Ngày không lên lớp (14/12 tới hết 3/1): 2 task, mỗi task chia 2 khối 90\' (đoán trước và tự làm, rồi phá bằng test và giải thích), 11:00 một drill (45\' ở chế độ NAB là Codility; 60\' ở chế độ NVIDIA là OA drill để vừa đề mock), tối 1 bài NeetCode bấm giờ và 30\' tiếng Anh. Ngày đi học 1 task (NVIDIA: thêm drill thứ Tư); thứ Bảy 1 task (NVIDIA: thêm 1 drill buổi tối); Chủ Nhật, ngày lễ và ngày đánh dấu nghỉ không nhận việc. Ngủ trước 23:00 cho đủ 7 tiếng là bất biến. Cuối tuần retro đo tỉ lệ hoàn thành: 2 tuần liền dưới 60% thì app gợi ý về nhịp Chuẩn, không tự đổi.</p></details>';
+  else if(day&&day.t===todayUTC()&&inHardcore(day.t)) h+='<details class="banner info banner-mini"><summary><strong>NVIDIA · Hardcore</strong> · ngày tự học có 2 task sâu và 1 bài DSA</summary><p>Mỗi task có hai khối 90 phút để tự làm, viết test rồi giải thích. Ngày đi học có 1 task. Thứ Bảy có 1 task và 1 drill buổi tối. Chủ Nhật, ngày lễ và ngày đánh dấu nghỉ dành cho phục hồi. Giữ ít nhất 7 tiếng ngủ.</p></details>';
   else if(day&&day.t===todayUTC()&&inFocus(day.t)) h+='<details class="banner info banner-mini"><summary><strong>Nhịp tập trung: 4 task/tuần</strong> · 1 task chia 2 khối 90 phút T2–T5</summary><p>Thứ Hai–thứ Năm chiều làm 1 task backend trong 2 khối 90 phút; quá 2 khối thì dừng, phần còn lại thành task sau. Tối NeetCode (T2, T4, T5) hoặc Codility (T3, T6), 30 phút tiếng Anh mỗi tối. Thứ Sáu chiều là buffer. Sáng thứ Bảy kiểm tra không AI (tuần chẵn là Codility timed set) và bài dạy lại bằng tiếng Anh. Chủ Nhật nghỉ, tối retro và cắt/gộp nếu trễ. Tết 4–10/2 nghỉ hẳn.</p></details>';
   else if(day&&day.t===todayUTC()&&inSprint(day.t)) h+='<details class="banner info banner-mini"><summary><strong>Tuần 7–13/12: 2 task sâu/ngày</strong> · cầu nối 13:30 → khối sâu → vé ra 16:45 → 1 bài DSA tối</summary><p>Thứ Hai–thứ Sáu 7:00–11:00 học trên trường; chiều 2 task backend, tối 1 bài NeetCode (thứ Năm 2 '+(modeNv()?'OA drill':'lesson Codility')+', thứ Tư 1 giờ tiếng Anh). Thứ Bảy checkpoint + bù nợ + tối đa 1 task mới. Chủ Nhật nghỉ hẳn; Tết 4–10/2 nghỉ hẳn. Không nhận task thứ 3, không học sau 21:15. Phần đã tích vẫn được giữ; việc chưa làm tự lùi sang ngày kế tiếp. Ngày bận thì mở “Hàng đợi · nghỉ backend” ở cuối Lịch học trong ngày.</p></details>';
   if(HOLIDAYS[iso]) h+='<div class="banner">'+esc(HOLIDAYS[iso])+'.</div>';
@@ -3078,7 +3156,7 @@ function paceSuggestion(t){
 }
 function paceHTML(t){
   const a=weekRate(t),b=weekRate(t-7*DAY),pct=v=>v===null?"—":Math.round(v*100)+"%", sg=paceSuggestion(t);
-  return '<div class="small">Hoàn thành tuần (task sâu đã tích / sức chứa): '+pct(a)+' · tuần trước '+pct(b)+'</div>'+(sg?'<div class="btnrow"><span class="small">'+(sg==="chuan"?'2 tuần liền dưới 60% ở nhịp Hardcore: nên giảm tải.':'2 tuần liền từ 85% ở nhịp Chuẩn: có thể tăng tải.')+'</span><button class="btn" type="button" data-act="set-intensity" data-to="'+sg+'">'+(sg==="chuan"?'Về nhịp Chuẩn':'Lên nhịp Hardcore')+'</button></div>':'');
+  return '<div class="small">Hoàn thành tuần (task sâu đã tích / sức chứa) '+pct(a)+' · tuần trước '+pct(b)+'</div>'+(sg==="chuan"?'<p class="small">Hai tuần liền dưới 60%. Ưu tiên chữa lỗi và bỏ qua phần tự chọn để giữ giờ ngủ.</p>':'');
 }
 function retroHTML(day){
   const r=data.retro[day.iso]||{}, st=weekStats(day.t), prev=weekStats(day.t-7*DAY);
@@ -3214,7 +3292,7 @@ function plannerTaskLabel(id){
 function renderManualPlan(day){
   const el=document.getElementById("manualPlan");if(!el)return;
   if(!day){el.innerHTML="";return;}
-  const entries=(data.planner?.entries||[]).filter(e=>e.date===day.iso).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  const entries=manualEntries(day.iso);
   if(!entries.length){el.innerHTML="";return;}
   if(day.slice){el.textContent="Đang giữ "+entries.length+" mục tự chọn ngoài ngân sách sprint. Xem lại trong bản đồ.";return;}
   const rows=entries.map(e=>{
@@ -3678,7 +3756,7 @@ async function restoreSnapshot(){
   const before=Object.values(data.done).filter(Boolean).length;
   const snapshot=normalize(JSON.parse(JSON.stringify(PROGRESS_SNAPSHOT.data)));
   snapshot.snapshotImportedAt=PROGRESS_SNAPSHOT.exportedAt;
-  data=mergeData(data,snapshot);
+  data=DeviceSync.profile(mergeData(data,snapshot));
   await saveData(); buildPlan(); render();
   const added=Object.values(data.done).filter(Boolean).length-before;
   toast("Đã gộp bản 14/10/2026: thêm "+added+" việc đã làm");
@@ -3701,7 +3779,7 @@ function importFile(file){
     try{
       const incoming=importPayload(JSON.parse(r.result));
       const before=Object.keys(data.done).length;
-      data=mergeData(data,incoming);
+      data=DeviceSync.profile(mergeData(data,incoming));
       saveData(); buildPlan(); render();
       toast("Đã gộp: thêm "+(Object.keys(data.done).length-before)+" việc đã làm");
     }catch(e){toast("File không hợp lệ");}
@@ -4014,19 +4092,16 @@ function setIntensity(v){
   saveData(); render();
   toast("Đã chuyển sang nhịp "+(v==="hardcore"?"Hardcore":"Chuẩn")+", tiến độ nhịp kia giữ nguyên");
 }
-function renderModeButtons(){
+function renderTrackTheme(){
   if(document.documentElement.dataset.mode!==data.mode){
     document.documentElement.dataset.mode=data.mode;
     syncThemeMeta();
   }
-  const m=document.getElementById("modeBtn"),i=document.getElementById("intensityBtn"),sub=document.getElementById("brandSub");
-  if(m){m.innerHTML='<span class="mode-pre">Chế độ: </span>'+(modeNv()?"NVIDIA":"NAB");m.dataset.on=modeNv()?"1":"";m.setAttribute("aria-label","Chế độ học hiện tại: "+(modeNv()?"NVIDIA":"NAB")+". Bấm để đổi");}
-  if(i){const h=data.intensity==="hardcore";i.innerHTML='<span class="mode-pre">Nhịp: </span>'+(h?"Hardcore":"Chuẩn");i.dataset.on=h?"1":"";i.setAttribute("aria-label","Nhịp học hiện tại: "+(h?"Hardcore":"Chuẩn")+". Bấm để đổi");}
-  if(sub) sub.textContent=modeNv()?"NVIDIA · OA + SYSTEMS ROADMAP":"BACKEND · MINIPAY ROADMAP";
+
 }
 function render(){
   buildRoll();
-  renderModeButtons();
+  renderTrackTheme();
   state.view=clampView(state.view);
   const t=state.view;
   const day=buildDay(t);
@@ -4044,6 +4119,7 @@ function render(){
   renderNote();
   const pick=document.getElementById("pick");
   pick.max=isoOf(END_T); pick.value=isoOf(t);
+  deviceSync?.refresh();
 }
 
 function clampView(t){return Math.min(Math.max(t,W0),END_T);}
@@ -4084,9 +4160,19 @@ async function loadData(){
   await migrateLegacySkillProgress();
 }
 
+function syncBusy(){
+  return !!document.querySelector("dialog[open]:not(#devices),textarea:focus,input:focus:not([type=checkbox]),[contenteditable=true]:focus");
+}
+function mergeDeviceProgress(payload,current){
+  const remote=payload.schemaVersion===2?payload:{skillGraph:payload};
+  return DeviceSync.profile(mergeData(remote,current));
+}
 async function init(){
   buildSeq(); buildSlots();
   await loadData();
+  if(data.mode!=="nvidia"||data.intensity!=="hardcore"){
+    DeviceSync.profile(data);await saveData();
+  }
   buildPlan(); buildRoll();
   state.view=clampView(todayUTC());
   let renderedToday=todayUTC();
@@ -4106,10 +4192,7 @@ async function init(){
   });
   document.addEventListener("click",async e=>{
     const b=e.target.closest("button"); if(!b) return;
-    if(b.id==="modeBtn") setMode(modeNv()?"nab":"nvidia");
-    else if(b.id==="intensityBtn") setIntensity(data.intensity==="hardcore"?"chuan":"hardcore");
-    else if(b.dataset.act==="set-intensity") setIntensity(b.dataset.to);
-    else if(b.dataset.study) openStudyGuide(b.dataset.study);
+    if(b.dataset.study) openStudyGuide(b.dataset.study);
     else if(b.hasAttribute("data-study-close")) document.getElementById("studyDlg").close();
     else if(b.dataset.pf) proofAction(b);
     else if(b.dataset.score!==undefined) scoreAction(b);
@@ -4148,8 +4231,16 @@ async function init(){
   // Không còn thanh cuộn ngang: lăn chuột dọc thì dải hành tinh trượt ngang
   const dock=document.getElementById("planetDock");
   dock.addEventListener("wheel",e=>{if(!e.deltaX&&e.deltaY&&dock.scrollWidth>dock.clientWidth){dock.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
-  // shortcut: đồng bộ Supabase PC↔iPhone vẫn nằm trong skill-universe.html; chỉ nạp ẩn khi đã cấu hình, bỏ khi chuyển sync sang trang chính
-  try{if(localStorage.getItem("hoang-skill-supabase-config-v1")){const f=document.createElement("iframe");f.src="./skill-universe.html?embed=1";f.hidden=true;f.title="Đồng bộ nền";document.body.appendChild(f);}}catch(err){/* bị chặn */}
+  deviceSync=DeviceSync.mount({
+    read:()=>JSON.parse(JSON.stringify(data)),
+    merge:mergeDeviceProgress,
+    async commit(merged){
+      if(syncBusy())throw Error("Có thay đổi đang nhập. Đã hoãn gộp để giữ bản nháp.");
+      data=merged;await saveData(true);buildPlan();render();
+    },
+    day:()=>{const day=buildDay(state.view);return {...day,manual:manualEntries(day.iso)};},
+    export:exportData,busy:syncBusy
+  });
   // Nội dung task (video, bằng chứng) chỉ dựng khi mở để danh sách dài vẫn nhẹ
   document.getElementById("planetPanel").addEventListener("toggle",e=>{
     const id=e.target.dataset&&e.target.dataset.taskRow; if(!id) return;
@@ -4180,7 +4271,7 @@ async function init(){
     else if(a==="off") setOff(v,false,true);
     else if(a==="offweek") setOff(v,true,true);
     else if(a==="on") setOff(v,false,false);
-    else if(a==="onall"){Object.keys(data.off).forEach(k=>{if(k>=isoOf(v))delete data.off[k];});saveData();render();toast("Đã bỏ các ngày nghỉ từ "+dm(v));}
+    else if(a==="onall"){Object.keys(data.off).forEach(k=>{if(k>=isoOf(v))delete data.off[k];});recordActivity("schedule.off-cleared","schedule",isoOf(v),"schedule");saveData();render();toast("Đã bỏ các ngày nghỉ từ "+dm(v));}
   });
   document.getElementById("themeBtn").onclick=toggleTheme;
   document.getElementById("helpBtn").onclick=openHelp;
@@ -4191,10 +4282,10 @@ async function init(){
   if(window.matchMedia){const mq=matchMedia("(prefers-color-scheme: dark)");if(mq.addEventListener)mq.addEventListener("change",syncThemeMeta);}
   window.addEventListener("storage",e=>{
     if(e.key!==KEY2||!e.newValue) return;
-    try{data=normalize(JSON.parse(e.newValue));buildPlan();render();}catch(err){console.warn("Không thể nạp tiến độ cập nhật từ tab khác",err);}
+    try{data=DeviceSync.profile(normalize(JSON.parse(e.newValue)));buildPlan();render();}catch(err){console.warn("Không thể nạp tiến độ cập nhật từ tab khác",err);}
   });
   document.addEventListener("keydown",e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey||document.getElementById("hrLog").open) return;
+    if(e.ctrlKey||e.metaKey||e.altKey||document.getElementById("hrLog").open||document.getElementById("devices").open) return;
     const tg=e.target;
     if(tg&&((tg.tagName==="INPUT"&&tg.type!=="checkbox")||tg.tagName==="TEXTAREA"||tg.isContentEditable)){if(e.key==="Escape")tg.blur();return;}
     if(document.getElementById("helpDlg").open||document.getElementById("studyDlg").open||document.getElementById("hrRoadmap").open) return;

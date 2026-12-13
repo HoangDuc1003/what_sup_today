@@ -53,6 +53,48 @@ const HrView=(()=>{
     if(H.follows[b.kind])return "Chữa mock 20′. Chọn câu code tốn nhiều thời gian, tự giải biến thể 35′, rồi lưu bản đầu và ca kiểm 5′. Nếu sai trắc nghiệm, giải thích lại câu sai trước khi đổi dữ kiện.";
     return practice[b.kind]||"";
   }
+  // Short transfer questions added after the audit. The offline solver has
+  // no access to these prompts or explanations. Pick one within the review.
+  const variants={
+    front:["Băng chuyền có 12 ô đánh số từ 0. Ô đầu là 9, lấy đi 5 kiện. Kiện tiếp theo nằm ở đâu?","Ô 2. Sau mỗi lần lấy, đầu hàng tăng một rồi quay vòng. Tính (9 + 5) % 12, đừng cộng thêm một."],
+    repeat:["Tệp có 23 byte. Đọc từ vị trí 2, mỗi lần nhảy 5 byte. Đọc được bao nhiêu lần?","5 lần ở 2, 7, 12, 17, 22. Nếu giảm độ dài xuống 22, chỉ còn 4 lần. Chỉ số cuối phải nhỏ hơn độ dài."],
+    groups:["Chọn 5 trong 10 module, có 2 module bắt buộc. Có bao nhiêu bản cài khác nhau?","Còn 3 chỗ cho 8 module. C(8,3) = 56 vì thứ tự cài không tạo thêm một tập mới."],
+    having:["Ba khách có lần lượt 2, 5, 5 đơn. Trả một dòng cho mỗi khách có ít nhất 5 đơn. Đếm khách hay đơn?","2 dòng. GROUP BY customer_id HAVING COUNT(*) >= 5. Điều kiện được xét sau khi gom nhóm."],
+    once:["Cảm biến báo độc lập trong hai lần thử, mỗi lần có xác suất 40%. Xác suất chỉ báo một lần là bao nhiêu?","48%. Hai thứ tự rời nhau, mỗi thứ tự có xác suất 0,4 × 0,6. Nếu đề hỏi ít nhất một lần thì kết quả là 64%."],
+    draw:["Rút 2 thẻ khác nhau từ 3 thẻ xanh và 5 thẻ đen. Xác suất có cả hai màu có tử số tối giản bằng bao nhiêu?","15. Có 3 × 5 cặp khác màu trên C(8,2) = 28 cặp. Xác suất ở lần lấy sau phụ thuộc thẻ đã lấy."],
+    setbit:["Mở rộng · Cần bao nhiêu bit kiểm tra để sửa một lỗi bit bất kỳ cho 10 bit dữ liệu, không có bit chẵn lẻ bổ sung?","4 bit. Cần phân biệt trường hợp nguyên vẹn và mỗi vị trí lỗi. Tìm r nhỏ nhất sao cho 2^r ≥ 10 + r + 1. Với r = 3 chỉ có 8 trạng thái, r = 4 có 16."],
+    tree:["Mở rộng · Cây AVL cao 3 cạnh có ít nhất bao nhiêu nút? Cây rỗng cao −1.","7. Để ít nút nhất, hai cây con cao h−1 và h−2. Bắt đầu N(−1)=0, N(0)=1 rồi cộng 1 cho gốc. Các mức tiếp theo là 2, 4, 7."],
+    streak:["Chuỗi kiểm định có kết quả đạt, đạt, lỗi, đạt. Muốn biết chuỗi đạt dài nhất, cần giữ những gì?","Giữ độ dài chuỗi đang xét và kỷ lục. Một lỗi cắt đứt mọi chuỗi đi qua nó. Kết quả là 2, cuối lượt biến đang xét bằng 1."],
+    window:["Tìm đoạn dài nhất có phí không âm, tổng không quá K và không trùng mã. Khi nào dịch đầu trái?","Khi tổng vượt K hoặc mã mới đã xuất hiện. Trừ phí và giảm tần suất cho đến khi cả hai điều kiện cùng đúng. Nếu có phí âm, phải xét lại tính đơn điệu."],
+    equalPrefix:["Hai sổ có giao dịch âm và dương. Đếm đoạn dài ít nhất k có cùng tổng. Vì sao không co cửa sổ theo tổng?","Thêm phần tử âm có thể hạ tổng. Lấy hiệu rồi dùng hai tổng tiền tố bằng nhau. Khi xét r, thêm tiền tố r−k vào bảng trước khi đếm để nhận cả đoạn dài đúng k."],
+    deadlines:["Một ngày làm được một việc. Ba việc có cặp (hạn, điểm) là (1,4), (1,8), (2,6). Có nên giữ việc đầu tiên?","Không. Xét lần lượt theo hạn và loại điểm nhỏ nhất khi quá sức chứa. Giữ 8 và 6 được 14. Cách này giả định mỗi việc chiếm đúng một ô."],
+    partition:["Chia [1,8,9] thành đúng hai đoạn không rỗng sao cho tổng độ rộng nhỏ nhất. Có thể đổi thứ tự không?","Phải giữ thứ tự. Hai cách cắt có chi phí 1 và 7. Với dãy dài, thử mọi vị trí bắt đầu của đoạn cuối rồi cộng chi phí tối ưu của phần trước."]
+  };
+  function lessons(r){
+    if(!r?.end||runs().some(x=>!x.end))return "";
+    const cards=HrRecall.forBlock(r);
+    if(!cards.length)return "";
+    const practice=cards.map(c=>variants[c.id]).filter(Boolean);
+    const vec=v=>"["+v.join(", ")+"]";
+    return '<section class="hr-lessons"><strong>Thử lại từ trí nhớ · '+cards.length+' thẻ</strong>'+
+      '<p>Chọn thẻ liên quan đến lỗi trong giờ chữa đã có. Đoán kết quả, tự viết lại rồi mới mở phần đối chiếu. Đổi một dữ kiện và giải thích khi nào cách này sai.</p>'+
+      (practice.length?'<p><b>Chọn một tình huống. Nêu cách giải trước khi chạy mẫu.</b></p>'+practice.map(([question,answer])=>
+        '<details class="hr-transfer"><summary>'+esc(question)+'</summary><p>'+esc(answer)+'</p></details>').join("")+'<p><b>Thẻ liên quan</b></p>':"")+
+      cards.map(c=>{
+        const x=c.example;
+        const input="a = "+vec(x.a)+(c.mode==="program"?", b = "+vec(x.b)+", k = "+x.k:"");
+        return '<details data-lesson="'+esc(c.id)+'"><summary>'+esc(c.title)+'</summary>'+
+          '<p>'+esc(c.rule)+'</p>'+
+          '<details><summary>Nhận diện khi đề đổi cách diễn đạt</summary>'+
+          (c.specific.length?'<p>Ưu tiên kiểm tra <b lang="en">'+esc(c.specific.join(" · "))+'</b></p>':"")+
+          (c.markers.length?'<p lang="en">'+esc(c.markers.join(" · "))+'</p>':"")+
+          '<p lang="en">'+esc(c.words)+'</p>'+
+          '<p>Xác định dữ kiện, đại lượng cần tìm và trường hợp biên. Từ khóa chỉ giúp chọn hướng thử. Nếu ví dụ công khai bác bỏ hướng đó, xem lại điều kiện rồi mới viết mã.</p></details>'+
+          '<code>'+esc(input)+'</code><details><summary>Đối chiếu kết quả và C++17</summary>'+
+          '<p>Kết quả mong đợi <b>'+x.y+'</b>. Dùng <code>ll</code> cho <code>long long</code> và <code>V</code> cho <code>vector&lt;ll&gt;</code>. LLONG_MIN báo đầu vào ngoài phạm vi ví dụ.</p>'+
+          '<pre><code>'+esc("ll solve(V a, V b, ll k){\n"+c.code+"\n}")+'</code></pre></details></details>';
+      }).join("")+'</section>';
+  }
   function item(b){
     const r=b.run, k=b.kind, task=TASKS[b.id], blind=H.isBlind(k);
     const available=b.iso===today()&&!isDone(b.id);
@@ -61,6 +103,8 @@ const HrView=(()=>{
     const mixed=H.bank(b).length;
     const slice=shortPractice(b);
     const note=mixed?(mixed+" trắc nghiệm + 2 code · Mốc "+H.minimum(mixed+2)+"/"+(mixed+2)+". "+blindNote):H.isExtra(b)?"Chỉ làm khi còn lỗi lặp hoặc chưa kiểm lại được bằng bài mới. Nếu đã vững, nghỉ khối này. "+blindNote:blind?blindNote:slice||task.t+" "+task.dod+(b.planVersion===2&&b.id.startsWith("nv-")?" Buổi này lấy một phần vừa "+b.size+"′; chỉ tích cả task khi đạt đầy đủ tiêu chí.":"");
+    const count=r?.end?HrRecall.forBlock(r).length:0;
+    const access=count?" · Có "+count+" thẻ tự kiểm trong kết quả":"";
     const fixes=H.follows;
     const source=fixes[k]&&runs().findLast(x=>x.kind===fixes[k]);
     const previous=source?.end&&!source.reviewed?source:null;
@@ -68,7 +112,7 @@ const HrView=(()=>{
     const repair=previous&&available?button("fix",key(previous),"Chữa "+fixes[k]+" · 20′",true):"";
     const actions=r?.end?button("detail",key(r),"Xem kết quả")+(r.reviewed?"":button("fix",key(r),"Ghi bản chữa")):
       r?button("open",key(r),"Tiếp tục · ghi kết quả",true):available&&!blocked?button("start",b.id,"Bắt đầu · "+H.budget(k,b.planVersion)+"′",true):"";
-    return '<div class="hr-item" data-hr-task="'+esc(b.id)+'"><b>'+esc(b.language)+' · '+b.size+' phút · '+esc(b.id)+'</b><p>'+esc(note)+'</p>'+
+    return '<div class="hr-item" data-hr-task="'+esc(b.id)+'"><b>'+esc(b.language)+' · '+b.size+' phút · '+esc(b.id)+'</b><p>'+esc(note+access)+'</p>'+
       (blocked&&!repair&&!r?'<p>Hoàn thành và ghi bản chữa mock '+esc(fixes[k])+' trước khi mở bài kiểm lại.</p>':"")+
       (r?.end?'<p>'+esc(result(r))+'</p>':"")+'<div class="btnrow">'+repair+actions+HrRoadmapView.lessonButton(b)+'</div></div>';
   }
@@ -219,6 +263,7 @@ const HrView=(()=>{
       '<p>Viết / debug / phút mất · '+[r.impl,r.debug,r.lost].map(blank).join(" / ")+' · '+esc(r.detail)+'</p>'+
       '<p>Quét / bế tắc / bỏ dở / rà · '+[r.scan,r.idle,r.abandoned,r.review].map(blank).join(" / ")+' · '+esc(r.order)+' · '+esc(r.score)+'</p>'+
       '<p>'+esc(r.fix||"Chưa chữa")+'</p>'+(r.reviewed?"":button("fix",key(r),"Chữa sau giờ"));
+    if(r.end)html+=lessons(r);
     dlg.innerHTML='<div class="hr-content"><div class="hr-title"><h2 id="hrTitle">'+esc(r.id+" · "+H.lang(r.kind))+'</h2>'+button("close","","Đóng")+'</div>'+html+'</div>';
     const form=dlg.querySelector("form");
     if(form)try{

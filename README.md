@@ -1,8 +1,12 @@
-# Hôm nay làm gì – Lộ trình Backend (NAB 2026–2027)
+# Hôm nay làm gì · NVIDIA Hardcore
 
 Web tĩnh (`index.html`), không cần build, không cần backend. Tiến độ lưu bền trong trình duyệt bằng `localStorage`, không mất khi tải lại trang hay đóng/mở lại.
 
-## Lộ trình v2 (từ T3 6/10/2026)
+Ứng dụng mở thẳng vào **NVIDIA · Hardcore**. [Lịch 13–25/12](reports/2026-12-13-oa-roadmap.md) gồm 34 giờ chính và 4 giờ tự chọn. [Báo cáo kiểm tra nội dung](reports/oa-coverage.md) tách kết quả chương trình khỏi điểm do người học tự làm. Để so lịch điện thoại với máy tính, xem [Đồng bộ thiết bị](#đồng-bộ-thiết-bị).
+
+## Lộ trình v2 cũ và lịch sử NAB (từ T3 6/10/2026)
+
+Những mục dưới đây giải thích dữ liệu đã có trước khi chuyển hẳn sang NVIDIA. Lịch hiện hành nằm ở [NVIDIA Hardcore](#nvidia-hardcore).
 
 ### Nhịp tập trung 4 task/tuần (từ T2 14/12/2026)
 
@@ -76,26 +80,15 @@ Từ 6/10, nội dung từ Tuần 4 được làm lại theo chuẩn 2026 và th
 
 Lịch trước 6/10 giữ nguyên để xem lại. Task v1 chưa làm được gộp vào v2, vẫn xem được trong mục Lưu trữ.
 
-## Chế độ NAB / NVIDIA và nhịp Hardcore (từ 10/12/2026)
+## NVIDIA Hardcore
 
-Hai nút ở thanh trên cùng: **Chế độ** (NAB | NVIDIA) và **Nhịp** (Chuẩn | Hardcore). Lựa chọn lưu trong dữ liệu v2 (`mode`, `intensity` cùng dấu thời gian `modeAt`, `intensityAt`); khi gộp hai bản, bên có dấu thời gian mới hơn thắng.
+Khi mở ứng dụng, nhập JSON, khôi phục bản sao lưu hoặc nhận dữ liệu thiết bị khác, lịch hiển thị luôn là NVIDIA · Hardcore. Đã bỏ cả hai nút chuyển và gợi ý đổi nhịp ở cuối tuần. Giữ ID, lịch sử NAB, bằng chứng, ghi chú và các phiên đã bắt đầu.
 
-- **NAB** (mặc định): lộ trình backend Java như trên.
 - **NVIDIA** có 81 task nv- và 69 drill oa- trong bản đồ (giữ toàn bộ 75 task và 58 drill cũ). Luyện chính: C++ — ngôn ngữ OA thực tế: chưa xác nhận. JD Software Engineering & AI/ML yêu cầu viết và debug Python. Giữ Python trong sprint. Các quy tắc nhịp dài hạn dưới đây áp dụng ngoài cửa sổ luyện ngắn.
-- Chuyển chế độ **không xoá và không đổi** tiến độ của chế độ kia; ngày đã qua vẫn hiện việc đã làm; quay lại NAB thì hàng đợi NAB y nguyên.
-- **Hardcore** áp dụng từ 10/12/2026 (hoặc từ ngày bật nếu muộn hơn); ngày trước đó giữ lịch cũ:
+- Mốc Hardcore của NVIDIA là 10/12/2026 trên mọi máy. Các ngày trong sprint 13–25/12 dùng lịch riêng. Sau đó, trước khi có lịch học kỳ mới, mỗi ngày tự học từ thứ Hai đến thứ Sáu có hai task sâu, một bài DSA và một drill 60 phút.
+- Ngày lên lớp có một task sâu. Thứ Hai và thứ Năm làm NeetCode. Thứ Ba, Tư, Sáu có drill OA. Thứ Bảy có một task và một drill buổi tối. Chủ Nhật, ngày lễ và ngày đánh dấu nghỉ không nhận việc mới. Kỳ OJT giữ lịch riêng.
+- Retro vẫn tính tỷ lệ hoàn thành tuần. Khi hai tuần liên tục dưới 60%, ưu tiên chữa lỗi và bỏ qua phần tự chọn.
 
-| Loại ngày | Task sâu | DSA | Drill 45' |
-|---|---|---|---|
-| Không lên lớp (14/12 tới hết 3/1), T2–T6 | 2 (4 khối 90') | 1 bài NeetCode tối | 1 (11:00) |
-| Đi học (từ 4/1/2027 ước lượng) | 1 | T2, T4, T5 | T3, T6 |
-| Thứ Bảy | 1 | 0 | 0 |
-| Chủ Nhật, ngày lễ, Tết, ngày đánh dấu nghỉ, kỳ OJT | giữ như nhịp Chuẩn hoặc 0 | | |
-
-- **Chế độ NVIDIA có thêm ô drill (từ 9/12/2026, chỉ cho ngày từ hôm nay trở đi):** ngày đi học NeetCode T2 và T5, OA drill T3, T4, T6; tối thứ Bảy thêm 1 drill 60' (19:15–20:15, sau đó 1 giờ tuỳ chọn, ví dụ Codeforces virtual contest). Nhịp Chuẩn cũng nhận thứ Tư và thứ Bảy từ 14/12. Tổng 4 drill mỗi tuần trong kỳ đi học (trước đó 2). Ô drill ngày không lên lớp dài 60' (11:00–12:00, nghỉ trưa còn 12:00–13:30) để vừa đề mock 60'; mọi ô drill NVIDIA đều ≥ 60' và có test khoá điều này. Chế độ NAB và ngày đã qua giữ nguyên từng khối giờ (đã so sánh 395 ngày, hai nhịp).
-
-- **Đo và gợi ý đổi nhịp (không tự đổi):** retro Chủ Nhật có dòng "Hoàn thành tuần" (task sâu đã tích trên sức chứa). Hardcore mà 2 tuần liền dưới 60% thì gợi ý về Chuẩn; Chuẩn mà 2 tuần liền từ 85% thì gợi ý lên Hardcore; nút gợi ý đổi bằng một cú bấm, app không tự chuyển.
-- **Quy tắc OA.** Chỉ form Spring System Software 2027 nêu 60 phút HackerRank. Chưa xác nhận ngày giờ, tỷ lệ coding/MCQ, số câu, cách tính hoặc trừ điểm và ngôn ngữ từng câu. Khi có thư mời, làm theo quy chế của lượt đó. Summer AI Agent Platform là đợt riêng.
 - **Phải chỉnh khi biết thêm** (hằng số trong `index.html`): `SEM5_START` (ước lượng 4/1/2027, chưa có lịch FPTU; ngày thi thì đánh dấu nghỉ bằng nút nghỉ), `NV_OA_DATE` (điền ngày OA thì HUD đếm ngược).
 - **Khoá kế hoạch:** hướng NVIDIA được khoá tới 31/3/2027; nội dung chỉ đổi ở buổi rà soát Chủ Nhật đầu tháng (3/1, 14/2, 7/3, 4/4). Việc muốn đổi giữa tháng thì ghi lý do vào mục này.
   - **13/12/2026 · Roadmap và bài học theo yêu cầu tiếp tục nghiên cứu của Hoàng.** Thêm bản xem đủ 13 ngày, đọc trực tiếp lịch sprint và nhật ký hiện có; giữ 34 giờ chính, 4 giờ tùy chọn, task ID và ngày đã bắt đầu. Bổ sung mục tiêu, kiến thức tiên quyết, bài tự kiểm và tài liệu gốc. Khối 13/12 dành 20 phút C++ + 10 phút xác suất; khối 14/12 dành 20 phút bộ nhớ + 10 phút SQL. Việc sửa ứng dụng/kiểm thử không tính vào giờ học. Không dùng điểm của chương trình mô phỏng làm năng lực hay xác suất đỗ của người học; xem [báo cáo triển khai](reports/2026-12-13-oa-roadmap.md).
@@ -209,7 +202,7 @@ Các nhãn **Tuần 3–8** là sáu chặng học liên tiếp trong lịch cu�
 
 Sáu mốc `nv-run-*` có ID riêng để không nhận nhầm tiến độ từ CUDA/N-Body đã làm. Các task học liên quan được dùng lại; N-Body/HPC và lab vẫn còn trong nhóm bổ trợ. MCP, Kubernetes, React, fine-tuning và dự án AI thứ hai không phải điều kiện của đường học chính. Chi phí model chưa đo để UNKNOWN; bộ dữ liệu giả không được mô tả thành kết quả production.
 
-Sau 25/12, nếu vẫn chờ OA Spring, các ô OA drill hiện có tiếp tục chạy cùng hàng đợi Python/backend theo nhịp dài hạn. Chế độ NAB, lịch sử, task ID và dữ liệu người học được giữ nguyên. Phần kỳ OJT/ngày nghỉ vẫn áp dụng như trước.
+Sau 25/12, nếu vẫn chờ OA Spring, các ô OA drill hiện có tiếp tục chạy cùng hàng đợi Python/backend theo nhịp dài hạn. Lịch sử NAB, task ID và dữ liệu người học được giữ nguyên. Phần kỳ OJT/ngày nghỉ vẫn áp dụng như trước.
 
 ## Lịch cuộn
 
@@ -242,7 +235,7 @@ Không cần dời lịch bằng tay. Áp dụng cho mọi ngày, kể cả trư
 - Dữ liệu v2 nằm ở khoá `hoang-backend-tracker-v2`: `{schemaVersion: 2, mode, modeAt, intensity, intensityAt, done, at, proof, notes, shifts, cut, off, reviews, retro, mvd, archive}`. `at` là ngày tích, lịch cuộn dựa vào nó để biết việc nào làm hôm nào. `off` là các ngày nghỉ, `cut` là task đã cắt. Mọi thứ lưu theo **id cố định** của task (ví dụ `w05-deadlock-lab`), không theo vị trí, nên sửa nội dung không làm lệch tiến độ.
 - Lần đầu mở bản v2, app tự chuyển dữ liệu từ khoá `hoang-backend-tracker-v1`. **Khoá v1 không bao giờ bị ghi đè**, đó chính là bản sao lưu; có nút "Tải bản sao lưu v1".
 - Xuất file ra định dạng v2. Nhập được cả file v1 lẫn v2. Luật gộp: việc đã làm thắng, ghi chú nối lại không trùng, thẻ ôn và lần dời lịch hợp nhất theo id.
-- Dữ liệu chỉ nằm trên thiết bị đó (không đồng bộ). Nên xuất file định kỳ.
+- Tiến độ mặc định nằm trên thiết bị đó. Có thể gộp bằng JSON hoặc kết nối Supabase. Nên xuất tệp định kỳ.
 - Hẹn giờ lưu ở `hoang-timer-v1`, giao diện ở `hoang-theme`.
 
 **Rollback:** revert commit lộ trình v2 rồi deploy lại. Bản cũ vẫn đọc khoá v1 còn nguyên. Những gì tích sau khi lên v2 chỉ nằm trong khoá v2.
@@ -269,13 +262,14 @@ Dữ liệu:
 - Hybrid planner entries reference existing task IDs and appear below the selected day's timetable. They are additional items and do not alter the existing automatic queue or roll-forward behavior.
 - The old `hoang-skill-universe-v1` localStorage key is read once when present and is never deleted. Its old graph-only Supabase row is imported into `skillGraph` on first cloud sync.
 
-### Device sync
+### Đồng bộ thiết bị
 
-Local persistence works without a network connection. `skill-universe.html` is no longer shown; it only loads as a hidden frame when a Supabase config already exists in this browser, so existing sync keeps running. For PC ↔ iPhone sync, configure the existing Supabase project under **Skill Universe → Đồng bộ PC ↔ iPhone** and run the SQL shown there once. The current sync stores the whole unified v2 record in the existing `skill_universe_progress.progress` JSONB column. Use the same Supabase project and account on each device.
+1. Tải lại trang trên cả hai máy và chọn cùng ngày. Bấm trạng thái trên thanh đầu trang để xem múi giờ và mã đối chiếu của ngày. Mã tính từ ngày, khung giờ và danh sách ID theo thứ tự, gồm cả mục tự chọn. Mã trùng vẫn có thể khác dấu tích hoặc ghi chú.
+2. **Chỉ máy này** nghĩa là trình duyệt đang lưu riêng. Xuất bản sao JSON ở mỗi máy trước khi gộp. Nhập tệp máy A trên B, sau đó xuất bản đã gộp từ B và nhập lại trên A. Lặp lại sau các lần chỉnh riêng nếu không dùng cloud. Ngày đã bắt đầu có thể giữ phiên bản lịch cũ.
+3. Để tự đồng bộ, dùng cùng dự án Supabase và cùng tài khoản trên hai máy. Dự án cần bảng `skill_universe_progress` có `user_id`, `progress` JSONB, `updated_at` và chính sách RLS như đoạn SQL trong [skill-universe.html](skill-universe.html). Trong **Kết nối Supabase**, nhập URL, khóa publishable hoặc anon và email tài khoản đã tạo. Lưu rồi mở liên kết đăng nhập của mỗi máy trong đúng trình duyệt đó. Không đưa khóa quản trị vào trình duyệt.
+4. Khi đã kết nối, trang chính gộp bản v2 lúc mở, sau thay đổi, khi có mạng lại, khi trở về tab và định kỳ khoảng 45 giây khi trang đang hiển thị. Có thể chọn **Đồng bộ ngay**. Đóng hộp nhập bản nháp để hoàn tất việc nhận thay đổi. Một phiên học đang mở không được tự đánh dấu hoàn thành. Dữ liệu gộp bao gồm ghi chú và bằng chứng. Hẹn giờ độc lập và màu giao diện ở riêng từng trình duyệt.
 
-Sync runs when Skill Universe opens if a session is already authenticated, or when the user selects **Đồng bộ ngay**. Timetable edits are saved locally immediately and uploaded on the next Skill Universe sync. Never put a service-role key in the browser.
-
-Legacy graph-only rows are accepted and migrated into `skillGraph`; the original legacy localStorage key and database rows are not deleted. Sync is explicit/foreground, not realtime or background.
+`device-sync.js` dùng cùng cấu hình và bảng cũ, đọc được dữ liệu graph v1. Khi hai máy cùng ghi, kiểm tra lại `updated_at` rồi gộp lại tối đa bốn lượt. Lịch sử 500 sự kiện gần nhất dùng để phân xử bỏ tích, ngày nghỉ, khôi phục task tùy chọn và gỡ mục tự chọn. Một bản sao quá cũ có thể thiếu dấu vết của thao tác hoàn tác. Bản ghi đã có bằng chứng cùng ID ưu tiên dữ liệu đích khi gộp. Giữ bản sao riêng nếu từng sửa cùng một task ở hai máy.
 
 ## Test
 
@@ -309,6 +303,7 @@ npx vercel --prod
 |------|---------|
 | `index.html` | Toàn bộ ứng dụng (HTML + CSS + JS trong một file) |
 | `hr-sprint.js`, `hr-papers.js` | Lịch sprint, phiên bản lượt làm, chấm điểm và câu trắc nghiệm tự soạn |
+| `hr-recall.js`, `tests/oa-audit/` | Thẻ tự kiểm sau khi chốt lượt và chương trình kiểm tra ngoại tuyến |
 | `hr-roadmap.js`, `hr-lessons.js` | Roadmap đọc từ lịch hiện tại và thẻ học có mục tiêu/tự kiểm/nguồn |
 | `hr-ui.js`, `hr-roadmap-ui.js`, `hr-sprint.css` | Lượt bấm giờ, nhật ký, hộp roadmap và bài học |
 | `reports/2026-12-13-oa-roadmap.md` | Quyết định thiết kế, lịch 34 giờ, giới hạn bằng chứng và kiểm định |

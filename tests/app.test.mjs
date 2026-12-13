@@ -15,7 +15,7 @@ const INDEX_HTML = fs.readFileSync(new URL("../index.html", import.meta.url), "u
 
 
 
-const HR_SRC=["hr-papers.js","hr-sprint.js","hr-lessons.js","hr-roadmap.js","hr-roadmap-ui.js","hr-ui.js"].map(f=>fs.readFileSync(new URL("../"+f,import.meta.url),"utf8")).join("\n");
+const HR_SRC=["hr-papers.js","hr-sprint.js","hr-lessons.js","hr-roadmap.js","hr-roadmap-ui.js","hr-recall.js","hr-ui.js","device-sync.js"].map(f=>fs.readFileSync(new URL("../"+f,import.meta.url),"utf8")).join("\n");
 const API = `
 ;render=function(){buildRoll();};
 globalThis.__app={
@@ -24,7 +24,7 @@ globalThis.__app={
   get data(){return data}, set data(v){data=v}, get IDX(){return IDX}, get TASKS(){return TASKS},
   buildSeq,buildSlots,buildPlan,buildRoll,buildDay,dayStats,streak,heatCols,migrateV1toV2,v1SlotIndexMap,mergeData,normalize,emptyData,importPayload,
   cutLowPriority,restoreCut,setOff,lagCounts,beFinishDate,aheadTasks,rolledNext,reviewHTML,tutorPrompt,beTotals,scoreCard,seedCards,dueCards,mvdStatus,weekPack,weekStats,catOf,slotIdx,retroHTML,splitTaskTime,SUPERSEDED,dropped,RETIRED,QUEUE_END,OJT_START,OJT_END,inOjt,HORIZON,RV_GAPS,FOCUS_START,inFocus,
-  loadData,readStore,restoreSnapshot,progressSummary,PROGRESS_SNAPSHOT,KEY1,KEY2,recordActivity,migrateLegacySkillProgress,applyTaskEvents,
+  loadData,readStore,restoreSnapshot,mergeDeviceProgress,DeviceSync,HrRecall,progressSummary,PROGRESS_SNAPSHOT,KEY1,KEY2,recordActivity,migrateLegacySkillProgress,applyTaskEvents,
   beCap,lcCap,codCap,itemFor,planetTasks,planetProgress,planetBranches,plannedDates,xpInfo,planetOf,NODES,NODE_TASKS,
   DSA2,DSA_Q,COD_ORDER,LC,WEEKS,BUF,PHASE2,FLEX_WEEKS,REBASE,REBASE_ISO,BUFEND,EXT1,isoOf,fromIso,weekOf,dow,DAY
 };`;
@@ -1023,7 +1023,7 @@ test("Retro: gợi ý đổi nhịp khi 2 tuần liền từ 85% (Chuẩn) hoặ
   fill(full, T(12, 14), T(12, 27));
   assert.ok(week(full, T(12, 27)) >= 0.85 && week(full, T(12, 20)) >= 0.85);
   assert.equal(full.paceSuggestion(T(12, 27)), "hardcore");
-  assert.match(full.retroHTML(full.buildDay(T(12, 27))), /data-act="set-intensity" data-to="hardcore"/);
+  assert.doesNotMatch(full.retroHTML(full.buildDay(T(12, 27))), /set-intensity/);
   assert.equal(full.data.intensity, "chuan", "chỉ gợi ý, không tự đổi");
 
   const half = loadNv(SUN, { fixture: false });
@@ -1033,7 +1033,8 @@ test("Retro: gợi ý đổi nhịp khi 2 tuần liền từ 85% (Chuẩn) hoặ
   const weak = loadNv(SUN, { fixture: false, intensity: "hardcore" });
   assert.ok(week(weak, T(12, 27)) < 0.6 && week(weak, T(12, 20)) < 0.6);
   assert.equal(weak.paceSuggestion(T(12, 27)), "chuan");
-  assert.match(weak.retroHTML(weak.buildDay(T(12, 27))), /data-act="set-intensity" data-to="chuan"/);
+  assert.match(weak.retroHTML(weak.buildDay(T(12, 27))), /Ưu tiên chữa lỗi/);
+  assert.doesNotMatch(weak.retroHTML(weak.buildDay(T(12, 27))), /set-intensity/);
   assert.equal(weak.data.intensity, "hardcore", "chỉ gợi ý, không tự đổi");
 
   const ok = loadNv(SUN, { fixture: false, intensity: "hardcore" });
@@ -1649,7 +1650,7 @@ test("Mock theo tường thuật · mẫu số cố định, câu trống tính 
 test("Chạy cả 13 ngày với và không có giờ tùy chọn, tải lại sau từng phiên và giữ kết quả cục bộ riêng",()=>{
   for(const full of [false,true]){
     let saved, minutes=0;
-    const seen=new Set(), questions=new Set();
+    const seen=new Set(), questions=new Set(), recall=new Set();
     for(let d=13;d<=25;d++){
       const iso="2026-12-"+d,a=loadNv(iso,{mode:"nvidia",fixture:false}),h=a.HrSprint;
       if(saved){a.data=a.normalize(saved);a.buildRoll();}
@@ -1669,13 +1670,19 @@ test("Chạy cả 13 ngày với và không có giờ tùy chọn, tải lại s
         const key=start+"-"+b.id;
         a.data.hrSprint=h.merge(a.data.hrSprint,{runs:{[key]:r}});
         a.buildRoll();
-        assert.equal(a.getPlan()[iso].blocks[j].run.reviewed,end+1);
+        const closed=a.getPlan()[iso].blocks[j].run;
+        assert.equal(closed.reviewed,end+1);
+        if(!h.isExtra(b))for(const card of a.HrRecall.forBlock(closed)){
+          assert.ok(!recall.has(card.id),card.id+" assigned twice");
+          recall.add(card.id);
+        }
         if(list.length)assert.equal(h.solved(r),0);
       }
       assert.equal(h.remaining(a.getPlan()[iso],a.data).core,0);
       saved=J(a.data);
       assert.equal(h.stats(saved).eligible,false);
     }
+    assert.deepEqual([...recall].sort(),Array.from(loadNv("2026-12-13").HrRecall.cards,c=>c.id).sort());
     assert.deepEqual([seen.size,minutes,questions.size],full?[51,2280,40]:[47,2040,36]);
   }
 });
@@ -1693,4 +1700,94 @@ test("Mỗi task NVIDIA có lịch riêng và bảo toàn proof khi kiểm tra t
     assert.equal(saved.at[t.id],dates[t.id]);
   }
   assert.deepEqual(J(a.data),empty);
+});
+
+test("One active NVIDIA Hardcore track survives old preferences without dropping prior history", () => {
+  const pc=loadNv("2026-12-13",{mode:"nab",intensity:"hardcore",fixture:false});
+  const mobile=loadNv("2026-12-13",{mode:"nvidia",intensity:"hardcore",at:"2026-12-13T10:00:00Z",fixture:false});
+  const a=pc.data,b=mobile.data;
+  a.done["w04-lambda"]=1;
+  a.proof["w04-lambda"]={url:"https://example.org",q:[]};
+  const applied=pc.DeviceSync.profile(a);
+  assert.equal(applied.mode,"nvidia");
+  assert.equal(applied.intensity,"hardcore");
+  assert.equal(applied.done["w04-lambda"],1);
+  assert.equal(pc.hcFrom(),mobile.hcFrom());
+  pc.buildPlan();pc.buildRoll();
+  const day=Date.UTC(2026,11,13);
+  const code=pc.DeviceSync.fingerprint(pc.buildDay(day));
+  assert.equal(code,mobile.DeviceSync.fingerprint(mobile.buildDay(day)));
+  const reversed=J(mobile.buildDay(day));reversed.blocks.reverse();
+  assert.notEqual(code,pc.DeviceSync.fingerprint(reversed));
+  assert.doesNotMatch(HTML,/modeBtn|intensityBtn|data-act="set-intensity"/);
+  b.mode="nab";b.modeAt="2027-01-03T12:30:00Z";b.intensity="chuan";b.intensityAt=b.modeAt;
+  const merged=pc.mergeDeviceProgress(b,a);
+  assert.equal(merged.mode,"nvidia");assert.equal(merged.intensity,"hardcore");
+  assert.equal(merged.proof["w04-lambda"].url,"https://example.org");
+  const graph=pc.mergeDeviceProgress({schemaVersion:1,current:"java",nodes:{java:{note:"legacy"}}},merged);
+  assert.equal(graph.skillGraph.nodes.java.note,"legacy");
+  assert.equal(graph.done["w04-lambda"],1);
+});
+
+test("Schedule reversals and simultaneous entries converge in either merge order",()=>{
+  const app=load("2026-12-13",false);
+  const a=app.emptyData(),b=app.emptyData(),date="2026-12-14";
+  const event=(n,type,entityId,details={})=>({id:"e"+n,type,entityId,details,at:"2026-12-13T09:00:0"+n+"Z"});
+  a.off[date]=1;a.cut=["oa-32"];
+  a.activity=[event(1,"schedule.day-off",date,{toSunday:true}),event(2,"schedule.optional-cut","optional-tasks",{taskIds:a.cut})];
+  b.activity=[event(5,"schedule.off-cleared","2026-12-16"),event(4,"schedule.optional-restored","optional-tasks"),
+    event(3,"schedule.day-on",date),event(6,"planner.remove","obsolete")];
+  const entry=id=>({id,taskId:"task-"+id,time:"17:30",date,createdAt:""});
+  a.planner.entries=[entry("obsolete"),entry("b")];b.planner.entries=[entry("a")];
+  const ab=J(app.mergeData(a,b)),ba=J(app.mergeData(b,a));
+  assert.deepEqual(ab,ba);assert.deepEqual(ab.off,{"2026-12-15":1});assert.deepEqual(ab.cut,[]);
+  assert.deepEqual(ab.planner.entries.map(e=>e.id),["a","b"]);
+  assert.deepEqual(J(app.mergeData(ab,a)),ab);
+});
+
+test("Cloud CAS retries a competing write and a local edit in flight, then stops writing",async()=>{
+  const app=load("2026-12-13",false);
+  const {reconcile,profile}=app.DeviceSync;
+  let state=profile(app.emptyData()),writes=0,row=null;
+  state.notes.local="pc";
+  const local={read:()=>J(state),merge:app.mergeDeviceProgress,commit:async value=>{state=J(value);}};
+  const remote={get:async()=>J(row),put:async(previous,progress)=>{
+    writes++;
+    if(writes===1){
+      const other=profile(app.emptyData());other.notes.mobile="phone";
+      row={progress:other,updated_at:"1"};return false;
+    }
+    if(writes===2)state.notes.late="offline";
+    assert.equal(row.updated_at,previous.updated_at);
+    row={progress:J(progress),updated_at:String(writes)};return true;
+  }};
+  await reconcile(remote,local);
+  assert.deepEqual(state.notes,{local:"pc",mobile:"phone",late:"offline"});
+  assert.deepEqual(state,row.progress);assert.equal(writes,3);
+  await reconcile(remote,local);assert.equal(writes,3);
+  const before=J(state);
+  row={progress:{schemaVersion:3,nodes:{}}};
+  await assert.rejects(reconcile(remote,local),/Chưa hỗ trợ/);
+  assert.deepEqual(before,state);assert.equal(writes,3);
+  let conflicts=0;
+  await assert.rejects(reconcile({get:async()=>null,put:async()=>{conflicts++;return false;}},local),/đồng thời/);
+  assert.equal(conflicts,4);assert.deepEqual(before,state);
+});
+
+test("Same merged progress yields the same task order across the sprint and through March",()=>{
+  const pc=loadNv("2026-12-13",{mode:"nab",intensity:"chuan"});
+  const phone=loadNv("2026-12-13",{mode:"nvidia",intensity:"hardcore",at:"2026-12-13T03:00:00Z",fixture:false});
+  const onPc=J(pc.data),onPhone=J(phone.data);
+  onPhone.done["oa-32"]=1;onPhone.at["oa-32"]="2026-12-13";
+  onPc.off["2026-12-22"]=1;
+  pc.data=pc.mergeDeviceProgress(onPhone,onPc);
+  phone.data=phone.mergeDeviceProgress(onPc,onPhone);
+  for(const app of [pc,phone]){app.buildPlan();app.buildRoll();}
+  for(let day=Date.UTC(2026,11,13);day<=Date.UTC(2027,2,31);day+=pc.DAY){
+    const left=pc.buildDay(day),right=phone.buildDay(day);
+    assert.ok(left&&right,pc.isoOf(day));
+    const ids=d=>Array.from(d.blocks,b=>[b.s,b.e,...b.items.map(x=>x.id)]);
+    assert.deepEqual(ids(left),ids(right),left.iso);
+    assert.equal(pc.DeviceSync.fingerprint(left),phone.DeviceSync.fingerprint(right),left.iso);
+  }
 });

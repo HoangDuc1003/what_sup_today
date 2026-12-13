@@ -16,7 +16,7 @@ Các bài nhỏ về xác suất và SQL được đặt trước mock hỗn h�
 |---|---|
 | Mã nguồn đang có | Checkout thật của `HoangDuc1003/what_sup_today`, bắt đầu từ `610c1df`; lịch 34 giờ và 5 mock đã tồn tại. |
 | Năng lực đầu vào của người học | Chưa có một bộ bài làm mới bấm giờ được cung cấp cho lần rà soát này. Không suy ra điểm yếu của Hoàng từ điểm của chương trình chọn quy tắc. |
-| `calibrate2` trong nhật ký cũ | Không có source đầy đủ, stderr, exit code hay trace đầu ra trong checkout. Không xác định được nguyên nhân lỗi và không tuyên bố đã chạy lại thành công. |
+| `calibrate2` trong nhật ký cũ | Đã kiểm tra trace lưu riêng của vòng hiệu chỉnh. Mã từng phiên bản trung gian không có đầy đủ trong checkout. Xem [kiểm tra nội dung](oa-coverage.md) để tái chạy bộ cuối. |
 | Kiểm định độc lập cũ | Nhật ký cho thấy có xem câu sai rồi sửa trên cùng tập. Tập đã dùng để điều chỉnh được xem là dữ liệu phát triển; điểm ở đó không chứng minh khả năng chuyển giao. |
 | 25/12 | Ngày cuối của cửa sổ luyện; chưa có căn cứ coi là ngày thi. `NV_OA_DATE` vẫn chờ xác nhận. |
 | Ngôn ngữ của bài thi thật | Bên tuyển dụng chọn ngôn ngữ được bật cho từng câu theo [HackerRank Candidate Support](https://candidatesupport.hackerrank.com/articles/2859650598-frequently-asked-questions-during-the-test). C++ là lựa chọn luyện hiện tại, không phải cam kết về cấu hình OA. |
@@ -129,4 +129,4 @@ Roadmap là một lớp đọc dữ liệu hiện có. Không đổi hoặc tái
 
 `node --test` chạy bộ hồi quy và kiểm ví dụ (cần `g++`/`python3` để thực thi đủ ví dụ). Kiểm UI riêng bằng `node tools/check-roadmap-ui.mjs` khi môi trường có Playwright và Chromium; script tự mở server cục bộ, dùng browser context mới và không truy cập dữ liệu thật. Có thể chỉ định binary bằng `PLAYWRIGHT_CHROMIUM_EXECUTABLE`. CI được cập nhật để tiếp tục kiểm Node 22 và 24.
 
-Các kết quả trên xác nhận phần mềm và ví dụ học, không đánh giá năng lực OA. Mã commit và trạng thái cập nhật `main` được xác nhận riêng từ GitHub khi phát hành; bộ `calibrate2` cũ chưa được tái hiện do vẫn thiếu source/trace.
+Các kết quả trên xác nhận phần mềm và ví dụ học, không đánh giá năng lực OA. Mã commit và trạng thái cập nhật `main` được xác nhận riêng từ GitHub khi phát hành; trace `calibrate2` chỉ dùng để xem lịch sử hiệu chỉnh. Bộ đo hiện hành có lệnh tái chạy riêng.

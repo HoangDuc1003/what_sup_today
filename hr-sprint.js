@@ -133,8 +133,11 @@ const HrSprint=(()=>{
   const validStamp=t=>Number.isSafeInteger(t)&&t>0&&t<4102444800000;
   const str=x=>typeof x==="string"?x.trim().slice(0,260):"";
   const own=(obj,k)=>typeof k==="string"&&Object.hasOwn(obj,k);
+  function runOrder(a,b){
+    return a.start-b.start||(a.id<b.id?-1:a.id>b.id?1:0);
+  }
   function versionForDay(iso,data){
-    const records=Object.values(data.hrSprint?.runs||{}).filter(r=>r.iso===iso&&validStamp(r.start)).sort((a,b)=>a.start-b.start);
+    const records=Object.values(data.hrSprint?.runs||{}).filter(r=>r.iso===iso&&validStamp(r.start)).sort(runOrder);
     if(records.length)return records[0].planVersion===2?2:1;
     const legacy=data.hrSprint?.[iso];
     if(legacy?.started||legacy?.prep)return 1;
@@ -230,7 +233,7 @@ const HrSprint=(()=>{
     }
     return out;
   }
-  const rows=data=>Object.values(data.hrSprint?.runs||{}).sort((a,b)=>a.start-b.start);
+  const rows=data=>Object.values(data.hrSprint?.runs||{}).sort(runOrder);
   const coding=r=>questions(r.kind,r.id,r.alt,r.pair,r.paper);
   const measured=r=>!!r.end&&r.novelty==="new"&&r.level===0;
   const validTimes=q=>{

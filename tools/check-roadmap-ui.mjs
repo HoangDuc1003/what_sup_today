@@ -1,6 +1,7 @@
 // Optional browser verification; no runtime dependency is added to the static app.
 // Install Playwright separately, then: node tools/check-roadmap-ui.mjs
 import assert from "node:assert/strict";
+import {checkDevices} from "./device-checks.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -103,6 +104,7 @@ try{
     console.log("PASS",viewport.width+"x"+viewport.height,"roadmap, recall, timer gating, reload, read-only progress",JSON.stringify(geometry));
     await context.close();
   }
+  await checkDevices(browser,origin,artifacts);
 }catch(error){failures.push(error);}
 finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 console.log("UI artifacts:",artifacts);
