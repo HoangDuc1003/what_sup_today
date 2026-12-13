@@ -179,6 +179,7 @@ with check (auth.uid() = user_id);</pre><button id="copySql" class="tiny-btn">Co
 </aside></div>
 </div>
 <script src="./learning-resources.js"></script>
+<script src="./hr-sprint.js"></script>
 <script>const EMBED_MODE=new URLSearchParams(location.search).get("embed")==="1";if(!EMBED_MODE)window.location.replace("./index.html#map");document.body.classList.toggle("embed-mode",EMBED_MODE);let detailOpen=false,focusTopic=-1,expandedMap=new Set(["root"]),mapBounds=null,mapView=null;const NODES=[
 {id:"java",name:"Java Core",week:"W1–W4",level:1,angle:-90,prereq:[],related:["dsa"],miniPay:true,theme:"OOP, Collections, Stream API, JVM & memory",goal:"Xây nền ngôn ngữ và hiểu cách dữ liệu/object vận hành trong JVM.",topics:["OOP · equals/hashCode · immutable Money","Collections · HashMap/HashSet · Generics","Stream API · exception · Optional","JVM heap/stack · GC · class loading"]},
 {id:"concurrency",name:"Concurrency",week:"W5",level:2,angle:-62,prereq:["java"],related:["dsa"],miniPay:true,theme:"Thread safety, race condition, locking, CompletableFuture, virtual threads",goal:"Giữ correctness khi nhiều request chuyển tiền chạy đồng thời.",topics:["Race condition · atomicity","synchronized · Lock · deadlock · lock ordering","ThreadPoolExecutor · virtual threads","CompletableFuture · executor riêng"]},
@@ -223,6 +224,7 @@ function emptyRoot(){return {schemaVersion:2,unifiedVersion:1,mode:"nab",modeAt:
 function normalizeRoot(x){
  const o=emptyRoot();if(!x||typeof x!=="object"||Array.isArray(x))return o;
  Object.keys(o).forEach(k=>{if(x[k]!==undefined)o[k]=x[k]});
+ if(x.hrSprint) o.hrSprint=HrSprint.normalize(x.hrSprint);
  ["done","at","proof","notes","off","reviews","retro","mvd","archive"].forEach(k=>{if(!o[k]||typeof o[k]!=="object"||Array.isArray(o[k]))o[k]={}});
  if(!Array.isArray(o.shifts))o.shifts=[];if(!Array.isArray(o.cut))o.cut=[];
  if(!o.skillGraph||typeof o.skillGraph!=="object")o.skillGraph={schemaVersion:1,current:"java",nodes:{},legacyMigration:null};
@@ -600,6 +602,7 @@ async function initSupabase(){
 function mergeMode(x){[["mode","modeAt"],["intensity","intensityAt"]].forEach(([f,a])=>{if((x[a]||"")>(data[a]||"")){data[f]=x[f];data[a]=x[a]}})}
 function mergeCanonical(incoming){
  const x=normalizeRoot(incoming);mergeMode(x);
+ if(data.hrSprint||x.hrSprint)data.hrSprint=HrSprint.merge(data.hrSprint,x.hrSprint);
  Object.entries(x.done).forEach(([id,v])=>{if(v)data.done[id]=1});
  Object.entries(x.at).forEach(([id,v])=>{if(v&&(!data.at[id]||v<data.at[id]))data.at[id]=v});
  Object.entries(x.proof).forEach(([id,v])=>{if(!data.proof[id])data.proof[id]=v});
@@ -676,6 +679,7 @@ function exportAll(){
 }
 function mergeImport(incoming){
  const x=normalizeRoot(incoming);mergeMode(x);
+ if(data.hrSprint||x.hrSprint)data.hrSprint=HrSprint.merge(data.hrSprint,x.hrSprint);
  Object.entries(x.done).forEach(([id,v])=>{if(v)data.done[id]=1});
  Object.entries(x.at).forEach(([id,v])=>{if(v&&(!data.at[id]||v<data.at[id]))data.at[id]=v});
  Object.entries(x.proof).forEach(([id,v])=>{if(!data.proof[id])data.proof[id]=v});

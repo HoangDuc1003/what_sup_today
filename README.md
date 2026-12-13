@@ -1,6 +1,6 @@
 # Hôm nay làm gì – Lộ trình Backend (NAB 2026–2027)
 
-Web tĩnh một file (`index.html`), không cần build, không cần backend. Tiến độ lưu bền trong trình duyệt bằng `localStorage`, không mất khi tải lại trang hay đóng/mở lại.
+Web tĩnh (`index.html`), không cần build, không cần backend. Tiến độ lưu bền trong trình duyệt bằng `localStorage`, không mất khi tải lại trang hay đóng/mở lại.
 
 ## Lộ trình v2 (từ T3 6/10/2026)
 
@@ -81,7 +81,7 @@ Lịch trước 6/10 giữ nguyên để xem lại. Task v1 chưa làm được 
 Hai nút ở thanh trên cùng: **Chế độ** (NAB | NVIDIA) và **Nhịp** (Chuẩn | Hardcore). Lựa chọn lưu trong dữ liệu v2 (`mode`, `intensity` cùng dấu thời gian `modeAt`, `intensityAt`); khi gộp hai bản, bên có dấu thời gian mới hơn thắng.
 
 - **NAB** (mặc định): lộ trình backend Java như trên.
-- **NVIDIA** (chuẩn bị OA HackerRank 60 phút và thực tập System Software / Software Engineering ở NVIDIA, vòng Spring 2027): hàng đợi chỉ có **75 task `nv-`** (NV0 Sẵn sàng OA 30 task, NV1 Sau OA 27 task, NV2 Systems + dự phòng 18 task; 18 task P4/P5 là tuỳ chọn, cắt bằng nút "Cắt task tuỳ chọn") và **58 OA drill `oa-`** chạy vào các ô Codility (14 bộ DSA theo chủ đề và 3 bộ bấm giờ bằng C++, 8 mock OA nguyên đề 60', SQL, shell, REST, OS, C/C++, ML, CSDL; mock C++ `oa-48` và mock tổng duyệt `oa-49` đến ngay sau hai mock đầu); NeetCode dùng chung, Codility chỉ chạy ở NAB. Từ 10/12/2026 **code bấm giờ làm bằng C++**: JD intern NVIDIA ở Việt Nam ghi "Python, C++ hoặc tương đương" và đề code cho chọn ngôn ngữ, nên NV0 đặt C++ (STL, I/O, bẫy), DSA, thao tác bit, OS, C/C++ và cache lên trước; Python chỉ còn làm công cụ (REST, pytest, harness benchmark N-Body) và xuống cuối NV0 cùng SQL (xem mục Khoá kế hoạch). Mỗi task có phần **Đạt khi** và tài liệu chính thức đã mở thử; không dùng video chưa xem. Vũ trụ kỹ năng đổi sang 9 hành tinh NVIDIA quanh N-Body.
+- **NVIDIA** có 75 task nv- và 58 drill oa- trong bản đồ. Luyện chính: C++ — ngôn ngữ OA thực tế: chưa xác nhận. JD Software Engineering & AI/ML yêu cầu viết và debug Python. Giữ Python trong sprint. Các quy tắc nhịp dài hạn dưới đây áp dụng ngoài cửa sổ luyện ngắn.
 - Chuyển chế độ **không xoá và không đổi** tiến độ của chế độ kia; ngày đã qua vẫn hiện việc đã làm; quay lại NAB thì hàng đợi NAB y nguyên.
 - **Hardcore** áp dụng từ 10/12/2026 (hoặc từ ngày bật nếu muộn hơn); ngày trước đó giữ lịch cũ:
 
@@ -95,12 +95,13 @@ Hai nút ở thanh trên cùng: **Chế độ** (NAB | NVIDIA) và **Nhịp** (C
 - **Chế độ NVIDIA có thêm ô drill (từ 9/12/2026, chỉ cho ngày từ hôm nay trở đi):** ngày đi học NeetCode T2 và T5, OA drill T3, T4, T6; tối thứ Bảy thêm 1 drill 60' (19:15–20:15, sau đó 1 giờ tuỳ chọn, ví dụ Codeforces virtual contest). Nhịp Chuẩn cũng nhận thứ Tư và thứ Bảy từ 14/12. Tổng 4 drill mỗi tuần trong kỳ đi học (trước đó 2). Ô drill ngày không lên lớp dài 60' (11:00–12:00, nghỉ trưa còn 12:00–13:30) để vừa đề mock 60'; mọi ô drill NVIDIA đều ≥ 60' và có test khoá điều này. Chế độ NAB và ngày đã qua giữ nguyên từng khối giờ (đã so sánh 395 ngày, hai nhịp).
 
 - **Đo và gợi ý đổi nhịp (không tự đổi):** retro Chủ Nhật có dòng "Hoàn thành tuần" (task sâu đã tích trên sức chứa). Hardcore mà 2 tuần liền dưới 60% thì gợi ý về Chuẩn; Chuẩn mà 2 tuần liền từ 85% thì gợi ý lên Hardcore; nút gợi ý đổi bằng một cú bấm, app không tự chuyển.
-- **Quy tắc OA:** chỉ bỏ câu không chắc khi đề có trừ điểm sai; đề không trừ điểm thì luôn chọn một đáp án. Ngủ trước 23:00 cho đủ 7 tiếng là bất biến ở mọi nhịp.
+- **Quy tắc OA.** Chỉ form Spring System Software 2027 nêu 60 phút HackerRank. Chưa xác nhận ngày giờ, tỷ lệ coding/MCQ, số câu, cách tính hoặc trừ điểm và ngôn ngữ từng câu. Khi có thư mời, làm theo quy chế của lượt đó. Summer AI Agent Platform là đợt riêng.
 - **Phải chỉnh khi biết thêm** (hằng số trong `index.html`): `SEM5_START` (ước lượng 4/1/2027, chưa có lịch FPTU; ngày thi thì đánh dấu nghỉ bằng nút nghỉ), `NV_OA_DATE` (điền ngày OA thì HUD đếm ngược).
 - **Khoá kế hoạch:** hướng NVIDIA được khoá tới 31/3/2027; nội dung chỉ đổi ở buổi rà soát Chủ Nhật đầu tháng (3/1, 14/2, 7/3, 4/4). Việc muốn đổi giữa tháng thì ghi lý do vào mục này.
+  - **13/12/2026 · đổi giữa tháng có chủ đích theo yêu cầu của Hoàng.** Ưu tiên C++ để tập trung vào tốc độ, tính đúng và nộp bài. Giữ Python cho JD. Thay bài đơn bằng bộ kín nhiều câu, cắt khối dịch tám bài và lab dài khỏi phần còn lại, giữ ID, dữ liệu và lịch NAB. Cách chấm và ngôn ngữ của OA chưa có xác nhận.
   - **9/12/2026, đổi giữa tháng theo yêu cầu của người học (đã nhắc khoá kế hoạch 1 lần):** thêm 10 task `nv-` (`nv-complexity-limits`, `nv-dsa-patterns`, `nv-regex-text`, `nv-sql-window`, `nv-shell-scripting`, `nv-weak-review-1/2/3`, `nv-fastapi-service`, `nv-ml-pipeline`) và 27 drill `oa-32` … `oa-58`, vì 31 drill và khoảng 4 mock quá mỏng cho một OA 60 phút chấm theo lượng luyện bấm giờ. Không đổi, xoá hay đánh lại id cũ; thứ tự task cũ giữ nguyên, chỉ chèn task mới vào giữa; drill được xếp lại để mock A, mock B và mock tổng duyệt đến sớm. Hardcore hết hàng đợi `nv-` vào 23/2/2027 (trước đó 11/2), Chuẩn vào 14/4. Với sức chứa cũ, hàng đợi drill sẽ tràn qua kỳ OJT (Hardcore xong 28/9/2027, Chuẩn xong 26/10/2027) vì từ 4/1 chỉ còn 2 ô drill mỗi tuần, nên cùng ngày người học đồng ý tăng ô drill (xem mục "Chế độ NVIDIA có thêm ô drill" ở trên): drill xong 19/3/2027 (Hardcore) và 30/3/2027 (Chuẩn). Cái giá là NeetCode giảm từ 3 xuống 2 bài mỗi tuần ở kỳ đi học nên xong muộn hơn khoảng 2 tháng (tháng 10–11/2027); bù lại 14 bộ DSA theo chủ đề trong drill (28 bài) cũng là luyện DSA bấm giờ.
-  - **10/12/2026, đổi giữa tháng theo yêu cầu của người học (đã nhắc khoá kế hoạch 1 lần):** đổi ngôn ngữ code bấm giờ từ Python sang C++, vì người học mạnh C++ (Codeforces ~1600), đề code của OA cho chọn ngôn ngữ, và JD intern NVIDIA ở Việt Nam chỉ đòi "Python, C++ hoặc tương đương". Mục tiêu duy nhất của hướng này là đậu intern NVIDIA. Thay đổi:
-    - **Thêm** `nv-cpp-oa-toolkit` (P1) ngay sau `nv-py-oa-toolkit`; bộ Python đã xong giữ nguyên.
+  - **10/12/2026** Người học đề nghị đổi ngôn ngữ luyện bấm giờ từ Python sang C++ theo thế mạnh tự báo cáo. Đính chính ngày 13/12 về ngôn ngữ thi và yêu cầu JD. Lịch sử thay đổi ngày 10/12 được giữ dưới đây.
+    - **Thêm** `nv-cpp-oa-toolkit` (P1) ngay sau `nv-py-oa-toolkit`; giữ các proof Python có sẵn.
     - **Chuyển sang C++:** `nv-complexity-limits`, `nv-dsa-patterns`, `nv-ds-c`, `nv-bits`, `nv-os-sync`; `nv-regex-text` thành parse chuỗi bằng C++. 14 bộ DSA (`oa-32` … `oa-45`), bộ bấm giờ `oa-26`/`oa-27`, mock `oa-13`/`oa-46`/`oa-48` cũng chuyển sang C++. `oa-31` (chứng chỉ Python Basic) thành bộ bấm giờ C 60' bằng C++. `oa-18`, `oa-57` hỏi C/C++ thay Python.
     - **Xếp lại NV0:** C++, DSA, thao tác bit, OS, C/C++, cache lên trước. `nv-py-semantics`, `nv-py-concurrency`, `nv-ml-basics`, `nv-pytest`, `nv-sql-basics` xuống cuối NV0 với P3, `nv-sql-window` xuống P4.
     - **Drill:** `oa-48` (mock C++) lên P1 và đứng trước mock tổng duyệt. `oa-23`, `oa-51` (MCQ Python) xuống P3 và lùi sau `oa-47`. Có thể nâng lại `oa-23`, `oa-51` nếu `nv-oa-debrief` cho thấy OA hỏi Python.
@@ -109,6 +110,29 @@ Hai nút ở thanh trên cùng: **Chế độ** (NAB | NVIDIA) và **Nhịp** (C
     - **Giữ Python** cho REST (`nv-http-rest`, `oa-25`, `oa-53`) vì chưa rõ OA có câu REST, và cho harness benchmark N-Body ở NV1.
     - CV, mock phỏng vấn, pha NV0/NV1 và khối DSA hằng ngày ghi C++ trước.
     - Không đổi, xoá hay đánh lại id. Nếu chưa cắt task nào, Hardcore hết hàng đợi `nv-` vào 26/2/2027 (trước đó 25/2), Chuẩn vào 20/4. Drill vẫn xong 19/3 (Hardcore) và 30/3 (Chuẩn).
+
+## NVIDIA · 13–25/12/2026
+
+Chọn **NVIDIA** ở thanh trên. Lịch lấy ngày của máy và bản ghi v2 trên thiết bị, không khởi động lại ngày 12. Bấm **Bắt đầu** trên dòng đầu còn mở, chọn câu sau khi đồng hồ chạy. Quay lại cùng dòng để lưu. Giữ bản nộp đầu trong file riêng. Hỗ trợ, bài làm lại và kết quả sau chữa được ghi riêng. Thời lượng gồm cả đọc, test và ghi kết quả. Chỉ dùng bài công khai để luyện. Không dùng AI, gợi ý, Editorial hoặc Discussions trong lượt đo.
+
+| Ngày tháng 12 | Buổi dự kiến nếu chưa có kết quả |
+|---|---|
+| CN 13 | 09:00 C++ 2 câu 45′ + chữa 15′, 14:00 STL và lỗi C++ 60′, 18:00 Python 60′ |
+| 14, 18, 21 | 19:15 C++ 45′ + 15′ chữa. Chọn theo lỗi đã ghi, DP chỉ khi có bằng chứng |
+| 15, 19, 22 | 19:15 đọc C/C++, đồng thời hoặc bit 30′, 19:45 Python 30′ |
+| 16 và 23 | 19:15 thi thử nội bộ S và L, mỗi phiên 60′ riêng |
+| 17 và 24 | 19:15 chữa phiên trước 20′ + 35′ thử C++ trên biến thể + 5′ proof |
+| CN 20 | 09:00 thi thử M 60′, 14:00 chữa 20′ + 35′ kiểm tra chi phí + 5′ proof, 18:00 Python 60′ |
+| 25 | 19:15 ôn lỗi nhẹ tối đa 60′. Nếu còn 24 giờ đến OA, bỏ mock và chỉ khởi động ngắn, rà lỗi, kiểm tra thiết bị và ngủ đủ. |
+
+Ngân sách 11 × 60 + 2 × 180 = **1.020 phút**, tối đa 810′ cho C++/OA và 210′ Python. Tỷ lệ phân bổ xấp xỉ 80/20 do người học chọn. Không cộng lịch Hardcore, NeetCode, dự án, thẻ hay tài liệu lên trên. Bỏ ngày nghỉ, không học bù. Sau cửa sổ này lịch dài hạn tự trở lại. Không mặc định 25/12 là ngày thi. Lab đồng bộ dài, CUDA, FastAPI, Docker, SQL và shell nâng cao, RAG, fine-tuning cùng portfolio còn trong bản đồ, để sau OA. Mốc hoàn thành dài hạn bên dưới là lịch sử tại ngày ghi.
+
+Chỉ tiêu luyện tập nội bộ S 2/2, M và L ít nhất 2/3 AC. Ba bộ khác nhau. Xem hai lần liên tiếp, kiểm tra lỗi lặp, 5′ rà nộp và giải thích sau chữa. Không coi một lượt là đủ. Không có điểm chuẩn NVIDIA hay xác suất suy từ điểm này. Khi chữa mock, chọn câu cần kiểm lại để nhận một bài mới cùng nhóm trong khối 35′. Khối 5′ cuối dành cho bằng chứng. Mỗi drill DSA trong sprint dùng một bài 45′ và 15′ chữa. Hai bài Python `oa-23` và `oa-51` chuyển từ MCQ sang viết và kiểm tra mã.
+
+Trong **Nhật ký lỗi**, chỉ dùng lượt C++ mới L0 để so lỗi. So hai nhóm liên tiếp cùng số lượt, tối đa ba lượt mỗi nhóm. Đối chiếu độ khó trước khi kết luận. Mốc chưa đo để trống. Chọn kết quả qua test tại máy riêng với AC trên nền tảng. Tự ghi bằng chứng, app không truy cập tài khoản HackerRank. Dữ liệu hrSprint là trường tùy chọn của bản v2, dùng chung xuất, nhập và đồng bộ nếu đã cấu hình. Không dán nội dung đánh giá thật hoặc thông tin bí mật.
+
+- [HackerRank · Frequently Asked Questions During the Test](https://candidatesupport.hackerrank.com/articles/2859650598-frequently-asked-questions-during-the-test) (kiểm tra 13/12/2026) cho biết bên tuyển dụng bật ngôn ngữ từng câu. Nếu được dùng C++ thì tiếp tục, nếu chỉ Python thì chuyển các mẫu đã hiểu sang Python và đo lại, nếu khác nhau thì theo từng phần.
+- [Form Spring VRDC của trường](https://forms.gle/ok512zgaREKeZhEA8) (đối chiếu 12/12) chấp nhận năm 2028 cho đợt đó. [Trải nghiệm LeetCode 18/11/2024](https://leetcode.com/discuss/post/6058309/nvidia-system-se-intern-oa-by-anonymous_-he1f/) và [phỏng vấn Aruj Mishra 13/07/2025](https://medium.com/@swgiitkgp/foresight-2025-internship-at-nvidia-graphics-pvt-ltd-aruj-mishra-f5d9206ee08e) chỉ cung cấp bối cảnh về C/C++ ở đợt khác. Không áp dụng cho Việt Nam 2027.
 
 ## Lịch cuộn
 

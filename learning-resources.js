@@ -180,7 +180,7 @@
     ],
     // Chế độ NVIDIA (12/2026): chỉ tài liệu chính thức đã mở thử đều trả 200, không dùng video chưa xem.
     nvPy:[
-      doc("The Python Tutorial","Python docs · Official","https://docs.python.org/3/tutorial/","Đọc mục Defining Functions, Data Structures, Classes: đúng các bẫy OA hay hỏi (tham số mặc định, phạm vi biến, iterator, generator). Chạy từng ví dụ trong REPL, đừng chỉ đọc."),
+      doc("The Python Tutorial","Python docs · Official","https://docs.python.org/3/tutorial/","Tra hàm, dict, list và tham số mặc định khi tự sửa lỗi. Đóng tài liệu rồi thử dữ liệu khác."),
       doc("Python Programming FAQ","Python docs · Official","https://docs.python.org/3/faq/programming.html","Đọc các câu về default argument dùng chung, closure trong vòng lặp, sao chép nông/sâu; tự dự đoán kết quả trước khi chạy.")
     ],
     nvPyConc:[
@@ -236,7 +236,7 @@
       doc("C++ Core Guidelines","Stroustrup & Sutter · isocpp","https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines","Tra mục Resource management (R) và Class rules (C) khi làm bài; không đọc tuần tự.")
     ],
     nvCppOa:[
-      doc("Containers library","cppreference.com","https://en.cppreference.com/w/cpp/container","Tra độ phức tạp và bẫy của vector, deque, set/map, unordered_map, priority_queue; ghi vào bảng 1 trang của task."),
+      doc("Containers library","cppreference.com","https://en.cppreference.com/w/cpp/container","Tra độ phức tạp và bẫy của vector, deque, set/map, unordered_map, priority_queue; chỉ tra thao tác đã làm mất điểm sau lượt tự giải."),
       doc("Algorithms library","cppreference.com","https://en.cppreference.com/w/cpp/algorithm","sort, lower_bound/upper_bound, unique, nth_element, accumulate: đọc yêu cầu của comparator và độ phức tạp trước khi dùng."),
       doc("Fast Input and Output","USACO Guide","https://usaco.guide/general/fast-io","Vì sao sync_with_stdio(false) và cin.tie(nullptr) nhanh hơn, và vì sao sau đó không được trộn với scanf/printf.")
     ],
@@ -349,8 +349,8 @@
       doc("Beej's Guide to Network Programming","Brian “Beej” Hall","https://beej.us/guide/bgnet/","Tra socket, bind, listen, accept khi dựng máy chủ.")
     ],
     nvComplexity:[
-      doc("Containers library","cppreference.com","https://en.cppreference.com/w/cpp/container","Tra độ phức tạp và bẫy của vector, deque, set/map, unordered_map, priority_queue; ghi vào bảng 1 trang của task."),
-      doc("Big-O Cheat Sheet","bigocheatsheet.com","https://www.bigocheatsheet.com/","Bảng độ phức tạp của thuật toán và cấu trúc dữ liệu; tự tính N tối đa chạy được trong 1 giây cho từng bậc.")
+      doc("Containers library","cppreference.com","https://en.cppreference.com/w/cpp/container","Tra độ phức tạp và bẫy của vector, deque, set/map, unordered_map, priority_queue; chỉ tra thao tác đã làm mất điểm sau lượt tự giải."),
+      doc("Big-O Cheat Sheet","bigocheatsheet.com","https://www.bigocheatsheet.com/","Bảng độ phức tạp của thuật toán và cấu trúc dữ liệu; ước lượng số bước và bộ nhớ. Đo trên dữ liệu cụ thể, không bảo đảm giới hạn giây.")
     ],
     nvPatterns:[
       doc("NeetCode Roadmap","NeetCode","https://neetcode.io/roadmap","Dùng làm bản đồ nhóm bài; chọn mỗi nhóm một bài tiêu biểu để viết mẫu, không làm lại cả nhóm."),
@@ -362,7 +362,7 @@
     ],
     nvSqlWin:[
       doc("PostgreSQL tutorial · Window Functions","PostgreSQL · Official","https://www.postgresql.org/docs/current/tutorial-window.html","Đọc ~10': OVER, PARTITION BY, ORDER BY; tự chạy ví dụ rồi đổi điều kiện để thấy kết quả khác đi."),
-      doc("HackerRank · SQL practice","HackerRank · Official","https://www.hackerrank.com/domains/sql","Làm bài Medium có hẹn giờ để quen đề của OA.")
+      doc("HackerRank · SQL practice","HackerRank · Official","https://www.hackerrank.com/domains/sql","Luyện SQL sau sprint, trừ khi thư mời yêu cầu sớm hơn.")
     ],
     nvShell:[
       doc("The Missing Semester · Shell Tools and Scripting","MIT","https://missing.csail.mit.edu/2020/shell-tools/","Phần scripting: biến, hàm, mã thoát, globbing; làm bài tập cuối bài."),
@@ -378,7 +378,7 @@
     ],
     nvOa:[
       doc("HackerRank · Interview Preparation Kit","HackerRank · Official","https://www.hackerrank.com/interview/interview-preparation-kit","Chọn đúng mảng của drill hôm nay; làm đúng giờ, không xem lời giải trước khi hết giờ."),
-      doc("HackerRank · Skills Verification","HackerRank · Official","https://www.hackerrank.com/skills-verification","Dạng đề chứng chỉ cùng giao diện với OA thật; dùng để quen công cụ.")
+      doc("HackerRank · Skills Verification","HackerRank · Official","https://www.hackerrank.com/skills-verification","Dùng để làm quen công cụ. Thể lệ và giao diện chính xác phụ thuộc lượt thi.")
     ]
   };
   const rules=[
