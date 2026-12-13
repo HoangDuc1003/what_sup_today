@@ -584,6 +584,47 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 *{scrollbar-width:none;-ms-overflow-style:none}
 *::-webkit-scrollbar{display:none}
 @media(prefers-reduced-motion:reduce){#orbit .cam,#orbit .moon,#orbit .planet-body,.planet-panel{transition:none;animation:none}#orbit .twinkle,#orbit .planet.current .p-halo,#orbit .shock{animation:none}}
+
+/* NVIDIA Roadmap V2 palette. Keep all dashboard geometry and motion shared. */
+:root[data-mode="nvidia"]{
+  --lime:#a7e36c;--on-lime:#10200e;
+  --paper:#0c1110;--surface:#121a18;--ink:#e9f0e9;--muted:#91a39a;--line:#263630;
+  --navy:#1b2923;--navy-soft:#b8cbbb;--box-bg:#0e1613;--bar-bg:#31443a;
+  --accent:var(--lime);--link:#b6e78c;--focus:var(--lime);--c-be:var(--lime);--c-dsa:#e9b96e;
+  --info-bg:#16271c;--info-bd:#365337;--info-fg:#cee6c5;--toast-bg:#ddefd6;--toast-fg:#102016;
+  color-scheme:dark;accent-color:var(--accent)
+}
+:root[data-mode="nvidia"][data-theme="light"]{
+  --paper:#eff5ef;--surface:#fff;--ink:#16281f;--muted:#50675b;--line:#cedfd2;
+  --navy:#e2efdf;--navy-soft:#385b45;--box-bg:#fff;--bar-bg:#dae7dc;
+  --accent:#356917;--link:#2e6618;--focus:#397620;--c-be:var(--accent);--c-dsa:#934d08;
+  --info-bg:#edf7e9;--info-bd:#bdd9ae;--info-fg:#244f2a;--toast-bg:#172c22;--toast-fg:#f0faec;
+  color-scheme:light
+}
+:root[data-mode="nvidia"] :is(body,.topbar){background:var(--paper)}
+:root[data-mode="nvidia"] :is(.panel,.hud-item){background:var(--surface);border-color:var(--line);box-shadow:none}
+:root[data-mode="nvidia"] :is(.nav-btn,.hud-ico,.date-controls input){background:var(--navy);color:var(--ink);border-color:var(--line);color-scheme:inherit}
+:root[data-mode="nvidia"] :is(.mode-btn[data-on="1"],.nav-btn:hover,.hud-next:hover,.btn:hover){border-color:var(--accent);color:var(--accent)}
+:root[data-mode="nvidia"] :is(.brand-icon,.hud-badge,.btn.primary,.hr-go,#hrLog .hr-go){
+  background:var(--lime);color:var(--on-lime);border-color:var(--lime);box-shadow:none
+}
+:root[data-mode="nvidia"] :is(.hr-go,.btn.primary,#hrLog .hr-go):hover{background:#baef87;color:var(--on-lime)}
+:root[data-mode="nvidia"] .metric-bar i{background:var(--accent)}
+:root[data-mode="nvidia"] :is(.dock-chip i,.pp-orb){background:conic-gradient(var(--chip) calc(var(--p)*1%),var(--bar-bg) 0)}
+:root[data-mode="nvidia"] :is(.hr-summary,.hr-item,#hrLog){--nv-accent:var(--accent);--nv-line:color-mix(in srgb,var(--accent) 32%,var(--line))}
+:root[data-mode="nvidia"][data-theme="dark"] .tag:not(.next){color:var(--on-lime)}
+:root[data-mode="nvidia"][data-theme="dark"] .task input:checked + .box::after{border-color:var(--on-lime)}
+:root[data-mode="nvidia"] .orbit-stage{background:radial-gradient(circle,#1c3022,#14201a 45%,#0c1311)}
+:root[data-mode="nvidia"] #orbit .ring{stroke:#426347}
+:root[data-mode="nvidia"] #orbit .star{fill:#c8ebc9}
+:root[data-mode="nvidia"] #sunGrad stop:first-child{stop-color:#3b6130}
+:root[data-mode="nvidia"] #sunGrad stop:nth-child(2){stop-color:#284821}
+:root[data-mode="nvidia"] #sunGrad stop:last-child{stop-color:#182c19}
+:root[data-mode="nvidia"] #orbit .sun-core{stroke:var(--lime)}
+:root[data-mode="nvidia"] #orbit .sun-text{fill:var(--lime)}
+:root[data-mode="nvidia"] #orbit :is(.p-label,.p-meta){stroke:#0c1311}
+:root[data-mode="nvidia"] #orbit .p-label{fill:#e9f0e9}
+:root[data-mode="nvidia"] #orbit :is(.sun-sub,.p-meta){fill:#b2c9b8}
 </style>
 <link rel="stylesheet" href="./hr-sprint.css">
 </head>
@@ -3561,7 +3602,10 @@ function tickTimer(){
 
 /* ============ GIAO DIỆN SÁNG / TỐI ============ */
 function effectiveTheme(){const t=document.documentElement.dataset.theme;if(t)return t;return (window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";}
-function syncThemeMeta(){const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",effectiveTheme()==="dark"?"#1C3354":"#1F3A5F");}
+function syncThemeMeta(){
+  const m=document.querySelector('meta[name="theme-color"]'),dark=effectiveTheme()==="dark";
+  if(m)m.setAttribute("content",modeNv()?(dark?"#0c1110":"#eff5ef"):(dark?"#1C3354":"#1F3A5F"));
+}
 function toggleTheme(){
   const nx=effectiveTheme()==="dark"?"light":"dark";
   document.documentElement.dataset.theme=nx;
@@ -3920,6 +3964,10 @@ function setIntensity(v){
   toast("Đã chuyển sang nhịp "+(v==="hardcore"?"Hardcore":"Chuẩn")+", tiến độ nhịp kia giữ nguyên");
 }
 function renderModeButtons(){
+  if(document.documentElement.dataset.mode!==data.mode){
+    document.documentElement.dataset.mode=data.mode;
+    syncThemeMeta();
+  }
   const m=document.getElementById("modeBtn"),i=document.getElementById("intensityBtn"),sub=document.getElementById("brandSub");
   if(m){m.innerHTML='<span class="mode-pre">Chế độ: </span>'+(modeNv()?"NVIDIA":"NAB");m.dataset.on=modeNv()?"1":"";m.setAttribute("aria-label","Chế độ học hiện tại: "+(modeNv()?"NVIDIA":"NAB")+". Bấm để đổi");}
   if(i){const h=data.intensity==="hardcore";i.innerHTML='<span class="mode-pre">Nhịp: </span>'+(h?"Hardcore":"Chuẩn");i.dataset.on=h?"1":"";i.setAttribute("aria-label","Nhịp học hiện tại: "+(h?"Hardcore":"Chuẩn")+". Bấm để đổi");}
