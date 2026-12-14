@@ -65,19 +65,26 @@ const HrEvidence=(()=>{
     HrSprint.python(r.kind)?"python":r.cause==="language"?"cpp":r.id);
   function states(data,iso){
     const H=HrSprint, by=new Map(),reviews=Object.entries(data.hrSprint?.reviews||{});
+    // Exposure is global, not scoped to a user-selected skill or day. An
+    // opened or assisted problem is still seen; swapping exposes the original.
+    const seen=new Set(),freshKeys=new Set();
+    const tokens=r=>{
+      const ids=H.coding(r);
+      return ids.length?ids.map(id=>"problem:"+id):["task:"+r.id];
+    };
     for(const r of H.rows(data)){
-      if(!H.validRecord(r)||r.iso>iso)continue;
+      if(r.iso>iso)continue;
+      const current=tokens(r),isFresh=current.every(t=>!seen.has(t));
+      current.forEach(t=>seen.add(t));
+      if(r.alt)tokens({...r,alt:false}).forEach(t=>seen.add(t));
+      if(!H.validRecord(r))continue;
+      if(isFresh&&H.usable(r)&&r.noSamples===true&&r.q.every(q=>q.sample==null))freshKeys.add(key(r));
       const k=skill(r);
       if(!by.has(k))by.set(k,[]);
       by.get(k).push(r);
     }
     return [...by].map(([skillId,all])=>{
-      const fresh=[],seen=new Set();
-      for(const r of all){
-        const ids=H.coding(r),tokens=ids.length?ids:[r.id];
-        if(H.usable(r)&&r.noSamples===true&&r.q.every(q=>q.sample==null)&&tokens.every(t=>!seen.has(t)))fresh.push(r);
-        tokens.forEach(t=>seen.add(t));
-      }
+      const fresh=all.filter(r=>freshKeys.has(key(r)));
       const n=fresh.length,won=fresh.filter(success),keys=new Set(all.map(key));
       const retentionEvidence=reviews.filter(([,v])=>keys.has(v.run)&&v.result==="independent"&&date(v.at)<=iso)
         .map(([id,v])=>({id,day:date(v.at),gap:gaps.find(n=>H.add(data.hrSprint.runs[v.run].iso,n)===date(v.at))}));

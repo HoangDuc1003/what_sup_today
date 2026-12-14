@@ -33,7 +33,16 @@ const HrValidation=(()=>{
     for(const [id,v] of Object.entries(raw||{}))if(valid(v)&&id===v.signature)out[id]=copy(v);
     return out;
   }
-  const merge=(a,b)=>normalize({...a,...b});
+  function merge(a,b){
+    const out=normalize(a);
+    for(const [sig,next] of Object.entries(normalize(b))){
+      const old=out[sig];
+      // A malformed/tampered copy must not overwrite a verified receipt. On a
+      // cold cache, resolve conflicts deterministically; verification is still required.
+      if(!old||!verified(old)&&(verified(next)||canonical(next)<canonical(old)))out[sig]=next;
+    }
+    return out;
+  }
   const verified=e=>valid(e)&&cache.get(e.signature)===canonical(copy(e));
   async function verify(e){
     if(!valid(e))return false;
@@ -64,17 +73,18 @@ const HrValidation=(()=>{
       }
       const reused=old?.reused??(ids.has(b.id)||b.questions.some(q=>seen.has(q)));
       ids.add(b.id);b.questions.forEach(q=>seen.add(q));
-      const valid=!old?.conflict&&!reused&&b.phase==="graded"&&b.fresh&&b.noSamples&&b.unassisted&&b.inTime&&!!b.submission;
-      papers.set(id,{...b,key:e.key,valid,reused,iso:HrEvidence.date(b.start),kind:b.id,code:b.ac,codeTotal:b.coding,
+      const missingOpen=b.phase==="graded"&&old?.phase!=="open";
+      const valid=!missingOpen&&!old?.conflict&&!reused&&b.phase==="graded"&&b.fresh&&b.noSamples&&b.unassisted&&b.inTime&&!!b.submission;
+      papers.set(id,{...b,key:e.key,valid,reused,missingOpen,iso:HrEvidence.date(b.start),kind:b.id,code:b.ac,codeTotal:b.coding,
         mixed:b.questions.length>b.coding,total:b.questions.length,
-        qualified:!!(valid&&b.ac>=2&&b.checked&&b.review>=5&&b.explanation&&b.syntax!=="unknown")});
+        qualified:!!(valid&&5*b.correct>4*b.questions.length&&b.ac>=2&&b.checked&&b.review>=5&&b.explanation&&b.syntax!=="unknown")});
     }
     return [...papers.values()];
   }
   function rank(records){
     const gate=(n,p)=>{
       const tail=records.slice(-n);
-      return tail.length===n&&tail.every(v=>v.qualified&&100*v.correct>=p*v.total)&&
+      return tail.length===n&&tail.every(v=>v.qualified&&v.code===v.codeTotal&&100*v.correct>=p*v.total)&&
         new Set(tail.map(x=>x.iso)).size===n&&new Set(tail.map(x=>x.course)).size===1&&
         new Set(tail.map(x=>x.key)).size===1&&tail.every((v,i)=>!i||v.start>=tail[i-1].start+3600000)&&
         tail.some(v=>v.mixed)&&tail.some(v=>!v.mixed)&&tail.filter(v=>v.syntax==="severe").length<2;

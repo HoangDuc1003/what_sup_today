@@ -47,7 +47,7 @@ export function freeze(src,now,progress={}){
   const hashes=src.questions.map(q=>{
     assert.ok(useful(q.prompt)&&Array.isArray(q.skills)&&q.skills.length>0&&q.skills.every(k=>allow.includes(k)),"missing prerequisite");
     if(q.type==="code"){
-      assert.ok(q.tests?.length>=2&&q.tests.every(t=>typeof t.input==="string"&&useful(t.expected)&&t.expected===t.oracle),"hidden oracle mismatch");
+      assert.ok(q.tests?.length>=2&&q.tests.every(t=>typeof t.input==="string"&&typeof t.expected==="string"&&t.expected===t.oracle),"hidden oracle mismatch");
       assert.equal(new Set(q.tests.map(t=>t.input)).size,q.tests.length);
     }else{
       assert.equal(q.type,"choice");
@@ -63,7 +63,8 @@ export function freeze(src,now,progress={}){
   if(src.scenario==="restricted")assert.notEqual(src.language,"either");
   if(src.scenario==="locked")assert.ok(Number.isInteger(src.sectionMinutes)&&src.sectionMinutes>0&&src.sectionMinutes<60&&coding<hashes.length);
   const knowledge={K0,K1,K2,allow,allowHash:hash(allow)};
-  const course=hash([courseHash,knowledge]);
+  // Manifest binds each knowledge snapshot; course identifies the curriculum.
+  const course=courseHash;
   const pack={src,knowledge,course,frozen:now,policy,limit:3600000,hashes,coding,
     hiddenHash:hash(src.questions.map(q=>q.tests??q.answer))};
   return {...pack,manifest:hash(pack)};
@@ -72,7 +73,13 @@ function intact(pack){
   const {manifest,...content}=pack;
   assert.equal(hash(content),manifest,"changed exam");
   assert.equal(pack.policy,policy);
-  assert.equal(pack.course,hash([courseHash,pack.knowledge]),"course changed after freeze");
+  assert.ok(pack.course===courseHash||pack.course===hash([courseHash,pack.knowledge]),"course changed after freeze");
+}
+function matchesPack(pack,b){
+  const {src,course,manifest,frozen,hashes,coding}=pack;
+  return b.phase==="open"&&b.id===src.id&&b.stage===src.stage&&b.course===course&&
+    b.manifest===manifest&&b.frozen===frozen&&b.coding===coding&&b.language===src.language&&
+    b.scenario===src.scenario&&V.canonical(b.questions)===V.canonical(hashes);
 }
 export function open(pack,key,now){
   intact(pack);
@@ -87,7 +94,7 @@ export function open(pack,key,now){
 // One sealed snapshot per section. Timing is based on the examiner clock.
 export function capture(pack,key,receipt,attempt,now,part="all"){
   intact(pack);
-  assert.ok(authentic(key,receipt)&&receipt.body.phase==="open"&&receipt.body.manifest===pack.manifest);
+  assert.ok(authentic(key,receipt)&&matchesPack(pack,receipt.body));
   const {src}=pack,start=receipt.body.start,locked=src.scenario==="locked";
   assert.ok(locked?["choice","code"].includes(part):part==="all");
   const split=locked?start+src.sectionMinutes*60000:null;
@@ -112,7 +119,7 @@ export function capture(pack,key,receipt,attempt,now,part="all"){
 export function grade(pack,key,receipt,snapshots,judge,now){
   intact(pack);
   const b=receipt.body;
-  assert.ok(authentic(key,receipt)&&b.phase==="open"&&b.manifest===pack.manifest&&now>=b.start+pack.limit);
+  assert.ok(authentic(key,receipt)&&matchesPack(pack,b)&&now>=b.start+pack.limit);
   const required=pack.src.scenario==="locked"?["choice","code"]:["all"],used=new Set();
   const answers=pack.src.questions.map(()=>null);
   for(const {record,seal} of snapshots){

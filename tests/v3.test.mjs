@@ -154,17 +154,18 @@ test("Section locks reject late changes. Missing sections and skipped questions 
   assert.throws(()=>grade(pack,key,receipt,[snapshot,snapshot],flags,start+3600000));
 });
 test("Signed evidence alone contributes to S/S+. Open, reused, edited and assisted attempts break the chain",async()=>{
-  const a=prepare(0),b=prepare(1,false),c=prepare(2),events=[a.receipt,a.finish(),b.finish(),c.finish()];
+  const a=prepare(0),b=prepare(1,false),c=prepare(2),pair=(p,patch)=>[p.receipt,p.finish(patch)],events=[...pair(a),...pair(b),...pair(c)];
   const gate=async ar=>H.readiness([],await receiptMap(ar)).rank;
-  assert.equal(await gate(events.slice(0,3)),"S");assert.equal(await gate(events),"S+");
-  assert.equal(await gate([a.finish(),c.finish()]),"building");
+  assert.equal(await gate(events.slice(0,4)),"S");assert.equal(await gate(events),"S+");
+  assert.equal(await gate([a.finish(),b.finish()]),"building","orphan grades cannot grant rank");
+  assert.equal(await gate([...pair(a),...pair(c)]),"building");
   for(const change of [{fresh:false},{checked:false},{review:4},{noSamples:false},{unassisted:false},{invariant:""},{syntax:"unknown"}]){
-    assert.equal(await gate([a.finish(),b.finish(change)]),"building");
+    assert.equal(await gate([...pair(a),...pair(b,change)]),"building");
   }
-  assert.equal(await gate([a.finish({syntax:"severe"}),b.finish({syntax:"severe"})]),"building");
-  assert.equal(await gate([a.finish(),b.finish(),c.receipt]),"building");
-  assert.equal(await gate([a.finish(),prepare(1,false,s=>{s.questions[0].prompt=a.pack.src.questions[0].prompt;}).finish()]),"building");
-  assert.equal(await gate([a.finish(),prepare(1,false,()=>{},generateKeyPairSync("ed25519").privateKey).finish()]),"building");
+  assert.equal(await gate([...pair(a,{syntax:"severe"}),...pair(b,{syntax:"severe"})]),"building");
+  assert.equal(await gate([...pair(a),...pair(b),c.receipt]),"building");
+  assert.equal(await gate([...pair(a),...pair(prepare(1,false,s=>{s.questions[0].prompt=a.pack.src.questions[0].prompt;}))]),"building");
+  assert.equal(await gate([...pair(a),...pair(prepare(1,false,()=>{},generateKeyPairSync("ed25519").privateKey))]),"building");
   const bad=J(a.finish());bad.body.ac=1;
   assert.equal(await V.verify(bad),false);
   const raw=await receiptMap(events);
@@ -173,4 +174,50 @@ test("Signed evidence alone contributes to S/S+. Open, reused, edited and assist
   assert.deepEqual(J(H.normalize(combined)),J(combined));
   assert.ok(V.pending({hrSprint:{exams:await receiptMap([a.receipt])}},a.time));
   assert.equal(V.pending({hrSprint:combined},a.time+3600000),undefined);
+});
+
+test("Novelty follows exposure across skills, reserve and unfinished attempts",()=>{
+  const p=plan(),d=base(),a=attempt(p["2026-12-14"].blocks[1],{skillId:"cpp"});
+  const b=attempt({...a,iso:"2026-12-16"},{skillId:"python"});
+  d.hrSprint=history([a,b]);
+  const states=()=>E.states(d,H.last);
+  assert.equal(states().reduce((n,s)=>n+s.newIndependentAttempts,0),1);
+  assert.equal(states().find(s=>s.skillId==="python").newIndependentAttempts,0);
+  const {end,q,...opened}=a;
+  d.hrSprint=history([opened,b]);
+  assert.equal(states().reduce((n,s)=>n+s.newIndependentAttempts,0),0);
+  const swapped=attempt({...a,alt:true});
+  d.hrSprint=history([swapped,b]);
+  assert.equal(states().reduce((n,s)=>n+s.newIndependentAttempts,0),1);
+});
+test("Matching opening is required and a verified receipt survives a tampered merge",async()=>{
+  const a=prepare(0),b=prepare(1,false);
+  const grades=await receiptMap([a.finish(),b.finish()]),opens=await receiptMap([a.receipt,b.receipt]);
+  assert.ok(V.history(grades).every(r=>r.missingOpen&&!r.valid&&!r.qualified));
+  for(const [x,y] of [[grades,opens],[opens,grades]])assert.equal(V.rank(V.history(V.merge(x,y))),"S");
+  const g=a.finish(),tampered=J(g);tampered.body.correct--;
+  assert.equal(await V.verify(tampered),false);
+  for(const [x,y] of [[grades,{[g.signature]:tampered}],[{[g.signature]:tampered},grades]])
+    assert.ok(V.verified(V.merge(x,y)[g.signature]));
+});
+test("The strict >80% gate and complete coding gate are distinct",async()=>{
+  const a=prepare(0),b=prepare(1,false),c=prepare(2,true,s=>{
+    s.questions.splice(2,0,{...s.questions[0],prompt:"extra coding fixture"});
+  });
+  const events=[a.receipt,a.finish(),b.receipt,b.finish(),c.receipt,c.finish()];
+  const rows=V.history(await receiptMap(events));
+  assert.equal(rows.at(-1).correct,20);assert.equal(rows.at(-1).total,21);
+  assert.equal(rows.at(-1).qualified,true);
+  assert.equal(V.rank(rows),"building");
+  const bad=a.finish({results:[]});
+  assert.equal(V.history(await receiptMap([a.receipt,bad]))[0].qualified,false);
+});
+test("Knowledge snapshots are bound to each manifest without changing the curriculum version",()=>{
+  const s=source(1),p=plan(),r=attempt(p["2026-12-14"].blocks[1]);
+  const at=r.end+1000;
+  const a=freeze(s,at),b=freeze(s,at,{hrSprint:history([r])});
+  assert.equal(a.course,b.course);assert.notEqual(a.manifest,b.manifest);
+  assert.equal(b.knowledge.K2.length,1);
+  const empty=source(2);empty.questions[0].tests[0].expected="";empty.questions[0].tests[0].oracle="";
+  assert.doesNotThrow(()=>freeze(empty,at));
 });
