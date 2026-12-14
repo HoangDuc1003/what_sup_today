@@ -116,7 +116,9 @@ Chọn **NVIDIA** ở thanh trên. Lịch lấy ngày của máy và bản ghi v
 
 ### Luyện tối ưu theo bằng chứng
 
-Mở **Chế độ luyện tối ưu** trong tóm tắt sprint để xem bằng chứng mock gần nhất, tối đa hai lỗi cần ôn, quy trình chữa và cách lưu proof. Mỗi drill vẫn 45′ tự làm + 15′ chữa; không tăng giờ học. S/S+ là ngưỡng nội bộ bổ sung, không đổi mục tiêu >80% hiện có. [Thiết kế và cơ sở nghiên cứu (11 góc độ)](reports/2026-12-14-learning-optimization.md).
+Mở **Chế độ luyện tối ưu** trong tóm tắt sprint để xem bằng chứng mock gần nhất, tối đa hai lỗi cần ôn, quy trình chữa và cách lưu proof. Mỗi drill vẫn 45′ tự làm + 15′ chữa; không tăng giờ học.
+
+**Điều chỉnh 14/12:** các drill C++ phiên bản lịch 2 chưa bắt đầu dùng cặp LeetCode Medium (bài chính + dự phòng, mở sau khi bắt đầu). L0–L5 là mức trợ giúp, không phải độ khó. Mục tiêu AC 20–30′, giới hạn 45′. Lưu `tier: "medium"` ngay khi bắt đầu; lượt cũ không có trường này giữ nguyên đề HackerRank. Mock HackerRank, Python, lịch, ID và tiêu chí hoàn thành không đổi. Nếu hai drill khác nhau cùng ngày có AC độc lập trong 15′, chỉ gợi ý một bài Medium bổ sung tối đa 30′ từ thời gian tiết kiệm thực tế, sau giờ chữa và task chính; không tự đánh dấu hoàn thành. Khi đồng bộ, bản ghi tier được giữ riêng, không ghép kết quả từ client cũ không biết đề Medium; cần tải lại app trên mọi thiết bị trước khi tiếp tục lượt mới. S/S+ là ngưỡng nội bộ bổ sung, không đổi mục tiêu >80% hiện có. [Thiết kế và cơ sở nghiên cứu (11 góc độ)](reports/2026-12-14-learning-optimization.md).
 
 ### Mở roadmap và bài học
 

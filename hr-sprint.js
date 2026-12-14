@@ -79,6 +79,34 @@ const HrSprint=(()=>{
     "oa-68":["py-set-intersection-operation","py-set-difference-operation"],
     "oa-69":["py-check-subset","py-check-strict-superset"]
   };
+  // A separate, immutable question bank for NEW version-2 C++ drills.
+  // L0-L5 measures assistance, NOT difficulty. Never reinterpret old runs.
+  const mediumDrills={
+    "oa-32":["lc:group-anagrams","lc:top-k-frequent-elements"],
+    "oa-33":["lc:longest-substring-without-repeating-characters","lc:minimum-size-subarray-sum"],
+    "oa-43":["lc:subarray-sum-equals-k","lc:contiguous-array"],
+    "oa-35":["lc:daily-temperatures","lc:search-in-rotated-sorted-array"],
+    "oa-36":["lc:merge-intervals","lc:non-overlapping-intervals"],
+    "oa-38":["lc:kth-largest-element-in-an-array","lc:k-closest-points-to-origin"],
+    "oa-39":["lc:number-of-islands","lc:rotting-oranges"],
+    "oa-34":["lc:string-to-integer-atoi","lc:decode-string"],
+    "oa-40":["lc:house-robber","lc:coin-change"],
+    "oa-37":["lc:add-two-numbers","lc:binary-tree-level-order-traversal"],
+    "oa-44":["lc:spiral-matrix","lc:set-matrix-zeroes"],
+    "oa-61":["lc:partition-labels","lc:jump-game"]
+  };
+  const isMedium=r=>r?.tier==="medium"&&r.kind==="drill"&&r.planVersion===2&&
+    r.iso>="2026-12-14"&&r.iso<=last&&own(mediumDrills,r.id);
+  const problemUrl=slug=>/^lc:[a-z0-9-]+$/.test(slug)?
+    "https://leetcode.com/problems/"+slug.slice(3)+"/":
+    /^[a-z0-9-]+$/.test(slug)?"https://www.hackerrank.com/challenges/"+slug+"/problem":"";
+  // Supplemental problems never overlap the assigned/reserve bank or mock.
+  const stretch=[
+    ["3Sum","lc:3sum"],
+    ["Product of Array Except Self","lc:product-of-array-except-self"],
+    ["Container With Most Water","lc:container-with-most-water"],
+    ["Longest Repeating Character Replacement","lc:longest-repeating-character-replacement"]
+  ];
   // Each mock question has fresh transfer problems. Persist the chosen pair when
   // starting the retest so a later sync cannot silently change its problem.
   const follows={repair:"S",limits:"M",transfer:"L",reviewA:"A",reviewB:"B"};
@@ -108,7 +136,8 @@ const HrSprint=(()=>{
   };
   const paperFor=(k,v)=>v===2?(k==="S"?"S24":k==="B"?"B25":null):null;
   const bank=r=>r.paper&&r.paper===paperFor(r.kind,r.planVersion)?HrPapers[r.paper]:[];
-  function questions(k,id,alt=false,pair,paper){
+  function questions(k,id,alt=false,pair,paper,tier){
+    if(k==="drill"&&tier==="medium"&&own(mediumDrills,id))return [mediumDrills[id][+alt]];
     if(k==="B"&&paper==="B25")return alt?packs.B[1].slice(0,2):["two-arrays","sansa-and-xor"];
     if(packs[k])return packs[k][+alt];
     const set=variants[k]?.[pair]||single[id]||single[k];
@@ -169,6 +198,8 @@ const HrSprint=(()=>{
         (version===1?legacySlots:slots)[+r.iso.slice(-2)][r.slot]!==r.kind||!(catalog[r.kind].includes(r.id)||
         (r.kind==="drill"&&r.id==="oa-40")))continue;
       const a={id:r.id,kind:r.kind,iso:r.iso,slot:r.slot,start:r.start,alt:r.alt===true,planVersion:version};
+      if(r.tier!==undefined&&!isMedium({...r,planVersion:version}))continue;
+      if(isMedium({...r,planVersion:version}))a.tier="medium";
       if(r.paper&&r.paper===paperFor(r.kind,version)){
         a.paper=r.paper;
         a.answers=bank(a).map((_,i)=>{
@@ -208,6 +239,9 @@ const HrSprint=(()=>{
     }
     for(const [key,r] of Object.entries(other.runs||{})){
       const old=(out.runs??={})[key];
+      // A legacy client cannot identify the new problem. Never attach its
+      // answer/review to a different question, even if the run key matches.
+      if(old&&old.tier!==r.tier){out.runs[key]=isMedium(old)?old:r;continue;}
       const version=Math.max(old?.planVersion||1,r.planVersion||1);
       // Clients without the mixed paper can drop MCQs when syncing a draft.
       // Keep the tagged run instead of regrading two codes as the whole paper.
@@ -234,7 +268,7 @@ const HrSprint=(()=>{
     return out;
   }
   const rows=data=>Object.values(data.hrSprint?.runs||{}).sort(runOrder);
-  const coding=r=>questions(r.kind,r.id,r.alt,r.pair,r.paper);
+  const coding=r=>questions(r.kind,r.id,r.alt,r.pair,r.paper,isMedium(r)?"medium":undefined);
   const measured=r=>!!r.end&&r.novelty==="new"&&r.level===0;
   const validTimes=q=>{
     const a=[q.open,q.idea,q.run,q.sample,q.submit,q.ac].filter(v=>v!=null);
@@ -393,7 +427,7 @@ const HrSprint=(()=>{
         const ownVersion=run.planVersion??1, ownSlot=schedule(iso,ownVersion)[run.slot];
         if(!ownSlot)continue;
         day.blocks.push({id:run.id,iso,slot:run.slot,from:ownSlot.from,kind:run.kind,size:ownSlot.size,
-          run,paper:run.paper,language:lang(run.kind),planVersion:ownVersion});
+          run,paper:run.paper,language:lang(run.kind),planVersion:ownVersion,...(isMedium(run)?{tier:"medium"}:{})});
       }
       let remaining=Math.max(0,day.budget-accounted-day.blocks.reduce((n,b)=>n+b.size,0));
       // Keep the diagnostic or mock if a whole block still fits. No double
@@ -410,7 +444,8 @@ const HrSprint=(()=>{
         const known=kind==="diag"&&history.some(r=>usable(r)&&r.q.length>1&&r.impl!=null&&r.debug!=null&&r.q.some(q=>q.idea!=null));
         const id=!known&&take(pool);
         if(id)held.add(id);
-        day.blocks.push({id:id||"",iso,slot,from,kind,size,paper:paperFor(kind,version),language:lang(kind),planVersion:version});
+        day.blocks.push({id:id||"",iso,slot,from,kind,size,paper:paperFor(kind,version),language:lang(kind),planVersion:version,
+          ...(isMedium({id,kind,iso,planVersion:version,tier:"medium"})?{tier:"medium"}:{})});
         remaining-=size;
       });
       day.blocks.sort((a,b)=>a.from-b.from||(a.run?.start||0)-(b.run?.start||0));
@@ -523,6 +558,19 @@ const HrSprint=(()=>{
   // With multiple unfinished imported runs, each can still be closed.
   const hasUnfinished=history=>history.some(r=>!r.end);
   function mayOpen(history,r){return !r.end||!hasUnfinished(history);}
+  // Reclaim unused first-attempt time; always reserve the 15-minute review.
+  // Only real, same-day, distinct, independent platform ACs are evidence.
+  function fastTrack(day,data){
+    const history=rows(data);
+    if(day.off||day.taper||day.after||!inWindow(day.iso)||hasUnfinished(history))return null;
+    const quick=history.filter(r=>r.iso===day.iso&&r.kind==="drill"&&usable(r)&&solved(r)===1&&
+      scorecard(r).first<=15&&["none","language"].includes(r.cause));
+    const unique=new Map();
+    for(const r of quick)if(!unique.has(r.id))unique.set(r.id,r);
+    const saved=[...unique.values()].reduce((sum,r)=>sum+Math.max(0,45-Math.ceil((r.end-r.start)/60000)),0);
+    if(unique.size<2||saved<25)return null;
+    return {count:unique.size,saved,minutes:Math.min(30,saved),problems:stretch.map(([title,slug])=>({title,url:problemUrl(slug)}))};
+  }
   function coaching(day,data){
     const all=rows(data);
     const busy=hasUnfinished(all);
@@ -546,6 +594,6 @@ const HrSprint=(()=>{
     const sum=blocks=>blocks.reduce((n,b)=>n+b.size,0);
     return {core:sum(core),extra:sum(more),next:open.find(b=>b.run)||core[0]};
   }
-  return {stats,scorecard,coding,bank,grade,minimum,sessionError,validRecord,usable,readiness,recallFocus,protocol,activeProtocol,stage,stampMinute,hasUnfinished,mayOpen,priorities,unresolved,coaching,isExtra,remaining,completesTask,schedule,versionForDay,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
+  return {stats,scorecard,coding,isMedium,problemUrl,fastTrack,bank,grade,minimum,sessionError,validRecord,usable,readiness,recallFocus,protocol,activeProtocol,stage,stampMinute,hasUnfinished,mayOpen,priorities,unresolved,coaching,isExtra,remaining,completesTask,schedule,versionForDay,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
     normalize,merge,rows,measured,validTimes,solved,qualifies,focus,plan,add};
 })();
