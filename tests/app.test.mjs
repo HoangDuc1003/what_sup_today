@@ -1312,7 +1312,12 @@ test("Gộp log đo, bản chữa và lịch sử v2 không cho bản nháp ghi 
   const imported=a.mergeData(merged,a.importPayload({version:2,data:merged}));
   assert.deepEqual(J(imported.hrSprint),J(v));
   a.data=imported;a.buildRoll();
-  assert.equal(a.getPlan()["2026-12-14"].blocks[0].id,"oa-33");
+  // The imported Dec 13 run is legacy v1. Its immutable schedule had no drill.
+  // Do not silently consume oa-32 when calculating the next day's queue.
+  assert.equal(a.getPlan()["2026-12-13"].planVersion,1);
+  assert.ok(a.getPlan()["2026-12-13"].blocks.every(b=>b.kind!=="drill"));
+  assert.equal(a.getPlan()["2026-12-14"].blocks[0].id,"oa-32");
+  assert.equal(h.isMedium(a.getPlan()["2026-12-14"].blocks[0]),true);
   assert.equal(a.getPlan()["2026-12-13"].blocks[0].run.proof,raw.proof);
   const later=loadNv("2026-12-14",{mode:"nvidia",fixture:false});
   later.data=imported;later.buildRoll();
