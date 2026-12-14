@@ -221,3 +221,13 @@ test("Knowledge snapshots are bound to each manifest without changing the curric
   const empty=source(2);empty.questions[0].tests[0].expected="";empty.questions[0].tests[0].oracle="";
   assert.doesNotThrow(()=>freeze(empty,at));
 });
+
+test("Every V3 technical block has an actionable answer-free prompt during the timer",()=>{
+  for(const day of Object.values(plan())){
+    if(day.planVersion!==3)continue;
+    const b=day.blocks.find(x=>x.slot===2);
+    assert.ok(T.foundationFor(b).length>70);
+    assert.doesNotMatch(T.foundationFor(b),/Tự thực hiện một mục tiêu của task/);
+    assert.ok(T.blankFor(day.iso));assert.ok(T.questionFor(day.iso));
+  }
+});

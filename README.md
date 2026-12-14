@@ -151,7 +151,7 @@ Ngày 16, 18, 20 và 22 có **135 phút chính và 45 phút tùy chọn**. Nếu
 
 ### Lịch các ngày chưa bắt đầu
 
-V3 từ 14 đến 24/12 dùng giờ Việt Nam. 09:00–09:45 ôn 10′ và học kỹ thuật 35′. 10:00–11:00 làm bài độc lập. 14:00–14:45 chữa 25′ và thử biến thể 20′. 18:00–18:30 viết Python 20′ và ghi bằng chứng 10′. Các phiên V2 trước đó giữ giờ cũ.
+V3 từ 14 đến 24/12 dùng giờ Việt Nam. 09:00–09:45 ôn 10′ và học kỹ thuật 35′. Lượt 35′ hiện 8′ C++ từ trang trắng, đề nền tảng 20′ có dữ kiện và đầu ra, cùng câu phân biệt cách giải 7′; không mở đáp án trong lượt đo. 10:00–11:00 làm bài độc lập. 14:00–14:45 chữa 25′ và thử biến thể 20′. 18:00–18:30 viết Python 20′ và ghi bằng chứng 10′. Các phiên V2 trước đó giữ giờ cũ.
 
 | Ngày | Hai khối chính | Chủ đề nền tảng | Python và ghi kết quả |
 |---|---|---|---|

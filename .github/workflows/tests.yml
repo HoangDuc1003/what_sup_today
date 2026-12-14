@@ -22,9 +22,30 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check whitespace
+        run: git diff --check HEAD^ HEAD
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
       - name: Run regression tests
         run: node --test
+
+  browser-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated browser test tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ui-check" --no-save --no-package-lock playwright@1.66.0
+          "$RUNNER_TEMP/ui-check/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run roadmap and device browser checks
+        run: |
+          export CODEX_PRIMARY_RUNTIME_NODE_MODULES="$RUNNER_TEMP/ui-check/node_modules"
+          node tools/check-roadmap-ui.mjs

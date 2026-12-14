@@ -137,6 +137,9 @@ export async function checkDevices(browser,origin,artifacts){
   assert.equal(await pc.evaluate(key=>localStorage.getItem(key),key),before);
   await pc.keyboard.press("Escape");
   await pc.locator("#timeline [data-hr=start]").first().click();
+  await pc.waitForSelector("#hrLog[open]");
+  assert.match(await pc.locator("#hrLog").innerText(),/12′ C\+\+.*6,9,12,15/,"the V3 technical prompt stays visible after lessons are locked");
+  assert.equal(await pc.locator("#hrLog [data-lesson]").count(),0);
   await pc.locator("#hrLog [data-hr=close]").click();
   await pc.click("[data-roadmap=open]");
   assert.equal(await pc.locator("#hrRoadmap [data-roadmap=select]").count(),0,"no browsing lessons mid-run");

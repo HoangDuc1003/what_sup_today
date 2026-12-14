@@ -46,6 +46,21 @@ const HrTraining=(()=>{
     "Viết hàm thay đổi vector qua tham chiếu và hàm chỉ đọc. Thử hai biến cùng trỏ một dữ liệu.",
     "Tổng hợp hai thao tác từng gây lỗi biên dịch. Chạy ba ca tự đặt trước khi đối chiếu."
   ];
+  // Answer-free task statements; public learning, not a hidden exam bank.
+  const foundation={
+    memory:"12′ C++: với mảng [6,9,12,15], viết hàm nhận địa chỉ và số phần tử để tính tổng; thử độ dài 0, 1, 4. Giải thích giới hạn truy cập. 8′ SQL: bảng (device,value) gồm (a,5), (a,NULL), (b,7); tự viết truy vấn đếm dòng và đếm value theo device rồi đối chiếu bằng tay.",
+    proc:"Vẽ bộ nhớ của một process có hai thread; với biến chung x=0, mỗi thread tăng x một lần, liệt kê một lịch xen kẽ làm mất lượt tăng. Nêu tài nguyên chung và riêng; mô tả cách đồng bộ rồi kiểm bằng lịch xen kẽ.",
+    systems:"Với hai thread cùng cập nhật bộ đếm 100 lần, tự mô phỏng các thao tác đọc, tăng, ghi và một lịch làm mất lượt tăng. Không chạy mã có data race C++. Viết một cách đồng bộ; vẽ tình huống lấy hai khóa theo thứ tự ngược nhau và cách loại vòng chờ.",
+    bits:"Không tra bảng, viết biểu diễn 8-bit của 5, 12, 13; dự đoán AND, OR, XOR và dịch bit. Viết hàm tìm phần tử xuất hiện một lần khi mọi phần tử khác xuất hiện hai lần; thử dữ liệu rỗng theo contract đã chọn và dữ liệu có số âm.",
+    arch:"Dùng cùng một ma trận 512×512, tự viết hai thứ tự duyệt để tính checksum. Đo nhiều lượt, ghi kiểu dữ liệu, kích thước và điều kiện đo; giải thích vì sao một thứ tự có thể kém locality. Không bịa chênh lệch hiệu năng.",
+    lifetime:"Viết ví dụ vector thêm phần tử sau khi giữ iterator; không dereference iterator không còn hợp lệ. Tự sửa để lấy lại vị trí an toàn. Thử vector rỗng, một phần tử và nhiều lần tăng kích thước; giải thích lúc lifetime kết thúc.",
+    vm:"Giả sử page size 4096 byte; tách page và offset cho địa chỉ 0, 4095, 4096, 8195. Với chuỗi trang 1,2,1,3,2,4, tự vẽ LRU với 2 và 3 frame, đếm fault và giải thích khác cache miss.",
+    cppcore:"Viết hàm C++ tạo tài nguyên có chủ sở hữu và hai đường thoát sớm. Dùng tài nguyên quản lý vòng đời tự động, chạy cả hai nhánh; giải thích lúc giải phóng và thử trường hợp dữ liệu đầu vào rỗng.",
+    schedule:"Ba process có (arrival,burst) là (0,5), (1,3), (2,1). Tự vẽ FCFS và RR quantum=2, quy ước tiến trình vừa đến vào hàng đợi trước tiến trình hết quantum. Tính waiting và turnaround từng process, rồi đổi quantum thành 3.",
+    osreview:"Chọn một lỗi hệ thống từ nhật ký nếu đã có; đổi dữ kiện và tự giải lại. Nếu chưa có, vẽ LRU 2 frame cho 1,2,3,1,4,2 và RR quantum=2 cho burst 4,3,2 cùng đến lúc 0; lưu phép tính và giải thích.",
+    debugcpp:"Viết hàm cộng hai số int có thể vượt giới hạn int, và hàm duyệt ngược vector rỗng hoặc một phần tử. Tự đặt ca biên, chạy với cảnh báo trình biên dịch; lưu một ca lỗi nhỏ, bản sửa và lý do."
+  };
+  const foundationFor=b=>foundation[b?.kind]||"Tự thực hiện một mục tiêu của task đã đọc trước khi bắt đầu. Ghi đầu vào, kết quả dự đoán, một ca biên, kết quả chạy và điều kiện áp dụng.";
   const milestones=[
     ["CLI Python","Chuẩn hóa cùng một đầu vào cho kết quả ổn định. Test thiếu khóa và xác định kiểu trả về."],
     ["Đọc JSONL","Trộn bản ghi hợp lệ, hỏng và trùng. Đếm số dòng nhận và từ chối, giữ nguyên tệp đầu vào."],
@@ -71,13 +86,13 @@ const HrTraining=(()=>{
     const n=Number(day.iso.slice(-2))-14,[question,title,rule,code,trap]=pairs[n%pairs.length];
     return '<details class="hr-roadmap-note hr-concept"><summary>35′ kỹ thuật · viết từ trang trắng</summary>'+
       '<p><b>8′ C++17</b> · '+esc(blank[n])+' Tắt gợi ý, ghi số lần biên dịch và phút chạy được đầu tiên.</p>'+
-      '<p><b>20′ kiến thức hôm nay</b> · Mở bài học của khối đầu, chọn một mục tiêu và chạy một ca tự đặt.</p>'+
+      '<p><b>20′ kiến thức hôm nay</b> · '+esc(foundationFor(day.blocks?.find(b=>b.slot===2)))+'</p>'+
       '<p><b>7′ phân biệt cách giải</b> · '+esc(question)+' Ghi điều kiện, bất biến, chi phí và một ca làm cách chọn sai.</p>'+
       '<details><summary>Đối chiếu sau khi tự trả lời</summary><b>'+esc(title)+'</b><p>'+esc(rule)+'</p><p>'+esc(code)+'</p><p>'+esc(trap)+'</p></details></details>';
   }
   function practice(b){
     if(b.planVersion!==3)return "";
-    if(b.slot===2)return "10′ tự nhớ lại rồi 35′ kỹ thuật. Gõ C++17 từ trang trắng trong 8′, làm một mục trong bài học 20′ và so hai cách giải 7′. Mở Roadmap để lấy đề.";
+    if(b.slot===2)return "10′ tự nhớ lại rồi 35′ kỹ thuật. Gõ C++17 từ trang trắng trong 8′, làm một mục trong bài học 20′ và so hai cách giải 7′. Đọc bài học trước, đóng tài liệu khi bấm Bắt đầu; đề tự làm hiện ngay trong lượt 35′.";
     if(b.slot===0)return (H.mock(b.kind)?"Mock luyện tập":"Medium · hướng tới AC trong 20–30′")+
       ". Tự làm 60′ gồm đọc thể lệ, chọn thứ tự, viết, chạy và 5′ rà nộp. Tự đặt ca kiểm thử. Lưu bản đầu trước khi chữa.";
     if(b.slot===1)return "25′ chữa lượt chính. Thu nhỏ ca sai, so với vét cạn và lưu test chống lặp lỗi. Sau đó bấm giờ 20′ để tự giải biến thể."+(H.isExtra(b)?" Có thể nghỉ nếu đã sửa và kiểm lại được.":"");
@@ -132,10 +147,10 @@ const HrTraining=(()=>{
     const rows=V.history(data.hrSprint?.exams);
     return '<details class="hr-coach hr-exam"><summary>Đề riêng 60′ · '+rows.filter(x=>x.valid).length+' lượt hợp lệ</summary>'+
       '<p>Chỉ dùng đề mới do người ra đề độc lập giữ đáp án và test ẩn. Dùng thay lượt 60′ hôm đó. Bài công khai và mô phỏng máy chỉ để luyện.</p>'+
-      '<p>Nhập phiếu mở đề của giám khảo để khóa bài học. Hết giờ, nhập phiếu chấm cùng khóa. So mã khóa với người ra đề. Chữ ký chỉ xác nhận nguồn khóa.</p>'+
+      '<p>Nhập phiếu mở đề của giám khảo để khóa bài học. Hết giờ, nhập phiếu chấm cùng khóa. Đối chiếu toàn bộ mã khóa với người ra đề. Chữ ký chỉ xác nhận nguồn khóa; không chứng minh danh tính, tính độc lập, đồng hồ hay người thực sự làm bài.</p>'+
       '<label>Phiếu JSON có chữ ký<input class="field" type="file" data-exam-verify accept=".json,application/json"></label>'+
       rows.map(r=>'<p>'+esc(r.iso+" · "+r.kind+" · "+(r.phase==="graded"?r.correct+"/"+r.total+" · AC "+r.code+"/"+r.codeTotal:r.phase==="open"?"Đã mở, chờ chấm":"Thiếu xác minh")+
-        (r.qualified?" · Đủ điều kiện xét hạng":" · Chưa đủ điều kiện")+(r.key?" · Khóa "+r.key.slice(0,16):""))+'</p>').join("")+'</details>';
+        (r.missingOpen?" · Thiếu phiếu mở":r.conflict?" · Phiếu xung đột":r.qualified?" · Đủ điều kiện xét hạng nội bộ":" · Chưa đủ điều kiện")+(r.key?" · Khóa "+r.key.slice(0,16):""))+'</p>'+(r.key?'<details><summary>Mã khóa đầy đủ để đối chiếu</summary><p style="overflow-wrap:anywhere">'+esc(r.key)+'</p></details>':"")).join("")+'</details>';
   }
   let checking=false,lockDialog;
   function guard(){
@@ -186,5 +201,5 @@ const HrTraining=(()=>{
     });
     setInterval(()=>{guard();verifyStored();},1000);
   }
-  return {blankFor:iso=>blank[Number(iso.slice(-2))-14],questionFor:iso=>pairs[(Number(iso.slice(-2))-14)%pairs.length][0],init,verifyStored,guard,progress,retrieval,validation,project,practice,concept,pairs,milestones,busy};
+  return {foundationFor,blankFor:iso=>blank[Number(iso.slice(-2))-14],questionFor:iso=>pairs[(Number(iso.slice(-2))-14)%pairs.length][0],init,verifyStored,guard,progress,retrieval,validation,project,practice,concept,pairs,milestones,busy};
 })();

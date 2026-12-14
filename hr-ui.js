@@ -140,7 +140,7 @@ const HrView=(()=>{
       '<p><b>Ôn đến hạn:</b> '+esc(recall)+' Dùng trong giờ ôn đã xếp, không thêm giờ.</p>'+
       '<p><b>Luật chữa:</b> một ca sai nhỏ → nguyên nhân → sửa → biến thể không nhìn đáp án. Hết giờ dừng; không đuổi theo AC.</p>'+
       '<p><b>Proof:</b> bản đầu | ca hỏng | nguyên nhân | bản sửa | test mới | L0–L5. Mốc chưa đo để trống.</p>'+
-      '<p><b>Mock gần nhất:</b> '+esc(evidence||"Chưa có lượt ghi")+'. S: 2 đề khác nhau ≥90%; S+: 3 đề khác nhau ≥95%. Cả hai cần đề hỗn hợp và đề code, đủ AC trong giờ và đã chữa. Không phải điểm chuẩn NVIDIA.</p>'+
+      '<p><b>Mock gần nhất:</b> '+esc(evidence||"Chưa có lượt ghi")+'. S: 2 đề khác nhau ≥90%; S+: 3 đề khác nhau ≥95%. Cả hai cần phiếu mở và chấm cùng khóa, đề hỗn hợp và đề thuần code, tất cả câu code AC trong giờ và đã chữa. Chữ ký không tự chứng minh tính độc lập. Không phải điểm chuẩn NVIDIA.</p>'+
       '<p class="small">Nghỉ đúng khung, không dồn buổi đã qua.'+esc(optional)+'</p>'+HrTraining.progress()+HrTraining.validation()+'</details>';
   }
   function stretchPanel(day){
@@ -226,7 +226,7 @@ const HrView=(()=>{
     const k=r.kind, qs=H.coding(r),multi=qs.length>1;
     const links=qs.map((slug,i)=>'<a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(H.problemUrl(slug))+'">Câu '+(i+1)+' ↗</a>').join(" ");
     const start='<div class="hr-bar"><b id="hrClock" role="timer"></b> '+links+'</div><p id="hrStage" class="small"></p>';
-    const instructions=r.planVersion===3?(r.slot===2?"C++17 từ trang trắng 8′, thực hành 20′ và tự so hai cách giải 7′. "+HrTraining.blankFor(r.iso)+" "+HrTraining.questionFor(r.iso):r.slot===1?"Đã chữa 25′. Tự giải biến thể trong 20′ rồi lưu bản đầu.":HrTraining.practice(r)):H.mock(k)?(H.bank(r).length?"L0 · 3′ quét, 21′ MCQ, 31′ code, 5′ rà. Điều chỉnh trong giới hạn 60′; hết giờ mới chữa.":"L0 · 5′ quét, 50′ code, 5′ rà. Đổi câu sau 5′ bế tắc. Hết giờ mới chữa."):
+    const instructions=r.planVersion===3?(r.slot===2?"C++17 từ trang trắng 8′, thực hành 20′ và tự so hai cách giải 7′. "+HrTraining.blankFor(r.iso)+" "+HrTraining.foundationFor(r)+" "+HrTraining.questionFor(r.iso):r.slot===1?"Đã chữa 25′. Tự giải biến thể trong 20′ rồi lưu bản đầu.":HrTraining.practice(r)):H.mock(k)?(H.bank(r).length?"L0 · 3′ quét, 21′ MCQ, 31′ code, 5′ rà. Điều chỉnh trong giới hạn 60′; hết giờ mới chữa.":"L0 · 5′ quét, 50′ code, 5′ rà. Đổi câu sau 5′ bế tắc. Hết giờ mới chữa."):
       k==="diag"?"Quét cả hai, chọn câu có hướng rõ trước. 45′ làm độc lập, 15′ giữ bản đầu và chữa.":k==="drill"?(H.isMedium(r)?"Medium · C++17, L0; mục tiêu AC 20–30′, giới hạn 45′. Nếu đã gặp, đổi đề dự phòng. ":"")+"Tự giải 45′. Sau đó dành 15′ kiểm tra biên, sửa và ghi proof.":
       /^py[A-H]$/.test(k)?"20′ tự viết Python, giữ bản đầu. Dùng 10′ còn lại kiểm tra dữ liệu biên, sửa và ghi proof. Hết giờ ghi đúng kết quả, không kéo dài để đủ AC.":
       H.follows[k]?"Khối chữa 20′ đã làm trước khi mở lượt này. Tự giải biến thể trong 35′; sau cutoff lưu proof trong 5′ còn lại.":shortPractice(r)||TASKS[r.id].t+" "+TASKS[r.id].dod;
