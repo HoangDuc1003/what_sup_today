@@ -369,3 +369,7 @@ npx vercel --prod
 - Replacements: public Programming with Mosh Java Collections tutorial; the 13-part Cave of Programming Collections series via targeted YouTube search; public Coding with John Lambda tutorial; and a topic-specific Stream API search.
 - 2026-12-08: `-qNSXK7s7_w` (indexing) turned out to be members-only and was replaced, the one-minute N+1 Short was replaced as the main JPA video, and Resource Server/JWT tasks got their own `oauth` topic. The replacements were checked on the watch page, because oEmbed also answers 200 for members-only videos.
 - When no exact free video can be confirmed, show a labelled YouTube search rather than implying that a particular video is freely accessible.
+
+### Ghi nhanh buổi học nền
+
+Lượt học tự kiểm không có câu code trên nền tảng dùng form ghi nhanh: kết quả, loại lượt, mức hỗ trợ, lỗi chính, kỹ năng (tùy chọn) và proof; xác nhận đạt toàn bộ task chỉ khi đúng thực tế. Mốc chạy/biên dịch và chi tiết bổ sung nằm trong mục tùy chọn, không có mẫu công khai, nộp hay AC. Không mặc định mức L0, không thay đổi dữ liệu cũ hoặc cách tính hoàn thành. Lượt coding, mock OA và phần chốt dự đoán V4 giữ nguyên; đáp án V4 vẫn chỉ hiện sau khi khóa lượt. Có thể ghi bản chữa riêng từ nhật ký. Bản đầu vẫn lưu trong `hrSprint.runs`, dùng chung cơ chế xuất JSON/đồng bộ hiện có. 30–60 giây là mục tiêu UX, không phải thời gian đã đo trên người học.

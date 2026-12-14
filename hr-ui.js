@@ -222,6 +222,32 @@ const HrView=(()=>{
     }).join("");
     return tally+codeNote+(errors?'<details open><summary>Chữa trắc nghiệm · '+esc(g.missed.map(([k,n])=>k+" "+n).join(" · "))+'</summary><ul>'+errors+'</ul></details>':"");
   }
+  // A local exercise has no online submission or platform AC to measure.
+  // Keep the same run schema, required evidence and explicit completion gate.
+  const quickLog=r=>!H.mock(r.kind)&&H.coding(r).length===0;
+  const localResults={local:"Đã kiểm đúng tại máy / tự giải thích",partial:"Một phần",wrong:"Sai / lỗi",open:"Chưa xong"};
+  const noveltyOptions={new:"Mới, chưa gặp",repeat:"Làm lại",seen:"Đã xem lời giải"};
+  const levelOptions=["L0 · Tự làm","L1 · Tra cứu","L2 · Chiến lược","L3 · Mã giả","L4 · Mã một phần","L5 · Đáp án"];
+  function quickForm(r){
+    return '<form class="hr-quick" data-hr-quick="true">'+HrTraining.labForm(r)+
+      '<p class="hr-quick-lead"><b>Ghi nhanh · khoảng 30–60 giây</b><br>Chỉ ghi kết quả bản đầu trong giờ. Không cần nhập mốc chưa đo.</p>'+
+      '<div class="hr-fields">'+select("result0","Kết quả trong giờ",localResults)+
+      select("level","Hỗ trợ cao nhất",levelOptions)+select("novelty","Loại lượt",noveltyOptions)+
+      select("cause","Lỗi chính",H.causes)+
+      select("skillId","Kỹ năng chính (tùy chọn)",HrEvidence.skills).replace(" required","")+'</div>'+
+      '<label>Proof · ghi chú kết quả hoặc đường dẫn bản đầu<textarea name="proof" class="field" rows="2" maxlength="260" required placeholder="Đã làm được gì? Còn vướng gì?"></textarea></label>'+
+      (r.planVersion>=2&&r.id.startsWith("nv-")?'<label class="hr-quick-check"><input type="checkbox" name="criteriaMet"> Đã đạt đầy đủ mục “Đạt khi” của task gốc (không chỉ phần ôn).</label>':"")+
+      '<details class="hr-quick-more"><summary>Ghi thêm nếu đã đo (không bắt buộc)</summary>'+
+      input("detail","Lỗi cụ thể / ca biên",false,"text")+input("pattern","Kỹ năng vừa dùng",false,"text")+
+      '<div class="hr-fields">'+input("idea0","Chốt ý · phút")+input("run0","Chạy lần đầu · phút")+
+      input("impl","Viết mã · phút")+input("debug","Debug · phút")+input("lost","Phút mất vì lỗi")+
+      input("compileAttempts","Số lần biên dịch")+input("compileMinutes","Phút biên dịch thành công đầu tiên")+
+      input("syntaxErrors","Số lỗi cú pháp")+
+      select("syntaxSeverity","Mức lỗi cú pháp",{none:"Không",minor:"Nhẹ",severe:"Chặn chạy"}).replace(" required","")+
+      '</div><label><input type="checkbox" name="noSamples"> Tự kiểm bằng ca mới, không xem hay chạy ví dụ công khai.</label></details>'+
+      '<p class="small">Không tự xác nhận hoàn thành, không tính điểm OA và không tạo AC. Có thể xem hoặc ghi bản chữa trong Nhật ký lỗi sau khi lưu.</p>'+
+      '<button type="submit" class="btn hr-go">Lưu bản đầu</button></form>';
+  }
   function logForm(r){
     const k=r.kind, qs=H.coding(r),multi=qs.length>1;
     const links=qs.map((slug,i)=>'<a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(H.problemUrl(slug))+'">Câu '+(i+1)+' ↗</a>').join(" ");
@@ -232,6 +258,7 @@ const HrView=(()=>{
       H.follows[k]?"Khối chữa 20′ đã làm trước khi mở lượt này. Tự giải biến thể trong 35′; sau cutoff lưu proof trong 5′ còn lại.":shortPractice(r)||TASKS[r.id].t+" "+TASKS[r.id].dod;
     const flow=H.activeProtocol(r);
     const timed=flow.length?'<details><summary>Quy trình thời gian</summary><ol>'+flow.map(([m,t])=>'<li>'+m+'′ · '+esc(t)+'</li>').join("")+'</ol></details>':"";
+    if(quickLog(r))return start+'<p>'+esc(instructions)+'</p>'+timed+quickForm(r);
     return start+'<p>'+esc(instructions)+'</p>'+timed+(qs.length?'<p>Chỉ đọc mô tả và ràng buộc. Che ví dụ công khai, tự đặt ca biên và ghi hướng giải trước khi chạy. Gặp đề quen thì ghi đúng trạng thái. Giữ bản đầu trước khi sửa.</p>':"")+
       (qs.length&&!r.alt?button("swap",key(r),"Đã gặp · đổi đề, giữ đồng hồ"):"")+
       '<form>'+quiz(r)+HrTraining.labForm(r)+'<p>Ghi trong 5′ cuối · mốc tính từ đầu phiên. Bỏ trống mốc chưa đo. Nếu tự đặt ca kiểm thử, chỉ ghi phút chạy đầu tiên.</p>'+
@@ -338,7 +365,11 @@ const HrView=(()=>{
     if(form)try{
       const draft=JSON.parse(sessionStorage.getItem(draftId(r)))||{};
       for(const field of form.elements)if(field.name&&!field.name.startsWith("mcq")&&Object.hasOwn(draft,field.name)){
-        if(field.type==="checkbox")field.checked=draft[field.name]==="on";
+        if(field.type==="checkbox"){
+          // Old local drafts could contain a public-sample timestamp. Do not
+          // turn that conflict into a positive attestation when hiding the field.
+          field.checked=draft[field.name]==="on"&&!(quickLog(r)&&field.name==="noSamples"&&String(draft.sample0??"").trim()!=="");
+        }
         else field.value=draft[field.name];
       }
     }catch{}
@@ -416,10 +447,15 @@ const HrView=(()=>{
       if(!f.fix?.trim())return;
       storeRun({...r,reviewed:now,fix:f.fix,explained:!!f.explained,pivot:n("pivot"),...HrEvidence.reviewFields(f)});clear();dlg.close();return;
     }
+    const quick=quickLog(r);
     const q=Array.from({length:H.coding(r).length||1},(_,i)=>({
       open:n("open"+i),idea:n("idea"+i),run:n("run"+i),sample:n("sample"+i),submit:n("submit"+i),
       ac:n("ac"+i),first:f["first"+i],wrong:n("wrong"+i),change:f["change"+i],result:f["result"+i]}));
     const error=msg=>{let p=dlg.querySelector("[role=alert]");if(!p){p=document.createElement("p");p.setAttribute("role","alert");e.target.append(p);}p.textContent=msg;p.scrollIntoView({block:"nearest"});};
+    if(quick&&(!Object.hasOwn(localResults,f.result0)||!Object.hasOwn(noveltyOptions,f.novelty)||
+      !Object.hasOwn(H.causes,f.cause)||!/^[0-5]$/.test(f.level??"")||
+      q.some(v=>v.sample!=null||v.submit!=null||v.ac!=null)))
+      return error("Chọn kết quả, loại lượt, mức hỗ trợ và lỗi chính. Lượt tự kiểm tại máy không ghi mẫu công khai, nộp bài hoặc AC.");
     if(H.mock(r.kind)&&now-r.start<3600000)return error("Chờ hết 60′ để chốt mock. Dùng thời gian còn lại rà nộp.");
     if(!f.proof?.trim())return error("Cần vị trí lưu bản đầu hoặc kết quả có thể đối chiếu.");
     for(const name of ["compileAttempts","syntaxErrors","wa","tle"]){
@@ -439,8 +475,11 @@ const HrView=(()=>{
       recordActivity("task.completed","task",r.id,"schedule",{kind:isNvId(r.id)?"be":"drill",proof:true});
     }
     const saved=storeRun(entry);clear();dlg.close();
-    if(!H.mock(r.kind)&&H.mayOpen(runs(),saved))show(saved,"fix");
-    else toast("Đã lưu bản đầu. Chữa sau khi chốt mọi lượt đang mở.");
+    // V4's feedback still opens after sealing the run. Other local sessions
+    // stop after one submit; their original result and optional review remain
+    // available from the history (including spaced retrieval).
+    if(!H.mock(r.kind)&&(!quick||r.labVersion===1)&&H.mayOpen(runs(),saved))show(saved,"fix");
+    else toast(quick?"Đã lưu bản đầu. Xem hoặc ghi bản chữa trong Nhật ký lỗi.":"Đã lưu bản đầu. Chữa sau khi chốt mọi lượt đang mở.");
   }
   function init(){
     dlg=document.getElementById("hrLog");

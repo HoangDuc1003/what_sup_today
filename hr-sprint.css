@@ -104,3 +104,12 @@
 .hr-lock{background:var(--surface);color:var(--ink);border:2px solid #75b900;max-width:min(80vw,32rem);padding:1.6rem;border-radius:16px;line-height:1.6}
 .hr-lock::backdrop{background:#0a1409}
 .hr-concept details{margin-top:10px}
+
+/* Compact foundation logging; the timed coding and mock forms stay intact. */
+#hrLog .hr-quick-lead{margin:8px 0 2px}
+#hrLog .hr-quick .hr-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+#hrLog .hr-quick textarea{resize:vertical;min-height:56px}
+#hrLog .hr-quick-check{padding:8px;border:1px solid var(--nv-line);border-radius:8px}
+#hrLog .hr-quick-more{margin:10px 0;padding:8px 0;border-block:1px solid var(--nv-line)}
+#hrLog .hr-quick-more>summary{cursor:pointer;font-weight:650}
+#hrLog .hr-quick>button[type=submit]{width:100%;min-height:42px}
