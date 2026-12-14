@@ -61,6 +61,113 @@ const HrTraining=(()=>{
     debugcpp:"Viết hàm cộng hai số int có thể vượt giới hạn int, và hàm duyệt ngược vector rỗng hoặc một phần tử. Tự đặt ca biên, chạy với cảnh báo trình biên dịch; lưu một ca lỗi nhỏ, bản sửa và lý do."
   };
   const foundationFor=b=>foundation[b?.kind]||"Tự thực hiện một mục tiêu của task đã đọc trước khi bắt đầu. Ghi đầu vào, kết quả dự đoán, một ca biên, kết quả chạy và điều kiện áp dụng.";
+  // V4: public, answer-free construction lab. A session seed fixes the three
+  // cases, so reload, clock changes and sync cannot silently replace the task.
+  // These are diagnostic predictions, NOT execution of the learner's code or OA.
+  const lab=(()=>{
+    const days=["signed","window","pair","capacity","paths","deadline","partition","signed","paths","window","partition"];
+    const rnd=seed=>{
+      let x=seed>>>0;
+      return (lo,hi)=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return lo+Math.floor(x/4294967296*(hi-lo+1));};
+    };
+    const seed=r=>Array.from(r.iso+"|"+r.id+"|"+r.start+"|"+r.labVersion).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261);
+    const arr=(R,n,a,b)=>Array.from({length:n},()=>R(a,b));
+    const count=(map,x)=>map.get(x)||0;
+    const models={
+      signed:{
+        prompt:"Cho dãy số nguyên a (có thể âm), số k và m≥1. Đếm số đoạn liên tiếp không rỗng có tổng đúng k và độ dài ít nhất m. n≤200.000, |a[i]|, |k|≤10⁹. Trả về số nguyên 64 bit.",
+        fixed:[{a:[],k:0,m:1},{a:[0,0,1,-1,0],k:0,m:2}],
+        make:R=>({a:arr(R,R(3,9),-3,3),k:R(-3,3),m:R(1,5)}),
+        solve:({a,k,m})=>{const p=[0],freq=new Map();for(const x of a)p.push(p.at(-1)+x);let ans=0;for(let j=m;j<p.length;j++){const x=p[j-m];freq.set(x,count(freq,x)+1);ans+=count(freq,p[j]-k);}return ans;},
+        hint:"Dùng vét cạn O(n²) để kiểm trên dãy nhỏ. Với P[j] là tổng j phần tử đầu, chỉ thêm P[j-m] vào bảng tần suất trước khi đếm P[j]-k. Bất biến: bảng chứa đúng các đầu đoạn có độ dài đủ. O(n) trung bình, O(n) bộ nhớ; long long cho tổng và số đoạn.",
+        wrong:"Cửa sổ co theo tổng không đơn điệu khi có số âm; đếm mọi tổng tiền tố lại quên giới hạn độ dài."
+      },
+      window:{
+        prompt:"Mỗi công việc i có mã a[i] và phí không âm b[i]. Tìm độ dài đoạn liên tiếp dài nhất không có hai mã trùng và tổng phí ≤k. Hai dãy cùng độ dài n≤200.000; k≥0, phí≤10⁹. Đoạn rỗng cho 0.",
+        fixed:[{a:[],b:[],k:0},{a:[1,2,1,3,4],b:[0,4,0,1,1],k:4}],
+        make:R=>{const n=R(3,10);return {a:arr(R,n,1,5),b:arr(R,n,0,5),k:R(0,13)};},
+        solve:({a,b,k})=>{const f=new Map();let l=0,sum=0,ans=0;for(let r=0;r<a.length;r++){sum+=b[r];f.set(a[r],count(f,a[r])+1);while(sum>k||count(f,a[r])>1){sum-=b[l];f.set(a[l],count(f,a[l])-1);l++;}ans=Math.max(ans,r-l+1);}return ans;},
+        hint:"Giữ đồng thời tổng phí và tần suất mã trong cửa sổ. Sau khi thêm phải co đến khi cả hai điều kiện đúng. Chỉ mã vừa thêm có thể làm phát sinh trùng. Vì phí không âm, loại đầu không làm tổng tăng. O(n) trung bình, O(n) bộ nhớ.",
+        wrong:"Một điều kiện đúng chưa đủ; nếu dùng if thay while, nhiều phần tử sai có thể vẫn còn."
+      },
+      pair:{
+        prompt:"Hai dãy a,b có cùng n≤200.000; i là chủ sở hữu. Đếm cặp có thứ tự (i,j) với i≠j và a[i]+b[j]=k. Phần tử có thể lặp hoặc âm. |a[i]|,|b[i]|,|k|≤10⁹. Trả số nguyên 64 bit.",
+        fixed:[{a:[],b:[],k:0},{a:[2,2,2],b:[3,3,3],k:5}],
+        make:R=>{const n=R(2,9);return {a:arr(R,n,-3,3),b:arr(R,n,-3,3),k:R(-3,3)};},
+        solve:({a,b,k})=>{const f=new Map();for(const x of b)f.set(x,count(f,x)+1);return a.reduce((ans,x,i)=>ans+count(f,k-x)-Number(x+b[i]===k),0);},
+        hint:"Đếm tần suất toàn bộ b. Với mỗi i cộng số b[j]=k-a[i], rồi trừ đúng một nếu chính b[i] khớp. O(n) trung bình, O(n) bộ nhớ. Không xóa tất cả bản ghi trùng.",
+        wrong:"Đếm cả đường chéo i=j hoặc ghép mỗi phần tử đúng một lần là hai bài khác."
+      },
+      capacity:{
+        prompt:"Chia dãy tải không âm a thành tối đa k nhóm liên tiếp không rỗng. Tối thiểu hóa tải lớn nhất của nhóm. 1≤k≤n≤200.000; a[i]≤10⁹. Trả số nguyên 64 bit.",
+        fixed:[{a:[0,0,0],k:1},{a:[7,2,5,10,8],k:2}],
+        make:R=>{const n=R(2,8);return {a:arr(R,n,0,12),k:R(1,n)};},
+        solve:({a,k})=>{let lo=a.reduce((m,v)=>Math.max(m,v),0),hi=a.reduce((s,v)=>s+v,0);while(lo<hi){const mid=Math.floor((lo+hi)/2);let groups=1,sum=0;for(const v of a){if(sum+v>mid){groups++;sum=0;}sum+=v;}if(groups<=k)hi=mid;else lo=mid+1;}return lo;},
+        hint:"Với tải giới hạn T, tham lam kéo dài nhóm tới khi thêm phần tử sẽ vượt T; cách đó dùng ít nhóm nhất. Nếu ≤k thì T khả thi, mọi T lớn hơn cũng vậy. Tìm nhị phân từ max(a) đến sum(a), O(n log(sum(a)+1)); dùng long long.",
+        wrong:"Chia theo số phần tử hoặc lấy ceil(tổng/k) không đủ vì ràng buộc liên tiếp."
+      },
+      paths:{
+        prompt:"Đồ thị có hướng n đỉnh đánh số 0…n-1, cạnh [u,v,w] trọng số không âm. Từ đỉnh 0 tới n-1, được miễn phí tối đa một cạnh. Tìm tổng phí nhỏ nhất; không tới được trả -1. n,m≤200.000, w≤10⁹.",
+        fixed:[{n:3,e:[[0,1,5]]},{n:4,e:[[0,1,5],[1,3,5],[0,2,1],[2,3,10],[0,3,12]]}],
+        make:R=>{const n=R(2,6),e=[];for(let u=0;u<n;u++)for(let v=0;v<n;v++)if(u!==v&&R(0,2)===0)e.push([u,v,R(0,9)]);return {n,e};},
+        // These small diagnostic cases use a dense Dijkstra implementation;
+        // the feedback specifies a heap for the actual constraints.
+        solve:({n,e})=>{const d=Array(2*n).fill(Infinity),used=new Set(),g=Array.from({length:n},()=>[]);for(const [u,v,w] of e)g[u].push([v,w]);d[0]=0;for(let i=0;i<2*n;i++){let p=-1;for(let j=0;j<2*n;j++)if(!used.has(j)&&(p<0||d[j]<d[p]))p=j;if(p<0||!Number.isFinite(d[p]))break;used.add(p);const v=p%n,spent=p>=n;for(const [q,w] of g[v]){const to=q+(spent?n:0);d[to]=Math.min(d[to],d[p]+w);if(!spent)d[q+n]=Math.min(d[q+n],d[p]);}}const a=Math.min(d[n-1],d[2*n-1]);return Number.isFinite(a)?a:-1;},
+        hint:"Mỗi đỉnh có hai trạng thái: chưa dùng quyền miễn phí / đã dùng. Đi cạnh thường giữ trạng thái, miễn phí chuyển 0→1 một lần. Dijkstra trên đồ thị mở rộng với heap; O((n+m) log(n+m)) thời gian với heap lưu bản ghi cũ, O(n+m) bộ nhớ. Lấy min hai trạng thái đích.",
+        wrong:"Chọn đường rẻ nhất thông thường rồi bỏ cạnh lớn nhất của riêng đường đó không đảm bảo tối ưu."
+      },
+      deadline:{
+        prompt:"Công việc i cần một ô thời gian, hạn cuối d[i] (ngày d vẫn được làm), thưởng p[i]≥0. Có k ô mỗi ngày, bắt đầu ngày 1. Chọn tập việc không lặp có tổng thưởng lớn nhất; d=0 không làm được. n≤200.000, k≥1, d,p≤10⁹.",
+        fixed:[{d:[0,0],p:[9,10],k:1},{d:[1,1,1,2],p:[5,4,10,7],k:2}],
+        make:R=>{const n=R(3,8);return {d:arr(R,n,0,4),p:arr(R,n,0,15),k:R(1,3)};},
+        // Sorting the chosen list is sufficient for the tiny UI cases; the
+        // real algorithm uses a min heap.
+        solve:({d,p,k})=>{const selected=[];for(const i of d.map((_,i)=>i).sort((i,j)=>d[i]-d[j])){selected.push(p[i]);selected.sort((a,b)=>a-b);if(selected.length>d[i]*k)selected.shift();}return selected.reduce((s,v)=>s+v,0);},
+        hint:"Sắp theo hạn tăng, thêm việc vào min-heap thưởng. Nếu số việc đã chọn vượt k×d, bỏ thưởng nhỏ nhất. Mọi tiền tố đã xét giữ được lịch khả thi. O(n log n), O(n) bộ nhớ. Tránh tràn k×d (chặn tại n trước khi nhân hoặc dùng long long).",
+        wrong:"Chọn thưởng lớn nhất nhưng không kiểm hạn, hoặc chỉ cho một ô/ngày khi k>1, đều sai."
+      },
+      partition:{
+        prompt:"Chia dãy a thành đúng k đoạn liên tiếp không rỗng. Chi phí đoạn = max − min. Tối thiểu hóa tổng chi phí. 1≤k≤n≤300; |a[i]|≤10⁹. Trả số nguyên 64 bit.",
+        fixed:[{a:[-7],k:1},{a:[1,9,2,8],k:2}],
+        make:R=>{const n=R(2,8);return {a:arr(R,n,-9,9),k:R(1,n)};},
+        solve:({a,k})=>{const n=a.length;let prev=Array(n+1).fill(Infinity);prev[0]=0;for(let t=1;t<=k;t++){const next=Array(n+1).fill(Infinity);for(let j=t;j<=n;j++){let mn=Infinity,mx=-Infinity;for(let i=j-1;i>=t-1;i--){mn=Math.min(mn,a[i]);mx=Math.max(mx,a[i]);next[j]=Math.min(next[j],prev[i]+mx-mn);}}prev=next;}return prev[n];},
+        hint:"dp[t][j] = chi phí nhỏ nhất chia j phần tử đầu thành đúng t đoạn. Thử mọi vị trí bắt đầu đoạn cuối, cập nhật min/max khi lùi i; dp[0][0]=0, trạng thái khác vô cực. O(k n²), O(n) bộ nhớ nếu cuộn hàng.",
+        wrong:"Tham lam cắt tại chênh lệch hai phần tử kề lớn nhất không tối ưu cho chi phí max−min của cả đoạn."
+      }
+    };
+    const family=r=>days[Number(r.iso?.slice(-2))-14];
+    const exercise=r=>{
+      if(r?.labVersion!==1||r.planVersion!==3||r.slot!==2||!/^2026-12-(1[4-9]|2[0-4])$/.test(r.iso))return null;
+      const model=models[family(r)];if(!model)return null;
+      const R=rnd(seed(r));
+      return {prompt:model.prompt,cases:[...model.fixed,model.make(R)].map(v=>JSON.parse(JSON.stringify(v)))};
+    };
+    const grade=r=>{
+      const x=exercise(r);if(!x||!r.lab||!r.end)return null;
+      const model=models[family(r)];
+      const expected=x.cases.map(model.solve);
+      return {family:family(r),expected,correct:expected.reduce((n,v,i)=>n+Number(r.lab.answers[i]===v),0),hint:model.hint,wrong:model.wrong};
+    };
+    // Exposed for CI to cross-check against independent brute-force oracles.
+    // Never use these public cases as a sealed exam.
+    return {exercise,grade,models,days,rnd};
+  })();
+  function labForm(r){
+    const x=lab.exercise(r);if(!x)return "";
+    return '<section class="hr-history" data-v4-lab><b>V4 · 7′ xây lời giải</b><p class="small" data-v4-status role="status">Mở ở phút 28. Chưa xem đáp án.</p>'+
+      '<fieldset data-v4-fields hidden><legend>3′ vét cạn · 2′ tối ưu · 2′ dự đoán và chốt</legend><p>'+esc(x.prompt)+'</p>'+
+      x.cases.map((c,i)=>'<p style="overflow-wrap:anywhere">Ca '+(i+1)+' · '+esc(JSON.stringify(c))+'</p><label>Kết quả ca '+(i+1)+'<input class="field" type="text" inputmode="numeric" name="lab'+i+'" maxlength="20" autocomplete="off"></label>').join("")+
+      '<label>Bất biến / ý tưởng / độ phức tạp (không bắt buộc)<textarea class="field" name="labReason" maxlength="260" rows="2"></textarea></label>'+
+      '<button type="button" class="btn" data-v4-seal>Chốt dự đoán một lần</button><p class="small">Bỏ trống nếu chưa biết. Đây là bài luyện dự đoán, không chạy code và không tính điểm OA.</p></fieldset></section>';
+  }
+  function labReview(r){
+    if(busy())return "";
+    const g=lab.grade(r);if(!g)return r.labVersion===1?'<p class="small">V4 · chưa chốt dự đoán trong giờ; không tính điểm.</p>':"";
+    const x=lab.exercise(r);
+    return '<details class="hr-history" data-v4-review open><summary>V4 · dự đoán đúng '+g.correct+'/3 (không phải AC)</summary><p>'+esc(x.prompt)+'</p>'+
+      x.cases.map((c,i)=>'<p style="overflow-wrap:anywhere">Ca '+(i+1)+' · '+esc(JSON.stringify(c))+'<br>Bản đầu: '+esc(String(r.lab.answers[i]??"Bỏ trống"))+' · Đúng: '+g.expected[i]+'</p>').join("")+
+      '<p>Bản giải thích: '+esc(r.lab.reason||"Chưa ghi")+'</p><p><b>Hướng suy luận:</b> '+esc(g.hint)+'</p><p><b>Phản ví dụ:</b> '+esc(g.wrong)+'</p><p>Trong giờ chữa đã có, tự đổi dữ kiện và viết lại cách giải; chưa chứng minh code đúng chỉ bằng ba dự đoán. Nếu muốn kiểm code C++/Python của mình trên nhiều ca, xem README mục V4 Local Judge; chọn họ <code>'+esc(g.family)+'</code>. Dùng thay phần tự kiểm của giờ chữa, không thêm giờ.</p></details>';
+  }
   const milestones=[
     ["CLI Python","Chuẩn hóa cùng một đầu vào cho kết quả ổn định. Test thiếu khóa và xác định kiểu trả về."],
     ["Đọc JSONL","Trộn bản ghi hợp lệ, hỏng và trùng. Đếm số dòng nhận và từ chối, giữ nguyên tệp đầu vào."],
@@ -87,15 +194,15 @@ const HrTraining=(()=>{
     return '<details class="hr-roadmap-note hr-concept"><summary>35′ kỹ thuật · viết từ trang trắng</summary>'+
       '<p><b>8′ C++17</b> · '+esc(blank[n])+' Tắt gợi ý, ghi số lần biên dịch và phút chạy được đầu tiên.</p>'+
       '<p><b>20′ kiến thức hôm nay</b> · '+esc(foundationFor(day.blocks?.find(b=>b.slot===2)))+'</p>'+
-      '<p><b>7′ phân biệt cách giải</b> · '+esc(question)+' Ghi điều kiện, bất biến, chi phí và một ca làm cách chọn sai.</p>'+
+      '<p><b>7′ V4 · xây lời giải</b> · Trong lượt mới, ba ca kiểm riêng mở ở phút 28. Tự vét cạn, tìm bất biến và chốt dự đoán trước phút 35. Dưới đây là ví dụ phân biệt cách giải để học trước, không phải đề sẽ sinh.</p><p>'+esc(question)+'</p>'+
       '<details><summary>Đối chiếu sau khi tự trả lời</summary><b>'+esc(title)+'</b><p>'+esc(rule)+'</p><p>'+esc(code)+'</p><p>'+esc(trap)+'</p></details></details>';
   }
   function practice(b){
     if(b.planVersion!==3)return "";
-    if(b.slot===2)return "10′ tự nhớ lại rồi 35′ kỹ thuật. Gõ C++17 từ trang trắng trong 8′, làm một mục trong bài học 20′ và so hai cách giải 7′. Đọc bài học trước, đóng tài liệu khi bấm Bắt đầu; đề tự làm hiện ngay trong lượt 35′.";
+    if(b.slot===2)return "10′ tự nhớ lại rồi 35′ kỹ thuật. Gõ C++17 từ trang trắng trong 8′, làm nền tảng 20′, rồi 7′ V4: tự xây lời giải và dự đoán ba ca. Chỉ đối chiếu sau khi chốt lượt. Đọc bài học trước, đóng tài liệu khi bấm Bắt đầu; đề tự làm hiện ngay trong lượt 35′.";
     if(b.slot===0)return (H.mock(b.kind)?"Mock luyện tập":"Medium · hướng tới AC trong 20–30′")+
-      ". Tự làm 60′ gồm đọc thể lệ, chọn thứ tự, viết, chạy và 5′ rà nộp. Tự đặt ca kiểm thử. Lưu bản đầu trước khi chữa.";
-    if(b.slot===1)return "25′ chữa lượt chính. Thu nhỏ ca sai, so với vét cạn và lưu test chống lặp lỗi. Sau đó bấm giờ 20′ để tự giải biến thể."+(H.isExtra(b)?" Có thể nghỉ nếu đã sửa và kiểm lại được.":"");
+      ". Tự làm 60′ gồm đọc thể lệ, chọn thứ tự, viết, chạy và 5′ rà nộp. Trong lúc quét đề, dùng tối đa 90 giây mỗi bài: viết contract, vét cạn trên ca nhỏ, nút thắt theo constraints và bất biến. Tự đặt ca phá lời giải sai. Lưu bản đầu trước khi chữa.";
+    if(b.slot===1)return "25′ chữa lượt chính: 5′ thu nhỏ ca sai, 8′ giải thích nguyên nhân và so với vét cạn, 8′ sửa/test ca biên, 4′ ghi điều kiện áp dụng. Sau đó bấm giờ 20′ để tự giải biến thể không xem lời giải."+(H.isExtra(b)?" Có thể nghỉ nếu đã sửa và kiểm lại được.":"");
     const task={sem:"Dự đoán sửa list qua alias rồi viết lại với bản sao.",json:"Đọc log JSON, tách dòng hỏng và kiểm số bản ghi hợp lệ.",
       debug:"Viết test Python cho rỗng, trùng và dữ liệu sai.",pyreview:"Viết lại bài C++ gần nhất bằng Python và đối chiếu dữ liệu nhỏ."}[b.kind];
     return (task||"Tự viết Python, chạy một ca thường và một ca biên.")+" 20′ làm bài, 10′ lưu bản đầu, kết quả test và lời giải thích.";
@@ -104,7 +211,11 @@ const HrTraining=(()=>{
   function progress(){
     if(busy())return "";
     const states=E.states(data,today()),show=x=>x??"—";
+    const labRuns=H.rows(data).filter(r=>r.end&&r.labVersion===1&&r.iso<=today());
+    const results=labRuns.map(r=>({iso:r.iso,g:lab.grade(r)})).filter(v=>v.g);
+    const labSummary=results.length?results.reduce((s,v)=>s+v.g.correct,0)+"/"+(results.length*3)+" dự đoán đúng trong "+results.length+" lượt đã chốt":"Chưa chốt lượt V4";
     return '<details class="hr-coach"><summary>Bằng chứng theo kỹ năng · '+states.length+' nhóm</summary>'+
+      '<p>V4 · '+esc(labSummary)+' · '+(labRuns.length-results.length)+' lượt chưa chốt dự đoán. Không tính vào AC hay hạng OA.</p>'+
       '<p>Chỉ tính bài mới L0 xác nhận không dùng mẫu. Dấu — là chưa đo. Cần ít nhất 3 lần và có số phút mất để xếp ưu tiên theo dữ liệu.</p>'+
       (states.length?states.map(s=>'<article class="hr-history"><strong>'+esc(E.skills[s.skillId]||s.skillId)+'</strong> · '+labels[s.confidenceLevel]+
         '<p>Tự làm đạt '+(s.successRate?s.successRate.passed+"/"+s.successRate.total:"—")+' · Có trợ giúp '+s.assistedAttempts+'/'+s.attempts+
@@ -201,5 +312,5 @@ const HrTraining=(()=>{
     });
     setInterval(()=>{guard();verifyStored();},1000);
   }
-  return {foundationFor,blankFor:iso=>blank[Number(iso.slice(-2))-14],questionFor:iso=>pairs[(Number(iso.slice(-2))-14)%pairs.length][0],init,verifyStored,guard,progress,retrieval,validation,project,practice,concept,pairs,milestones,busy};
+  return {lab,labForm,labReview,foundationFor,blankFor:iso=>blank[Number(iso.slice(-2))-14],questionFor:iso=>pairs[(Number(iso.slice(-2))-14)%pairs.length][0],init,verifyStored,guard,progress,retrieval,validation,project,practice,concept,pairs,milestones,busy};
 })();

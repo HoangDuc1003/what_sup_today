@@ -201,6 +201,7 @@ const HrSprint=(()=>{
         (version===1?legacySlots:slots)[+r.iso.slice(-2)][r.slot]!==r.kind||!(catalog[r.kind].includes(r.id)||
         (r.kind==="drill"&&r.id==="oa-40")))continue;
       const a={id:r.id,kind:r.kind,iso:r.iso,slot:r.slot,start:r.start,alt:r.alt===true,planVersion:version};
+      Object.assign(a,HrEvidence.labState({...r,planVersion:version}));
       if(r.tier!==undefined&&!isMedium({...r,planVersion:version}))continue;
       if(isMedium({...r,planVersion:version}))a.tier="medium";
       if(r.paper&&r.paper===paperFor(r.kind,version)){
@@ -278,6 +279,12 @@ const HrSprint=(()=>{
       // Older clients omit this field; they must not downgrade an existing
       // versioned run when syncing its result or review back to this client.
       out.runs[key].planVersion=version;
+      const lab=HrEvidence.mergeLab(old,r,out.runs[key]);
+      // Derive from the chosen run's identity and end time; do not inherit
+      // a sealed answer from a different problem or a different cutoff.
+      delete out.runs[key].lab;
+      delete out.runs[key].labVersion;
+      Object.assign(out.runs[key],lab);
     }
     const reviews=HrEvidence.mergeReviews(out.reviews,other.reviews,out.runs);
     if(Object.keys(reviews).length)out.reviews=reviews;
@@ -559,6 +566,11 @@ const HrSprint=(()=>{
   // including review. Both display and timestamps use the original cutoff.
   function activeProtocol(r){
     const all=protocol({...r,size:minutes(r.kind,r.planVersion??1)});
+    if(r.planVersion===3&&r.slot===2&&r.labVersion===1)return [
+      [8,"C++17 từ trang trắng: tự viết và chạy ca biên"],
+      [20,"Nền tảng: thực hành đúng mục tiêu và ghi bằng chứng"],
+      [7,"V4: tự vét cạn, tìm bất biến, chốt dự đoán trước cutoff"]
+    ];
     if(r.planVersion===3)return r.slot===0?all:[all[r.slot===3?0:1]];
     if(follows[r.kind]&&all.length)return [all[2]];
     let elapsed=0;

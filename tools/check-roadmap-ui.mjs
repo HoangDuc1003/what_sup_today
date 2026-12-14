@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import {checkDevices} from "./device-checks.mjs";
 import {checkExamUI} from "./exam-ui-checks.mjs";
+import {checkV4UI} from "./v4-ui-checks.mjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -107,6 +108,7 @@ try{
   }
   await checkDevices(browser,origin,artifacts);
   await checkExamUI(browser,origin);
+  await checkV4UI(browser,origin);
 }catch(error){failures.push(error);}
 finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 console.log("UI artifacts:",artifacts);

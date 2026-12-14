@@ -226,7 +226,7 @@ const HrView=(()=>{
     const k=r.kind, qs=H.coding(r),multi=qs.length>1;
     const links=qs.map((slug,i)=>'<a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(H.problemUrl(slug))+'">Câu '+(i+1)+' ↗</a>').join(" ");
     const start='<div class="hr-bar"><b id="hrClock" role="timer"></b> '+links+'</div><p id="hrStage" class="small"></p>';
-    const instructions=r.planVersion===3?(r.slot===2?"C++17 từ trang trắng 8′, thực hành 20′ và tự so hai cách giải 7′. "+HrTraining.blankFor(r.iso)+" "+HrTraining.foundationFor(r)+" "+HrTraining.questionFor(r.iso):r.slot===1?"Đã chữa 25′. Tự giải biến thể trong 20′ rồi lưu bản đầu.":HrTraining.practice(r)):H.mock(k)?(H.bank(r).length?"L0 · 3′ quét, 21′ MCQ, 31′ code, 5′ rà. Điều chỉnh trong giới hạn 60′; hết giờ mới chữa.":"L0 · 5′ quét, 50′ code, 5′ rà. Đổi câu sau 5′ bế tắc. Hết giờ mới chữa."):
+    const instructions=r.planVersion===3?(r.slot===2?"C++17 từ trang trắng 8′, thực hành 20′ và tự so hai cách giải 7′. "+HrTraining.blankFor(r.iso)+" "+HrTraining.foundationFor(r)+" "+(r.labVersion===1?"Bài tự xây lời giải mở trong 7′ cuối.":HrTraining.questionFor(r.iso)):r.slot===1?"Đã chữa 25′. Tự giải biến thể trong 20′ rồi lưu bản đầu.":HrTraining.practice(r)):H.mock(k)?(H.bank(r).length?"L0 · 3′ quét, 21′ MCQ, 31′ code, 5′ rà. Điều chỉnh trong giới hạn 60′; hết giờ mới chữa.":"L0 · 5′ quét, 50′ code, 5′ rà. Đổi câu sau 5′ bế tắc. Hết giờ mới chữa."):
       k==="diag"?"Quét cả hai, chọn câu có hướng rõ trước. 45′ làm độc lập, 15′ giữ bản đầu và chữa.":k==="drill"?(H.isMedium(r)?"Medium · C++17, L0; mục tiêu AC 20–30′, giới hạn 45′. Nếu đã gặp, đổi đề dự phòng. ":"")+"Tự giải 45′. Sau đó dành 15′ kiểm tra biên, sửa và ghi proof.":
       /^py[A-H]$/.test(k)?"20′ tự viết Python, giữ bản đầu. Dùng 10′ còn lại kiểm tra dữ liệu biên, sửa và ghi proof. Hết giờ ghi đúng kết quả, không kéo dài để đủ AC.":
       H.follows[k]?"Khối chữa 20′ đã làm trước khi mở lượt này. Tự giải biến thể trong 35′; sau cutoff lưu proof trong 5′ còn lại.":shortPractice(r)||TASKS[r.id].t+" "+TASKS[r.id].dod;
@@ -234,7 +234,7 @@ const HrView=(()=>{
     const timed=flow.length?'<details><summary>Quy trình thời gian</summary><ol>'+flow.map(([m,t])=>'<li>'+m+'′ · '+esc(t)+'</li>').join("")+'</ol></details>':"";
     return start+'<p>'+esc(instructions)+'</p>'+timed+(qs.length?'<p>Chỉ đọc mô tả và ràng buộc. Che ví dụ công khai, tự đặt ca biên và ghi hướng giải trước khi chạy. Gặp đề quen thì ghi đúng trạng thái. Giữ bản đầu trước khi sửa.</p>':"")+
       (qs.length&&!r.alt?button("swap",key(r),"Đã gặp · đổi đề, giữ đồng hồ"):"")+
-      '<form>'+quiz(r)+'<p>Ghi trong 5′ cuối · mốc tính từ đầu phiên. Bỏ trống mốc chưa đo. Nếu tự đặt ca kiểm thử, chỉ ghi phút chạy đầu tiên.</p>'+
+      '<form>'+quiz(r)+HrTraining.labForm(r)+'<p>Ghi trong 5′ cuối · mốc tính từ đầu phiên. Bỏ trống mốc chưa đo. Nếu tự đặt ca kiểm thử, chỉ ghi phút chạy đầu tiên.</p>'+
       Array.from({length:qs.length||1},(_,i)=>'<fieldset><legend>Câu '+(i+1)+'</legend><div class="hr-fields">'+
         select("result"+i,"Kết quả trong giờ",qs.length?H.outcomes:{local:"Đã kiểm đúng tại máy / tự giải thích",partial:"Một phần",wrong:"Sai / lỗi",open:"Chưa xong"})+input("idea"+i,"Chốt ý · phút")+input("run"+i,"Chạy lần đầu")+input("sample"+i,"Qua mẫu công khai")+
         input("submit"+i,"Nộp lần đầu")+input("ac"+i,"AC · phút")+'</div>'+(qs.length?'<div class="btnrow hr-stamps"><button type="button" class="btn" data-hr-stamp="submit'+i+'">Ghi phút nộp</button><button type="button" class="btn" data-hr-stamp="ac'+i+'">Ghi phút AC</button></div>':"")+'<details><summary>Lần nộp đầu và chuyển câu</summary><div class="hr-fields">'+
@@ -272,6 +272,20 @@ const HrView=(()=>{
     const phase=dlg.querySelector("#hrStage"),step=H.stage(current,Date.now());
     if(phase)phase.textContent=step.text+(step.ended?"":" · "+Math.floor(step.seconds/60)+":"+String(step.seconds%60).padStart(2,"0"));
     for(const stamp of dlg.querySelectorAll("[data-hr-stamp]"))stamp.disabled=step.ended;
+    const fields=dlg.querySelector("[data-v4-fields]");
+    if(fields){
+      const r=data.hrSprint?.runs?.[key(current)]||current,elapsed=Date.now()-r.start;
+      const opened=elapsed>=28*60000||!!r.lab;
+      fields.hidden=!opened;
+      const locked=!!r.lab||!!r.end||elapsed>=35*60000;
+      for(const input of fields.querySelectorAll("input,textarea,button"))input.disabled=locked||!opened;
+      if(r.lab){
+        r.lab.answers.forEach((a,i)=>{fields.querySelector('[name="lab'+i+'"]').value=a??"";});
+        fields.querySelector('[name="labReason"]').value=r.lab.reason;
+      }
+      dlg.querySelector("[data-v4-status]").textContent=r.lab?"Đã khóa bản đầu · đáp án chỉ hiện sau khi chốt lượt.":
+        locked?"Hết giờ · chưa chốt; không tính kết quả.":opened?"7′ tự xây lời giải · chốt một lần trước cutoff.":"Mở ở phút 28. Chưa xem đáp án.";
+    }
   }
   const draftId=r=>"hr-draft-"+key(r)+(r.end?"-fix":r.alt?"-alt":"");
   function draftInput(e){
@@ -318,7 +332,7 @@ const HrView=(()=>{
       '<p>Quét / bế tắc / bỏ dở / rà · '+[r.scan,r.idle,r.abandoned,r.review].map(blank).join(" / ")+' · '+esc(r.order)+' · '+esc(r.score)+'</p>'+
       '<p>'+esc([r.invariant,r.complexity,r.counterexample,r.prevention,r.variant].filter(Boolean).join(" · "))+'</p>'+
       '<p>'+esc(r.fix||"Chưa chữa")+'</p>'+(r.reviewed?"":button("fix",key(r),"Chữa sau giờ"));
-    if(r.end)html+=lessons(r);
+    if(r.end)html+=HrTraining.labReview(r)+lessons(r);
     dlg.innerHTML='<div class="hr-content"><div class="hr-title"><h2 id="hrTitle">'+esc(r.id+" · "+H.lang(r.kind))+'</h2>'+button("close","","Đóng")+'</div>'+html+'</div>';
     const form=dlg.querySelector("form");
     if(form)try{
@@ -338,6 +352,21 @@ const HrView=(()=>{
     saveData();if(redraw)render();return normalized;
   }
   function handle(e){
+    const seal=e.target.closest("[data-v4-seal]");
+    if(seal){
+      if(!dlg?.open||mode!=="open"||!dlg.contains(seal)||!current)return;
+      const r=data.hrSprint?.runs?.[key(current)],now=Date.now();
+      if(!r||r.end||r.lab||r.labVersion!==1||HrValidation.pending(data,now))return;
+      const fields=dlg.querySelector("[data-v4-fields]");
+      if(!fields)return;
+      const raw=[0,1,2].map(i=>fields.querySelector('[name="lab'+i+'"]').value.trim());
+      if(raw.some(v=>v!==""&&(!/^[+-]?\d+$/.test(v)||!Number.isSafeInteger(Number(v))))){toast("Nhập số nguyên hoặc để trống.");return;}
+      const lab={at:now,answers:raw.map(v=>v===""?null:Number(v)),reason:fields.querySelector('[name="labReason"]').value};
+      const next=HrEvidence.labState({...r,lab});
+      if(!next.lab){toast("Chốt ít nhất một dự đoán trong phút 28–35; hết giờ thì dừng.");return;}
+      current=storeRun({...r,...next},false);
+      tick();return;
+    }
     const stamp=e.target.closest("[data-hr-stamp]");
     if(stamp){
       const r=data.hrSprint?.runs?.[key(current)],minute=H.stampMinute(r,Date.now());
@@ -364,7 +393,7 @@ const HrView=(()=>{
       if(H.follows[b.kind]&&!runs().findLast(x=>x.kind===H.follows[b.kind])?.reviewed){toast("Hoàn thành và chữa mock trước khi mở bài kiểm lại.");return;}
       if(H.hasUnfinished(runs())||timer.endAt||timer.left>0&&timer.left<timer.dur){toast("Còn một lượt đang chạy. Hãy chốt lượt đó trước.");return;}
       if(nowMin()+limit(b)>21*60+15){toast("Đã muộn. Nghỉ và giữ lịch ngày mai, không học bù.");return;}
-      const r=storeRun({id,iso:b.iso,slot:b.slot,kind:b.kind,start:Date.now(),paper:b.paper,planVersion:b.planVersion,pair:H.retest(b.kind,runs()),...(H.isMedium(b)?{tier:"medium"}:{})});
+      const r=storeRun({id,iso:b.iso,slot:b.slot,kind:b.kind,start:Date.now(),paper:b.paper,planVersion:b.planVersion,pair:H.retest(b.kind,runs()),...(H.isMedium(b)?{tier:"medium"}:{}),...(b.planVersion===3&&b.slot===2?{labVersion:1}:{})});
       show(r,"open");return;
     }
     const r=data.hrSprint?.runs?.[id]; if(!r)return;

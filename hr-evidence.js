@@ -16,6 +16,27 @@ const HrEvidence=(()=>{
   const stamp=t=>Number.isSafeInteger(t)&&t>0&&t<4102444800000;
   const count=n=>Number.isSafeInteger(n)&&n>=0&&n<1000?n:null;
   const text=s=>typeof s==="string"?s.trim().slice(0,260):"";
+  // Optional V4 evidence lives on the existing run. Only first predictions
+  // committed in the last seven minutes are stored; scores are derived.
+  function labState(r){
+    if(r?.labVersion!==1||r.planVersion!==3||r.slot!==2||
+       !/^2026-12-(1[4-9]|2[0-4])$/.test(r.iso)||!stamp(r.start))return {};
+    const v={labVersion:1},x=r.lab;
+    if(!x||!stamp(x.at)||x.at<r.start+28*60000||x.at>=r.start+35*60000||
+      (r.end!=null&&(!stamp(r.end)||x.at>r.end))||!Array.isArray(x.answers)||x.answers.length!==3||
+      !x.answers.every(a=>a===null||Number.isSafeInteger(a))||x.answers.every(a=>a===null))return v;
+    v.lab={at:x.at,answers:x.answers.slice(),reason:text(x.reason)};
+    return v;
+  }
+  function mergeLab(a,b,chosen){
+    const same=r=>r&&r.start===chosen.start&&r.id===chosen.id&&r.kind===chosen.kind&&
+      r.iso===chosen.iso&&r.slot===chosen.slot&&r.planVersion===chosen.planVersion;
+    const candidates=[a,b].filter(same).map(r=>labState({...r,end:chosen.end})).filter(r=>r.labVersion===1);
+    if(!candidates.length)return {};
+    const first=candidates.map(r=>r.lab).filter(Boolean).sort((x,y)=>x.at-y.at||
+      (JSON.stringify(x)<JSON.stringify(y)?-1:JSON.stringify(x)>JSON.stringify(y)?1:0))[0];
+    return first?{labVersion:1,lab:first}:{labVersion:1};
+  }
   function fields(r){
     const v={};
     if(Object.hasOwn(skills,r.skillId))v.skillId=r.skillId;
@@ -105,5 +126,5 @@ const HrEvidence=(()=>{
         confidenceLevel:!n?"Unknown":!retained?"Observed":transferEvidence.length?"TransferConfirmed":"Retained"};
     }).sort((a,b)=>(b.priority??-1)-(a.priority??-1)||a.skillId.localeCompare(b.skillId));
   }
-  return {rootCauses,skills,gaps,key,date,stamp,fields,reviewFields,reviews,mergeReviews,states};
+  return {rootCauses,skills,gaps,key,date,stamp,fields,reviewFields,reviews,mergeReviews,states,labState,mergeLab};
 })();

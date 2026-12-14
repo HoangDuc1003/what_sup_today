@@ -123,6 +123,27 @@ Mở **Chế độ luyện tối ưu** để xem số lần tự giải, thời 
 
 S cần hai đề riêng liên tiếp từ 90%, S+ cần ba đề từ 95%, khác ngày, có cả đề hỗn hợp và thuần code, tất cả câu code AC đúng giờ, phiếu mở và chấm tương ứng cùng khóa, kèm minh chứng giải thích. Mốc luyện >80% vẫn cần tối thiểu 2 AC. Phiếu chấm đứng riêng được giữ nhưng chưa đủ điều kiện; đồng bộ phiếu mở đúng manifest. Xem [điều kiện xét hạng](hr-validation.js). Mọi bộ đề trong tests/oa-audit đã công khai, chỉ dùng để kiểm tra học liệu. Chương trình chọn đoạn mã bằng từ khóa có thể khớp mẫu cũ. Kết quả đó không chứng minh người học đạt yêu cầu trên bài lạ.
 
+### V4 · Construction Lab (14–24/12)
+
+Không tăng giờ, không đổi ID hoặc `planVersion`. Chỉ lượt kỹ thuật 35 phút bắt đầu sau cập nhật được đánh dấu `labVersion:1`; lượt cũ và đề đã freeze giữ nguyên phiên bản. Sau 8′ C++ từ trang trắng và 20′ nền tảng, phút 28–35 mở **V4 · 7′ xây lời giải**. Ba ca gồm ca biên, ca dễ sai và ca sinh theo seed của lượt. Tự vét cạn 3′, tìm bất biến/chi phí 2′, dự đoán và chốt trong 2′. Chốt một lần; tải lại, đồng bộ không đổi seed hay sửa bản đầu. Nếu chưa biết, bỏ trống; không dồn thời gian sang ngày sau. Chỉ hiện phản hồi khi cả lượt đã đóng. Kết quả dự đoán là luyện tập công khai, không chạy code của người học, không cộng AC/hạng S/S+.
+
+Bảy họ kỹ thuật (11 ngày gồm các lượt ôn biến thể): tổng tiền tố với ràng buộc độ dài, cửa sổ hai ràng buộc, đếm cặp loại trừ đường chéo, nhị phân đáp án tải, đường đi với trạng thái bổ sung, lập lịch hạn chót có sức chứa, chia đoạn đúng số nhóm. Các tình huống không phải đề NVIDIA. Thử đổi một điều kiện và giải thích vì sao cách cũ sai; đối chiếu với oracle ở dữ liệu nhỏ, không học thuộc đáp án. Ở lượt chính, dùng tối đa 90 giây trong thời gian quét để viết contract, vét cạn trên ca nhỏ, chi phí theo constraints, bất biến. Khối chữa 25′ vẫn giữ nguyên: 5′ thu nhỏ lỗi, 8′ nguyên nhân và đối chiếu, 8′ sửa và test, 4′ ghi điều kiện áp dụng. Biến thể 20′ vẫn độc lập.
+
+### V4 Local Judge
+
+Dùng Node.js 22+ và trình biên dịch C++17/Python sẵn có; không cần cài dependency. Công cụ chỉ sinh input và so output, **không chạy mã người học**. Chỉ sử dụng thay một phần tự kiểm trong giờ chữa, không thêm task. Mỗi batch có T ca; đọc T rồi in đúng một số nguyên cho mỗi ca. Xem hợp đồng và định dạng từng họ bằng `node tools/v4-lab-check.mjs list`. Các ca đầu cố định, gồm biên/tràn số; các ca còn lại sinh từ seed. Giữ nguyên seed khi chấm, đổi seed để ôn lại.
+
+```sh
+node tools/v4-lab-check.mjs generate signed 42 100 > in.txt
+g++ -std=c++17 -O2 solution.cpp -o solution
+./solution < in.txt > out.txt
+node tools/v4-lab-check.mjs grade signed 42 100 out.txt
+```
+
+Windows PowerShell cũ có thể ghi UTF-16 khi chuyển hướng; dùng `cmd /c "node tools/v4-lab-check.mjs generate signed 42 100 > in.txt"`, biên dịch `g++ -std=c++17 -O2 solution.cpp -o solution.exe`, rồi `cmd /c "solution.exe < in.txt > out.txt"`. Với Python, thay lệnh thực thi bằng `python solution.py`. Không in prompt/debug ra stdout. Công cụ báo tối đa ba ca sai; dữ liệu dài được rút gọn nhưng tái tạo được từ seed. Qua tất cả ca chỉ là kết quả local, không chứng minh độ phức tạp cực đại, không phải HackerRank AC.
+
+Nguồn thiết kế: [Pan & Rickard (2018)](https://pubmed.ncbi.nlm.nih.gov/29733621/) về chuyển giao khi truy hồi; [Shin et al. (2023)](https://doi.org/10.1177/07356331231174454) về giảm dần ví dụ và hỗ trợ tự điều chỉnh; [NVIDIA JR2031453](https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/Vietnam-Ho-Chi-Minh-City/Software-Engineer-Intern--AI-Agent-Platform---Summer-2027_JR2031453) về Python, DSA, backend, concurrency và đo regression. Không suy ra hiệu quả cá nhân hoặc xác suất đỗ từ các nghiên cứu này.
+
 ### Mở roadmap và bài học
 
 Trong phần tóm tắt sprint, bấm **Roadmap · 13 ngày** để xem đủ 13 ngày và chi tiết từng khối. Roadmap lấy lịch, số phút còn lại và trạng thái từ cùng `HrSprint.plan`/nhật ký mà lịch ngày đang dùng. Bắt đầu muộn thì chỉ dùng phần còn lại trong lịch. Khối tùy chọn được ghi riêng; ngày đã qua không tự sinh kết quả.
