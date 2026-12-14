@@ -19,13 +19,12 @@ test("all unstarted Python blocks from Dec 14 replaced in place, including tonig
   assert.equal(evenings.length,12);
   assert.equal(all.filter(b=>H.python(b.kind)).length,0);
   assert.equal(evenings.reduce((s,b)=>s+b.size,0),360);
-  assert.ok(evenings.every(b=>H.coding(b).length===1&&H.isBlind(b.kind)&&H.difficulty(b)==="Medium+"));
+  assert.ok(evenings.every(b=>H.coding(b).length===1&&H.isBlind(b.kind)&&H.difficulty(b)==="Medium"));
   const ids=all.flatMap(b=>[...H.coding(b),...H.coding({...b,alt:true})]);
   assert.equal(new Set(ids).size,ids.length);
   assert.equal(all.filter(b=>H.mock(b.kind)).length,5);
   assert.ok(all.filter(b=>H.mock(b.kind)).flatMap(H.coding).every(s=>H.problemUrl(s).includes("hackerrank.com")));
-  assert.deepEqual(Array.from(all.filter(b=>H.difficulty(b)==="Hard").map(b=>b.iso)),["2026-12-18","2026-12-22","2026-12-24"]);
-  assert.ok(all.filter(b=>b.slot===1).every(b=>H.difficulty(b)!=="Hard"));
+  assert.ok(all.filter(b=>b.kind==="drill"||b.kind==="cppOA").every(b=>H.difficulty(b)==="Medium"));
   assert.equal(p["2026-12-25"].budget,120);
 });
 test("same-day V2 pin does not prevent the new evening task; old runs untouched",()=>{
@@ -53,19 +52,6 @@ test("replacement evidence survives normalize, merge, alt and replay without con
   assert.equal(plan(d)["2026-12-14"].blocks.find(x=>x.run).id,r.id);
   assert.equal(plan(d)["2026-12-14"].blocks.filter(x=>x.slot===3).length,1);
 });
-test("medium, advanced and hard bank identity persists even when syncing stale clients",()=>{
-  const all=blocks(plan()),a=all.find(b=>b.tier==="advanced"),b=all.find(b=>b.tier==="hard");
-  for(const x of [a,b]){
-    const r=attempt(x),n=round(r);
-    assert.equal(n.tier,x.tier);assert.equal(H.coding(n)[0],H.coding(x)[0]);
-    const stale={...r,tier:"medium"},draft={...r,end:undefined};
-    assert.notEqual(H.coding(stale)[0],H.coding(r)[0]);
-    for(const [l,m] of [[draft,stale],[stale,draft]]){
-      const v=Object.values(H.merge(wrap(l),wrap(m)).runs)[0];
-      assert.equal(v.tier,x.tier);assert.equal(v.end,undefined);
-    }
-  }
-});
 test("time budgets and phase cutoffs stay consistent; rest and taper never add evening work",()=>{
   const p=plan();
   for(const d of Object.values(p)){
@@ -79,4 +65,15 @@ test("time budgets and phase cutoffs stay consistent; rest and taper never add e
   const d=empty();d.off["2026-12-14"]=1;
   assert.equal(plan(d)["2026-12-14"].blocks.length,0);
   assert.equal(H.plan("2026-12-14",empty(),()=>true,"2026-12-15")["2026-12-14"].blocks.length,0);
+});
+
+
+test("Bit Medium sessions match the existing systems blocks",()=>{
+  const p=plan();
+  for(const [iso,id,primary,reserve,kind] of [["2026-12-17","oa-73","single-number-iii","single-number-ii","bits"],["2026-12-20","oa-76","bitwise-and-of-numbers-range","minimum-flips-to-make-a-or-b-equal-to-c","vm"]]){
+    const b=p[iso].blocks.find(x=>x.kind==="cppOA");
+    assert.equal(b.id,id);assert.equal(H.topicTask(b),"oa-43");
+    assert.equal(H.coding(b)[0],"lc:"+primary);assert.equal(H.coding({...b,alt:true})[0],"lc:"+reserve);
+    assert.equal(H.difficulty(b),"Medium");assert.ok(p[iso].blocks.some(x=>x.kind===kind));
+  }
 });

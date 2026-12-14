@@ -40,10 +40,10 @@ const HrView=(()=>{
     memory:"20′ phân biệt mảng/con trỏ và sửa lifetime; 10′ tự tính SELECT, WHERE, COUNT với NULL trên bảng nhỏ. Đây là phần ôn nền trước mock, không hoàn thành cả lab SQL hay bộ nhớ.",
     proc:"10′ vẽ process và hai thread, 15′ dự đoán thứ tự in khi có và không có wait, 5′ ghi điều kiện đảm bảo thứ tự và tài nguyên dùng chung.",
     systems:"10′ viết hai lịch xen kẽ làm mất một lượt tăng, 15′ sửa bằng khóa chung rồi thử, 5′ giải thích thứ tự lấy khóa để tránh vòng chờ.",
-    bits:"5′ biểu diễn nhị phân, 15′ rút gọn XOR khi giá trị lặp, 5′ đối chiếu vét cạn mảng chẵn và lẻ, 5′ giải thích bất biến.",
+    bits:"5′ biểu diễn nhị phân, 15′ viết mask, powerOfTwo, Kernighan, reverseBits và XOR unique; 5′ thử 0, bit 31, toàn bit 1 và chỉ số dịch ngoài miền; 5′ giải thích bất biến và độ phức tạp.",
     arch:"5′ dự đoán cache line, 15′ so sánh hai thứ tự duyệt cùng ma trận, 5′ kiểm checksum và 5′ ghi điều kiện đo.",
     lifetime:"10′ vẽ vòng đời vector, 15′ sửa đoạn dùng iterator cũ sau khi thêm phần tử, 5′ giải thích khi nào cần lấy lại iterator.",
-    vm:"10′ tách số trang và offset, 15′ tự chạy LRU trên cùng chuỗi với 2 và 3 khung, 5′ phân biệt lỗi trang với cache miss.",
+    vm:"10′ tách số trang và offset, tự viết samePage với uint64_t và thử 4095/4096; 15′ tự chạy LRU trên cùng chuỗi với 2 và 3 khung, 5′ phân biệt lỗi trang với cache miss.",
     cppcore:"5′ tìm chủ sở hữu tài nguyên, 15′ thay con trỏ sở hữu bằng RAII, 5′ thử trả về sớm, 5′ giải thích thời điểm giải phóng.",
     schedule:"10′ vẽ lịch FIFO và RR cho 3 tiến trình, 15′ tính thời gian chờ và đáp ứng khi đổi quantum, 5′ so lại bằng tay.",
     osreview:"Chọn lỗi OS trong hai mock, đổi kích thước trang hoặc thứ tự khóa. 20′ giải lại từ đầu, 5′ giải thích, 5′ đối chiếu. Nếu chưa có lỗi, tự chạy LRU và RR trên bộ số mới.",
@@ -149,7 +149,7 @@ const HrView=(()=>{
     if(day.iso!==today())return "";
     const f=H.fastTrack(day,data);
     if(!f)return "";
-    return '<details class="hr-coach"><summary>Thử thách Medium/Hard · '+f.count+' AC nhanh · '+f.minutes+'′</summary>'+
+    return '<details class="hr-coach"><summary>Thử thách Medium · '+f.count+' AC nhanh · '+f.minutes+'′</summary>'+
       '<p>Đã tiết kiệm '+f.saved+'′ từ lượt đo; vẫn giữ 15′ chữa mỗi bài. Sau khi ghi bản chữa và làm các task chính còn lại, chọn tối đa một bài chưa gặp, hoặc nghỉ. Tự làm L0, không xem lời giải. Đây là luyện thêm, không tự cộng điểm hoặc tích task.</p>'+
       f.problems.map(p=>'<p><a target="_blank" rel="noopener noreferrer" href="'+esc(p.url)+'">'+esc(p.title)+' ↗</a></p>').join("")+
       '</details>';

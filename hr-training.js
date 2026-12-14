@@ -51,10 +51,10 @@ const HrTraining=(()=>{
     memory:"12′ C++: với mảng [6,9,12,15], viết hàm nhận địa chỉ và số phần tử để tính tổng; thử độ dài 0, 1, 4. Giải thích giới hạn truy cập. 8′ SQL: bảng (device,value) gồm (a,5), (a,NULL), (b,7); tự viết truy vấn đếm dòng và đếm value theo device rồi đối chiếu bằng tay.",
     proc:"Vẽ bộ nhớ của một process có hai thread; với biến chung x=0, mỗi thread tăng x một lần, liệt kê một lịch xen kẽ làm mất lượt tăng. Nêu tài nguyên chung và riêng; mô tả cách đồng bộ rồi kiểm bằng lịch xen kẽ.",
     systems:"Với hai thread cùng cập nhật bộ đếm 100 lần, tự mô phỏng các thao tác đọc, tăng, ghi và một lịch làm mất lượt tăng. Không chạy mã có data race C++. Viết một cách đồng bộ; vẽ tình huống lấy hai khóa theo thứ tự ngược nhau và cách loại vòng chờ.",
-    bits:"Không tra bảng, viết biểu diễn 8-bit của 5, 12, 13; dự đoán AND, OR, XOR và dịch bit. Viết hàm tìm phần tử xuất hiện một lần khi mọi phần tử khác xuất hiện hai lần; thử dữ liệu rỗng theo contract đã chọn và dữ liệu có số âm.",
+    bits:"20′ C++17: tự viết test/set/clear/toggle bằng uint32_t, powerOfTwo, Kernighan, reverseBits 32 bit và XOR tìm phần tử duy nhất. Kiểm 0, 1, bit 31, toàn bit 1, số âm trong mảng; từ chối chỉ số dịch ngoài [0,31]. Nêu độ phức tạp và bọc phép bit trước so sánh.",
     arch:"Dùng cùng một ma trận 512×512, tự viết hai thứ tự duyệt để tính checksum. Đo nhiều lượt, ghi kiểu dữ liệu, kích thước và điều kiện đo; giải thích vì sao một thứ tự có thể kém locality. Không bịa chênh lệch hiệu năng.",
     lifetime:"Viết ví dụ vector thêm phần tử sau khi giữ iterator; không dereference iterator không còn hợp lệ. Tự sửa để lấy lại vị trí an toàn. Thử vector rỗng, một phần tử và nhiều lần tăng kích thước; giải thích lúc lifetime kết thúc.",
-    vm:"Giả sử page size 4096 byte; tách page và offset cho địa chỉ 0, 4095, 4096, 8195. Với chuỗi trang 1,2,1,3,2,4, tự vẽ LRU với 2 và 3 frame, đếm fault và giải thích khác cache miss.",
+    vm:"Giả sử page size 4096 byte; tách page và offset cho địa chỉ 0, 4095, 4096, 8195. Tự viết samePage(uint64_t a, uint64_t b) bằng mask hoặc dịch 12 bit; test sát biên. Với chuỗi trang 1,2,1,3,2,4, tự vẽ LRU với 2 và 3 frame, đếm fault và giải thích khác cache miss.",
     cppcore:"Viết hàm C++ tạo tài nguyên có chủ sở hữu và hai đường thoát sớm. Dùng tài nguyên quản lý vòng đời tự động, chạy cả hai nhánh; giải thích lúc giải phóng và thử trường hợp dữ liệu đầu vào rỗng.",
     schedule:"Ba process có (arrival,burst) là (0,5), (1,3), (2,1). Tự vẽ FCFS và RR quantum=2, quy ước tiến trình vừa đến vào hàng đợi trước tiến trình hết quantum. Tính waiting và turnaround từng process, rồi đổi quantum thành 3.",
     osreview:"Chọn một lỗi hệ thống từ nhật ký nếu đã có; đổi dữ kiện và tự giải lại. Nếu chưa có, vẽ LRU 2 frame cho 1,2,3,1,4,2 và RR quantum=2 cho burst 4,3,2 cùng đến lúc 0; lưu phép tính và giải thích.",
@@ -197,12 +197,12 @@ const HrTraining=(()=>{
       '<p><b>7′ V4 · xây lời giải</b> · Trong lượt mới, ba ca kiểm riêng mở ở phút 28. Tự vét cạn, tìm bất biến và chốt dự đoán trước phút 35. Dưới đây là ví dụ phân biệt cách giải để học trước, không phải đề sẽ sinh.</p><p>'+esc(question)+'</p>'+
       '<details><summary>Đối chiếu sau khi tự trả lời</summary><b>'+esc(title)+'</b><p>'+esc(rule)+'</p><p>'+esc(code)+'</p><p>'+esc(trap)+'</p></details></details>';
   }
-  const cppPractice=b=>"C++17 · "+H.cppTopic(b)+" · Medium+ (LeetCode Medium khó). 20′ tự giải L0: 2′ đọc và nêu ràng buộc, 14′ code/debug, 4′ kiểm biên và nộp. 10′ còn lại giữ bản đầu, thu nhỏ ca sai, đối chiếu vét cạn và ghi proof. Không xem lời giải trước khi chốt.";
+  const cppPractice=b=>"C++17 · "+H.cppTopic(b)+" · Medium. 20′ tự giải L0: 2′ đọc và nêu ràng buộc, 14′ code/debug, 4′ kiểm biên và nộp. 10′ còn lại giữ bản đầu, thu nhỏ ca sai, đối chiếu vét cạn và ghi proof. Không xem lời giải trước khi chốt.";
   function practice(b){
     if(b.kind==="cppOA")return cppPractice(b);
     if(b.planVersion!==3)return "";
     if(b.slot===2)return "10′ tự nhớ lại rồi 35′ kỹ thuật. Gõ C++17 từ trang trắng trong 8′, làm nền tảng 20′, rồi 7′ V4: tự xây lời giải và dự đoán ba ca. Chỉ đối chiếu sau khi chốt lượt. Đọc bài học trước, đóng tài liệu khi bấm Bắt đầu; đề tự làm hiện ngay trong lượt 35′.";
-    if(b.slot===0)return (H.mock(b.kind)?"Mock luyện tập":H.difficulty(b)==="Hard"?"Hard · ưu tiên bất biến, AC nếu kịp trong 60′":(H.difficulty(b)||"Medium")+" · hướng tới AC trong 20–30′")+
+    if(b.slot===0)return (H.mock(b.kind)?"Mock luyện tập":"Medium · hướng tới AC trong 20–30′")+
       ". Tự làm 60′ gồm đọc thể lệ, chọn thứ tự, viết, chạy và 5′ rà nộp. Trong lúc quét đề, dùng tối đa 90 giây mỗi bài: viết contract, vét cạn trên ca nhỏ, nút thắt theo constraints và bất biến. Tự đặt ca phá lời giải sai. Lưu bản đầu trước khi chữa.";
     if(b.slot===1)return "25′ chữa lượt chính: 5′ thu nhỏ ca sai, 8′ giải thích nguyên nhân và so với vét cạn, 8′ sửa/test ca biên, 4′ ghi điều kiện áp dụng. Sau đó bấm giờ 20′ để tự giải biến thể không xem lời giải."+(H.isExtra(b)?" Có thể nghỉ nếu đã sửa và kiểm lại được.":"");
     const task={sem:"Dự đoán sửa list qua alias rồi viết lại với bản sao.",json:"Đọc log JSON, tách dòng hỏng và kiểm số bản ghi hợp lệ.",

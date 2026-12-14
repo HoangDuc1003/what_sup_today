@@ -1322,7 +1322,7 @@ test("Gộp log đo, bản chữa và lịch sử v2 không cho bản nháp ghi 
   assert.equal(a.getPlan()["2026-12-13"].planVersion,1);
   assert.ok(a.getPlan()["2026-12-13"].blocks.every(b=>b.kind!=="drill"));
   assert.equal(a.getPlan()["2026-12-14"].blocks.find(b=>b.slot===0).id,"oa-33","logged window pattern survives import");
-  assert.equal(h.isAdvanced(a.getPlan()["2026-12-14"].blocks.find(b=>b.slot===0)),true);
+  assert.equal(h.isMedium(a.getPlan()["2026-12-14"].blocks.find(b=>b.slot===0)),true);
   assert.equal(a.getPlan()["2026-12-13"].blocks[0].run.proof,raw.proof);
   const later=loadNv("2026-12-14",{mode:"nvidia",fixture:false});
   later.data=imported;later.buildRoll();
@@ -1588,7 +1588,7 @@ test("80/20 · tách 35 giờ chính khỏi 4 khối tùy chọn, ưu tiên phú
     b.run={start:1};
     assert.equal(h.remaining(day,a.data).next.id,b.id,"đang làm thì có thể quay lại");
   }
-  assert.deepEqual([core,extra,count],[2100,180,36]);
+  assert.deepEqual([core,extra,count],[2100,180,41]);
   const r={id:"oa-26",iso:"2026-12-13",kind:"diag",start:1,end:45*60000+1,level:0,novelty:"new",cause:"edge",lost:4,q:[{result:"local"},{result:"local"}]};
   const slow={...r,cause:"debug",lost:13,pattern:"BFS",start:3};
   const history=[r,{...r,start:2},slow,{...r,cause:"logic",lost:44,level:1},{...r,kind:"pyA",lost:12},{...r,novelty:"repeat"}];
@@ -1701,7 +1701,7 @@ test("Chạy cả 13 ngày với và không có giờ tùy chọn, tải lại s
       assert.equal(h.stats(saved).eligible,false);
     }
     assert.deepEqual([...recall].sort(),Array.from(loadNv("2026-12-13").HrReading.cards,c=>c.id).sort());
-    assert.deepEqual([seen.size,minutes,questions.size],full?[51,2280,40]:[47,2100,36]);
+    assert.deepEqual([seen.size,minutes,questions.size],full?[51,2280,45]:[47,2100,41]);
   }
 });
 
@@ -1709,7 +1709,7 @@ test("Mỗi task NVIDIA có lịch riêng và bảo toàn proof khi kiểm tra t
   const a=loadNv("2026-12-13",{mode:"nvidia",fixture:false}), dates=a.plannedDates(), empty=J(a.data);
   const tasks=[...a.NV_TASKS,...a.OA_DRILLS];
   for(const t of tasks){
-    assert.ok(dates[t.id]&&t.dod&&t.t,t.id);
+    assert.ok((dates[t.id]||/^oa-6[2-9]$/.test(t.id)&&!dates[t.id])&&t.dod&&t.t,t.id);
     const only=J(empty);
     only.done[t.id]=1;only.proof[t.id]={reason:"isolated test "+t.id,at:dates[t.id],q:[]};only.at[t.id]=dates[t.id];
     const saved=a.normalize(only);
@@ -1825,4 +1825,13 @@ test("Eleven short practices reveal no answer before a choice and never mark tas
   assert.doesNotMatch(mod.forDay({iso:"2026-12-14",status:"active"}),/Bỏ 8 ngay/);
   for(const id of ["nv-run-store","nv-run-compare","nv-run-demo"])assert.match(mod.forProject(id),/data-mini/);
   assert.deepEqual(J(app.data),before);
+});
+
+
+test("C++ cutover retires pending Python-only drills while preserving historical proof",()=>{
+  const a=loadNv("2026-12-14",{mode:"nvidia",fixture:false});
+  const dates=a.plannedDates();
+  for(let n=62;n<=69;n++){const id="oa-"+n;assert.equal(dates[id],undefined,id);assert.ok(a.OA_DRILLS.some(t=>t.id===id));}
+  a.data.done["oa-62"]=1;a.data.at["oa-62"]="2026-12-13";a.data.proof["oa-62"]={reason:"Original Python",at:"2026-12-13",q:[]};
+  const restored=a.normalize(J(a.data));assert.equal(restored.done["oa-62"],1);assert.equal(restored.proof["oa-62"].reason,"Original Python");
 });

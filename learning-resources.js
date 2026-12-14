@@ -546,7 +546,10 @@
     "nv-run-compare":"nvRunCompare",
     "nv-run-demo":"nvRunDemo",
     "oa-62":"nvPy","oa-63":"nvPy","oa-64":"nvPy","oa-65":"nvPy",
-    "oa-66":"nvPy","oa-67":"nvPy","oa-68":"nvPy","oa-69":"nvPy"
+    "oa-66":"nvPy","oa-67":"nvPy","oa-68":"nvPy","oa-69":"nvPy",
+    "oa-70":"nvCppOa","oa-71":"nvCppOa","oa-72":"nvCppOa","oa-73":"nvBits",
+    "oa-74":"nvCppOa","oa-75":"nvCppOa","oa-76":"nvBits","oa-77":"nvCppOa",
+    "oa-78":"nvCppOa","oa-79":"nvCppOa","oa-80":"nvCppOa","oa-81":"nvCppOa"
   };
   function taskCategory(id,text,kind){
     const key=String(id||"");
