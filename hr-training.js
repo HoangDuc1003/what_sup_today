@@ -198,13 +198,14 @@ const HrTraining=(()=>{
       '<details><summary>Đối chiếu sau khi tự trả lời</summary><b>'+esc(title)+'</b><p>'+esc(rule)+'</p><p>'+esc(code)+'</p><p>'+esc(trap)+'</p></details></details>';
   }
   function practice(b){
+    if(H.isCppDsa(b))return "C++17 · Medium. 20′ tự giải L0: 3′ đọc contract và constraints, 14′ viết/chạy, 3′ kiểm biên và chốt bản đầu; 10′ chữa, ghi proof và một phản ví dụ. Không AC vẫn lưu kết quả thật.";
     if(b.planVersion!==3)return "";
     if(b.slot===2)return "10′ tự nhớ lại rồi 35′ kỹ thuật. Gõ C++17 từ trang trắng trong 8′, làm nền tảng 20′, rồi 7′ V4: tự xây lời giải và dự đoán ba ca. Chỉ đối chiếu sau khi chốt lượt. Đọc bài học trước, đóng tài liệu khi bấm Bắt đầu; đề tự làm hiện ngay trong lượt 35′.";
-    if(b.slot===0)return (H.mock(b.kind)?"Mock luyện tập":"Medium · hướng tới AC trong 20–30′")+
+    if(b.slot===0)return (H.mock(b.kind)?"Mock luyện tập":H.difficulty(b)==="Hard"?"Hard · 60′, tìm đúng bất biến; không hy sinh giờ chữa để đuổi AC":(H.difficulty(b)||"Medium")+" · hướng tới AC trong 20–30′")+
       ". Tự làm 60′ gồm đọc thể lệ, chọn thứ tự, viết, chạy và 5′ rà nộp. Trong lúc quét đề, dùng tối đa 90 giây mỗi bài: viết contract, vét cạn trên ca nhỏ, nút thắt theo constraints và bất biến. Tự đặt ca phá lời giải sai. Lưu bản đầu trước khi chữa.";
     if(b.slot===1)return "25′ chữa lượt chính: 5′ thu nhỏ ca sai, 8′ giải thích nguyên nhân và so với vét cạn, 8′ sửa/test ca biên, 4′ ghi điều kiện áp dụng. Sau đó bấm giờ 20′ để tự giải biến thể không xem lời giải."+(H.isExtra(b)?" Có thể nghỉ nếu đã sửa và kiểm lại được.":"");
     const task={sem:"Dự đoán sửa list qua alias rồi viết lại với bản sao.",json:"Đọc log JSON, tách dòng hỏng và kiểm số bản ghi hợp lệ.",
-      debug:"Viết test Python cho rỗng, trùng và dữ liệu sai.",pyreview:"Viết lại bài C++ gần nhất bằng Python và đối chiếu dữ liệu nhỏ."}[b.kind];
+      debug:"Viết test Python cho rỗng, trùng và dữ liệu sai.",pyreview:"Ôn nhật ký lỗi cũ theo ngôn ngữ của lượt gốc (không đổi đề đã làm)."}[b.kind];
     return (task||"Tự viết Python, chạy một ca thường và một ca biên.")+" 20′ làm bài, 10′ lưu bản đầu, kết quả test và lời giải thích.";
   }
   const labels={Unknown:"Chưa đo",Observed:"Đã đo",Retained:"Nhớ lại được",TransferConfirmed:"Đã giải được biến thể"};

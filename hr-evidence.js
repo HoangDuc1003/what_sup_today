@@ -83,7 +83,7 @@ const HrEvidence=(()=>{
   }
   const success=r=>HrSprint.coding(r).length?HrSprint.solved(r)===r.q.length:r.q[0].result==="local"&&r.criteriaMet===true;
   const skill=r=>r.skillId||HrSprint.topicTask(r)||(Object.hasOwn(skills,r.id)?r.id:
-    HrSprint.python(r.kind)?"python":r.cause==="language"?"cpp":r.id);
+    HrSprint.isCppDsa(r)?({pyA:"oa-32",pyB:"oa-34",pyC:"oa-35",pyD:"oa-32",pyE:"oa-36",pyF:"oa-32",pyG:"oa-39",pyH:"oa-40",pyreview:"cpp"}[r.kind]||"cpp"):HrSprint.python(r)?"python":r.cause==="language"?"cpp":r.id);
   function states(data,iso){
     const H=HrSprint, by=new Map(),reviews=Object.entries(data.hrSprint?.reviews||{});
     // Exposure is global, not scoped to a user-selected skill or day. An

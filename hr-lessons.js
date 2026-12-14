@@ -302,6 +302,7 @@ const HrLessons=(()=>{
   function forBlock(block){
     if(!block||block.planVersion===1||blocked.has(block.kind))return [];
     const run=block.run||block;
+    if(typeof HrSprint!=="undefined"&&HrSprint.isCppDsa(run))return [];
     const ended=Number.isSafeInteger(run.end)&&Number.isSafeInteger(run.start)&&run.end>=run.start&&run.start>0;
     return cards.filter(c=>c.at.includes(block.kind)&&(c.phase!=="review"||ended));
   }

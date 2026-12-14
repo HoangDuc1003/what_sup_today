@@ -44,7 +44,10 @@ const HrSprint=(()=>{
     pyE:["oa-66"],pyF:["oa-67"],pyG:["oa-68"],pyH:["oa-69"]
   };
   const oldMinutes=k=>["memory","sem","systems","collections","bits","debug"].includes(k)?30:60;
-  const python=k=>["py","sem","collections","json","debug","pyreview","pyrecall"].includes(k)||/^py[A-H]$/.test(k);
+  const python=value=>{
+    const k=typeof value==="string"?value:value?.kind;
+    return !isCppDsa(value)&&(["py","sem","collections","json","debug","pyreview","pyrecall"].includes(k)||/^py[A-H]$/.test(k));
+  };
   const minutes=(k,version=2)=>version===1?oldMinutes(k):
     ["diag","drill","S","A","M","B","L","repair","reviewA","limits","reviewB","transfer","recap","recall"].includes(k)?60:30;
   const lang=k=>python(k)?"Python 3":"C++";
@@ -98,6 +101,53 @@ const HrSprint=(()=>{
   };
   const isMedium=r=>r?.tier==="medium"&&r.kind==="drill"&&[2,3].includes(r.planVersion)&&
     r.iso>="2026-12-14"&&r.iso<=last&&own(mediumDrills,r.id);
+  // Versioned question banks. Keep historical questions and their evidence immutable.
+  const advancedMain={
+    "oa-32":["longest-consecutive-sequence","4sum-ii"],
+    "oa-33":["minimum-window-substring","sliding-window-maximum"],
+    "oa-43":["count-of-range-sum","shortest-subarray-with-sum-at-least-k"],
+    "oa-35":["largest-rectangle-in-histogram","trapping-rain-water"],
+    "oa-36":["minimum-number-of-arrows-to-burst-balloons","task-scheduler"],
+    "oa-38":["find-median-from-data-stream","ipo"],
+    "oa-39":["word-ladder","swim-in-rising-water"],
+    "oa-34":["longest-palindromic-substring","multiply-strings"],
+    "oa-40":["longest-increasing-subsequence","partition-equal-subset-sum"],
+    "oa-37":["lowest-common-ancestor-of-a-binary-tree","construct-binary-tree-from-preorder-and-inorder-traversal"],
+    "oa-44":["search-a-2d-matrix-ii","rotate-image"],
+    "oa-61":["gas-station","jump-game-ii"]
+  };
+  const advancedShort={
+    "oa-32":["subarray-sums-divisible-by-k","continuous-subarray-sum"],
+    "oa-33":["permutation-in-string","max-consecutive-ones-iii"],
+    "oa-43":["binary-subarrays-with-sum","number-of-sub-arrays-with-odd-sum"],
+    "oa-35":["find-first-and-last-position-of-element-in-sorted-array","online-stock-span"],
+    "oa-36":["insert-interval","interval-list-intersections"],
+    "oa-38":["top-k-frequent-words","find-k-pairs-with-smallest-sums"],
+    "oa-39":["course-schedule","01-matrix"],
+    "oa-34":["minimum-remove-to-make-valid-parentheses","compare-version-numbers"],
+    "oa-40":["unique-paths","decode-ways"],
+    "oa-37":["reorder-list","validate-binary-search-tree"],
+    "oa-44":["game-of-life","maximal-square"],
+    "oa-61":["boats-to-save-people","maximum-length-of-pair-chain"]
+  };
+  const cppDsaBank={
+    "oa-62":["rotate-array","next-permutation"],
+    "oa-63":["find-all-anagrams-in-a-string","get-equal-substrings-within-budget"],
+    "oa-64":["design-circular-deque","design-circular-queue"],
+    "oa-65":["time-based-key-value-store","snapshot-array"],
+    "oa-66":["sort-characters-by-frequency","k-diff-pairs-in-an-array"],
+    "oa-67":["find-original-array-from-doubled-array","find-and-replace-pattern"],
+    "oa-68":["evaluate-division","accounts-merge"],
+    "oa-69":["subsets-ii","combination-sum-ii"],
+    "oa-23":["lru-cache","design-twitter"]
+  };
+  const upgraded=r=>r&&[2,3].includes(r.planVersion)&&r.iso>="2026-12-14"&&r.iso<=last;
+  const isAdvanced=r=>!!(upgraded(r)&&r.tier==="advanced"&&r.kind==="drill"&&own(advancedMain,r.id));
+  const isCppDsa=r=>!!(upgraded(r)&&r.tier==="cpp-dsa"&&(/^py[A-H]$/.test(r.kind)||r.kind==="pyreview")&&catalog[r.kind]?.includes(r.id)&&own(cppDsaBank,r.id));
+  const tierRank=r=>isAdvanced(r)||isCppDsa(r)?2:isMedium(r)?1:0;
+  const newTier=b=>isAdvanced({...b,tier:"advanced"})?"advanced":isCppDsa({...b,tier:"cpp-dsa"})?"cpp-dsa":undefined;
+  const hardTopics=new Set(["oa-33","oa-43","oa-35","oa-38","oa-39"]);
+  const difficulty=r=>isAdvanced(r)?(r.slot!==1&&hardTopics.has(r.id)?"Hard":"Medium"):isCppDsa(r)||isMedium(r)?"Medium":"";
   const problemUrl=slug=>/^lc:[a-z0-9-]+$/.test(slug)?
     "https://leetcode.com/problems/"+slug.slice(3)+"/":
     /^[a-z0-9-]+$/.test(slug)?"https://www.hackerrank.com/challenges/"+slug+"/problem":"";
@@ -137,7 +187,9 @@ const HrSprint=(()=>{
   };
   const paperFor=(k,v)=>v>=2?(k==="S"?"S24":k==="B"?"B25":null):null;
   const bank=r=>r.paper&&r.paper===paperFor(r.kind,r.planVersion)?HrPapers[r.paper]:[];
-  function questions(k,id,alt=false,pair,paper,tier){
+  function questions(k,id,alt=false,pair,paper,tier,slot=0){
+    if(k==="drill"&&tier==="advanced"&&own(advancedMain,id))return ["lc:"+(slot===1?advancedShort:advancedMain)[id][+alt]];
+    if(tier==="cpp-dsa"&&(/^py[A-H]$/.test(k)||k==="pyreview")&&catalog[k]?.includes(id)&&own(cppDsaBank,id))return ["lc:"+cppDsaBank[id][+alt]];
     if(k==="drill"&&tier==="medium"&&own(mediumDrills,id))return [mediumDrills[id][+alt]];
     if(k==="B"&&paper==="B25")return alt?packs.B[1].slice(0,2):["two-arrays","sansa-and-xor"];
     if(packs[k])return packs[k][+alt];
@@ -157,7 +209,7 @@ const HrSprint=(()=>{
   const mock=k=>["S","A","M","B","L"].includes(k);
   const budget=(k,version=2,slot=0)=>version===3?[60,20,35,20][slot]:mock(k)?60:k==="diag"||k==="drill"?45:follows[k]?35:
     version===2&&/^py[A-H]$/.test(k)?20:minutes(k,version);
-  const limit=r=>budget(r.kind,r.planVersion??1,r.slot);
+  const limit=r=>isCppDsa(r)?20:budget(r.kind,r.planVersion??1,r.slot);
   const isBlind=k=>!!packs[k]||k==="drill"||/^py[A-H]$/.test(k);
   const add=(iso,n)=>new Date(Date.parse(iso)+n*86400000).toISOString().slice(0,10);
   const num=x=>Number.isFinite(x)&&x>=0&&x<=999?x:null;
@@ -202,8 +254,8 @@ const HrSprint=(()=>{
         (r.kind==="drill"&&r.id==="oa-40")))continue;
       const a={id:r.id,kind:r.kind,iso:r.iso,slot:r.slot,start:r.start,alt:r.alt===true,planVersion:version};
       Object.assign(a,HrEvidence.labState({...r,planVersion:version}));
-      if(r.tier!==undefined&&!isMedium({...r,planVersion:version}))continue;
-      if(isMedium({...r,planVersion:version}))a.tier="medium";
+      if(r.tier!==undefined&&!tierRank({...r,planVersion:version}))continue;
+      if(tierRank({...r,planVersion:version}))a.tier=r.tier;
       if(r.paper&&r.paper===paperFor(r.kind,version)){
         a.paper=r.paper;
         a.answers=bank(a).map((_,i)=>{
@@ -251,7 +303,7 @@ const HrSprint=(()=>{
       const old=(out.runs??={})[key];
       // A legacy client cannot identify the new problem. Never attach its
       // answer/review to a different question, even if the run key matches.
-      if(old&&old.tier!==r.tier){out.runs[key]=isMedium(old)?old:r;continue;}
+      if(old&&old.tier!==r.tier){out.runs[key]=tierRank(old)>tierRank(r)?old:tierRank(r)>tierRank(old)?r:(String(old.tier)>String(r.tier)?old:r);continue;}
       // Never graft another timetable's answer or review onto this cutoff.
       if(old&&old.planVersion!==r.planVersion&&[old.planVersion,r.planVersion].includes(3)){
         out.runs[key]=old.end!==undefined&&r.end===undefined?old:r.end!==undefined&&old.end===undefined?r:old.planVersion===3?old:r;
@@ -293,7 +345,7 @@ const HrSprint=(()=>{
     return out;
   }
   const rows=data=>Object.values(data.hrSprint?.runs||{}).sort(runOrder);
-  const coding=r=>questions(r.kind,r.id,r.alt,r.pair,r.paper,isMedium(r)?"medium":undefined);
+  const coding=r=>questions(r.kind,r.id,r.alt,r.pair,r.paper,tierRank(r)?r.tier:undefined,r.slot);
   const measured=r=>!!r.end&&r.novelty==="new"&&r.level===0;
   const validTimes=q=>{
     const a=[q.open,q.idea,q.run,q.sample,q.submit,q.ac].filter(v=>v!=null);
@@ -329,7 +381,7 @@ const HrSprint=(()=>{
     const cutoff=Math.min(limit(r),Math.ceil((r.end-r.start)/60000));
     const submitted=r.q.filter(q=>q.submit!=null&&q.submit<=cutoff&&validTimes(q));
     const accepted=submitted.filter(q=>q.result==="ac"&&q.ac!=null&&q.ac<=cutoff);
-    const independent=measured(r)&&questions(r.kind,r.id).length>0;
+    const independent=measured(r)&&coding(r).length>0;
     return {submitted:submitted.length,first:accepted.length?Math.min(...accepted.map(q=>q.ac)):null,
       solved:independent?accepted.length:0};
   }
@@ -383,7 +435,7 @@ const HrSprint=(()=>{
   ];
   const patternKey=r=>String(r.pattern||"").trim().toLowerCase().replace(/\s+/g," ");
   const topicTask=r=>drills.includes(r.skillId)?r.skillId:patternTask.find(([re])=>re.test(patternKey(r)))?.[1]||"";
-  const recentCoding=history=>history.filter(r=>usable(r)&&!python(r.kind)&&coding(r).length)
+  const recentCoding=history=>history.filter(r=>usable(r)&&!python(r)&&coding(r).length)
     .slice().sort(runOrder).slice(-3);
   function unresolved(history){
     const recent=recentCoding(history);
@@ -459,7 +511,7 @@ const HrSprint=(()=>{
         const ownVersion=run.planVersion??1, ownSlot=schedule(iso,ownVersion)[run.slot];
         if(!ownSlot)continue;
         day.blocks.push({id:run.id,iso,slot:run.slot,from:ownSlot.from,kind:run.kind,size:ownSlot.size,
-          run,paper:run.paper,language:lang(run.kind),planVersion:ownVersion,...(isMedium(run)?{tier:"medium"}:{})});
+          run,paper:run.paper,language:lang(run),planVersion:ownVersion,...(run.tier?{tier:run.tier}:{})});
       }
       let remaining=Math.max(0,day.budget-accounted-day.blocks.reduce((n,b)=>n+b.size,0));
       // Keep the diagnostic or mock if a whole block still fits. No double
@@ -476,8 +528,9 @@ const HrSprint=(()=>{
         const known=kind==="diag"&&history.some(r=>usable(r)&&r.q.length>1&&r.impl!=null&&r.debug!=null&&r.q.some(q=>q.idea!=null));
         const id=!known&&take(pool);
         if(id)held.add(id);
-        day.blocks.push({id:id||"",iso,slot,from,kind,size,paper:paperFor(kind,version),language:lang(kind),planVersion:version,
-          ...(isMedium({id,kind,iso,planVersion:version,tier:"medium"})?{tier:"medium"}:{})});
+        const b={id:id||"",iso,slot,from,kind,size,paper:paperFor(kind,version),planVersion:version};
+        const tier=newTier(b);if(tier)b.tier=tier;
+        day.blocks.push({...b,language:lang(b)});
         remaining-=size;
       });
       day.blocks.sort((a,b)=>a.from-b.from||(a.run?.start||0)-(b.run?.start||0));
@@ -487,7 +540,7 @@ const HrSprint=(()=>{
   function stats(data){
     const a=rows(data).filter(r=>r.end);
     const mocks=a.filter(r=>mock(r.kind));
-    const cpp=a.filter(r=>usable(r)&&!python(r.kind)&&questions(r.kind,r.id).length);
+    const cpp=a.filter(r=>usable(r)&&!python(r)&&coding(r).length);
     const eligible=mocks.length>=2&&mocks.slice(-2).every(qualifies)&&new Set(mocks.slice(-2).map(r=>r.kind)).size===2;
     return {mocks,cpp,eligible};
   }
@@ -520,6 +573,7 @@ const HrSprint=(()=>{
   // The first-attempt cutoff is the existing budget(), not the block size.
   function protocol(b){
     if(!b.id)return [];
+    if(isCppDsa(b))return [[20,"C++17 · Medium: tự giải L0, chạy ca biên và chốt bản đầu"],[10,"Chữa, thử biến thể nhỏ và ghi proof"]];
     if(b.planVersion===3){
       if(b.slot===2)return [[10,"Nhớ lại tối đa hai lỗi đến hạn, tự tạo ca biên rồi đối chiếu"],[35,"Tự gõ từ trang trắng, chạy thử, nêu bất biến và một phản ví dụ"]];
       if(b.slot===1)return [[25,"Chữa bản đầu. Thu nhỏ ca sai, so với vét cạn và lưu test ngăn tái phát"],[20,"Đổi một điều kiện, tự giải bài khác không xem đáp án"]];
@@ -632,6 +686,6 @@ const HrSprint=(()=>{
     const sum=blocks=>blocks.reduce((n,b)=>n+b.size,0);
     return {core:sum(core),extra:sum(more),next:open.find(b=>b.run)||core[0]};
   }
-  return {topicTask,edition,limit,unassisted,stats,scorecard,coding,isMedium,problemUrl,fastTrack,bank,grade,minimum,sessionError,validRecord,usable,readiness,recallFocus,protocol,activeProtocol,stage,stampMinute,hasUnfinished,mayOpen,priorities,unresolved,coaching,isExtra,remaining,completesTask,schedule,versionForDay,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
+  return {topicTask,edition,limit,unassisted,stats,scorecard,coding,isMedium,isAdvanced,isCppDsa,difficulty,problemUrl,fastTrack,bank,grade,minimum,sessionError,validRecord,usable,readiness,recallFocus,protocol,activeProtocol,stage,stampMinute,hasUnfinished,mayOpen,priorities,unresolved,coaching,isExtra,remaining,completesTask,schedule,versionForDay,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
     normalize,merge,rows,measured,validTimes,solved,qualifies,focus,plan,add};
 })();

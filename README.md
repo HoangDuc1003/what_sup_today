@@ -373,3 +373,7 @@ npx vercel --prod
 ### Ghi nhanh buổi học nền
 
 Lượt học tự kiểm không có câu code trên nền tảng dùng form ghi nhanh: kết quả, loại lượt, mức hỗ trợ, lỗi chính, kỹ năng (tùy chọn) và proof; xác nhận đạt toàn bộ task chỉ khi đúng thực tế. Mốc chạy/biên dịch và chi tiết bổ sung nằm trong mục tùy chọn, không có mẫu công khai, nộp hay AC. Không mặc định mức L0, không thay đổi dữ liệu cũ hoặc cách tính hoàn thành. Lượt coding, mock OA và phần chốt dự đoán V4 giữ nguyên; đáp án V4 vẫn chỉ hiện sau khi khóa lượt. Có thể ghi bản chữa riêng từ nhật ký. Bản đầu vẫn lưu trong `hrSprint.runs`, dùng chung cơ chế xuất JSON/đồng bộ hiện có. 30–60 giây là mục tiêu UX, không phải thời gian đã đo trên người học.
+
+### 14/12 · DSA C++17 nâng cao
+
+Lượt DSA mới từ 14/12 trong sprint dùng C++17. Các slot Lists/Mutations/deque/dict/Counter/Word Order/set/subset và review collection chuyển sang ngân hàng Medium mới, 20′ tự giải + 10′ chữa. Bài chính dùng Medium nâng cao hoặc Hard; biến thể ngắn vẫn Medium. Mock HackerRank giữ nguyên để so sánh. Python dành cho ngữ nghĩa, API, JSON, test, tooling. Không đổi ID, ngân sách hay đề đã bắt đầu. Tag ngân hàng được lưu cùng run; không ghép AC của hai đề khác nhau. Các bài luyện công khai không phải đề OA NVIDIA.
