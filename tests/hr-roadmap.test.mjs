@@ -5,12 +5,12 @@ import vm from "node:vm";
 
 const J = value => JSON.parse(JSON.stringify(value));
 const context = vm.createContext({});
-const source = ["hr-papers.js", "hr-sprint.js", "hr-roadmap.js"]
+const source = ["hr-papers.js", "hr-evidence.js","hr-validation.js","hr-sprint.js", "hr-roadmap.js"]
   .map(name => fs.readFileSync(new URL("../" + name, import.meta.url), "utf8")).join("\n");
 vm.runInContext(source + "\nglobalThis.subject = {H: HrSprint, R: HrRoadmap};", context);
 const {H, R} = context.subject;
 const empty = () => ({mode: "nvidia", done: {}, at: {}, off: {}, cut: [], hrSprint: {}});
-const planFor = (today, data, oaDate = null) => H.plan(today, data, () => true, oaDate);
+const planFor = (today, data, oaDate = null) => H.plan(today, data, () => true, oaDate, 2);
 const modelFor = (today, data = empty(), oaDate = null) =>
   R.build({today, data, plan: planFor(today, data, oaDate), oaDate});
 const day = (model, iso) => model.days.find(row => row.iso === iso);
@@ -58,7 +58,8 @@ test("Remaining workload excludes elapsed and rest days while retaining the refe
   const data = empty();
   data.off["2026-12-20"] = 1;
   const model = modelFor("2026-12-18", data);
-  assert.deepEqual(J(model.baseline), {core: 2040, extra: 240});
+  // Elapsed days with no history use the current edition. This fixture pins future days to v2.
+  assert.deepEqual(J(model.baseline), {core: 2055, extra: 225});
   assert.deepEqual(J(model.remaining), {core: 1080, extra: 120});
   for (const row of model.days.filter(d => d.iso < "2026-12-18")) {
     assert.equal(row.status, "past");
@@ -223,7 +224,7 @@ test("Every protocol fits its original timebox and does not reveal upcoming prob
   assert.equal(H.protocol({kind:"drill",id:"oa-32",planVersion:1,size:60}).length,0);
 });
 
-test("S and S+ require consecutive distinct valid mocks, mixed and coding, and all AC", () => {
+test("Public practice never grants S or S+, even with perfect ACs", () => {
   const p=planFor("2026-12-13",empty());
   const mockRun=(d,miss=0)=>{
     const b=p["2026-12-"+d].blocks[0];
@@ -235,9 +236,9 @@ test("S and S+ require consecutive distinct valid mocks, mixed and coding, and a
   const a=mockRun(19),b=mockRun(21),c=mockRun(23);
   assert.equal(H.readiness([]).rank,"unmeasured");
   assert.equal(H.readiness([a]).rank,"building");
-  assert.equal(H.readiness([a,b]).rank,"S");
-  assert.equal(H.readiness([a,b,c]).rank,"S+");
-  assert.equal(H.readiness([a,mockRun(21,2),c]).rank,"S");
+  assert.equal(H.readiness([a,b]).rank,"building");
+  assert.equal(H.readiness([a,b,c]).rank,"building");
+  assert.equal(H.readiness([a,mockRun(21,2),c]).rank,"building");
   assert.equal(H.readiness([a,b,{...c,level:1}]).rank,"building");
   assert.equal(H.readiness([a,b,{...c,novelty:"repeat"}]).rank,"building");
   assert.equal(H.readiness([a,b,{...c,q:c.q.map((x,i)=>i?x:{result:"local"})}]).rank,"building");

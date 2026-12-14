@@ -355,6 +355,6 @@ return dp[n];`,[2,4,9,10],[],2,3);
     c.code="if(!("+domains[c.id]+")) return LLONG_MIN;\n"+c.code;
   }
 
-  const forBlock=b=>b?.planVersion===2 ? cards.filter(c=>c.at===b.kind||c.at===b.id) : [];
+  const forBlock=b=>b?.planVersion>=2 ? cards.filter(c=>c.at===b.kind||c.at===b.id) : [];
   return {cards,forBlock};
 })();

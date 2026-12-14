@@ -68,7 +68,7 @@ const DeviceSync=(()=>{
     };
     const explain=()=>{
       const day=local.day();
-      $("deviceDate").textContent=day.iso.split("-").reverse().join("/")+" · "+Intl.DateTimeFormat().resolvedOptions().timeZone;
+      $("deviceDate").textContent=day.iso.split("-").reverse().join("/")+" · "+"Asia/Ho_Chi_Minh";
       $("deviceCode").textContent=fingerprint(day);
       $("deviceTasks").textContent=day.blocks.flatMap(b=>b.items.map(x=>x.id)).concat(day.manual.map(e=>e.taskId)).filter(Boolean).join(" · ")||"Không có task";
       $("devicePull").disabled=!configured()||inFlight;

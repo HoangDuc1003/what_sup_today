@@ -71,9 +71,9 @@ try{
     await page.keyboard.press("n");
     assert.deepEqual(await page.evaluate(()=>({view:state.view,timer:localStorage.getItem("hoang-timer-v1")})),behind,"modal blocks background shortcuts");
     assert.equal(await page.locator("[data-roadmap=select]").count(),13);
-    assert.match(await page.locator(".hr-roadmap-stats").innerText(),/34 giờ/);
+    assert.match(await page.locator(".hr-roadmap-stats").innerText(),/35 giờ/);
     await page.locator('[data-roadmap=select][data-roadmap-id="2026-12-16"]').click();
-    assert.match(await page.locator(".hr-roadmap-day").innerText(),/2 giờ chính \+ 1 giờ tùy chọn/);
+    assert.match(await page.locator(".hr-roadmap-day").innerText(),/2 giờ 15′ chính \+ 45′ tùy chọn/);
     await page.locator('[data-roadmap=select][data-roadmap-id="2026-12-15"]').click();
     assert.equal(await page.locator('#hrRoadmap a[href*="hackerrank.com/challenges/"]').count(),0,"mock problem URLs are hidden");
     assert.doesNotMatch(await page.locator(".hr-roadmap-day").innerText(),/caesar-cipher|non-divisible-subset/);

@@ -23,7 +23,10 @@ const HrRoadmap=(()=>{
     return out;
   },{core:0,extra:0});
   const advice={
-    reading:"Trong giờ chữa: viết lại input/output và mô phỏng một mẫu bằng tay, rồi tự làm bài mới.",
+    reading:"Viết lại input/output và thử ca biên tự tạo trước khi làm bài mới.",
+    knowledge:"Ghi đúng định nghĩa còn thiếu rồi tự tạo một ca thử.",
+    pattern:"Đổi một ràng buộc và tìm phản ví dụ cho hướng giải ban đầu.",
+    submission:"Kiểm lại ngôn ngữ, bản đang lưu và kết quả nộp cho từng câu.",
     logic:"Trong giờ chữa: tìm phản ví dụ nhỏ, nêu bất biến rồi giải một biến thể. Chỉ mở rộng DP khi lỗi thật đòi hỏi.",
     cost:"Trong giờ chữa: suy ra số phép tính từ giới hạn, so với vét cạn trên dữ liệu nhỏ.",
     edge:"Trong giờ chữa: giữ ca sai nhỏ nhất, thêm rỗng, trùng và giá trị sát giới hạn.",
@@ -43,7 +46,8 @@ const HrRoadmap=(()=>{
     const days=[];
     for(let d=13;d<=25;d++){
       const iso="2026-12-"+d, actual=plan[iso];
-      const baseline=sum(H.schedule(iso,2).map(b=>({...b,iso,planVersion:2})));
+      const version=actual?.planVersion||H.edition(iso);
+      const baseline=sum(H.schedule(iso,version).map(b=>({...b,iso,planVersion:version})));
       const blocks=(actual?.blocks||[]).map(b=>({...b,extra:H.isExtra(b),status:
         b.run?.end?"recorded":b.run?"active":b.id&&data.done[b.id]?"done":b.id?"pending":"free"}));
       const rest=!!(actual?.off||data.off[iso]);
@@ -60,7 +64,7 @@ const HrRoadmap=(()=>{
     const next=Object.values(plan).filter(d=>d.iso>=today).sort((a,b)=>a.iso.localeCompare(b.iso))
       .map(d=>H.remaining(d,data).next).find(Boolean)||null;
     return {days,baseline:total("baseline"),remaining:total("remaining"),next,guidance,
-      recorded:rows.filter(r=>r.end).length,independentMocks:measured.filter(r=>H.mock(r.kind)).length,readiness:H.readiness(rows)};
+      recorded:rows.filter(r=>r.end).length,independentMocks:measured.filter(r=>H.mock(r.kind)).length,readiness:H.readiness(rows,data.hrSprint?.exams)};
   }
   return {build};
 })();

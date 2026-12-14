@@ -768,11 +768,16 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 <script src="./learning-resources.js"></script>
 <script src="./skill-data.js"></script>
 <script src="./hr-papers.js"></script>
+<script src="./hr-evidence.js"></script>
+<script src="./hr-validation.js"></script>
 <script src="./hr-sprint.js"></script>
 <script src="./hr-lessons.js"></script>
 <script src="./hr-roadmap.js"></script>
 <script src="./hr-roadmap-ui.js"></script>
 <script src="./hr-recall.js"></script>
+<script src="./hr-reading.js"></script>
+<script src="./hr-practice.js"></script>
+<script src="./hr-training.js"></script>
 <script src="./hr-ui.js"></script>
 <script src="./device-sync.js"></script>
 <script>
@@ -833,7 +838,7 @@ function hcCaps(t){
 
 function isoOf(t){const d=new Date(t);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");}
 function fromIso(s){const [y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d);}
-function todayUTC(){const n=new Date();return Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());}
+function todayUTC(){return Math.floor((Date.now()+7*3600000)/86400000)*86400000;}
 function dow(t){return new Date(t).getUTCDay();}
 function dm(t){const d=new Date(t);return d.getUTCDate()+"/"+(d.getUTCMonth()+1);}
 function byDate(a,b){return a.date<b.date?-1:a.date>b.date?1:0;}
@@ -2859,7 +2864,7 @@ function buildDay(t){
 /* ============ GIAO DIỆN ============ */
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function toMin(hm){const [h,m]=hm.split(":").map(Number);return h*60+m;}
-function nowMin(){const n=new Date();return n.getHours()*60+n.getMinutes();}
+function nowMin(){const n=new Date(Date.now()+7*3600000);return n.getUTCHours()*60+n.getUTCMinutes();}
 let state={view:null,proofFor:null,noProof:null,drafts:{},planet:null,focusTask:null};
 let toastTimer=null;
 function toast(msg){
@@ -2938,6 +2943,7 @@ function tutorPrompt(id){
     "\nSau đó hỏi thêm 2 câu “cái gì hỏng nếu…” dựa trên phần Chỉ tích khi. Tôi trả lời bằng tiếng Anh. Chấm mỗi câu 0–3 (đúng, cơ chế, giới hạn), trích câu sai của tôi và nói còn thiếu gì; cho tôi trả lời lại 1 lần rồi mới tóm tắt đáp án tối đa 5 câu. Cuối cùng sửa tối đa 6 câu tiếng Anh của tôi và nói tôi nên bấm Quên, Mơ hồ hay Nhớ chắc.";
 }
 function openStudyGuide(id){
+  if(HrSprint.hasUnfinished(HrSprint.rows(data))){toast("Chốt lượt đang mở trước khi xem bài học.");return;}
   const task=TASKS[id]; if(!task)return;
   const custom=STUDY_GUIDES[id],ctx=studyContext(id),dlg=document.getElementById("studyDlg");
   const title=custom?custom.title:compactTaskText(task.t,id);
@@ -2955,7 +2961,7 @@ function openStudyGuide(id){
   const html='<div class="study-head"><div><h2 id="studyTitle">'+esc(title)+'</h2><p>'+esc(ctx.when+' · P'+task.pri)+'</p></div><button class="btn study-close" type="button" data-study-close>Đóng</button></div>'+
     '<div class="study-body"><div class="study-context"><strong>Bài này nằm ở đâu?</strong><p>'+esc(context)+'</p></div>'+
     (task.dod?'<div class="study-section"><h3>Chỉ tích khi đạt</h3><p>'+esc(task.dod)+'</p></div>':'<div class="study-section"><h3>Chỉ tích khi đạt</h3><p>Hoàn thành sản phẩm nêu trong bài và tự trình bày lại được mà không nhìn tài liệu.</p></div>')+
-    '<div class="study-section"><h3>Việc cần làm</h3><p>'+esc(task.t)+'</p></div>'+
+    '<div class="study-section"><h3>Việc cần làm</h3><p>'+esc(task.t)+'</p></div>'+HrTraining.project(id)+HrPractice.forProject(id)+
     (custom?'<div class="study-section"><h3>Học gì</h3><ul>'+focus.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>':'')+
     '<div class="study-section"><h3>Đọc gì</h3><ul>'+readings.map(r=>'<li><a href="'+esc(r[1])+'" target="_blank" rel="noopener">'+esc(r[0])+' ↗</a></li>').join("")+'</ul><p class="small">Đọc để trả lời câu hỏi của bài; không cần đọc cả chương hoặc ghi chép lại nguyên văn.</p></div>'+
     '<div class="study-section"><h3>Luồng học</h3><ol>'+steps.map(s=>'<li class="study-step"><b>'+esc(s[0])+'</b><br>'+esc(s[1])+'</li>').join("")+'</ol></div>'+
@@ -3101,7 +3107,7 @@ function renderTodayCard(day){
   if(day?.slice){const open=el.querySelector(".hr-summary details")?.open;el.innerHTML=HrView.summary(day.slice);if(open)el.querySelector("details").open=true;return;}
   const stages=modeNv()&&day?.iso>HrSprint.last?new Set(day.blocks.flatMap(b=>b.items.map(it=>TASKS[it.id]?.ph))):null;
   const phase=stages&&NV_AGENT_WEEKS.find(k=>stages.has(k));
-  const goal=phase?'<section class="hr-summary"><strong>JR2031453 · '+esc(NV_PHASES[phase].name)+'</strong><p>'+esc(NV_PHASES[phase].goal)+'</p></section>':"";
+  const goal=(day?.t===todayUTC()&&modeNv()&&!day.off&&day.iso>HrSprint.last?HrView.afterSprint(day.iso):"")+(phase?'<section class="hr-summary"><strong>JR2031453 · '+esc(NV_PHASES[phase].name)+'</strong><p>'+esc(NV_PHASES[phase].goal)+'</p></section>':"");
   if(!day||day.t!==todayUTC()){el.innerHTML=goal;return;}
   const was=k=>!!(el.querySelector("details."+k)||{}).open;
   const m=nowMin(), cur=day.blocks.find(b=>m>=toMin(b.s)&&m<toMin(b.e));
@@ -4179,7 +4185,10 @@ async function init(){
   loadTimer();
   syncThemeMeta();
   renderMethod();
+  HrTraining.init();
+  await HrTraining.verifyStored();
   HrView.init();
+  document.getElementById("studyDlg").addEventListener("click",HrPractice.handle);
   render();
   renderTimer();
   tickTimer();
@@ -4288,7 +4297,7 @@ async function init(){
     if(e.ctrlKey||e.metaKey||e.altKey||document.getElementById("hrLog").open||document.getElementById("devices").open) return;
     const tg=e.target;
     if(tg&&((tg.tagName==="INPUT"&&tg.type!=="checkbox")||tg.tagName==="TEXTAREA"||tg.isContentEditable)){if(e.key==="Escape")tg.blur();return;}
-    if(document.getElementById("helpDlg").open||document.getElementById("studyDlg").open||document.getElementById("hrRoadmap").open) return;
+    if(document.querySelector(".hr-lock[open]")||document.getElementById("helpDlg").open||document.getElementById("studyDlg").open||document.getElementById("hrRoadmap").open) return;
     const k=e.key; let hit=true;
     if(k==="Escape"&&state.planet) closePlanet();
     else if(k==="ArrowLeft") go(-1);

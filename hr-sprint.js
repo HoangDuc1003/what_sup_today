@@ -4,7 +4,7 @@ const HrSprint=(()=>{
   const first="2026-12-13", last="2026-12-25";
   const inWindow=iso=>iso>=first&&iso<=last;
   const status="Luyện chính: C++ — ngôn ngữ OA thực tế: chưa xác nhận";
-  const causes={none:"Không mất điểm",reading:"Đọc đề / I/O",logic:"Ý tưởng",cost:"Độ phức tạp",edge:"Ca biên",language:"Cú pháp / STL / API",debug:"Gỡ lỗi",clock:"Chia giờ / nộp"};
+  const causes={none:"Không mất điểm",reading:"Đọc đề / I/O",logic:"Ý tưởng",cost:"Độ phức tạp",edge:"Ca biên",language:"Cú pháp / STL / API",debug:"Gỡ lỗi",clock:"Quản lý thời gian",knowledge:"Hổng kiến thức",pattern:"Nhận diện sai dạng",submission:"Sai thao tác nộp"};
   const outcomes={ac:"AC trên nền tảng",local:"Qua test cục bộ",partial:"Một phần",wrong:"Sai / lỗi",open:"Chưa nộp"};
   // Each cell is one bounded piece of the existing queue, including review.
   const legacySlots={
@@ -26,7 +26,7 @@ const HrSprint=(()=>{
   const coreDrills=["oa-32","oa-33","oa-43","oa-35","oa-36","oa-39","oa-38","oa-34"];
   const extraDrills=["oa-61","oa-37","oa-44","oa-40"];
   const drills=[...coreDrills,...extraDrills];
-  const isExtra=b=>b.planVersion===2&&b.kind==="drill"&&b.slot===1&&
+  const isExtra=b=>b.planVersion>=2&&b.kind==="drill"&&b.slot===1&&
     ["2026-12-16","2026-12-18","2026-12-20","2026-12-22"].includes(b.iso);
   const catalog={
     diag:["oa-26","oa-27"], tools:["nv-cpp-oa-toolkit"],
@@ -49,7 +49,8 @@ const HrSprint=(()=>{
     ["diag","drill","S","A","M","B","L","repair","reviewA","limits","reviewB","transfer","recap","recall"].includes(k)?60:30;
   const lang=k=>python(k)?"Python 3":"C++";
   const schedule=(iso,version=2)=>((version===1?legacySlots:slots)[+iso.slice(-2)]||[]).map((kind,slot)=>({
-    kind,slot,size:minutes(kind,version),from:version===1?
+    // Keep slot identity stable. The UI sorts by start time, not the storage slot.
+    kind,slot,size:version===3?[60,45,45,30][slot]:minutes(kind,version),from:version===3?[600,840,540,1080][slot]:version===1?
       ([13,20].includes(+iso.slice(-2))?[540,840,1080][slot]:1155+slot*30):
       (iso.endsWith("25")?[540,840,1080][slot]:[540,615,840,1080][slot])
   }));
@@ -95,7 +96,7 @@ const HrSprint=(()=>{
     "oa-44":["lc:spiral-matrix","lc:set-matrix-zeroes"],
     "oa-61":["lc:partition-labels","lc:jump-game"]
   };
-  const isMedium=r=>r?.tier==="medium"&&r.kind==="drill"&&r.planVersion===2&&
+  const isMedium=r=>r?.tier==="medium"&&r.kind==="drill"&&[2,3].includes(r.planVersion)&&
     r.iso>="2026-12-14"&&r.iso<=last&&own(mediumDrills,r.id);
   const problemUrl=slug=>/^lc:[a-z0-9-]+$/.test(slug)?
     "https://leetcode.com/problems/"+slug.slice(3)+"/":
@@ -134,7 +135,7 @@ const HrSprint=(()=>{
       connected,["mini-max-sum","simple-array-sum"],["ctci-making-anagrams","pangrams"]
     ]
   };
-  const paperFor=(k,v)=>v===2?(k==="S"?"S24":k==="B"?"B25":null):null;
+  const paperFor=(k,v)=>v>=2?(k==="S"?"S24":k==="B"?"B25":null):null;
   const bank=r=>r.paper&&r.paper===paperFor(r.kind,r.planVersion)?HrPapers[r.paper]:[];
   function questions(k,id,alt=false,pair,paper,tier){
     if(k==="drill"&&tier==="medium"&&own(mediumDrills,id))return [mediumDrills[id][+alt]];
@@ -154,8 +155,9 @@ const HrSprint=(()=>{
     return (prior.alt?prior.q.length:0)+pivot;
   }
   const mock=k=>["S","A","M","B","L"].includes(k);
-  const budget=(k,version=2)=>mock(k)?60:k==="diag"||k==="drill"?45:follows[k]?35:
+  const budget=(k,version=2,slot=0)=>version===3?[60,20,35,20][slot]:mock(k)?60:k==="diag"||k==="drill"?45:follows[k]?35:
     version===2&&/^py[A-H]$/.test(k)?20:minutes(k,version);
+  const limit=r=>budget(r.kind,r.planVersion??1,r.slot);
   const isBlind=k=>!!packs[k]||k==="drill"||/^py[A-H]$/.test(k);
   const add=(iso,n)=>new Date(Date.parse(iso)+n*86400000).toISOString().slice(0,10);
   const num=x=>Number.isFinite(x)&&x>=0&&x<=999?x:null;
@@ -165,13 +167,14 @@ const HrSprint=(()=>{
   function runOrder(a,b){
     return a.start-b.start||(a.id<b.id?-1:a.id>b.id?1:0);
   }
-  function versionForDay(iso,data){
+  const edition=iso=>iso>first&&iso<last?3:2;
+  function versionForDay(iso,data,preferred=3){
     const records=Object.values(data.hrSprint?.runs||{}).filter(r=>r.iso===iso&&validStamp(r.start)).sort(runOrder);
-    if(records.length)return records[0].planVersion===2?2:1;
+    if(records.length)return records[0].planVersion??1;
     const legacy=data.hrSprint?.[iso];
     if(legacy?.started||legacy?.prep)return 1;
     if(Object.keys(data.done||{}).some(id=>data.done[id]&&data.at?.[id]===iso&&/^(nv-|oa-|lc-|cod-)/.test(id)))return 1;
-    return 2;
+    return preferred===2?2:edition(iso);
   }
   function normalize(raw){
     const out={};
@@ -193,7 +196,7 @@ const HrSprint=(()=>{
     }
     for(const [key,r] of Object.entries(raw?.runs||{})){
       const version=r?.planVersion??1;
-      if(!r||![1,2].includes(version)||!own(catalog,r.kind)||!validStamp(r.start)||key!==r.start+"-"+r.id||
+      if(!r||![1,2,3].includes(version)||version===3&&edition(r.iso)!==3||!own(catalog,r.kind)||!validStamp(r.start)||key!==r.start+"-"+r.id||
         !/^2026-12-(1[3-9]|2[0-5])$/.test(r.iso)||!Number.isInteger(r.slot)||
         (version===1?legacySlots:slots)[+r.iso.slice(-2)][r.slot]!==r.kind||!(catalog[r.kind].includes(r.id)||
         (r.kind==="drill"&&r.id==="oa-40")))continue;
@@ -221,17 +224,23 @@ const HrSprint=(()=>{
         impl:num(r.impl),debug:num(r.debug),lost:num(r.lost),scan:num(r.scan),abandoned:num(r.abandoned),
         idle:num(r.idle),review:num(r.review),score:str(r.score),order:str(r.order),checked:r.checked===true,
         explained:r.explained===true,criteriaMet:r.criteriaMet===true,pattern:str(r.pattern),q});
+      Object.assign(a,HrEvidence.fields({...r,q}));
+      if(own(HrEvidence.rootCauses,a.cause))a.rootCause=HrEvidence.rootCauses[a.cause];
       if(validStamp(r.reviewed)&&r.reviewed>=r.end&&str(r.fix)){
-        Object.assign(a,{reviewed:r.reviewed,fix:str(r.fix)});
+        Object.assign(a,{reviewed:r.reviewed,fix:str(r.fix)},HrEvidence.reviewFields(r));
         if(mock(r.kind)&&Number.isInteger(r.pivot)&&q[r.pivot])a.pivot=r.pivot;
       }
     }
+    const reviews=HrEvidence.reviews(raw?.reviews,out.runs);
+    if(Object.keys(reviews).length)out.reviews=reviews;
+    const exams=HrValidation.normalize(raw?.exams);
+    if(Object.keys(exams).length)out.exams=exams;
     return out;
   }
   function merge(a,b){
     const out=normalize(a), other=normalize(b);
     for(const [k,v] of Object.entries(other)){
-      if(k==="runs")continue;
+      if(["runs","reviews","exams"].includes(k))continue;
       const old=out[k];
       const stage=x=>x.reviewed?3:x.closed?2:x.started?1:0;
       if(!old||stage(v)>stage(old)||stage(v)===stage(old)&&v.updatedAt>old.updatedAt)out[k]=v;
@@ -242,6 +251,11 @@ const HrSprint=(()=>{
       // A legacy client cannot identify the new problem. Never attach its
       // answer/review to a different question, even if the run key matches.
       if(old&&old.tier!==r.tier){out.runs[key]=isMedium(old)?old:r;continue;}
+      // Never graft another timetable's answer or review onto this cutoff.
+      if(old&&old.planVersion!==r.planVersion&&[old.planVersion,r.planVersion].includes(3)){
+        out.runs[key]=old.end!==undefined&&r.end===undefined?old:r.end!==undefined&&old.end===undefined?r:old.planVersion===3?old:r;
+        continue;
+      }
       const version=Math.max(old?.planVersion||1,r.planVersion||1);
       // Clients without the mixed paper can drop MCQs when syncing a draft.
       // Keep the tagged run instead of regrading two codes as the whole paper.
@@ -258,13 +272,17 @@ const HrSprint=(()=>{
         }
       }
       else if(old.end&&!old.reviewed&&r.reviewed&&r.end===old.end){
-        Object.assign(old,{reviewed:r.reviewed,fix:r.fix,explained:r.explained});
+        Object.assign(old,{reviewed:r.reviewed,fix:r.fix,explained:r.explained},HrEvidence.reviewFields(r));
         if(r.pivot!=null)old.pivot=r.pivot;
       }
       // Older clients omit this field; they must not downgrade an existing
       // versioned run when syncing its result or review back to this client.
       out.runs[key].planVersion=version;
     }
+    const reviews=HrEvidence.mergeReviews(out.reviews,other.reviews,out.runs);
+    if(Object.keys(reviews).length)out.reviews=reviews;
+    const exams=HrValidation.merge(out.exams,other.exams);
+    if(Object.keys(exams).length)out.exams=exams;
     return out;
   }
   const rows=data=>Object.values(data.hrSprint?.runs||{}).sort(runOrder);
@@ -277,7 +295,7 @@ const HrSprint=(()=>{
   // All timestamps are elapsed minutes. Scan, coding, debugging and final
   // review are disjoint. Lost time can overlap them and is counted separately.
   function sessionError(r){
-    const cap=Math.min(budget(r.kind,r.planVersion??1),Math.ceil((r.end-r.start)/60000));
+    const cap=Math.min(limit(r),Math.ceil((r.end-r.start)/60000));
     if(r.q.some(q=>!validTimes(q)||[q.open,q.idea,q.run,q.sample,q.submit,q.ac].some(t=>t>cap)||
       q.result==="ac"&&(q.submit==null||q.ac==null)))
       return "Kiểm tra thứ tự các mốc. AC cần phút nộp và phút qua hết test trong giờ.";
@@ -298,12 +316,12 @@ const HrSprint=(()=>{
     Array.isArray(r.q)&&r.q.length===(coding(r).length||1)&&!sessionError(r);
   // Old records remain visible with their original denominator. A version-2
   // mixed mock without its assigned paper cannot establish current readiness.
-  const paperMatches=r=>r.planVersion!==2||!paperFor(r.kind,2)||r.paper===paperFor(r.kind,2);
+  const paperMatches=r=>!(r.planVersion>=2)||!paperFor(r.kind,2)||r.paper===paperFor(r.kind,2);
   const usable=r=>measured(r)&&validRecord(r)&&paperMatches(r);
   function scorecard(r){
-    const limit=Math.min(budget(r.kind,r.planVersion??1),Math.ceil((r.end-r.start)/60000));
-    const submitted=r.q.filter(q=>q.submit!=null&&q.submit<=limit&&validTimes(q));
-    const accepted=submitted.filter(q=>q.result==="ac"&&q.ac!=null&&q.ac<=limit);
+    const cutoff=Math.min(limit(r),Math.ceil((r.end-r.start)/60000));
+    const submitted=r.q.filter(q=>q.submit!=null&&q.submit<=cutoff&&validTimes(q));
+    const accepted=submitted.filter(q=>q.result==="ac"&&q.ac!=null&&q.ac<=cutoff);
     const independent=measured(r)&&questions(r.kind,r.id).length>0;
     return {submitted:submitted.length,first:accepted.length?Math.min(...accepted.map(q=>q.ac)):null,
       solved:independent?accepted.length:0};
@@ -323,7 +341,7 @@ const HrSprint=(()=>{
     return {correct,total,code,right,missed,need:minimum(total),over:correct>=minimum(total)};
   }
   function completesTask(r){
-    if(!usable(r)||r.planVersion===2&&r.id.startsWith("nv-")&&!r.criteriaMet)return false;
+    if(!usable(r)||r.planVersion>=2&&r.id.startsWith("nv-")&&!r.criteriaMet)return false;
     if(mock(r.kind)){
       if(r.end-r.start<3600000||!r.checked||r.q.length!==coding(r).length||sessionError(r))return false;
       // Keep coding evidence separate. A perfect MCQ section alone could
@@ -332,6 +350,11 @@ const HrSprint=(()=>{
       return g.over&&g.code>=2;
     }
     return coding(r).length?solved(r)===r.q.length:r.q[0].result==="local";
+  }
+  // Positive attestation only. An old log with empty timestamps is unknown.
+  function unassisted(r){
+    return mock(r.kind)&&usable(r)&&r.noSamples===true&&r.q.every(v=>v.sample==null)&&
+      r.q.length===coding(r).length&&r.end-r.start>=3600000&&!sessionError(r);
   }
   function qualifies(r){
     return mock(r.kind)&&completesTask(r)&&r.review>=5&&r.explained&&r.reviewed>=r.end&&
@@ -352,7 +375,7 @@ const HrSprint=(()=>{
     [/^(dp|quy hoạch động)$/i,"oa-40"]
   ];
   const patternKey=r=>String(r.pattern||"").trim().toLowerCase().replace(/\s+/g," ");
-  const topicTask=r=>patternTask.find(([re])=>re.test(patternKey(r)))?.[1]||"";
+  const topicTask=r=>drills.includes(r.skillId)?r.skillId:patternTask.find(([re])=>re.test(patternKey(r)))?.[1]||"";
   const recentCoding=history=>history.filter(r=>usable(r)&&!python(r.kind)&&coding(r).length)
     .slice().sort(runOrder).slice(-3);
   function unresolved(history){
@@ -384,15 +407,17 @@ const HrSprint=(()=>{
       a.cause.localeCompare(b.cause)).map(({topicWeight,...g})=>g);
   }
   const focus=history=>priorities(history)[0]?.cause||"";
-  function plan(today,data,hasTask,oaDate){
+  function plan(today,data,hasTask,oaDate,preferred=3){
     const days={}, held=new Set(), logs=rows(data);
     if(data.mode!=="nvidia"||today<first)return days;
     const take=list=>list.find(id=>hasTask(id)&&!held.has(id)&&!data.cut.includes(id)&&!data.done[id]);
     const history=logs.filter(r=>r.iso<=today);
     logs.forEach(r=>held.add(r.id));
     const primary=priorities(history)[0];
+    const ranked=HrEvidence.states(data,today).find(x=>x.priority>0&&drills.includes(x.skillId)&&
+      !held.has(x.skillId)&&!data.done[x.skillId]&&!data.cut.includes(x.skillId));
     const priority=primary?.cause||"";
-    const specific=primary?.topic||"";
+    const specific=ranked?.skillId||primary?.topic||"";
     // An already used topic is not silently counted as new work. Fall back
     // to the existing unseen queue rather than replaying a completed task.
     const queue=[...new Set([specific,...drills].filter(Boolean))];
@@ -402,7 +427,7 @@ const HrSprint=(()=>{
       const records=logs.filter(r=>r.iso===iso);
       if(iso<today&&!records.length)continue;
       const past=iso<today, off=!!data.off[iso];
-      const version=versionForDay(iso,data), timetable=schedule(iso,version);
+      const version=versionForDay(iso,data,preferred), timetable=schedule(iso,version);
       const day=days[iso]={iso,off,blocks:[],priority,planVersion:version,budget:timetable.reduce((n,b)=>n+b.size,0)};
       if(!past&&oaDate&&add(iso,1)>=oaDate){
         day.taper=iso<=oaDate;day.after=iso>oaDate;
@@ -461,36 +486,25 @@ const HrSprint=(()=>{
   }
   // Coaching is derived, never persisted. It cannot award tasks or alter a run.
   // S/S+ are internal evidence gates, separate from the existing >80% target.
-  function readiness(history){
-    const completed=history.filter(r=>r.end&&mock(r.kind)).slice().sort(runOrder);
-    const last=completed.slice(-3).map(r=>{
-      const valid=usable(r)&&r.planVersion===2&&r.end-r.start>=3600000;
-      const g=valid?grade(r):null;
-      const allCode=!!g&&g.code===coding(r).length;
-      return {kind:r.kind,iso:r.iso,valid,mixed:bank(r).length>0,
-        correct:g?.correct??null,total:g?.total??null,code:g?.code??null,
-        codeTotal:coding(r).length,qualified:valid&&allCode&&qualifies(r)};
-    });
-    const gate=(count,threshold)=>{
-      const a=last.slice(-count);
-      return a.length===count&&new Set(a.map(r=>r.kind)).size===count&&new Set(a.map(r=>r.iso)).size===count&&
-        a.some(r=>r.mixed)&&a.some(r=>!r.mixed)&&
-        a.every(r=>r.qualified&&100*r.correct>=threshold*r.total);
-    };
-    return {rank:gate(3,95)?"S+":gate(2,90)?"S":last.some(r=>r.valid)?"building":"unmeasured",last};
+  function readiness(history,exams){
+    // Practice remains visible in the journal, never in the validation chain.
+    const last=HrValidation.history(exams);
+    const rank=HrValidation.rank(last);
+    return {rank:rank==="unmeasured"&&history.some(r=>r.end&&mock(r.kind)&&usable(r)&&r.planVersion>=2&&r.end-r.start>=3600000)?"building":rank,
+      last:last.slice(-3)};
   }
   // Recall is allowed after assisted learning, but never counts as new L0.
   // Two distinct causes at most; unknown lost minutes remain unknown.
   function recallFocus(history,iso){
-    const eligible=history.filter(r=>validRecord(r)&&r.cause!=="none"&&
-      Object.hasOwn(causes,r.cause)&&[1,3,7].some(n=>add(r.iso,n)===iso));
+    const eligible=history.slice().sort(runOrder).filter(r=>validRecord(r)&&r.cause!=="none"&&
+      Object.hasOwn(causes,r.cause)&&HrEvidence.gaps.some(n=>add(r.iso,n)===iso));
     const groups=new Map();
     for(const r of eligible){
       let g=groups.get(r.cause);
-      if(!g){g={cause:r.cause,count:0,lost:null,iso:r.iso,id:r.id};groups.set(r.cause,g);}
+      if(!g){g={cause:r.cause,count:0,lost:null,iso:r.iso,id:r.id,run:HrEvidence.key(r)};groups.set(r.cause,g);}
       g.count++;
       if(r.lost!=null)g.lost=(g.lost??0)+r.lost;
-      if(r.iso>g.iso){g.iso=r.iso;g.id=r.id;}
+      if(r.iso>=g.iso){g.iso=r.iso;g.id=r.id;g.run=HrEvidence.key(r);}
     }
     return [...groups.values()].sort((a,b)=>(b.lost??0)-(a.lost??0)||b.count-a.count||
       b.iso.localeCompare(a.iso)||a.cause.localeCompare(b.cause)).slice(0,2);
@@ -498,18 +512,29 @@ const HrSprint=(()=>{
   // Exact timeboxes within existing blocks; no additional sessions.
   // The first-attempt cutoff is the existing budget(), not the block size.
   function protocol(b){
-    if(b.planVersion!==2||!b.id)return [];
+    if(!b.id)return [];
+    if(b.planVersion===3){
+      if(b.slot===2)return [[10,"Nhớ lại tối đa hai lỗi đến hạn, tự tạo ca biên rồi đối chiếu"],[35,"Tự gõ từ trang trắng, chạy thử, nêu bất biến và một phản ví dụ"]];
+      if(b.slot===1)return [[25,"Chữa bản đầu. Thu nhỏ ca sai, so với vét cạn và lưu test ngăn tái phát"],[20,"Đổi một điều kiện, tự giải bài khác không xem đáp án"]];
+      if(b.slot===3)return [[20,"Viết Python từ đầu, thử biên và chạy test"],[10,"Ghi bản đầu, mức trợ giúp, test mới và lời giải thích"]];
+      return [[3,"Đọc thể lệ, ngôn ngữ, cách tính điểm và giới hạn từng phần"],
+        [5,"Quét câu còn truy cập được, chọn thứ tự theo chi phí và độ chắc chắn"],
+        ...(bank(b).length?[[16,"Tự tính trước khi chọn. Kiểm tra giới hạn phần"],[31,"Viết, thử biên và nộp code"]]:
+          [[47,"Tự làm, lưu bản tốt nhất. Sau 5 phút bế tắc, chỉ đổi câu nếu quay lại được"]]),
+        [5,"Rà ngôn ngữ, bản đã lưu, ca biên và trạng thái nộp. Không sửa lớn"]];
+    }
+    if(b.planVersion!==2)return [];
     const steps=mock(b.kind)&&bank(b).length?[
-      [3,"Quét đề và xác định thứ tự"],
+      [3,"Che ví dụ công khai, đọc yêu cầu và chọn thứ tự"],
       [21,"Trắc nghiệm; bỏ qua câu bế tắc để quay lại nếu còn giờ"],
       [31,"Coding độc lập; kiểm ca biên, không dùng gợi ý"],
       [5,"Rà nộp và khóa bản đầu"]
     ]:mock(b.kind)?[
-      [5,"Quét đề, chọn thứ tự; không mở lời giải"],
+      [5,"Che ví dụ, quét đề và chọn thứ tự. Không mở lời giải"],
       [50,"Tự làm; đổi câu nếu bế tắc 5′, giữ bản đầu"],
       [5,"Rà nộp, lưu kết quả thật trước khi chữa"]
     ]:b.kind==="diag"||b.kind==="drill"?[
-      [5,"Đọc contract, constraints và ví dụ; nêu hướng/chi phí"],
+      [5,"Che ví dụ. Ghi đầu vào, mục tiêu, giới hạn, hướng giải và độ phức tạp"],
       [35,"Tự viết, chạy và debug L0"],
       [5,"Thử biên, nộp; chốt bản đầu và mốc giờ"],
       [4,"Nhớ lại tối đa hai lỗi đến hạn (hoặc tự tạo ca biên)"],
@@ -523,7 +548,7 @@ const HrSprint=(()=>{
     ]:/^py[A-H]$/.test(b.kind)?[
       [3,"Đọc I/O và contract"],
       [14,"Tự viết không gợi ý"],
-      [3,"Kiểm mẫu; chốt bản đầu"],
+      [3,"Thử ca tự tạo rồi chốt bản đầu"],
       [5,"Chữa lỗi, thử ca biên"],
       [3,"Đổi dữ kiện và giải thích"],
       [2,"Lưu proof và L0–L5"]
@@ -534,12 +559,13 @@ const HrSprint=(()=>{
   // including review. Both display and timestamps use the original cutoff.
   function activeProtocol(r){
     const all=protocol({...r,size:minutes(r.kind,r.planVersion??1)});
+    if(r.planVersion===3)return r.slot===0?all:[all[r.slot===3?0:1]];
     if(follows[r.kind]&&all.length)return [all[2]];
     let elapsed=0;
-    return all.filter(([n])=>{elapsed+=n;return elapsed<=budget(r.kind,r.planVersion??1);});
+    return all.filter(([n])=>{elapsed+=n;return elapsed<=limit(r);});
   }
   function stage(r,now){
-    const cap=budget(r.kind,r.planVersion??1)*60000;
+    const cap=limit(r)*60000;
     const elapsed=Math.max(0,now-r.start);
     if(elapsed>=cap)return {text:"Hết lượt đo · lưu bản đầu, chưa chữa",seconds:0,ended:true};
     let end=0;
@@ -551,7 +577,7 @@ const HrSprint=(()=>{
   }
   function stampMinute(r,now){
     if(!r||r.end||!validStamp(r.start)||!validStamp(now)||now<r.start||
-      now-r.start>=budget(r.kind,r.planVersion??1)*60000)return null;
+      now-r.start>=limit(r)*60000)return null;
     return Math.floor((now-r.start)/60000);
   }
   // All unfinished runs must be closed, including expired and imported runs.
@@ -567,7 +593,7 @@ const HrSprint=(()=>{
       scorecard(r).first<=15&&["none","language"].includes(r.cause));
     const unique=new Map();
     for(const r of quick)if(!unique.has(r.id))unique.set(r.id,r);
-    const saved=[...unique.values()].reduce((sum,r)=>sum+Math.max(0,45-Math.ceil((r.end-r.start)/60000)),0);
+    const saved=[...unique.values()].reduce((sum,r)=>sum+Math.max(0,Math.min(45,limit(r))-Math.ceil((r.end-r.start)/60000)),0);
     if(unique.size<2||saved<25)return null;
     return {count:unique.size,saved,minutes:Math.min(30,saved),problems:stretch.map(([title,slug])=>({title,url:problemUrl(slug)}))};
   }
@@ -582,7 +608,7 @@ const HrSprint=(()=>{
     const reason=focus(recent);
     const hasUnresolved=unresolved(recent).length>0;
     const top=busy||closed?[]:priorities(recent).slice(0,2);
-    return {busy,readiness:readiness(history),independent:recent.length,
+    return {busy,readiness:readiness(history,data.hrSprint?.exams),independent:recent.length,
       reason:busy||closed?"":reason,recall,top,
       optional:!extra||closed?"none":busy?"resume":!recent.length?"unknown":hasUnresolved?"targeted":"rest",
       first:busy||closed?"":remaining(day,data).next?.kind||""};
@@ -594,6 +620,6 @@ const HrSprint=(()=>{
     const sum=blocks=>blocks.reduce((n,b)=>n+b.size,0);
     return {core:sum(core),extra:sum(more),next:open.find(b=>b.run)||core[0]};
   }
-  return {stats,scorecard,coding,isMedium,problemUrl,fastTrack,bank,grade,minimum,sessionError,validRecord,usable,readiness,recallFocus,protocol,activeProtocol,stage,stampMinute,hasUnfinished,mayOpen,priorities,unresolved,coaching,isExtra,remaining,completesTask,schedule,versionForDay,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
+  return {topicTask,edition,limit,unassisted,stats,scorecard,coding,isMedium,problemUrl,fastTrack,bank,grade,minimum,sessionError,validRecord,usable,readiness,recallFocus,protocol,activeProtocol,stage,stampMinute,hasUnfinished,mayOpen,priorities,unresolved,coaching,isExtra,remaining,completesTask,schedule,versionForDay,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
     normalize,merge,rows,measured,validTimes,solved,qualifies,focus,plan,add};
 })();

@@ -14,10 +14,11 @@ const root=new URL("../../",import.meta.url);
 const read=p=>fs.readFileSync(new URL(p,root),"utf8").replaceAll("\r\n","\n");
 const digest=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex");
 const dir="tests/oa-audit/";
-export function curriculum(){
+export function curriculum(reading=false){
   const ctx=vm.createContext({});
-  vm.runInContext(read("hr-sprint.js")+"\n"+read("hr-recall.js")+
-    "\nglobalThis.modules={h:HrSprint,l:HrRecall}",ctx);
+  vm.runInContext(read("hr-evidence.js")+"\n"+read("hr-sprint.js")+"\n"+read("hr-recall.js")+
+    (reading?"\n"+read("hr-reading.js"):"")+
+    "\nglobalThis.modules={h:HrSprint,l:"+(reading?"HrReading":"HrRecall")+"}",ctx);
   const {h,l}=ctx.modules;
   const catalogue=new Set([...read("index.html").matchAll(/(?:OA|NV)\("([^"]+)"/g)].map(x=>x[1]));
   const state={mode:"nvidia",off:{},cut:[],at:{},done:{}};
@@ -25,7 +26,7 @@ export function curriculum(){
   const core=Object.values(plan).flatMap(d=>d.blocks).filter(b=>!h.isExtra(b));
   const cards=core.flatMap(b=>l.forBlock(b).map(c=>({...c,task:b.id,day:b.iso})));
   assert.equal(core.length,47);
-  assert.equal(core.reduce((s,b)=>s+b.size,0),2040);
+  assert.equal(core.reduce((s,b)=>s+b.size,0),2100);
   assert.ok(core.every(b=>b.id),"unknown or missing task");
   assert.equal(cards.length,l.cards.length,"each rule must come from the core schedule");
   assert.equal(new Set(cards.map(c=>c.id)).size,cards.length);
@@ -34,7 +35,7 @@ export function curriculum(){
 
 // Compile once per knowledge state. All examples must run before that state
 // is eligible for testing. No user-generated code, file or logged progress is read.
-function compile(cards,tmp){
+export function compile(cards,tmp){
   const program=path.join(tmp,"cards.cpp"),exe=path.join(tmp,process.platform==="win32"?"cards.exe":"cards");
   fs.writeFileSync(program,source(cards));
   const compiled=spawnSync(process.env.CXX||"g++",["-std=c++17","-O2","-D_GLIBCXX_ASSERTIONS",program,"-o",exe],

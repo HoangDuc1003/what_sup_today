@@ -15,7 +15,7 @@ const INDEX_HTML = fs.readFileSync(new URL("../index.html", import.meta.url), "u
 
 
 
-const HR_SRC=["hr-papers.js","hr-sprint.js","hr-lessons.js","hr-roadmap.js","hr-roadmap-ui.js","hr-recall.js","hr-ui.js","device-sync.js"].map(f=>fs.readFileSync(new URL("../"+f,import.meta.url),"utf8")).join("\n");
+const HR_SRC=["hr-papers.js","hr-evidence.js","hr-validation.js","hr-sprint.js","hr-lessons.js","hr-roadmap.js","hr-roadmap-ui.js","hr-recall.js","hr-reading.js","hr-practice.js","hr-training.js","hr-ui.js","device-sync.js"].map(f=>fs.readFileSync(new URL("../"+f,import.meta.url),"utf8")).join("\n");
 const API = `
 ;render=function(){buildRoll();};
 globalThis.__app={
@@ -24,7 +24,7 @@ globalThis.__app={
   get data(){return data}, set data(v){data=v}, get IDX(){return IDX}, get TASKS(){return TASKS},
   buildSeq,buildSlots,buildPlan,buildRoll,buildDay,dayStats,streak,heatCols,migrateV1toV2,v1SlotIndexMap,mergeData,normalize,emptyData,importPayload,
   cutLowPriority,restoreCut,setOff,lagCounts,beFinishDate,aheadTasks,rolledNext,reviewHTML,tutorPrompt,beTotals,scoreCard,seedCards,dueCards,mvdStatus,weekPack,weekStats,catOf,slotIdx,retroHTML,splitTaskTime,SUPERSEDED,dropped,RETIRED,QUEUE_END,OJT_START,OJT_END,inOjt,HORIZON,RV_GAPS,FOCUS_START,inFocus,
-  loadData,readStore,restoreSnapshot,mergeDeviceProgress,DeviceSync,HrRecall,progressSummary,PROGRESS_SNAPSHOT,KEY1,KEY2,recordActivity,migrateLegacySkillProgress,applyTaskEvents,
+  loadData,readStore,restoreSnapshot,mergeDeviceProgress,DeviceSync,HrReading,HrPractice,progressSummary,PROGRESS_SNAPSHOT,KEY1,KEY2,recordActivity,migrateLegacySkillProgress,applyTaskEvents,
   beCap,lcCap,codCap,itemFor,planetTasks,planetProgress,planetBranches,plannedDates,xpInfo,planetOf,NODES,NODE_TASKS,
   DSA2,DSA_Q,COD_ORDER,LC,WEEKS,BUF,PHASE2,FLEX_WEEKS,REBASE,REBASE_ISO,BUFEND,EXT1,isoOf,fromIso,weekOf,dow,DAY
 };`;
@@ -1229,7 +1229,7 @@ test("Sprint NVIDIA tăng cường: một ngân sách, Python và systems hằng
       const ordered=[...d.blocks].sort((x,y)=>x.from-y.from);
       for(let i=1;i<ordered.length;i++) assert.ok(ordered[i].from>=ordered[i-1].from+ordered[i-1].size,d.iso+" không chồng giờ");
       assert.equal(d.blocks.filter(b=>a.HrSprint.python(b.kind)).reduce((m,b)=>m+b.size,0),30,d.iso+" có 30 phút Python");
-      assert.ok(d.blocks.some(b=>!a.HrSprint.python(b.kind)&&!a.HrSprint.questions(b.kind,b.id).length&&b.size===30),d.iso+" có một khối systems 30 phút");
+      assert.ok(d.blocks.some(b=>!a.HrSprint.python(b.kind)&&!a.HrSprint.questions(b.kind,b.id).length&&b.size===(d.planVersion===3?45:30)),d.iso+" có một khối systems");
       const ids=scheduled.blocks.flatMap(b=>b.items.map(x=>x.id));
       assert.deepEqual(J(ids).sort(),[...nvIds(a,d.iso),...J(a.ROLL.oa[d.iso])].sort());
       assert.equal(a.ROLL.lc[d.iso].length+a.ROLL.cod[d.iso].length,0);
@@ -1240,7 +1240,7 @@ test("Sprint NVIDIA tăng cường: một ngân sách, Python và systems hằng
         used.push(b.id);
         total+=b.size;if(b.language==="Python 3")py+=b.size;
         primary.push(...a.HrSprint.coding(b));
-        assert.equal(b.planVersion,2,"lượt chưa bắt đầu dùng kế hoạch tăng cường");
+        assert.equal(b.planVersion,a.HrSprint.edition(d.iso),"lượt chưa bắt đầu dùng lịch hiện hành");
         if(a.HrSprint.mock(b.kind)){
           assert.equal(b.size,60);
           assert.equal(a.HrSprint.budget(b.kind,b.planVersion),60);
@@ -1250,7 +1250,7 @@ test("Sprint NVIDIA tăng cường: một ngân sách, Python và systems hằng
           mockDays.push(d.iso);
           const following=ordered[ordered.indexOf(b)+1];
           assert.ok(following&&a.HrSprint.follows[following.kind]===b.kind,"mock có khối chữa và biến thể riêng cùng ngày");
-          assert.equal(following.size,60);
+          assert.equal(following.size,45);
           assert.ok(following.from>=b.from+60,"không chữa trong giờ mock");
         }
       }
@@ -1300,7 +1300,7 @@ test("Gộp log đo, bản chữa và lịch sử v2 không cho bản nháp ghi 
   const start=Date.parse("2026-12-13T02:00Z"), end=start+45*60000;
   const r={id:"oa-26",iso:"2026-12-13",slot:0,kind:"diag",start};
   const key=start+"-"+r.id, data=x=>({runs:{[key]:x}});
-  const raw={...r,end,proof:"attempt_01_original.cpp",novelty:"new",level:0,cause:"edge",
+  const raw={...r,end,proof:"attempt_01_original.cpp",novelty:"new",level:0,cause:"edge",pattern:"sliding window",
     q:[{result:"ac",idea:2,submit:9,ac:10},{result:"wrong"}],impl:21,debug:8};
   const fixed={...raw,reviewed:end+5000,fix:"small counterexample"};
   const v=h.merge(data(raw),data(fixed));
@@ -1311,13 +1311,17 @@ test("Gộp log đo, bản chữa và lịch sử v2 không cho bản nháp ghi 
   const merged=a.mergeData(a.data,a.importPayload(wrapped));
   const imported=a.mergeData(merged,a.importPayload({version:2,data:merged}));
   assert.deepEqual(J(imported.hrSprint),J(v));
+  const generic=J(imported);
+  delete generic.hrSprint.runs[key].pattern;
+  a.data=generic;a.buildRoll();
+  assert.equal(a.getPlan()["2026-12-14"].blocks.find(b=>b.slot===0).id,"oa-32","generic error keeps default drill order");
   a.data=imported;a.buildRoll();
   // The imported Dec 13 run is legacy v1. Its immutable schedule had no drill.
   // Do not silently consume oa-32 when calculating the next day's queue.
   assert.equal(a.getPlan()["2026-12-13"].planVersion,1);
   assert.ok(a.getPlan()["2026-12-13"].blocks.every(b=>b.kind!=="drill"));
-  assert.equal(a.getPlan()["2026-12-14"].blocks[0].id,"oa-32");
-  assert.equal(h.isMedium(a.getPlan()["2026-12-14"].blocks[0]),true);
+  assert.equal(a.getPlan()["2026-12-14"].blocks.find(b=>b.slot===0).id,"oa-33","logged window pattern survives import");
+  assert.equal(h.isMedium(a.getPlan()["2026-12-14"].blocks.find(b=>b.slot===0)),true);
   assert.equal(a.getPlan()["2026-12-13"].blocks[0].run.proof,raw.proof);
   const later=loadNv("2026-12-14",{mode:"nvidia",fixture:false});
   later.data=imported;later.buildRoll();
@@ -1456,7 +1460,7 @@ test("Ngày đã bắt đầu khoá đúng phiên bản; ngày chưa bắt đầ
   a.data.hrSprint=h.normalize({runs:{[start+"-"+old.id]:old}});a.buildRoll();
   assert.equal(h.versionForDay(date,a.data),1);
   assert.deepEqual(J(a.getPlan()[date].blocks.map(b=>[b.kind,b.size,b.planVersion])),[["diag",60,1],["tools",60,1],["py",60,1]]);
-  assert.ok(a.getPlan()["2026-12-14"].blocks.every(b=>b.planVersion===2));
+  assert.ok(a.getPlan()["2026-12-14"].blocks.every(b=>b.planVersion===3));
   const legacyData=a.emptyData();legacyData.mode="nvidia";
   for(const legacy of [{updatedAt:start,started:start},{updatedAt:start,prep:1}]){
     legacyData.hrSprint=h.normalize({[date]:legacy});
@@ -1466,7 +1470,7 @@ test("Ngày đã bắt đầu khoá đúng phiên bản; ngày chưa bắt đầ
   for(const id of ["nv-py-oa-toolkit","oa-12","lc-1","cod-3"]){
     legacyData.done={[id]:1};legacyData.at={[id]:date};
     assert.equal(h.versionForDay(date,legacyData),1,"giữ thời lượng của ngày đã hoàn thành "+id);
-    assert.equal(h.versionForDay("2026-12-14",legacyData),2,"lịch sử hôm qua không khoá ngày mới");
+    assert.equal(h.versionForDay("2026-12-14",legacyData),3,"lịch sử hôm qua không khoá ngày mới");
   }
   const fresh=a.emptyData();fresh.mode="nvidia";
   fresh.notes[date]="chưa học";fresh.proof["nv-cpp-oa-toolkit"]={reason:"ghi chú nháp"};
@@ -1567,7 +1571,7 @@ test("Sync nhiều phiên bản trong một ngày giữ từng lượt gốc và
   assert.ok(collided.blocks.every(b=>b.run),"ba lượt đã chiếm đủ 180 phút, không tạo thêm task mới");
 });
 
-test("80/20 · tách 34 giờ chính khỏi 4 khối tùy chọn, ưu tiên phút mất thực tế",()=>{
+test("80/20 · tách 35 giờ chính khỏi 4 khối tùy chọn, ưu tiên phút mất thực tế",()=>{
   const a=loadNv("2026-12-13",{mode:"nvidia",fixture:false}),h=a.HrSprint;
   const days=Object.values(a.getPlan());
   let core=0,extra=0,count=0;
@@ -1583,20 +1587,20 @@ test("80/20 · tách 34 giờ chính khỏi 4 khối tùy chọn, ưu tiên phú
     b.run={start:1};
     assert.equal(h.remaining(day,a.data).next.id,b.id,"đang làm thì có thể quay lại");
   }
-  assert.deepEqual([core,extra,count],[2040,240,36]);
+  assert.deepEqual([core,extra,count],[2100,180,36]);
   const r={id:"oa-26",iso:"2026-12-13",kind:"diag",start:1,end:45*60000+1,level:0,novelty:"new",cause:"edge",lost:4,q:[{result:"local"},{result:"local"}]};
   const slow={...r,cause:"debug",lost:13,pattern:"BFS",start:3};
   const history=[r,{...r,start:2},slow,{...r,cause:"logic",lost:44,level:1},{...r,kind:"pyA",lost:12},{...r,novelty:"repeat"}];
   assert.equal(h.focus(history),"debug");
   assert.equal(h.focus([r,r,{...slow,lost:8}]),"edge");
   const plan=h.plan("2026-12-14",{...a.data,hrSprint:{runs:{slow}}},()=>true,null);
-  assert.equal(plan["2026-12-14"].blocks[0].id,"oa-39");
+  assert.equal(plan["2026-12-14"].blocks.find(b=>b.slot===0).id,"oa-39");
 });
 
 test("Mock theo tường thuật · mẫu số cố định, câu trống tính sai, trên 80% ở từng đề",()=>{
   const a=loadNv("2026-12-13",{mode:"nvidia",fixture:false}),h=a.HrSprint;
   for(const [d,total,need] of [[15,27,22],[21,30,25]]){
-    const day=a.getPlan()["2026-12-"+d],b=day.blocks[0];
+    const day=a.getPlan()["2026-12-"+d],b=day.blocks.find(b=>h.mock(b.kind));
     const start=Date.parse(day.iso+"T02:00Z"),end=start+3600000;
     const q=[{result:"ac",submit:30,ac:32},{result:"ac",submit:49,ac:51}];
     const bank=h.bank(b);
@@ -1615,6 +1619,14 @@ test("Mock theo tường thuật · mẫu số cố định, câu trống tính 
       assert.deepEqual([g.total,g.correct,g.need,h.qualifies(v)],[total,n+2,need,n+2>=need]);
       assert.equal(g.missed.reduce((s,p)=>s+p[1],0),bank.length-n);
     }
+    const confirmed=h.normalize(wrap({...r,noSamples:true})).runs[key];
+    assert.equal(h.unassisted(confirmed),true);
+    assert.equal(h.unassisted(h.merge({},wrap(confirmed)).runs[key]),true);
+    assert.equal(h.unassisted(h.normalize(wrap(r)).runs[key]),false,"empty timestamps alone prove nothing");
+    const withSample=h.normalize(wrap({...r,noSamples:true,q:[{...q[0],sample:10},q[1]]})).runs[key];
+    assert.equal(h.unassisted(withSample),false);
+    assert.equal(h.unassisted({...confirmed,level:1}),false);
+    assert.equal(h.unassisted({...confirmed,novelty:"repeat"}),false);
     const first=h.normalize(wrap(r)),late=h.normalize(wrap({...r,answeredAt:end})).runs[key];
     assert.equal(h.grade(late).right,0,"hết giờ không nhận đáp án mới");
     assert.equal(h.grade({...r,q:[q[0],{result:"local"}]}).code,1);
@@ -1668,8 +1680,8 @@ test("Chạy cả 13 ngày với và không có giờ tùy chọn, tải lại s
         const pair=h.retest(b.kind,h.rows(a.data)),list=h.coding({...b,pair});
         if(h.follows[b.kind])assert.equal(pair,0);
         for(const name of list){assert.ok(!questions.has(name),name);questions.add(name);}
-        const start=Date.parse(iso+"T00:00+07:00")+(b.from+(pair==null?0:20))*60000;
-        const end=start+h.budget(b.kind)*60000;
+        const start=Date.parse(iso+"T00:00+07:00")+(b.from+(b.planVersion===3?[0,25,10,0][b.slot]:pair==null?0:20))*60000;
+        const end=start+h.limit(b)*60000;
         const r={...b,pair,start,end,reviewed:end+1,proof:"offline",fix:"test only",cause:"none",level:0,novelty:"new",
           q:Array.from({length:list.length||1},()=>({result:"local"}))};
         const key=start+"-"+b.id;
@@ -1677,7 +1689,7 @@ test("Chạy cả 13 ngày với và không có giờ tùy chọn, tải lại s
         a.buildRoll();
         const closed=a.getPlan()[iso].blocks[j].run;
         assert.equal(closed.reviewed,end+1);
-        if(!h.isExtra(b))for(const card of a.HrRecall.forBlock(closed)){
+        if(!h.isExtra(b))for(const card of a.HrReading.forBlock(closed)){
           assert.ok(!recall.has(card.id),card.id+" assigned twice");
           recall.add(card.id);
         }
@@ -1687,8 +1699,8 @@ test("Chạy cả 13 ngày với và không có giờ tùy chọn, tải lại s
       saved=J(a.data);
       assert.equal(h.stats(saved).eligible,false);
     }
-    assert.deepEqual([...recall].sort(),Array.from(loadNv("2026-12-13").HrRecall.cards,c=>c.id).sort());
-    assert.deepEqual([seen.size,minutes,questions.size],full?[51,2280,40]:[47,2040,36]);
+    assert.deepEqual([...recall].sort(),Array.from(loadNv("2026-12-13").HrReading.cards,c=>c.id).sort());
+    assert.deepEqual([seen.size,minutes,questions.size],full?[51,2280,40]:[47,2100,36]);
   }
 });
 
@@ -1795,4 +1807,21 @@ test("Same merged progress yields the same task order across the sprint and thro
     assert.deepEqual(ids(left),ids(right),left.iso);
     assert.equal(pc.DeviceSync.fingerprint(left),phone.DeviceSync.fingerprint(right),left.iso);
   }
+});
+
+test("Eleven short practices reveal no answer before a choice and never mark task completion",()=>{
+  const app=loadNv("2026-12-14",{mode:"nvidia",intensity:"hardcore",fixture:false});
+  const mod=app.HrPractice,before=J(app.data);
+  assert.equal(Object.keys(mod.drills).length,11);
+  for(const [,mins,question,options,correct,why,proof] of Object.values(mod.drills)){
+    assert.ok(mins<=4&&mins>0&&question&&why&&proof&&options[correct]);
+    assert.equal(new Set(options).size,3);
+  }
+  for(const iso of ["2026-12-13","2026-12-14","2026-12-25"]){
+    for(const status of ["rest","taper","after","upcoming"])assert.equal(mod.forDay({iso,status}),"");
+    assert.match(mod.forDay({iso,status:"active"}),/data-choice/);
+  }
+  assert.doesNotMatch(mod.forDay({iso:"2026-12-14",status:"active"}),/Bỏ 8 ngay/);
+  for(const id of ["nv-run-store","nv-run-compare","nv-run-demo"])assert.match(mod.forProject(id),/data-mini/);
+  assert.deepEqual(J(app.data),before);
 });

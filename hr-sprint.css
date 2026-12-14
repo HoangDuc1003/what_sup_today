@@ -75,6 +75,9 @@
 .hr-lessons [lang=en]{font-size:13px;font-style:italic}
 .hr-lessons pre{max-width:100%;overflow:auto;line-height:1.55;font-size:13px;padding:10px;border-radius:8px;background:color-mix(in srgb,var(--nv-accent) 8%,var(--surface))}
 
+.hr-no-sample summary{cursor:pointer}
+.hr-cues ul{padding-inline-start:20px;overflow-wrap:anywhere}
+.hr-cues li+li{margin-block-start:8px}
 /* Compact, read-only coaching; stays in the existing summary. */
 .hr-coach{border-top:1px solid var(--nv-line);padding-top:7px;margin-top:7px;overflow-wrap:anywhere}
 .hr-coach>summary{font-weight:700;color:var(--nv-accent);min-height:32px;display:list-item;align-content:center}
@@ -84,3 +87,20 @@
 #hrStage{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-height:1.5em}
 .hr-stamps{display:flex;flex-wrap:wrap;gap:6px;margin-block:4px 8px}
 .hr-stamps .btn{font-size:12px;min-height:32px}
+
+.hr-archive>summary{cursor:pointer;color:var(--nv-accent);font-weight:700;padding-block:8px}
+.hr-archive{min-width:0;overflow-wrap:anywhere}
+
+.hr-mini{margin:12px 0;padding:10px 12px;border:1px solid var(--nv-line);border-radius:12px}
+.hr-mini summary,.hr-roadmap-note summary{font-weight:700;cursor:pointer;color:var(--nv-accent)}
+.hr-choices{display:grid;gap:8px;margin:10px 0;grid-template-columns:minmax(0,1fr)}
+.hr-choices .btn{height:auto;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.45;padding:10px 12px}
+.hr-mini .hr-reply:not(:empty){border-left:3px solid var(--nv-accent);padding-left:10px}
+
+#studyDlg .hr-mini{--nv-accent:var(--accent);--nv-line:var(--line)}
+
+.hr-due textarea,.hr-exam input{box-sizing:border-box;width:100%;max-width:100%;display:block;font-size:16px;min-width:0;margin:8px 0}
+.hr-due textarea{resize:vertical}
+.hr-lock{background:var(--surface);color:var(--ink);border:2px solid #75b900;max-width:min(80vw,32rem);padding:1.6rem;border-radius:16px;line-height:1.6}
+.hr-lock::backdrop{background:#0a1409}
+.hr-concept details{margin-top:10px}

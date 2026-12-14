@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 const context=vm.createContext({});
-vm.runInContext(["hr-papers.js","hr-sprint.js"].map(name=>fs.readFileSync(new URL("../"+name,import.meta.url),"utf8")).join("\n")+"\nglobalThis.H=HrSprint;",context);
+vm.runInContext(["hr-papers.js","hr-evidence.js","hr-validation.js","hr-sprint.js"].map(name=>fs.readFileSync(new URL("../"+name,import.meta.url),"utf8")).join("\n")+"\nglobalThis.H=HrSprint;",context);
 const H=context.H;
 const empty=()=>({mode:"nvidia",done:{},at:{},off:{},cut:[],hrSprint:{}});
 const day=(iso,data=empty())=>H.plan(iso,data,()=>true,null)[iso];
@@ -24,7 +24,7 @@ test("new C++ drills from Dec 14 are Medium; historical drills and mocks are unc
   assert.ok(planned.length>=8);
   const slugs=planned.flatMap(b=>{
     assert.equal(H.isMedium(b),true);
-    assert.equal(b.size,60);assert.equal(H.budget(b.kind,b.planVersion),45);
+    assert.equal(b.size,b.slot===1?45:60);assert.equal(H.limit(b),b.slot===1?20:60);
     return [...H.coding(b),...H.coding({...b,alt:true})];
   });
   assert.equal(new Set(slugs).size,slugs.length);
@@ -60,7 +60,7 @@ test("two distinct fast L0 ACs unlock at most one 30-minute stretch; no fake cre
   const iso="2026-12-14", [a,b]=drill(iso),ra=record(a),rb=record(b);
   const data=store(empty(),[ra,rb]), before=JSON.stringify(data);
   const f=H.fastTrack(day(iso,data),data);
-  assert.equal(f.count,2);assert.equal(f.saved,70);assert.equal(f.minutes,30);
+  assert.equal(f.count,2);assert.equal(f.saved,45);assert.equal(f.minutes,30);
   assert.ok(f.problems.every(p=>p.url.startsWith("https://leetcode.com/problems/")));
   assert.equal(JSON.stringify(data),before);
   assert.equal(H.fastTrack({...day(iso,data),taper:true},data),null);

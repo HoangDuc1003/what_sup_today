@@ -4,7 +4,7 @@ const HrRoadmapView=(()=>{
   const H=HrSprint;
   let dialog,selected,lesson,blockedAtOpen=false;
   const today=()=>isoOf(todayUTC());
-  const unfinished=()=>H.rows(data).some(r=>!r.end);
+  const unfinished=()=>HrTraining.busy();
   const minutes=n=>n>=60?(Math.floor(n/60)+" giờ"+(n%60?" "+n%60+"′":"")):n+"′";
   const clock=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
   const button=(action,id,label)=>'<button type="button" class="btn" data-roadmap="'+action+'" data-roadmap-id="'+esc(id)+'">'+esc(label)+'</button>';
@@ -18,12 +18,23 @@ const HrRoadmapView=(()=>{
     return unfinished()?'<span class="small">Chốt lượt đang mở trước khi xem bài học.</span>':button("lesson",b.id,"Bài học · tự kiểm");
   }
   function criterion(b){
+    if(b.planVersion===3)return HrTraining.practice(b)+(H.mock(b.kind)?" Vượt 80% từng đề và đạt ít nhất 2 AC.":"");
     if(H.mock(b.kind))return "Đo 60′ độc lập; lưu điểm từng phần, mốc nộp/AC và bản đầu. Mục tiêu nội bộ: trên 80% từng đề, ít nhất 2 AC đúng giờ; chữa ở khối riêng.";
     if(H.follows[b.kind])return "Chữa mock "+H.follows[b.kind]+" trước; ghi ca sai nhỏ nhất → nguyên nhân → sửa, rồi tự giải biến thể mới và lưu proof.";
     if(b.kind==="diag"||b.kind==="drill")return (H.isMedium(b)?"Medium · mục tiêu 20–30′, tối đa 45′. L0 vẫn là tự làm. ":"")+"45′ tự làm + 15′ kiểm thử/chữa; ghi bản đầu, mức hỗ trợ và lỗi chính. Chưa AC vẫn ghi đúng kết quả.";
     if(/^py[A-H]$/.test(b.kind))return "20′ tự viết + 10′ kiểm thử/chữa; phân biệt kết quả tại máy và AC, bài mới và bài đã xem.";
     const list=unfinished()?[]:cards(b);
     return list.length?list.map(c=>c.check).join(" "):"Tự giải thích, kiểm lại trên dữ kiện mới và lưu bằng chứng trong giới hạn buổi học. Chỉ tích cả task khi đạt đủ Đạt khi.";
+  }
+  // Let a late starter review prior fundamentals without scheduling a make-up
+  // task. A drill still queued for a future day stays sealed until attempted.
+  function archive(day){
+    if(day.iso>=today()||unfinished())return "";
+    const prior=H.plan(H.first,{mode:"nvidia",off:{},done:{},at:{},cut:[]},id=>!!TASKS[id],null)[day.iso];
+    const pending=new Set(Object.values(nvPlan).flatMap(d=>d.blocks.filter(b=>!b.run?.end).map(b=>b.id)));
+    const lessons=(prior?.blocks||[]).filter(b=>!H.isExtra(b)&&!pending.has(b.id)).flatMap(b=>HrReading.forBlock(b));
+    return lessons.length?'<details class="hr-archive"><summary>Ôn kiến thức ngày '+dateLabel(day.iso)+' · '+lessons.length+' thẻ</summary>'+
+      '<p>Chỉ xem thẻ cần thiết trong giờ chữa. Việc đọc không tạo lượt làm, điểm hay task học bù.</p>'+HrView.reviewCards(lessons)+'</details>':"";
   }
   function dayHTML(day){
     const info='<p class="hr-roadmap-eyebrow">'+esc(day.phase)+' · '+esc(statusText[day.status])+'</p>'+
@@ -45,16 +56,16 @@ const HrRoadmapView=(()=>{
         '<h4>'+esc(b.id?HrView.label(b):"Nghỉ · không thêm việc")+'</h4><p class="small">'+esc(blockText[b.status])+ (b.id?' · '+esc(b.id):'')+'</p>'+
         (b.id?'<p><b>Cần trước:</b> '+esc(prerequisite)+'</p><p><b>Tự kiểm:</b> '+esc(criterion(b))+'</p>'+flow+lessonButton(b):'')+'</li>';
     }).join("");
-    const recall=day.recall.length&&!unfinished()?'<aside class="hr-roadmap-note"><b>Ôn đến hạn trong giờ chữa đã có</b><p>'+day.recall.map(r=>esc(r.id+" · "+r.cause)).join("; ")+'. Đổi dữ kiện, tự làm trước khi mở bản chữa. Không cộng thêm giờ.</p></aside>':"";
-    return info+load+quiet+(blocks?'<ol class="hr-roadmap-blocks">'+blocks+'</ol>':"")+recall+
+    return info+load+quiet+archive(day)+HrTraining.retrieval(day.iso)+HrTraining.concept(day)+
+      (blocks?'<ol class="hr-roadmap-blocks">'+blocks+'</ol>':"")+(!day.recall.length?HrPractice.forDay(day):"")+
       '<div class="btnrow">'+button("day",day.iso,"Xem lịch ngày "+dateLabel(day.iso))+'</div>';
   }
   function followupHTML(){
-    if(typeof NV_AGENT_WEEKS==="undefined")return "";
-    return '<details class="hr-roadmap-followup"><summary>Sau sprint · một dự án xuyên suốt, chặng 3–8</summary><p>Agent Run Comparison · đi theo hàng đợi hiện tại. Mỗi chặng cần code, test và proof trước khi mở rộng.</p><ol>'+
+    if(unfinished()||typeof NV_AGENT_WEEKS==="undefined")return "";
+    return '<details class="hr-roadmap-followup"><summary>Sau sprint · một dự án xuyên suốt, chặng 3–8</summary><p>Agent Run Comparison · đi theo hàng đợi hiện tại. 12 mốc trên 6 task có sẵn. Mỗi mốc cần quyết định thiết kế, commit, test lỗi, số đo và phần trình bày tiếng Anh.</p><ol>'+
       NV_AGENT_WEEKS.map(ph=>{
         const id=NV_PHASES[ph].taskIds.find(id=>id.startsWith("nv-run-")),task=TASKS[id];
-        return '<li><b>'+esc(NV_PHASES[ph].name||ph)+'</b><p>'+esc(task?.t||"")+'</p><p class="small">'+esc(task?.dod||"")+'</p></li>';
+        return '<li><b>'+esc(NV_PHASES[ph].name||ph)+'</b><p>'+esc(task?.t||"")+'</p><p class="small">'+esc(task?.dod||"")+'</p>'+HrTraining.project(id)+HrPractice.forProject(id)+'</li>';
       }).join("")+'</ol></details>';
   }
   function overview(){
@@ -63,6 +74,12 @@ const HrRoadmapView=(()=>{
     if(!model.days.some(d=>d.iso===selected))selected=H.inWindow(today())?today():H.last;
     const day=model.days.find(d=>d.iso===selected);
     lesson=null;blockedAtOpen=unfinished();
+    if(blockedAtOpen){
+      dialog.innerHTML='<div class="hr-roadmap-head"><h2 id="hrRoadmapTitle">Đang đo độc lập</h2>'+button("close","","Đóng")+'</div><p class="hr-roadmap-body">Chốt bản đầu trước khi mở bài học và kết quả cũ.</p>'+
+        "";
+      if(!dialog.open)dialog.showModal();
+      return;
+    }
     const gate=blockedAtOpen?"Đang đo độc lập":{unmeasured:"Chưa đủ mock",building:"Đang đo",S:"S · 2 mock","S+":"S+ · 3 mock"}[model.readiness.rank];
     dialog.innerHTML='<div class="hr-roadmap-head"><div><p class="hr-roadmap-eyebrow">NVIDIA · 13–25/12/2026</p><h2 id="hrRoadmapTitle">Roadmap · học gì, kiểm ra sao</h2></div>'+button("close","","Đóng")+'</div>'+
       '<div class="hr-roadmap-body"><div class="hr-roadmap-stats">'+
@@ -70,8 +87,12 @@ const HrRoadmapView=(()=>{
       '<div><b>'+minutes(model.remaining.core)+'</b><span>chính còn trong lịch</span></div>'+
       '<div><b>'+minutes(model.remaining.extra)+'</b><span>tùy chọn còn lại / '+minutes(model.baseline.extra)+'</span></div>'+
       '<div><b>'+model.independentMocks+'</b><span>mock mới L0 đã tự ghi</span></div></div>'+
-      '<p class="small"><b>Chuẩn nội bộ:</b> '+esc(gate)+' · S: 2 đề mới khác nhau ≥90%; S+: 3 đề mới khác nhau ≥95%; đủ code AC trong giờ, có cả đề hỗn hợp và thuần code, có rà nộp và chữa. Không phải xác suất đỗ.</p>'+
-      '<p class="small">34 giờ là khung đủ 13 ngày. Lịch thực tế theo tiến độ, ngày nghỉ và phiên đã bắt đầu. 25/12 là cuối sprint; ngày thi và ngôn ngữ còn chờ thư mời.</p>'+
+      '<p class="small"><b>Chuẩn nội bộ:</b> '+esc(gate)+' · S cần 2 đề riêng liên tiếp ≥90%, S+ cần 3 đề ≥95%. Mỗi chuỗi cần cả đề hỗn hợp và thuần code vào ngày khác nhau, tối thiểu 2 AC mỗi đề, có giải thích và rà nộp. Không quy đổi ra xác suất đỗ.</p>'+
+      '<p class="small">Khung gốc gồm 13 ngày. Lịch thực tế theo tiến độ, ngày nghỉ và phiên đã bắt đầu. 25/12 là cuối sprint; ngày thi và ngôn ngữ còn chờ thư mời.</p>'+
+      '<details class="hr-roadmap-note hr-no-sample"><summary><b>Tập giải không xem ví dụ · trong giờ đã xếp</b></summary>'+
+      '<p>Trước khi chạy, che phần ví dụ. Dành 90 giây ghi đại lượng cần tìm, điều kiện giữ đúng và một ca biên tự tạo. Nếu hai cách đều có vẻ đúng, thử đổi một ràng buộc để loại một cách.</p>'+
+      '<p>Khi chữa, mở Xem kết quả. Chọn một thẻ liên quan, tự giải thích lại từ đầu và ghi điều khiến mình đổi hướng. Dùng tối đa 4 phút khi chữa drill hoặc 5 phút khi chữa mock. Đề đã xem đáp án chỉ dùng để ôn.</p></details>'+
+      HrTraining.validation()+HrTraining.progress()+
       '<aside class="hr-roadmap-note"><b>'+esc(model.guidance.cause?'Ưu tiên · '+H.causes[model.guidance.cause]:'Bước tiếp theo')+'</b><p>'+esc(model.guidance.text)+
       (!blockedAtOpen&&model.guidance.topic?' Nhóm cần chữa trong mock hỗn hợp mới nhất: '+esc(model.guidance.topic)+'.':'')+'</p>'+
       (model.next?'<p class="small">Theo lịch: '+dateLabel(model.next.iso)+' · '+esc(HrView.label(model.next))+'</p>':'')+'</aside>'+
@@ -100,6 +121,7 @@ const HrRoadmapView=(()=>{
   }
   function init(){
     dialog=document.getElementById("hrRoadmap");
+    dialog.addEventListener("click",HrPractice.handle);
     document.addEventListener("click",e=>{
       const btn=e.target.closest("[data-roadmap]");if(!btn)return;
       const action=btn.dataset.roadmap,id=btn.dataset.roadmapId;
@@ -119,5 +141,5 @@ const HrRoadmapView=(()=>{
       }else if(!lesson&&blocked!==blockedAtOpen)overview();
     },1000);
   }
-  return {init,lessonButton};
+  return {init,lessonButton,refresh:overview};
 })();
