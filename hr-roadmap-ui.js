@@ -18,10 +18,11 @@ const HrRoadmapView=(()=>{
     return unfinished()?'<span class="small">Chốt lượt đang mở trước khi xem bài học.</span>':button("lesson",b.id,"Bài học · tự kiểm");
   }
   function criterion(b){
+    if(b.kind==="cppOA")return HrTraining.cppPractice(b);
     if(b.planVersion===3)return HrTraining.practice(b)+(H.mock(b.kind)?" Vượt 80% từng đề và đạt ít nhất 2 AC.":"");
     if(H.mock(b.kind))return "Đo 60′ độc lập; lưu điểm từng phần, mốc nộp/AC và bản đầu. Mục tiêu nội bộ: trên 80% từng đề, ít nhất 2 AC đúng giờ; chữa ở khối riêng.";
     if(H.follows[b.kind])return "Chữa mock "+H.follows[b.kind]+" trước; ghi ca sai nhỏ nhất → nguyên nhân → sửa, rồi tự giải biến thể mới và lưu proof.";
-    if(b.kind==="diag"||b.kind==="drill")return (H.isMedium(b)?"Medium · mục tiêu 20–30′, tối đa 45′. L0 vẫn là tự làm. ":"")+"45′ tự làm + 15′ kiểm thử/chữa; ghi bản đầu, mức hỗ trợ và lỗi chính. Chưa AC vẫn ghi đúng kết quả.";
+    if(b.kind==="diag"||b.kind==="drill")return (H.difficulty(b)?H.difficulty(b)+" · tối đa 45′. L0 vẫn là tự làm. ":"")+"45′ tự làm + 15′ kiểm thử/chữa; ghi bản đầu, mức hỗ trợ và lỗi chính. Chưa AC vẫn ghi đúng kết quả.";
     if(/^py[A-H]$/.test(b.kind))return "20′ tự viết + 10′ kiểm thử/chữa; phân biệt kết quả tại máy và AC, bài mới và bài đã xem.";
     const list=unfinished()?[]:cards(b);
     return list.length?list.map(c=>c.check).join(" "):"Tự giải thích, kiểm lại trên dữ kiện mới và lưu bằng chứng trong giới hạn buổi học. Chỉ tích cả task khi đạt đủ Đạt khi.";

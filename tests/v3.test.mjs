@@ -48,7 +48,7 @@ test("V3 orders seven phases in 180 minutes, with four bounded optional blocks a
   assert.equal(plan(d)[today.iso].planVersion,2);
   assert.equal(plan(d)["2026-12-15"].planVersion,3);
   assert.equal(H.limit(H.rows(d)[0]),45);
-  assert.equal(H.isMedium(H.rows(d)[0]),true);
+  assert.equal(H.isAdvanced(H.rows(d)[0]),true);
 });
 test("Recall crosses sprint and year, preserves first answer across sync and ignores fabricated dates",()=>{
   const b=plan()["2026-12-22"].blocks[1],r=attempt(b);

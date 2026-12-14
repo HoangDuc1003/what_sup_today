@@ -43,6 +43,110 @@ const HrSprint=(()=>{
     pyA:["oa-62"],pyB:["oa-63"],pyC:["oa-64"],pyD:["oa-65"],
     pyE:["oa-66"],pyF:["oa-67"],pyG:["oa-68"],pyH:["oa-69"]
   };
+  // Pending pre-OA Python blocks are replaced by new IDs; never relabel old runs.
+  const cppCutover="2026-12-14";
+  const cppEvening={
+    "oa-70": {
+      "label": "Chuỗi · cửa sổ trượt",
+      "skill": "oa-33",
+      "questions": [
+        "lc:permutation-in-string",
+        "lc:find-all-anagrams-in-a-string"
+      ]
+    },
+    "oa-71": {
+      "label": "Mảng · tiền tố và tần suất",
+      "skill": "oa-43",
+      "questions": [
+        "lc:subarray-sums-divisible-by-k",
+        "lc:binary-subarrays-with-sum"
+      ]
+    },
+    "oa-72": {
+      "label": "Heap · lịch thực thi",
+      "skill": "oa-38",
+      "questions": [
+        "lc:task-scheduler",
+        "lc:reorganize-string"
+      ]
+    },
+    "oa-73": {
+      "label": "Đồ thị · BFS và trạng thái",
+      "skill": "oa-39",
+      "questions": [
+        "lc:shortest-path-in-binary-matrix",
+        "lc:open-the-lock"
+      ]
+    },
+    "oa-74": {
+      "label": "Nhị phân · tìm miền đáp án",
+      "skill": "oa-35",
+      "questions": [
+        "lc:capacity-to-ship-packages-within-d-days",
+        "lc:koko-eating-bananas"
+      ]
+    },
+    "oa-75": {
+      "label": "DP · trạng thái một chiều",
+      "skill": "oa-40",
+      "questions": [
+        "lc:longest-increasing-subsequence",
+        "lc:decode-ways"
+      ]
+    },
+    "oa-76": {
+      "label": "Khoảng · sắp xếp và tham lam",
+      "skill": "oa-36",
+      "questions": [
+        "lc:minimum-number-of-arrows-to-burst-balloons",
+        "lc:interval-list-intersections"
+      ]
+    },
+    "oa-77": {
+      "label": "Stack · biểu thức và thứ tự",
+      "skill": "oa-35",
+      "questions": [
+        "lc:evaluate-reverse-polish-notation",
+        "lc:simplify-path"
+      ]
+    },
+    "oa-78": {
+      "label": "Đồ thị · topo và union-find",
+      "skill": "oa-39",
+      "questions": [
+        "lc:course-schedule-ii",
+        "lc:redundant-connection"
+      ]
+    },
+    "oa-79": {
+      "label": "Cây · trạng thái đệ quy",
+      "skill": "oa-37",
+      "questions": [
+        "lc:path-sum-iii",
+        "lc:binary-tree-right-side-view"
+      ]
+    },
+    "oa-80": {
+      "label": "DP · hai chiều",
+      "skill": "oa-40",
+      "questions": [
+        "lc:unique-paths-ii",
+        "lc:longest-common-subsequence"
+      ]
+    },
+    "oa-81": {
+      "label": "Tổng ôn · cấu trúc dữ liệu",
+      "skill": "oa-32",
+      "questions": [
+        "lc:insert-delete-getrandom-o1",
+        "lc:design-twitter"
+      ]
+    }
+  };
+  catalog.cppOA=Object.keys(cppEvening);
+  const cppTaskFor=iso=>iso>=cppCutover&&iso<=last?catalog.cppOA[Number(iso.slice(-2))-14]:undefined;
+  const cppSlot=(iso,version,slot)=>[2,3].includes(version)&&!!cppTaskFor(iso)&&python(slots[+iso.slice(-2)]?.[slot]);
+  const cppTopic=r=>r.kind==="cppOA"?cppEvening[r.id]?.label:"";
   const oldMinutes=k=>["memory","sem","systems","collections","bits","debug"].includes(k)?30:60;
   const python=k=>["py","sem","collections","json","debug","pyreview","pyrecall"].includes(k)||/^py[A-H]$/.test(k);
   const minutes=(k,version=2)=>version===1?oldMinutes(k):
@@ -98,6 +202,15 @@ const HrSprint=(()=>{
   };
   const isMedium=r=>r?.tier==="medium"&&r.kind==="drill"&&[2,3].includes(r.planVersion)&&
     r.iso>="2026-12-14"&&r.iso<=last&&own(mediumDrills,r.id);
+  const advancedDrills={"oa-32":["lc:longest-consecutive-sequence","lc:4sum-ii"],"oa-33":["lc:max-consecutive-ones-iii","lc:subarray-product-less-than-k"],"oa-43":["lc:continuous-subarray-sum","lc:count-number-of-nice-subarrays"],"oa-35":["lc:find-minimum-in-rotated-sorted-array","lc:find-the-duplicate-number"],"oa-36":["lc:gas-station","lc:car-fleet"],"oa-38":["lc:find-k-pairs-with-smallest-sums","lc:kth-smallest-element-in-a-sorted-matrix"],"oa-39":["lc:network-delay-time","lc:cheapest-flights-within-k-stops"],"oa-34":["lc:longest-palindromic-substring","lc:compare-version-numbers"],"oa-40":["lc:partition-equal-subset-sum","lc:word-break"],"oa-37":["lc:lowest-common-ancestor-of-a-binary-tree","lc:validate-binary-search-tree"],"oa-44":["lc:search-a-2d-matrix-ii","lc:game-of-life"],"oa-61":["lc:jump-game-ii","lc:minimum-number-of-operations-to-make-array-empty"]};
+  const hardDrills={"oa-32":["lc:first-missing-positive","lc:substring-with-concatenation-of-all-words"],"oa-33":["lc:minimum-window-substring","lc:sliding-window-maximum"],"oa-43":["lc:count-of-range-sum","lc:shortest-subarray-with-sum-at-least-k"],"oa-35":["lc:largest-rectangle-in-histogram","lc:median-of-two-sorted-arrays"],"oa-36":["lc:minimum-number-of-refueling-stops","lc:course-schedule-iii"],"oa-38":["lc:find-median-from-data-stream","lc:ipo"],"oa-39":["lc:word-ladder","lc:critical-connections-in-a-network"],"oa-34":["lc:regular-expression-matching","lc:wildcard-matching"],"oa-40":["lc:burst-balloons","lc:distinct-subsequences"],"oa-37":["lc:binary-tree-maximum-path-sum","lc:reverse-nodes-in-k-group"],"oa-44":["lc:maximal-rectangle","lc:longest-increasing-path-in-a-matrix"],"oa-61":["lc:split-array-largest-sum","lc:minimum-number-of-taps-to-open-to-water-a-garden"]};
+  // Medium+ is an internal label for harder Medium tasks, not a LeetCode tier.
+  // Hard is reserved for full primary slots; the 20′ transfer stays Medium+.
+  const isAdvanced=r=>["advanced","hard"].includes(r?.tier)&&r.kind==="drill"&&[2,3].includes(r.planVersion)&&
+    r.iso>=cppCutover&&r.iso<=last&&own(r.tier==="hard"?hardDrills:advancedDrills,r.id)&&
+    (r.tier!=="hard"||r.slot===0);
+  const difficulty=r=>r?.kind==="cppOA"?"Medium+":isAdvanced(r)?(r.tier==="hard"?"Hard":"Medium+"):isMedium(r)?"Medium":"";
+  const tierRank=r=>isAdvanced(r)?(r.tier==="hard"?3:2):isMedium(r)?1:0;
   const problemUrl=slug=>/^lc:[a-z0-9-]+$/.test(slug)?
     "https://leetcode.com/problems/"+slug.slice(3)+"/":
     /^[a-z0-9-]+$/.test(slug)?"https://www.hackerrank.com/challenges/"+slug+"/problem":"";
@@ -106,7 +219,8 @@ const HrSprint=(()=>{
     ["3Sum","lc:3sum"],
     ["Product of Array Except Self","lc:product-of-array-except-self"],
     ["Container With Most Water","lc:container-with-most-water"],
-    ["Longest Repeating Character Replacement","lc:longest-repeating-character-replacement"]
+    ["Longest Repeating Character Replacement","lc:longest-repeating-character-replacement"],
+    ["Trapping Rain Water · Hard","lc:trapping-rain-water"]
   ];
   // Each mock question has fresh transfer problems. Persist the chosen pair when
   // starting the retest so a later sync cannot silently change its problem.
@@ -138,6 +252,9 @@ const HrSprint=(()=>{
   const paperFor=(k,v)=>v>=2?(k==="S"?"S24":k==="B"?"B25":null):null;
   const bank=r=>r.paper&&r.paper===paperFor(r.kind,r.planVersion)?HrPapers[r.paper]:[];
   function questions(k,id,alt=false,pair,paper,tier){
+    if(k==="cppOA"&&own(cppEvening,id))return [cppEvening[id].questions[+alt]];
+    if(k==="drill"&&tier==="hard"&&own(hardDrills,id))return [hardDrills[id][+alt]];
+    if(k==="drill"&&tier==="advanced"&&own(advancedDrills,id))return [advancedDrills[id][+alt]];
     if(k==="drill"&&tier==="medium"&&own(mediumDrills,id))return [mediumDrills[id][+alt]];
     if(k==="B"&&paper==="B25")return alt?packs.B[1].slice(0,2):["two-arrays","sansa-and-xor"];
     if(packs[k])return packs[k][+alt];
@@ -156,9 +273,9 @@ const HrSprint=(()=>{
   }
   const mock=k=>["S","A","M","B","L"].includes(k);
   const budget=(k,version=2,slot=0)=>version===3?[60,20,35,20][slot]:mock(k)?60:k==="diag"||k==="drill"?45:follows[k]?35:
-    version===2&&/^py[A-H]$/.test(k)?20:minutes(k,version);
+    version===2&&(k==="cppOA"||/^py[A-H]$/.test(k))?20:minutes(k,version);
   const limit=r=>budget(r.kind,r.planVersion??1,r.slot);
-  const isBlind=k=>!!packs[k]||k==="drill"||/^py[A-H]$/.test(k);
+  const isBlind=k=>!!packs[k]||k==="drill"||k==="cppOA"||/^py[A-H]$/.test(k);
   const add=(iso,n)=>new Date(Date.parse(iso)+n*86400000).toISOString().slice(0,10);
   const num=x=>Number.isFinite(x)&&x>=0&&x<=999?x:null;
   const validStamp=t=>Number.isSafeInteger(t)&&t>0&&t<4102444800000;
@@ -198,12 +315,12 @@ const HrSprint=(()=>{
       const version=r?.planVersion??1;
       if(!r||![1,2,3].includes(version)||version===3&&edition(r.iso)!==3||!own(catalog,r.kind)||!validStamp(r.start)||key!==r.start+"-"+r.id||
         !/^2026-12-(1[3-9]|2[0-5])$/.test(r.iso)||!Number.isInteger(r.slot)||
-        (version===1?legacySlots:slots)[+r.iso.slice(-2)][r.slot]!==r.kind||!(catalog[r.kind].includes(r.id)||
+        !(r.kind==="cppOA"?cppSlot(r.iso,version,r.slot)&&cppTaskFor(r.iso)===r.id:(version===1?legacySlots:slots)[+r.iso.slice(-2)][r.slot]===r.kind)||!(catalog[r.kind].includes(r.id)||
         (r.kind==="drill"&&r.id==="oa-40")))continue;
       const a={id:r.id,kind:r.kind,iso:r.iso,slot:r.slot,start:r.start,alt:r.alt===true,planVersion:version};
       Object.assign(a,HrEvidence.labState({...r,planVersion:version}));
-      if(r.tier!==undefined&&!isMedium({...r,planVersion:version}))continue;
-      if(isMedium({...r,planVersion:version}))a.tier="medium";
+      if(r.tier!==undefined&&!isMedium({...r,planVersion:version})&&!isAdvanced({...r,planVersion:version}))continue;
+      if(r.tier!==undefined)a.tier=r.tier;
       if(r.paper&&r.paper===paperFor(r.kind,version)){
         a.paper=r.paper;
         a.answers=bank(a).map((_,i)=>{
@@ -251,7 +368,7 @@ const HrSprint=(()=>{
       const old=(out.runs??={})[key];
       // A legacy client cannot identify the new problem. Never attach its
       // answer/review to a different question, even if the run key matches.
-      if(old&&old.tier!==r.tier){out.runs[key]=isMedium(old)?old:r;continue;}
+      if(old&&old.tier!==r.tier){out.runs[key]=tierRank(old)>tierRank(r)?old:r;continue;}
       // Never graft another timetable's answer or review onto this cutoff.
       if(old&&old.planVersion!==r.planVersion&&[old.planVersion,r.planVersion].includes(3)){
         out.runs[key]=old.end!==undefined&&r.end===undefined?old:r.end!==undefined&&old.end===undefined?r:old.planVersion===3?old:r;
@@ -293,7 +410,7 @@ const HrSprint=(()=>{
     return out;
   }
   const rows=data=>Object.values(data.hrSprint?.runs||{}).sort(runOrder);
-  const coding=r=>questions(r.kind,r.id,r.alt,r.pair,r.paper,isMedium(r)?"medium":undefined);
+  const coding=r=>questions(r.kind,r.id,r.alt,r.pair,r.paper,isAdvanced(r)||isMedium(r)?r.tier:undefined);
   const measured=r=>!!r.end&&r.novelty==="new"&&r.level===0;
   const validTimes=q=>{
     const a=[q.open,q.idea,q.run,q.sample,q.submit,q.ac].filter(v=>v!=null);
@@ -382,7 +499,7 @@ const HrSprint=(()=>{
     [/^(dp|quy hoạch động)$/i,"oa-40"]
   ];
   const patternKey=r=>String(r.pattern||"").trim().toLowerCase().replace(/\s+/g," ");
-  const topicTask=r=>drills.includes(r.skillId)?r.skillId:patternTask.find(([re])=>re.test(patternKey(r)))?.[1]||"";
+  const topicTask=r=>drills.includes(r.skillId)?r.skillId:patternTask.find(([re])=>re.test(patternKey(r)))?.[1]||(r.kind==="cppOA"?cppEvening[r.id]?.skill:"")||"";
   const recentCoding=history=>history.filter(r=>usable(r)&&!python(r.kind)&&coding(r).length)
     .slice().sort(runOrder).slice(-3);
   function unresolved(history){
@@ -414,7 +531,7 @@ const HrSprint=(()=>{
       a.cause.localeCompare(b.cause)).map(({topicWeight,...g})=>g);
   }
   const focus=history=>priorities(history)[0]?.cause||"";
-  function plan(today,data,hasTask,oaDate,preferred=3){
+  function plan(today,data,hasTask,oaDate,preferred=3,cppFocus=preferred!==2){
     const days={}, held=new Set(), logs=rows(data);
     if(data.mode!=="nvidia"||today<first)return days;
     const take=list=>list.find(id=>hasTask(id)&&!held.has(id)&&!data.cut.includes(id)&&!data.done[id]);
@@ -448,7 +565,7 @@ const HrSprint=(()=>{
       if(i===13)[35,30,25,30].forEach((m,j)=>{if(legacy?.prep&(1<<j))spent+=m;});
       let accounted=spent;
       for(const id of previous){
-        const index=timetable.findIndex(b=>catalog[b.kind].includes(id));
+        const index=timetable.findIndex(b=>catalog[b.kind].includes(id)||(cppSlot(iso,version,b.slot)&&cppTaskFor(iso)===id));
         if(index<0||skipped.has(index)){spent+=60;accounted+=60;}
         else{skipped.add(index);accounted+=timetable[index].size;}
       }
@@ -459,7 +576,7 @@ const HrSprint=(()=>{
         const ownVersion=run.planVersion??1, ownSlot=schedule(iso,ownVersion)[run.slot];
         if(!ownSlot)continue;
         day.blocks.push({id:run.id,iso,slot:run.slot,from:ownSlot.from,kind:run.kind,size:ownSlot.size,
-          run,paper:run.paper,language:lang(run.kind),planVersion:ownVersion,...(isMedium(run)?{tier:"medium"}:{})});
+          run,paper:run.paper,language:lang(run.kind),planVersion:ownVersion,...(run.tier?{tier:run.tier}:{})});
       }
       let remaining=Math.max(0,day.budget-accounted-day.blocks.reduce((n,b)=>n+b.size,0));
       // Keep the diagnostic or mock if a whole block still fits. No double
@@ -471,13 +588,17 @@ const HrSprint=(()=>{
       timetable.forEach(({kind,slot,from,size})=>{
         if(past||off||day.after||day.taper||skipped.has(slot)||size>remaining)return;
         if(day.blocks.some(b=>from<b.from+b.size&&b.from<from+size))return;
+        // Reserve the same time slot. Only pending work changes.
+        if(cppFocus&&cppSlot(iso,version,slot))kind="cppOA";
         const extra=isExtra({iso,slot,kind,planVersion:version});
-        const pool=kind==="drill"?(extra?extension:queue):catalog[kind];
+        const pool=kind==="cppOA"?[cppTaskFor(iso)]:kind==="drill"?(extra?extension:queue):catalog[kind];
         const known=kind==="diag"&&history.some(r=>usable(r)&&r.q.length>1&&r.impl!=null&&r.debug!=null&&r.q.some(q=>q.idea!=null));
         const id=!known&&take(pool);
         if(id)held.add(id);
         day.blocks.push({id:id||"",iso,slot,from,kind,size,paper:paperFor(kind,version),language:lang(kind),planVersion:version,
-          ...(isMedium({id,kind,iso,planVersion:version,tier:"medium"})?{tier:"medium"}:{})});
+          ...(isMedium({id,kind,iso,planVersion:version,tier:"medium"})?{
+            tier:cppFocus?(slot===0&&["2026-12-18","2026-12-22","2026-12-24"].includes(iso)?"hard":"advanced"):"medium"
+          }:{})});
         remaining-=size;
       });
       day.blocks.sort((a,b)=>a.from-b.from||(a.run?.start||0)-(b.run?.start||0));
@@ -523,7 +644,7 @@ const HrSprint=(()=>{
     if(b.planVersion===3){
       if(b.slot===2)return [[10,"Nhớ lại tối đa hai lỗi đến hạn, tự tạo ca biên rồi đối chiếu"],[35,"Tự gõ từ trang trắng, chạy thử, nêu bất biến và một phản ví dụ"]];
       if(b.slot===1)return [[25,"Chữa bản đầu. Thu nhỏ ca sai, so với vét cạn và lưu test ngăn tái phát"],[20,"Đổi một điều kiện, tự giải bài khác không xem đáp án"]];
-      if(b.slot===3)return [[20,"Viết Python từ đầu, thử biên và chạy test"],[10,"Ghi bản đầu, mức trợ giúp, test mới và lời giải thích"]];
+      if(b.slot===3)return [[20,b.kind==="cppOA"?"C++17 · tự giải bài DSA mới, kiểm ca biên và nộp":"Viết Python từ đầu, thử biên và chạy test"],[10,"Ghi bản đầu, mức trợ giúp, test mới và lời giải thích"]];
       return [[3,"Đọc thể lệ, ngôn ngữ, cách tính điểm và giới hạn từng phần"],
         [5,"Quét câu còn truy cập được, chọn thứ tự theo chi phí và độ chắc chắn"],
         ...(bank(b).length?[[16,"Tự tính trước khi chọn. Kiểm tra giới hạn phần"],[31,"Viết, thử biên và nộp code"]]:
@@ -552,7 +673,7 @@ const HrSprint=(()=>{
       [15,"Chữa lỗi làm mất điểm; lưu bản sửa riêng"],
       [35,"Đóng lời giải, tự giải biến thể mới"],
       [5,"Đối chiếu, ghi proof; không cộng vào điểm mock"]
-    ]:/^py[A-H]$/.test(b.kind)?[
+    ]:b.kind==="cppOA"||/^py[A-H]$/.test(b.kind)?[
       [3,"Đọc I/O và contract"],
       [14,"Tự viết không gợi ý"],
       [3,"Thử ca tự tạo rồi chốt bản đầu"],
@@ -632,6 +753,6 @@ const HrSprint=(()=>{
     const sum=blocks=>blocks.reduce((n,b)=>n+b.size,0);
     return {core:sum(core),extra:sum(more),next:open.find(b=>b.run)||core[0]};
   }
-  return {topicTask,edition,limit,unassisted,stats,scorecard,coding,isMedium,problemUrl,fastTrack,bank,grade,minimum,sessionError,validRecord,usable,readiness,recallFocus,protocol,activeProtocol,stage,stampMinute,hasUnfinished,mayOpen,priorities,unresolved,coaching,isExtra,remaining,completesTask,schedule,versionForDay,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
+  return {topicTask,cppTopic,edition,limit,unassisted,stats,scorecard,coding,isMedium,isAdvanced,difficulty,problemUrl,fastTrack,bank,grade,minimum,sessionError,validRecord,usable,readiness,recallFocus,protocol,activeProtocol,stage,stampMinute,hasUnfinished,mayOpen,priorities,unresolved,coaching,isExtra,remaining,completesTask,schedule,versionForDay,follows,retest,first,last,inWindow,status,causes,outcomes,questions,isBlind,minutes,budget,mock,python,lang,
     normalize,merge,rows,measured,validTimes,solved,qualifies,focus,plan,add};
 })();

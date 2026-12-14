@@ -14,7 +14,8 @@ const HrView=(()=>{
     pyA:"Python · list",pyB:"Python · chuỗi",pyC:"Python · deque",pyD:"Python · dict và dữ liệu",
     pyE:"Python · Counter và sort",pyF:"Python · đếm và thứ tự",pyG:"Python · tập hợp",pyH:"Python · subset"};
   const limit=H.limit;
-  const label=b=>b.planVersion===3&&b.slot===1?(H.isExtra(b)?"Luyện thêm · ":"")+"Chữa và thử biến thể"+(H.isMedium(b)?" · Medium":""):H.isMedium(b)?(H.isExtra(b)?"Luyện thêm":"Tự giải · bài mới")+" · Medium":H.isExtra(b)?"Luyện thêm · C++ 60′":H.mock(b.kind)?"Mock nội bộ "+b.kind+" · "+(H.bank(b).length+H.coding(b).length)+" câu":
+  const difficultyLabel=b=>H.difficulty(b)?" · "+H.difficulty(b):"";
+  const label=b=>b.kind==="cppOA"?"C++17 · "+H.cppTopic(b)+difficultyLabel(b):b.planVersion===3&&b.slot===1?(H.isExtra(b)?"Luyện thêm · ":"")+"Chữa và thử biến thể"+difficultyLabel(b):H.difficulty(b)?(H.isExtra(b)?"Luyện thêm":"Tự giải · bài mới")+difficultyLabel(b):H.isExtra(b)?"Luyện thêm · C++ 60′":H.mock(b.kind)?"Mock nội bộ "+b.kind+" · "+(H.bank(b).length+H.coding(b).length)+" câu":
     (b.planVersion===1?{tools:"C++ · STL và biên số",memory:"C/C++ · bộ nhớ"}[b.kind]:null)||titles[b.kind];
   const coach={
     knowledge:"Viết lại định nghĩa còn thiếu và một ví dụ tự tạo.",
@@ -52,6 +53,7 @@ const HrView=(()=>{
     pyrecall:"5′ nhớ cú pháp, 15′ viết hàm cộng điểm theo tên, sắp theo tổng giảm rồi tên tăng. 5′ thử rỗng, trùng và hòa. 5′ lưu mã cùng kết quả."
   };
   function shortPractice(b){
+    if(b.kind==="cppOA")return HrTraining.cppPractice(b);
     if(b.planVersion===3)return HrTraining.practice(b);
     if(b.planVersion!==2)return "";
     if(H.follows[b.kind])return "Chữa mock 20′. Chọn câu code tốn nhiều thời gian, tự giải biến thể 35′, rồi lưu bản đầu và ca kiểm 5′. Nếu sai trắc nghiệm, giải thích lại câu sai trước khi đổi dữ kiện.";
@@ -102,7 +104,7 @@ const HrView=(()=>{
   function item(b){
     const r=b.run, k=b.kind, task=TASKS[b.id], blind=H.isBlind(k);
     const available=b.iso===today()&&!isDone(b.id);
-    const blindNote=H.mock(k)?"60′ độc lập · trên 80% số câu và ít nhất 2 AC. Đề 3 câu cần 3/3. Giữ 5′ cuối rà nộp. Khối chữa riêng 60′ gồm chữa 20′, biến thể 35′, proof 5′.":
+    const blindNote=k==="cppOA"?HrTraining.cppPractice(b):H.mock(k)?"60′ độc lập · trên 80% số câu và ít nhất 2 AC. Đề 3 câu cần 3/3. Giữ 5′ cuối rà nộp. Khối chữa riêng 60′ gồm chữa 20′, biến thể 35′, proof 5′.":
       H.python(k)?"20′ tự viết Python + 10′ kiểm thử, chữa và ghi proof. Ghi đúng mức hỗ trợ.":"45′ độc lập + 15′ tự chữa. Ghi lúc chốt ý, viết, debug và nộp.";
     const mixed=H.bank(b).length;
     const slice=shortPractice(b);
@@ -118,11 +120,11 @@ const HrView=(()=>{
       r?button("open",key(r),"Tiếp tục · ghi kết quả",true):available&&!blocked?button("start",b.id,"Bắt đầu · "+limit(b)+"′",true):"";
     if(HrTraining.busy()&&!r?.end&&!r)return '<div class="hr-item" data-hr-task="'+esc(b.id)+'">Chốt lượt đang mở để học tiếp.</div>';
     if(HrTraining.busy()&&r?.end)return '<div class="hr-item" data-hr-task="'+esc(b.id)+'">Đã ghi kết quả. Xem sau khi chốt lượt.</div>';
-    return '<div class="hr-item" data-hr-task="'+esc(b.id)+'"><b>'+esc(b.language)+(H.isMedium(b)?' · Medium':'')+' · '+b.size+' phút · '+esc(b.id)+'</b><p>'+esc(note+access)+'</p>'+
+    return '<div class="hr-item" data-hr-task="'+esc(b.id)+'"><b>'+esc(b.language)+difficultyLabel(b)+' · '+b.size+' phút · '+esc(b.id)+'</b><p>'+esc(note+access)+'</p>'+
       (blocked&&!repair&&!r?'<p>Hoàn thành và ghi bản chữa '+esc(fixes[k]||'lượt chính')+' trước khi mở bài kiểm lại.</p>':"")+
       (r?.end?'<p>'+esc(result(r))+'</p>':"")+'<div class="btnrow">'+repair+actions+HrRoadmapView.lessonButton(b)+'</div></div>';
   }
-  const result=r=>H.lang(r.kind)+(H.isMedium(r)?" · Medium":"")+" · L"+r.level+" · "+({new:"mới",seen:"đã xem",repeat:"ôn lại"})[r.novelty]+" · "+
+  const result=r=>H.lang(r.kind)+difficultyLabel(r)+" · L"+r.level+" · "+({new:"mới",seen:"đã xem",repeat:"ôn lại"})[r.novelty]+" · "+
     r.q.map((q,i)=>"Q"+(i+1)+" "+H.outcomes[q.result]).join(", ")+" · "+H.causes[r.cause];
   function coachPanel(day){
     if(day.iso!==today()||day.off||day.taper||day.after)return "";
@@ -147,7 +149,7 @@ const HrView=(()=>{
     if(day.iso!==today())return "";
     const f=H.fastTrack(day,data);
     if(!f)return "";
-    return '<details class="hr-coach"><summary>Thử thách Medium · '+f.count+' AC nhanh · '+f.minutes+'′</summary>'+
+    return '<details class="hr-coach"><summary>Thử thách Medium/Hard · '+f.count+' AC nhanh · '+f.minutes+'′</summary>'+
       '<p>Đã tiết kiệm '+f.saved+'′ từ lượt đo; vẫn giữ 15′ chữa mỗi bài. Sau khi ghi bản chữa và làm các task chính còn lại, chọn tối đa một bài chưa gặp, hoặc nghỉ. Tự làm L0, không xem lời giải. Đây là luyện thêm, không tự cộng điểm hoặc tích task.</p>'+
       f.problems.map(p=>'<p><a target="_blank" rel="noopener noreferrer" href="'+esc(p.url)+'">'+esc(p.title)+' ↗</a></p>').join("")+
       '</details>';
@@ -181,7 +183,7 @@ const HrView=(()=>{
       (!inRun&&!day.off&&!day.taper&&!day.after&&remaining&&due.length?'<p>Nhớ lại lỗi khi chữa · '+due.map(r=>esc(r.id)).join(", ")+'</p>':"")+HrTraining.retrieval(day.iso)+coachPanel(day)+stretchPanel(day)+
       '<details><summary>Nhật ký lỗi và thể lệ · '+done.length+' lượt</summary>'+
       '<p>13–25/12 là cửa sổ luyện. Lịch tăng cường tối đa 180′/ngày, ngày 25 là 120′; ngày đã bắt đầu giữ lịch cũ. Có 5 mock dự kiến, mỗi mock có khối chữa riêng. Bài dự phòng thay bài đã gặp, không cộng thêm chỉ tiêu.</p>'+
-      '<p>80/20 · Ưu tiên lỗi gây mất nhiều phút nhất trong ba lượt C++ mới tự làm. Nếu bằng nhau, chọn lỗi lặp. Bốn khối thêm dành cho lỗi còn tồn tại. Form Spring nêu HackerRank 60′. Số câu, điểm, trừ điểm và ngôn ngữ từng câu còn chờ xác nhận. Summer là đợt riêng. JD yêu cầu viết và debug Python.</p>'+
+      '<p>80/20 · Ưu tiên lỗi gây mất nhiều phút nhất trong ba lượt C++ mới tự làm. Nếu bằng nhau, chọn lỗi lặp. Bốn khối thêm dành cho lỗi còn tồn tại. Form Spring nêu HackerRank 60′. Số câu, điểm, trừ điểm và ngôn ngữ từng câu còn chờ xác nhận. Summer là đợt riêng. Từ 14/12, thay khối Python chưa bắt đầu bằng DSA C++17; học Python cho JD sau OA.</p>'+
       '<p>Nếu cho C++, tiếp tục. Nếu chỉ cho Python, chuyển dạng đã hiểu sang Python và đo lại. Nếu khác nhau, theo từng câu. Không sử dụng trợ lý trong bài thi.</p>'+
       '<p>'+esc(compare?"Lượt C++ mới L0 có lỗi chính · "+compare:"Chưa ghi nhận lỗi trong các lượt C++ mới, L0.")+
       (prior.length&&[...prior,...latest].every(r=>r.lost!=null)?" · Phút mất "+lost(prior)+" → "+lost(latest):"")+
@@ -252,8 +254,8 @@ const HrView=(()=>{
     const k=r.kind, qs=H.coding(r),multi=qs.length>1;
     const links=qs.map((slug,i)=>'<a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(H.problemUrl(slug))+'">Câu '+(i+1)+' ↗</a>').join(" ");
     const start='<div class="hr-bar"><b id="hrClock" role="timer"></b> '+links+'</div><p id="hrStage" class="small"></p>';
-    const instructions=r.planVersion===3?(r.slot===2?"C++17 từ trang trắng 8′, thực hành 20′ và tự so hai cách giải 7′. "+HrTraining.blankFor(r.iso)+" "+HrTraining.foundationFor(r)+" "+(r.labVersion===1?"Bài tự xây lời giải mở trong 7′ cuối.":HrTraining.questionFor(r.iso)):r.slot===1?"Đã chữa 25′. Tự giải biến thể trong 20′ rồi lưu bản đầu.":HrTraining.practice(r)):H.mock(k)?(H.bank(r).length?"L0 · 3′ quét, 21′ MCQ, 31′ code, 5′ rà. Điều chỉnh trong giới hạn 60′; hết giờ mới chữa.":"L0 · 5′ quét, 50′ code, 5′ rà. Đổi câu sau 5′ bế tắc. Hết giờ mới chữa."):
-      k==="diag"?"Quét cả hai, chọn câu có hướng rõ trước. 45′ làm độc lập, 15′ giữ bản đầu và chữa.":k==="drill"?(H.isMedium(r)?"Medium · C++17, L0; mục tiêu AC 20–30′, giới hạn 45′. Nếu đã gặp, đổi đề dự phòng. ":"")+"Tự giải 45′. Sau đó dành 15′ kiểm tra biên, sửa và ghi proof.":
+    const instructions=k==="cppOA"?HrTraining.cppPractice(r):r.planVersion===3?(r.slot===2?"C++17 từ trang trắng 8′, thực hành 20′ và tự so hai cách giải 7′. "+HrTraining.blankFor(r.iso)+" "+HrTraining.foundationFor(r)+" "+(r.labVersion===1?"Bài tự xây lời giải mở trong 7′ cuối.":HrTraining.questionFor(r.iso)):r.slot===1?"Đã chữa 25′. Tự giải biến thể trong 20′ rồi lưu bản đầu.":HrTraining.practice(r)):H.mock(k)?(H.bank(r).length?"L0 · 3′ quét, 21′ MCQ, 31′ code, 5′ rà. Điều chỉnh trong giới hạn 60′; hết giờ mới chữa.":"L0 · 5′ quét, 50′ code, 5′ rà. Đổi câu sau 5′ bế tắc. Hết giờ mới chữa."):
+      k==="diag"?"Quét cả hai, chọn câu có hướng rõ trước. 45′ làm độc lập, 15′ giữ bản đầu và chữa.":k==="drill"?(H.difficulty(r)?H.difficulty(r)+" · C++17, L0. Nếu đã gặp, đổi đề dự phòng. ":"")+"Tự giải 45′. Sau đó dành 15′ kiểm tra biên, sửa và ghi proof.":
       /^py[A-H]$/.test(k)?"20′ tự viết Python, giữ bản đầu. Dùng 10′ còn lại kiểm tra dữ liệu biên, sửa và ghi proof. Hết giờ ghi đúng kết quả, không kéo dài để đủ AC.":
       H.follows[k]?"Khối chữa 20′ đã làm trước khi mở lượt này. Tự giải biến thể trong 35′; sau cutoff lưu proof trong 5′ còn lại.":shortPractice(r)||TASKS[r.id].t+" "+TASKS[r.id].dod;
     const flow=H.activeProtocol(r);
@@ -424,7 +426,7 @@ const HrView=(()=>{
       if(H.follows[b.kind]&&!runs().findLast(x=>x.kind===H.follows[b.kind])?.reviewed){toast("Hoàn thành và chữa mock trước khi mở bài kiểm lại.");return;}
       if(H.hasUnfinished(runs())||timer.endAt||timer.left>0&&timer.left<timer.dur){toast("Còn một lượt đang chạy. Hãy chốt lượt đó trước.");return;}
       if(nowMin()+limit(b)>21*60+15){toast("Đã muộn. Nghỉ và giữ lịch ngày mai, không học bù.");return;}
-      const r=storeRun({id,iso:b.iso,slot:b.slot,kind:b.kind,start:Date.now(),paper:b.paper,planVersion:b.planVersion,pair:H.retest(b.kind,runs()),...(H.isMedium(b)?{tier:"medium"}:{}),...(b.planVersion===3&&b.slot===2?{labVersion:1}:{})});
+      const r=storeRun({id,iso:b.iso,slot:b.slot,kind:b.kind,start:Date.now(),paper:b.paper,planVersion:b.planVersion,pair:H.retest(b.kind,runs()),...(b.tier?{tier:b.tier}:{}),...(b.planVersion===3&&b.slot===2?{labVersion:1}:{})});
       show(r,"open");return;
     }
     const r=data.hrSprint?.runs?.[id]; if(!r)return;

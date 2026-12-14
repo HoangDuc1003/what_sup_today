@@ -1213,7 +1213,7 @@ test("Đổi sang C++ 10/12: drill code bằng C++, Python và SQL xuống cuố
 });
 
 // 13/12 · cùng bộ xếp lịch, trạng thái v2 và dữ liệu giả như các test phía trên.
-test("Sprint NVIDIA tăng cường: một ngân sách, Python và systems hằng ngày, 5 mock độc lập", () => {
+test("Sprint NVIDIA: một ngân sách, chuyển khối Python chưa học sang C++ từ 14/12, 5 mock độc lập", () => {
   for (const intensity of ["chuan", "hardcore"]) {
     const a=loadNv("2026-12-13",{mode:"nvidia",intensity,fixture:false});
     const days=Object.values(a.getPlan()), used=[], mockDays=[], primary=[];
@@ -1228,7 +1228,8 @@ test("Sprint NVIDIA tăng cường: một ngân sách, Python và systems hằng
       },0),d.iso==="2026-12-25"?120:180);
       const ordered=[...d.blocks].sort((x,y)=>x.from-y.from);
       for(let i=1;i<ordered.length;i++) assert.ok(ordered[i].from>=ordered[i-1].from+ordered[i-1].size,d.iso+" không chồng giờ");
-      assert.equal(d.blocks.filter(b=>a.HrSprint.python(b.kind)).reduce((m,b)=>m+b.size,0),30,d.iso+" có 30 phút Python");
+      assert.equal(d.blocks.filter(b=>a.HrSprint.python(b.kind)).reduce((m,b)=>m+b.size,0),d.iso==="2026-12-13"?30:0,d.iso+" giữ Python lịch sử, C++ cho sprint mới");
+      if(d.iso!=="2026-12-13")assert.equal(d.blocks.filter(b=>b.kind==="cppOA").reduce((m,b)=>m+b.size,0),30);
       assert.ok(d.blocks.some(b=>!a.HrSprint.python(b.kind)&&!a.HrSprint.questions(b.kind,b.id).length&&b.size===(d.planVersion===3?45:30)),d.iso+" có một khối systems");
       const ids=scheduled.blocks.flatMap(b=>b.items.map(x=>x.id));
       assert.deepEqual(J(ids).sort(),[...nvIds(a,d.iso),...J(a.ROLL.oa[d.iso])].sort());
@@ -1255,9 +1256,9 @@ test("Sprint NVIDIA tăng cường: một ngân sách, Python và systems hằng
         }
       }
     }
-    assert.deepEqual([total-py,py,total],[1890,390,2280]);
+    assert.deepEqual([total-py,py,total],[2250,30,2280]);
     assert.deepEqual(mockDays,["2026-12-15","2026-12-17","2026-12-19","2026-12-21","2026-12-23"]);
-    assert.equal(primary.length,40,"inventory luyện tập không phải điều kiện sẵn sàng");
+    assert.equal(primary.length,45,"inventory luyện tập không phải điều kiện sẵn sàng");
     assert.equal(new Set(primary).size,primary.length,"không tính bài lặp thành câu mới trong inventory");
     assert.equal(a.HrSprint.stats(a.data).eligible,false,"lên lịch đủ câu không tự đạt gate");
     for (const id of ["nv-vision-basics","nv-fastapi-service","nv-ml-pipeline","nv-nbody-remeasure","nv-sql-window","nv-shell-scripting","nv-docker-basics","nv-agent-basics","nv-register-check"]){
@@ -1321,7 +1322,7 @@ test("Gộp log đo, bản chữa và lịch sử v2 không cho bản nháp ghi 
   assert.equal(a.getPlan()["2026-12-13"].planVersion,1);
   assert.ok(a.getPlan()["2026-12-13"].blocks.every(b=>b.kind!=="drill"));
   assert.equal(a.getPlan()["2026-12-14"].blocks.find(b=>b.slot===0).id,"oa-33","logged window pattern survives import");
-  assert.equal(h.isMedium(a.getPlan()["2026-12-14"].blocks.find(b=>b.slot===0)),true);
+  assert.equal(h.isAdvanced(a.getPlan()["2026-12-14"].blocks.find(b=>b.slot===0)),true);
   assert.equal(a.getPlan()["2026-12-13"].blocks[0].run.proof,raw.proof);
   const later=loadNv("2026-12-14",{mode:"nvidia",fixture:false});
   later.data=imported;later.buildRoll();

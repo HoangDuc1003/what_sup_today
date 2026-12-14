@@ -6,7 +6,7 @@ const context=vm.createContext({});
 vm.runInContext(["hr-papers.js","hr-evidence.js","hr-validation.js","hr-sprint.js"].map(name=>fs.readFileSync(new URL("../"+name,import.meta.url),"utf8")).join("\n")+"\nglobalThis.H=HrSprint;",context);
 const H=context.H;
 const empty=()=>({mode:"nvidia",done:{},at:{},off:{},cut:[],hrSprint:{}});
-const day=(iso,data=empty())=>H.plan(iso,data,()=>true,null)[iso];
+const day=(iso,data=empty())=>H.plan(iso,data,()=>true,null,3,false)[iso];
 const drill=(iso,data=empty())=>day(iso,data).blocks.filter(b=>b.kind==="drill"&&b.id);
 function record(b,patch={}){
   const start=Date.parse(b.iso+"T00:00:00+07:00")+b.from*60000;
@@ -19,7 +19,7 @@ test("new C++ drills from Dec 14 are Medium; historical drills and mocks are unc
   const old=drill("2026-12-13")[0];
   assert.equal(H.isMedium(old),false);
   assert.ok(H.problemUrl(H.coding(old)[0]).includes("hackerrank.com"));
-  const all=Object.values(H.plan("2026-12-14",empty(),()=>true,null)).flatMap(d=>d.blocks);
+  const all=Object.values(H.plan("2026-12-14",empty(),()=>true,null,3,false)).flatMap(d=>d.blocks);
   const planned=all.filter(b=>b.kind==="drill"&&b.id);
   assert.ok(planned.length>=8);
   const slugs=planned.flatMap(b=>{
@@ -78,7 +78,7 @@ test("invalid difficulty tags cannot reinterpret non-drill or pre-cutover result
   assert.equal(H.problemUrl("https://example.com"),"");
 });
 test("no supplemental or assigned Medium problem overlaps another bank",()=>{
-  const all=Object.values(H.plan("2026-12-14",empty(),()=>true,null)).flatMap(d=>d.blocks);
+  const all=Object.values(H.plan("2026-12-14",empty(),()=>true,null,3,false)).flatMap(d=>d.blocks);
   const assigned=new Set(all.flatMap(b=>[...H.coding(b),...H.coding({...b,alt:true})]).map(H.problemUrl));
   const [a,b]=drill("2026-12-14"), data=store(empty(),[record(a),record(b)]);
   assert.ok(H.fastTrack(day(a.iso,data),data).problems.every(p=>!assigned.has(p.url)));

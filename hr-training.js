@@ -197,10 +197,12 @@ const HrTraining=(()=>{
       '<p><b>7′ V4 · xây lời giải</b> · Trong lượt mới, ba ca kiểm riêng mở ở phút 28. Tự vét cạn, tìm bất biến và chốt dự đoán trước phút 35. Dưới đây là ví dụ phân biệt cách giải để học trước, không phải đề sẽ sinh.</p><p>'+esc(question)+'</p>'+
       '<details><summary>Đối chiếu sau khi tự trả lời</summary><b>'+esc(title)+'</b><p>'+esc(rule)+'</p><p>'+esc(code)+'</p><p>'+esc(trap)+'</p></details></details>';
   }
+  const cppPractice=b=>"C++17 · "+H.cppTopic(b)+" · Medium+ (LeetCode Medium khó). 20′ tự giải L0: 2′ đọc và nêu ràng buộc, 14′ code/debug, 4′ kiểm biên và nộp. 10′ còn lại giữ bản đầu, thu nhỏ ca sai, đối chiếu vét cạn và ghi proof. Không xem lời giải trước khi chốt.";
   function practice(b){
+    if(b.kind==="cppOA")return cppPractice(b);
     if(b.planVersion!==3)return "";
     if(b.slot===2)return "10′ tự nhớ lại rồi 35′ kỹ thuật. Gõ C++17 từ trang trắng trong 8′, làm nền tảng 20′, rồi 7′ V4: tự xây lời giải và dự đoán ba ca. Chỉ đối chiếu sau khi chốt lượt. Đọc bài học trước, đóng tài liệu khi bấm Bắt đầu; đề tự làm hiện ngay trong lượt 35′.";
-    if(b.slot===0)return (H.mock(b.kind)?"Mock luyện tập":"Medium · hướng tới AC trong 20–30′")+
+    if(b.slot===0)return (H.mock(b.kind)?"Mock luyện tập":H.difficulty(b)==="Hard"?"Hard · ưu tiên bất biến, AC nếu kịp trong 60′":(H.difficulty(b)||"Medium")+" · hướng tới AC trong 20–30′")+
       ". Tự làm 60′ gồm đọc thể lệ, chọn thứ tự, viết, chạy và 5′ rà nộp. Trong lúc quét đề, dùng tối đa 90 giây mỗi bài: viết contract, vét cạn trên ca nhỏ, nút thắt theo constraints và bất biến. Tự đặt ca phá lời giải sai. Lưu bản đầu trước khi chữa.";
     if(b.slot===1)return "25′ chữa lượt chính: 5′ thu nhỏ ca sai, 8′ giải thích nguyên nhân và so với vét cạn, 8′ sửa/test ca biên, 4′ ghi điều kiện áp dụng. Sau đó bấm giờ 20′ để tự giải biến thể không xem lời giải."+(H.isExtra(b)?" Có thể nghỉ nếu đã sửa và kiểm lại được.":"");
     const task={sem:"Dự đoán sửa list qua alias rồi viết lại với bản sao.",json:"Đọc log JSON, tách dòng hỏng và kiểm số bản ghi hợp lệ.",
@@ -312,5 +314,5 @@ const HrTraining=(()=>{
     });
     setInterval(()=>{guard();verifyStored();},1000);
   }
-  return {lab,labForm,labReview,foundationFor,blankFor:iso=>blank[Number(iso.slice(-2))-14],questionFor:iso=>pairs[(Number(iso.slice(-2))-14)%pairs.length][0],init,verifyStored,guard,progress,retrieval,validation,project,practice,concept,pairs,milestones,busy};
+  return {lab,labForm,labReview,cppPractice,foundationFor,blankFor:iso=>blank[Number(iso.slice(-2))-14],questionFor:iso=>pairs[(Number(iso.slice(-2))-14)%pairs.length][0],init,verifyStored,guard,progress,retrieval,validation,project,practice,concept,pairs,milestones,busy};
 })();

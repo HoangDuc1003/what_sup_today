@@ -373,3 +373,7 @@ npx vercel --prod
 ### Ghi nhanh buổi học nền
 
 Lượt học tự kiểm không có câu code trên nền tảng dùng form ghi nhanh: kết quả, loại lượt, mức hỗ trợ, lỗi chính, kỹ năng (tùy chọn) và proof; xác nhận đạt toàn bộ task chỉ khi đúng thực tế. Mốc chạy/biên dịch và chi tiết bổ sung nằm trong mục tùy chọn, không có mẫu công khai, nộp hay AC. Không mặc định mức L0, không thay đổi dữ liệu cũ hoặc cách tính hoàn thành. Lượt coding, mock OA và phần chốt dự đoán V4 giữ nguyên; đáp án V4 vẫn chỉ hiện sau khi khóa lượt. Có thể ghi bản chữa riêng từ nhật ký. Bản đầu vẫn lưu trong `hrSprint.runs`, dùng chung cơ chế xuất JSON/đồng bộ hiện có. 30–60 giây là mục tiêu UX, không phải thời gian đã đo trên người học.
+
+### Tập trung C++ trước OA (14/12/2026)
+
+Theo yêu cầu của người học, **các khối Python chưa bắt đầu trong sprint từ 14–25/12** được thay bằng 12 task DSA C++17 có ID mới oa-70…oa-81, mỗi task 20′ đo độc lập + 10′ chữa. Đề chính và dự phòng là LeetCode Medium; “Medium+” chỉ là nhãn luyện tập nội bộ. Drill chính mới dùng bank Medium+; các ngày 18, 22, 24 ưu tiên Hard ở khối 45–60′ đo, không ép Hard vào khối biến thể 20′. Các mock HackerRank, ngân sách, ngày nghỉ, taper và V4 giữ nguyên. Tier được lưu trên mỗi lượt để bank Medium cũ, mới và Hard không bị tráo khi nhập/xuất hay sync. Lượt Python đã bắt đầu/đã lưu vẫn giữ đúng ID, ngôn ngữ và bằng chứng; Python engineering chuyển ra sau OA, không xóa task cũ. Đây là ưu tiên luyện thi, không phải xác nhận HackerRank của NVIDIA cho phép C++ hay cấu trúc đề thi thật.
