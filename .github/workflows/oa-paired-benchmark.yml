@@ -1,0 +1,81 @@
+name: NVIDIA paired OA benchmark (read-only)
+on:
+  push:
+    branches: ["bench/nvidia-v3-paired-20261214"]
+permissions:
+  contents: read
+jobs:
+  paired:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run identical prompt-only exams against pinned revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/oa-old" 07f964f91c8d86f473bd3f923a18a8883bb8df1e
+          git worktree add --detach "$RUNNER_TEMP/oa-new" 6cb35b74b1580a2d942a1a8b41f873067cf07fe6
+          node --version
+          g++ --version | head -n 1
+          cat > "$RUNNER_TEMP/paired.mjs" <<'NODE'
+          import {createHash} from 'node:crypto';
+          import {pathToFileURL} from 'node:url';
+          import path from 'node:path';
+          import fs from 'node:fs';
+          import os from 'node:os';
+          import assert from 'node:assert/strict';
+          const hash=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+          const roots=['oa-old','oa-new'].map(n=>path.join(process.env.RUNNER_TEMP,n));
+          const mods=await Promise.all(roots.map(async root=>{
+            const load=p=>import(pathToFileURL(path.join(root,'tests/oa-audit',p)).href);
+            const [run,closed,reader]=await Promise.all(['run.mjs','closed.mjs','reader.mjs'].map(load));
+            const {cards,core,minimum}=run.curriculum(true);
+            return {root,run,closed,reader,cards,core,minimum,cardHash:hash(cards),scheduleHash:hash(core)};
+          }));
+          const seeds=Array.from({length:12},(_,r)=>createHash('sha256').update('nvidia-paired-v3-20261214-fixed-round-'+r).digest().readUInt32BE(0));
+          console.log('SEEDS',JSON.stringify(seeds));
+          for(const m of mods) console.log('CURRICULUM',JSON.stringify({revision:path.basename(m.root),cards:m.cards.length,cardHash:m.cardHash,scheduleHash:m.scheduleHash,core:m.core.length}));
+          const fields=['hr-sprint.js','hr-recall.js','hr-reading.js','hr-lessons.js','hr-papers.js','hr-practice.js','hr-training.js','tests/oa-audit/reader.mjs','tests/oa-audit/closed.mjs','tests/oa-audit/run.mjs'];
+          for(const f of fields) console.log('SOURCE',JSON.stringify({file:f,equal:fs.readFileSync(path.join(roots[0],f)).equals(fs.readFileSync(path.join(roots[1],f)))}));
+          const totals=[{},{}], keys=['correct','n','programs','codeTotal','passes','strictPasses','papers','hiddenPassed','hiddenTotal'];
+          const add=(obj,row)=>{for(const k of keys)obj[k]=(obj[k]||0)+row[k]};
+          const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'paired-'));
+          try{
+            for(const [i,m] of mods.entries()){
+              const folder=path.join(tmp,String(i));fs.mkdirSync(folder);
+              m.exec=m.run.compile(m.cards,folder);
+              m.known=m.reader.learn(m.cards);
+            }
+            let different=0;
+            const roundRows=[];
+            for(const [round,seed] of seeds.entries()){
+              const papers=mods[0].closed.generate(seed,round);
+              assert.equal(hash(papers),hash(mods[1].closed.generate(seed,round)),'identical exam fixture');
+              const pair=[{},{}];
+              for(const [name,paper] of Object.entries(papers)){
+                const scores=mods.map(m=>{
+                  const start=performance.now();
+                  const locked=m.closed.lock(paper,m.known);
+                  const s=m.closed.grade(paper,locked,m.cards,m.exec,m.minimum,start);
+                  const codeTotal=paper.filter(q=>q.cases).length;
+                  return {correct:s.correct,n:s.n,programs:s.programs,codeTotal,passes:+s.pass,strictPasses:+(s.pass&&s.programs===codeTotal),papers:1,hiddenPassed:s.details.filter(d=>d.program).reduce((a,d)=>a+d.passed,0),hiddenTotal:s.details.filter(d=>d.program).reduce((a,d)=>a+d.checks,0),detail:s.details.map(d=>[d.correct,d.passed,d.rule])};
+                });
+                if(hash(scores[0])!==hash(scores[1]))different++;
+                for(const [i,s] of scores.entries()){
+                  add(pair[i],s);add(totals[i],s);
+                  const k='paper-'+name;totals[i][k]??={};add(totals[i][k],s);
+                }
+                console.log('PAPER',JSON.stringify({round,seed,name,old:scores[0].correct,new:scores[1].correct,n:paper.length,oldCode:scores[0].programs,newCode:scores[1].programs,codeTotal:scores[0].codeTotal,oldPass:scores[0].passes,newPass:scores[1].passes}));
+              }
+              roundRows.push({round,old:pair[0],new:pair[1]});
+            }
+            console.log('SUMMARY',JSON.stringify({totals,different,roundRows}));
+          }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+          NODE
+          node "$RUNNER_TEMP/paired.mjs"
