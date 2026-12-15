@@ -5,7 +5,7 @@ import vm from "node:vm";
 const files=["hr-papers.js","hr-evidence.js","hr-validation.js","hr-sprint.js","hr-ui.js"];
 const source=files.map(f=>fs.readFileSync(new URL("../"+f,import.meta.url),"utf8")).join("\n");
 // Test private renderers without exporting them in production.
-const instrumented=source.replace("return {init,item,next,label,summary,reviewCards,afterSprint};","return {init,item,next,label,summary,reviewCards,afterSprint,quickLog,quickForm,logForm};");
+const instrumented=source.replace("return {init,item,next,label,summary,reviewCards,afterSprint,complete};","return {init,item,next,label,summary,reviewCards,afterSprint,complete,quickLog,quickForm,logForm};");
 const ctx=vm.createContext({esc:s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;"),HrTraining:{labForm:()=>"",practice:()=>"",blankFor:()=>"",foundationFor:()=>"",questionFor:()=>""}});
 vm.runInContext(instrumented+"\nglobalThis.subject={H:HrSprint,V:HrView};",ctx);
 const {H,V}=ctx.subject;
@@ -41,4 +41,23 @@ test("local result uses unchanged normalization, completion and proof gates",()=
   assert.equal(H.scorecard(r).solved,0);
   assert.equal(r.noSamples,undefined);
   assert.equal(Object.values(H.merge(wrap(entry),wrap({...entry,end:undefined})).runs)[0].proof,entry.proof);
+});
+
+test("manual completion is not an AC or measured run and survives device merge",()=>{
+  const k=local.start+"-"+local.id, wrap=r=>({runs:{[k]:r}});
+  const manual={...local,manual:true,end:local.start+1000};
+  const r=H.normalize(wrap(manual)).runs[k];
+  assert.equal(r.manual,true);
+  assert.equal(r.end,manual.end);
+  assert.equal(r.q.length,0);
+  assert.equal(H.validRecord(r),false);
+  assert.equal(H.completesTask(r),false);
+  assert.equal(H.solved(r),0);
+  assert.equal(H.hasUnfinished([r]),false);
+  assert.equal(H.merge(wrap(local),wrap(manual)).runs[k].manual,true);
+  assert.equal(H.merge(wrap(manual),wrap(local)).runs[k].manual,true);
+  assert.equal(H.stats({hrSprint:wrap(r)}).cpp.length,0);
+  const measured={...local,end:local.start+30*60000,q:[{result:"local",run:8}],level:0,novelty:"new",cause:"none",proof:"Checked locally"};
+  assert.equal(H.merge(wrap(manual),wrap(measured)).runs[k].proof,"Checked locally");
+  assert.equal(H.merge(wrap(measured),wrap(manual)).runs[k].proof,"Checked locally");
 });

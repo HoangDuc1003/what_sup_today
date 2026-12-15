@@ -213,7 +213,7 @@ const HrTraining=(()=>{
   function progress(){
     if(busy())return "";
     const states=E.states(data,today()),show=x=>x??"—";
-    const labRuns=H.rows(data).filter(r=>r.end&&r.labVersion===1&&r.iso<=today());
+    const labRuns=H.rows(data).filter(r=>r.end&&!r.manual&&r.labVersion===1&&r.iso<=today());
     const results=labRuns.map(r=>({iso:r.iso,g:lab.grade(r)})).filter(v=>v.g);
     const labSummary=results.length?results.reduce((s,v)=>s+v.g.correct,0)+"/"+(results.length*3)+" dự đoán đúng trong "+results.length+" lượt đã chốt":"Chưa chốt lượt V4";
     return '<details class="hr-coach"><summary>Bằng chứng theo kỹ năng · '+states.length+' nhóm</summary>'+

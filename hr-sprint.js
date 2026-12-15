@@ -321,6 +321,10 @@ const HrSprint=(()=>{
       }
       if(Number.isInteger(r.pair)&&variants[r.kind]?.[r.pair])a.pair=r.pair;
       (out.runs??={})[key]=a;
+      // Manual completion is a lifecycle event, never a scored attempt.
+      if(r.manual===true&&validStamp(r.end)&&r.end>=r.start){
+        Object.assign(a,{manual:true,end:r.end,q:[]});continue;
+      }
       if(!validStamp(r.end)||r.end<r.start||!Number.isInteger(r.level)||r.level<0||r.level>5||
         !own(causes,r.cause)||!Array.isArray(r.q)||!str(r.proof)||!["new","repeat","seen"].includes(r.novelty))continue;
       const size=coding(a).length||1;
@@ -361,6 +365,14 @@ const HrSprint=(()=>{
       // Never graft another timetable's answer or review onto this cutoff.
       if(old&&old.planVersion!==r.planVersion&&[old.planVersion,r.planVersion].includes(3)){
         out.runs[key]=old.end!==undefined&&r.end===undefined?old:r.end!==undefined&&old.end===undefined?r:old.planVersion===3?old:r;
+        continue;
+      }
+      // A real measured result is more informative than a manual close.
+      // Otherwise keep the close over an unfinished copy on another device.
+      if(old&&(old.manual||r.manual)){
+        const measuredClose=x=>x.end&&!x.manual;
+        out.runs[key]=measuredClose(old)?old:measuredClose(r)?r:
+          old.manual&&r.manual?(old.end<=r.end?old:r):old.manual?old:r;
         continue;
       }
       const version=Math.max(old?.planVersion||1,r.planVersion||1);
@@ -425,7 +437,7 @@ const HrSprint=(()=>{
   }
   // Only structurally complete, time-consistent first attempts can drive coaching.
   // A self-reported local pass is still NOT a platform AC.
-  const validRecord=r=>!!r.end&&validStamp(r.start)&&validStamp(r.end)&&r.end>=r.start&&
+  const validRecord=r=>!r.manual&&!!r.end&&validStamp(r.start)&&validStamp(r.end)&&r.end>=r.start&&
     Array.isArray(r.q)&&r.q.length===(coding(r).length||1)&&!sessionError(r);
   // Old records remain visible with their original denominator. A version-2
   // mixed mock without its assigned paper cannot establish current readiness.
@@ -593,7 +605,7 @@ const HrSprint=(()=>{
     return days;
   }
   function stats(data){
-    const a=rows(data).filter(r=>r.end);
+    const a=rows(data).filter(r=>r.end&&!r.manual);
     const mocks=a.filter(r=>mock(r.kind));
     const cpp=a.filter(r=>usable(r)&&!python(r.kind)&&questions(r.kind,r.id).length);
     const eligible=mocks.length>=2&&mocks.slice(-2).every(qualifies)&&new Set(mocks.slice(-2).map(r=>r.kind)).size===2;

@@ -2759,7 +2759,7 @@ function buildDay(t){
     const clock=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
     const blocks=slice.blocks.map(b=>({
       s:clock(b.from),e:clock(b.from+b.size),cat:!b.id?"gold":isNvId(b.id)?"be":"dsa",
-      title:b.id?HrView.label(b):"Đã có bằng chứng hoặc đã cắt · nghỉ, không học bù",
+      title:b.id?HrView.label(b):"Task đã xong hoặc không có task trong khung này",
       items:b.id?[{...beItem(TASKS[b.id]),sprint:b}]:[],slot:!b.id?"":isNvId(b.id)?"be1":"drill",note:""
     }));
     // Checked on a different client before this sprint was enabled.
@@ -3279,9 +3279,9 @@ function renderDashboardStats(){
     const timed=HrSprint.stats(data).cpp;
     set("hudXp",timed.length+" lượt C++ L0");
     if(xb)xb.style.width=(timed.length?100*timed.filter(r=>HrSprint.solved(r)>0).length/timed.length:0)+"%";
-    set("hudStreak","Không học bù");
-    set("hudStreakLabel","Giữ giờ ngủ");
-    set("nextMilestone",b?HrView.label(b):"Dừng đúng giờ · không học bù");
+    set("hudStreak","Tự chọn giờ");
+    set("hudStreakLabel","Lịch linh hoạt");
+    set("nextMilestone",b?HrView.label(b):"Đã xong lịch hôm nay");
     set("nextMilestoneMeta",b?b.language+" · "+b.size+" phút · "+dm(fromIso(b.iso)):"Cửa sổ luyện đến 25/12");
     document.getElementById("hudNext").dataset.task=b?.id||"";
     return;
@@ -3807,20 +3807,21 @@ function importFile(file){
 }
 
 /* ============ TƯƠNG TÁC ============ */
+// Completion is self-managed. Evidence, if recorded separately, is never required.
+function markTaskDone(id,kind){
+  if(isDone(id))return false;
+  const t=todayUTC();
+  data.done[id]=1;data.at[id]=isoOf(t);
+  if(kind==="be")seedCards(id,t);
+  recordActivity("task.completed","task",id,"schedule",{kind,manual:true});
+  return true;
+}
 function onCheck(el){
-  const id=el.dataset.id, kind=el.dataset.kind, t=todayUTC();
-  if(el.checked&&(kind==="be"||kind==="drill")&&!data.proof[id]){
-    el.checked=false; state.proofFor=id; state.noProof=null; render();
-    // Cùng một task có thể nằm ở lịch (đang ẩn) và ở bảng hành tinh: chọn ô đang hiện
-    const f=[...document.querySelectorAll('[data-pf-box="'+CSS.escape(id)+'"] input')].find(x=>x.offsetParent);
-    if(f) f.focus();
-    return;
-  }
+  const id=el.dataset.id,kind=el.dataset.kind;
+  if(el.checked){HrView.complete(id,kind);return;}
   const wasDone=isDone(id);
-  if(el.checked){data.done[id]=1;data.at[id]=isoOf(t);if(kind==="be")seedCards(id,t);recordActivity("task.completed","task",id,"schedule",{kind});}
-  else {delete data.done[id];if(wasDone)recordActivity("task.reopened","task",id,"schedule",{kind});}
-  saveData(); render();
-  if(el.checked&&!wasDone) celebrate(id);
+  delete data.done[id];if(wasDone)recordActivity("task.reopened","task",id,"schedule",{kind});
+  saveData();render();
 }
 function proofAction(btn){
   const box=btn.closest("[data-pf-box]"), id=box.dataset.pfBox, act=btn.dataset.pf;
@@ -4036,8 +4037,8 @@ function renderPlanetPanel(){
   const todo=branches.flatMap(b=>b.ids).filter(id=>!isDone(id));
   const upcoming=todo.map(id=>({id,iso:dates[id]||""})).sort((a,b)=>(a.iso||"9").localeCompare(b.iso||"9")).slice(0,4);
   const deep=todo.filter(id=>dates[id]!==todayIso&&!plannedToday(id)).slice(0,2);
-  // Người hay trễ dễ ôm thêm việc rồi lỡ buổi mai: chỉ mời thêm khi backend hôm nay đã xong và trước giờ wind-down
-  const tst=dayStats(today), canAdd=!nvPlan[todayIso]&&(!tst||tst.beDone>=tst.beTot)&&nowMin()<toMin(WIND.s);
+  // Keep the planned budget, but never block an action based on the current hour.
+  const tst=dayStats(today), canAdd=!nvPlan[todayIso]&&(!tst||tst.beDone>=tst.beTot);
   const week=Array.from({length:7},(_,i)=>{const t=today+i*DAY,iso=isoOf(t),c=todo.filter(id=>dates[id]===iso).length;return '<div class="pp-day'+(c?" has":"")+'">'+DOW_SHORT[dow(t)]+'<b>'+(c||"·")+'</b></div>';}).join("");
   const row=(id,t)=>{
     const it=itemFor(id),done=isDone(id),open=state.focusTask===id||state.proofFor===id;
@@ -4048,7 +4049,7 @@ function renderPlanetPanel(){
   panel.style.setProperty("--chip",PLANET_HUE[n.id]);
   panel.innerHTML='<div class="pp-head"><button class="nav-btn pp-back" type="button" data-act="planet-close" title="Quay lại lịch (Esc)">←</button><div class="pp-orb" style="--p:'+p.pct+'"><span>'+p.pct+'%</span></div><div><h2>'+esc(n.name)+'</h2><p>'+esc(n.week+" · "+p.done+"/"+p.total+" task bắt buộc"+(p.optTotal?" · tuỳ chọn "+p.optDone+"/"+p.optTotal:""))+'</p></div></div>'+
     '<div class="pp-scroll"><p class="pp-goal">'+esc(n.goal)+'</p>'+
-    '<div class="pp-actions">'+(deep.length&&!canAdd?'<span class="small">Xong backend hôm nay, trước '+WIND.s+', rồi mới thêm việc</span>':deep.length?'<button class="btn" type="button" data-act="plan-deep" data-task="'+esc(deep.join(","))+'">＋ Đào sâu: thêm '+deep.length+' task vào hôm nay</button>':"")+
+    '<div class="pp-actions">'+(deep.length&&!canAdd?'<span class="small">Khối học thêm ngoài lịch chính</span>':deep.length?'<button class="btn" type="button" data-act="plan-deep" data-task="'+esc(deep.join(","))+'">＋ Đào sâu: thêm '+deep.length+' task vào hôm nay</button>':"")+
       (isCurrent?'<span class="date-chip today">★ Hành tinh đang học</span>':'<button class="btn" type="button" data-act="planet-current">★ Đặt làm hành tinh đang học</button>')+'</div>'+
     '<div class="pp-box"><h3>Lịch đề xuất 7 ngày tới</h3><div class="pp-week">'+week+'</div>'+
       (upcoming.length?'<ul class="pp-next">'+upcoming.map(u=>'<li><span>'+esc(sprintBlock(u.id)?HrView.label(sprintBlock(u.id)):compactTaskText(itemFor(u.id).text,u.id))+'</span>'+dateChip(u.iso,false,u.id)+'</li>').join("")+'</ul>':'<p class="small">Hành tinh này đã chinh phục xong. Chọn hành tinh khác để học tiếp.</p>')+'</div>'+

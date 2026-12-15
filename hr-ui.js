@@ -109,20 +109,17 @@ const HrView=(()=>{
     const mixed=H.bank(b).length;
     const slice=shortPractice(b);
     const note=b.planVersion===3?slice+(H.mock(k)?" Mục tiêu trên 80% từng đề, tối thiểu 2 AC.":""):mixed?(mixed+" trắc nghiệm + 2 code · Mốc "+H.minimum(mixed+2)+"/"+(mixed+2)+". "+blindNote):H.isExtra(b)?"Chỉ làm khi còn lỗi lặp hoặc chưa kiểm lại được bằng bài mới. Nếu đã vững, nghỉ khối này. "+blindNote:blind?blindNote:slice||task.t+" "+task.dod+(b.planVersion===2&&b.id.startsWith("nv-")?" Buổi này lấy một phần vừa "+b.size+"′; chỉ tích cả task khi đạt đầy đủ tiêu chí.":"");
-    const count=r?.end?HrReading.forBlock(r).length:0;
+    const count=r?.end&&!r.manual?HrReading.forBlock(r).length:0;
     const access=count?" · Có "+count+" thẻ tự kiểm trong kết quả":"";
     const fixes=H.follows;
     const source=fixes[k]?runs().findLast(x=>x.kind===fixes[k]):b.planVersion===3&&b.slot===1?runs().findLast(x=>x.iso===b.iso&&x.slot===0):null;
-    const previous=source?.end&&!source.reviewed?source:null;
-    const blocked=!!(fixes[k]||b.planVersion===3&&b.slot===1&&nvPlan[b.iso]?.blocks.some(x=>x.slot===0&&x.id))&&(!source?.end||!source.reviewed);
-    const repair=previous&&available?button("fix",key(previous),"Chữa "+(fixes[k]||"bản đầu")+(b.planVersion===3?" · 25′":" · 20′"),true):"";
-    const actions=(!r||r.end)&&HrTraining.busy()?"":r?.end?button("detail",key(r),"Xem kết quả")+(r.reviewed?"":button("fix",key(r),"Ghi bản chữa")):
-      r?button("open",key(r),"Tiếp tục · ghi kết quả",true):available&&!blocked?button("start",b.id,"Bắt đầu · "+limit(b)+"′",true):"";
-    if(HrTraining.busy()&&!r?.end&&!r)return '<div class="hr-item" data-hr-task="'+esc(b.id)+'">Chốt lượt đang mở để học tiếp.</div>';
-    if(HrTraining.busy()&&r?.end)return '<div class="hr-item" data-hr-task="'+esc(b.id)+'">Đã ghi kết quả. Xem sau khi chốt lượt.</div>';
+    const previous=source?.end&&!source.manual&&!source.reviewed?source:null;
+    const repair=previous&&available&&!HrTraining.busy()?button("fix",key(previous),"Chữa "+(fixes[k]||"bản đầu")+(b.planVersion===3?" · 25′":" · 20′")):"";
+    const finish=isDone(b.id)?'<span class="small">Đã xong</span>':button("done",b.id,"Xong",true);
+    const actions=r?.manual?"":(!r||r.end)&&HrTraining.busy()?"":r?.end?button("detail",key(r),"Xem kết quả")+(r.reviewed?"":button("fix",key(r),"Ghi bản chữa")):
+      r?button("open",key(r),"Tiếp tục · "+limit(b)+"′"):available?button("start",b.id,"Bắt đầu · "+limit(b)+"′"):"";
     return '<div class="hr-item" data-hr-task="'+esc(b.id)+'"><b>'+esc(b.language)+difficultyLabel(b)+' · '+b.size+' phút · '+esc(b.id)+'</b><p>'+esc(note+access)+'</p>'+
-      (blocked&&!repair&&!r?'<p>Hoàn thành và ghi bản chữa '+esc(fixes[k]||'lượt chính')+' trước khi mở bài kiểm lại.</p>':"")+
-      (r?.end?'<p>'+esc(result(r))+'</p>':"")+'<div class="btnrow">'+repair+actions+HrRoadmapView.lessonButton(b)+'</div></div>';
+      (r?.end&&!r.manual?'<p>'+esc(result(r))+'</p>':"")+'<div class="btnrow">'+finish+actions+repair+HrRoadmapView.lessonButton(b)+'</div></div>';
   }
   const result=r=>H.lang(r.kind)+difficultyLabel(r)+" · L"+r.level+" · "+({new:"mới",seen:"đã xem",repeat:"ôn lại"})[r.novelty]+" · "+
     r.q.map((q,i)=>"Q"+(i+1)+" "+H.outcomes[q.result]).join(", ")+" · "+H.causes[r.cause];
@@ -155,7 +152,7 @@ const HrView=(()=>{
       '</details>';
   }
   function summary(day){
-    const done=runs().filter(r=>r.end), {cpp:measured,eligible}=H.stats(data);
+    const done=runs().filter(r=>r.end&&!r.manual), {cpp:measured,eligible}=H.stats(data);
     const width=Math.min(3,Math.floor(measured.length/2));
     const latest=width?measured.slice(-width):[], prior=width?measured.slice(-2*width,-width):[];
     const lost=a=>a.reduce((s,r)=>s+(r.lost||0),0);
@@ -173,9 +170,9 @@ const HrView=(()=>{
     const legacy=Object.entries(data.hrSprint||{}).filter(([k])=>/^2026-12-/.test(k));
     const oldResults={pass:"qua test",sample:"qua ví dụ",wrong:"sai",error:"lỗi chạy",timeout:"quá giờ",unfinished:"chưa nộp"};
     const {core:remaining,extra}=H.remaining(day,data);
-    const headline=day.iso<today()?"Lịch sử":day.off?"Ngày nghỉ":day.taper?"Ôn nhẹ · tối đa 25′":day.after?"Chuyển sang luyện phỏng vấn":extra?"Còn "+remaining+"′ chính + "+extra+"′ tùy chọn":remaining?"Còn "+remaining+"′ theo lịch":"Không cần học bù";
+    const headline=day.iso<today()?"Lịch sử":day.off?"Ngày nghỉ":day.taper?"Ôn nhẹ · tối đa 25′":day.after?"Chuyển sang luyện phỏng vấn":extra?"Còn "+remaining+"′ chính + "+extra+"′ tùy chọn":remaining?"Còn "+remaining+"′ theo lịch":"Đã xong lịch";
     if(inRun)return '<section class="hr-summary"><div class="hr-summary-head"><strong>Đang đo độc lập</strong><button class="btn" type="button" data-roadmap="open">Roadmap · đã khóa</button></div>'+
-      runs().filter(x=>!x.end).map(x=>button("open",key(x),"Tiếp tục · "+x.id)).join("")+'</section>';
+      runs().filter(x=>!x.end).map(x=>button("open",key(x),"Tiếp tục · "+x.id)+button("done",x.id,"Xong",true)).join("")+'</section>';
     const lead=inRun?"Chốt lượt đang mở trước khi học thêm":day.priority?"Sửa trước · "+H.causes[day.priority]:measured.length?"Kiểm tra trên bài mới":"Chưa đủ dữ liệu C++ L0";
     return '<section class="hr-summary"><div class="hr-summary-head"><strong>'+H.status+'</strong><button type="button" class="btn" data-roadmap="open">Roadmap · 13 ngày</button></div><p>'+headline+' · '+lead+'</p>'+
       (!inRun&&weak&&remaining?'<p>Trong giờ chữa, ôn '+esc(weak[0])+' trước · '+weak[1]+' câu sai hoặc bỏ trống ở '+mixed.kind+'. Tự giải thích rồi đổi dữ kiện và làm lại.</p>':"")+
@@ -253,7 +250,8 @@ const HrView=(()=>{
   function logForm(r){
     const k=r.kind, qs=H.coding(r),multi=qs.length>1;
     const links=qs.map((slug,i)=>'<a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(H.problemUrl(slug))+'">Câu '+(i+1)+' ↗</a>').join(" ");
-    const start='<div class="hr-bar"><b id="hrClock" role="timer"></b> '+links+'</div><p id="hrStage" class="small"></p>';
+    const start='<div class="hr-bar"><b id="hrClock" role="timer"></b> '+links+'</div><p id="hrStage" class="small"></p>'+
+      '<div class="btnrow">'+button("done",r.id,"Xong",true)+'</div><p class="small">Xong ngay, không cần khai báo. Biểu mẫu đo kết quả bên dưới chỉ dùng nếu muốn lưu số liệu.</p>';
     const instructions=k==="cppOA"?HrTraining.cppPractice(r):r.planVersion===3?(r.slot===2?"C++17 từ trang trắng 8′, thực hành 20′ và tự so hai cách giải 7′. "+HrTraining.blankFor(r.iso)+" "+HrTraining.foundationFor(r)+" "+(r.labVersion===1?"Bài tự xây lời giải mở trong 7′ cuối.":HrTraining.questionFor(r.iso)):r.slot===1?"Đã chữa 25′. Tự giải biến thể trong 20′ rồi lưu bản đầu.":HrTraining.practice(r)):H.mock(k)?(H.bank(r).length?"L0 · 3′ quét, 21′ MCQ, 31′ code, 5′ rà. Điều chỉnh trong giới hạn 60′; hết giờ mới chữa.":"L0 · 5′ quét, 50′ code, 5′ rà. Đổi câu sau 5′ bế tắc. Hết giờ mới chữa."):
       k==="diag"?"Quét cả hai, chọn câu có hướng rõ trước. 45′ làm độc lập, 15′ giữ bản đầu và chữa.":k==="drill"?(H.difficulty(r)?H.difficulty(r)+" · C++17, L0. Nếu đã gặp, đổi đề dự phòng. ":"")+"Tự giải 45′. Sau đó dành 15′ kiểm tra biên, sửa và ghi proof.":
       /^py[A-H]$/.test(k)?"20′ tự viết Python, giữ bản đầu. Dùng 10′ còn lại kiểm tra dữ liệu biên, sửa và ghi proof. Hết giờ ghi đúng kết quả, không kéo dài để đủ AC.":
@@ -343,6 +341,7 @@ const HrView=(()=>{
     current=r;mode=action;
     let html;
     if(!r.end)html=logForm(r);
+    else if(r.manual)html='<p>Đã xong · không ghi số liệu đo.</p>';
     else if(action==="fix"&&!r.reviewed)html=feedback(r)+'<p>'+esc(result(r))+'</p><form>'+
       (H.mock(r.kind)?'<p>Chọn 1–2 lỗi tốn điểm nhất, sửa lỗi chính trước và kiểm lại trên bài mới.</p>'+
         '<label>Câu cần kiểm lại<select class="field" name="pivot">'+r.q.map((q,i)=>'<option value="'+i+'" '+
@@ -361,7 +360,7 @@ const HrView=(()=>{
       '<p>Quét / bế tắc / bỏ dở / rà · '+[r.scan,r.idle,r.abandoned,r.review].map(blank).join(" / ")+' · '+esc(r.order)+' · '+esc(r.score)+'</p>'+
       '<p>'+esc([r.invariant,r.complexity,r.counterexample,r.prevention,r.variant].filter(Boolean).join(" · "))+'</p>'+
       '<p>'+esc(r.fix||"Chưa chữa")+'</p>'+(r.reviewed?"":button("fix",key(r),"Chữa sau giờ"));
-    if(r.end)html+=HrTraining.labReview(r)+lessons(r);
+    if(r.end&&!r.manual)html+=HrTraining.labReview(r)+lessons(r);
     dlg.innerHTML='<div class="hr-content"><div class="hr-title"><h2 id="hrTitle">'+esc(r.id+" · "+H.lang(r.kind))+'</h2>'+button("close","","Đóng")+'</div>'+html+'</div>';
     const form=dlg.querySelector("form");
     if(form)try{
@@ -383,6 +382,27 @@ const HrView=(()=>{
     if(!normalized||!!r.end!==!!normalized.end||!!r.reviewed!==!!normalized.reviewed)throw Error("Dữ liệu không hợp lệ");
     ((data.hrSprint??={}).runs??={})[key(r)]=normalized;
     saveData();if(redraw)render();return normalized;
+  }
+  // A single click can complete any task, with or without a running timer.
+  // Keep a closed, unmeasured record for sprint slots so the schedule and
+  // cross-device merge do not resurrect the active timer or change the plan.
+  function complete(id,kind){
+    if(!id)return;
+    const pending=runs().filter(r=>r.id===id&&!r.end);
+    const b=sprintBlock(id), now=Date.now();
+    if(!pending.length&&b&&b.iso===today()&&!b.run&&!isDone(id)){
+      pending.push({id,iso:b.iso,slot:b.slot,kind:b.kind,start:now,paper:b.paper,
+        planVersion:b.planVersion,...(b.tier?{tier:b.tier}:{})});
+    }
+    for(const r of pending){
+      const k=key(r), saved=H.normalize({runs:{[k]:{...r,manual:true,end:Math.max(now,r.start)}}}).runs?.[k];
+      if(!saved?.manual||!saved.end)throw Error("Invalid manual completion");
+      ((data.hrSprint??={}).runs??={})[k]=saved;
+    }
+    const newlyDone=markTaskDone(id,kind||(id.startsWith("oa-")?"drill":"be"));
+    if(dlg?.open&&current?.id===id)dlg.close();
+    saveData();render();
+    if(newlyDone)celebrate(id);
   }
   function handle(e){
     const seal=e.target.closest("[data-v4-seal]");
@@ -416,16 +436,11 @@ const HrView=(()=>{
     const btn=e.target.closest("[data-hr]");if(!btn)return;
     const {hr:act,hrId:id}=btn.dataset;
     if(act==="close"){dlg.close();return;}
+    if(act==="done"){complete(id);return;}
     if(act==="start"){
       const b=sprintBlock(id);
       if(!b||b.run||isDone(id)||b.iso!==today()||HrTraining.busy())return;
-      if(b.planVersion===3&&b.slot===1){
-        const main=nvPlan[b.iso].blocks.find(x=>x.slot===0&&x.id);
-        if(main&&!main.run?.reviewed){toast("Chữa lượt chính trước khi tự giải biến thể.");return;}
-      }
-      if(H.follows[b.kind]&&!runs().findLast(x=>x.kind===H.follows[b.kind])?.reviewed){toast("Hoàn thành và chữa mock trước khi mở bài kiểm lại.");return;}
       if(H.hasUnfinished(runs())||timer.endAt||timer.left>0&&timer.left<timer.dur){toast("Còn một lượt đang chạy. Hãy chốt lượt đó trước.");return;}
-      if(nowMin()+limit(b)>21*60+15){toast("Đã muộn. Nghỉ và giữ lịch ngày mai, không học bù.");return;}
       const r=storeRun({id,iso:b.iso,slot:b.slot,kind:b.kind,start:Date.now(),paper:b.paper,planVersion:b.planVersion,pair:H.retest(b.kind,runs()),...(b.tier?{tier:b.tier}:{}),...(b.planVersion===3&&b.slot===2?{labVersion:1}:{})});
       show(r,"open");return;
     }
@@ -492,8 +507,8 @@ const HrView=(()=>{
     setInterval(tick,1000);
   }
   function afterSprint(iso){
-    if(H.hasUnfinished(runs()))return '<section class="hr-summary">'+runs().filter(x=>!x.end).map(x=>button("open",key(x),"Chốt lượt · "+x.id)).join("")+'</section>';
+    if(H.hasUnfinished(runs()))return '<section class="hr-summary">'+runs().filter(x=>!x.end).map(x=>button("open",key(x),"Tiếp tục · "+x.id)+button("done",x.id,"Xong",true)).join("")+'</section>';
     return '<section class="hr-summary">'+HrTraining.retrieval(iso)+'<details><summary>Ôn OA và đề riêng · '+esc(H.readiness(runs(),data.hrSprint?.exams).rank.replace("unmeasured","chưa đo").replace("building","đang luyện"))+'</summary>'+HrTraining.progress()+HrTraining.validation()+'</details></section>';
   }
-  return {init,item,next,label,summary,reviewCards,afterSprint};
+  return {init,item,next,label,summary,reviewCards,afterSprint,complete};
 })();

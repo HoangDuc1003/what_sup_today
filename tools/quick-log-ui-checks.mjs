@@ -50,14 +50,30 @@ export async function checkQuickLog(browser,origin){
       await page.reload();
       await page.waitForFunction(()=>Object.values(data.hrSprint.runs).some(r=>r.end));
       assert.equal(await page.evaluate(()=>Object.values(data.hrSprint.runs).find(r=>r.id==="nv-c-pointers").proof),"Local result after independent attempt");
-      // The first pending coding drill still exposes the full timing form.
+      // Starting at 21:30 is allowed. Measurement stays optional.
+      await page.clock.setFixedTime(new Date("2026-12-14T21:30:00+07:00"));
       await page.locator('#timeline [data-hr=start]').first().click();
       await page.waitForSelector("#hrLog[open]");
       assert.equal(await page.locator("#hrLog form[data-hr-quick]").count(),0);
       assert.ok(await page.locator('#hrLog [name="submit0"]').count());
       assert.ok(await page.locator('#hrLog [name="ac0"]').count());
+      const activeId=await page.evaluate(()=>Object.values(data.hrSprint.runs).find(r=>!r.end).id);
+      await page.locator('#hrLog [data-hr=done]').click();
+      await page.waitForFunction(id=>!!data.done[id]&&!HrSprint.hasUnfinished(HrSprint.rows(data)),activeId);
+      assert.equal(await page.locator("#hrLog[open]").count(),0);
+      const closed=await page.evaluate(id=>Object.values(data.hrSprint.runs).find(r=>r.id===id),activeId);
+      assert.equal(closed.manual,true);assert.equal(closed.q.length,0);
+      const next=page.locator('#timeline [data-hr=done]').first();
+      if(await next.count()){
+        const id=await next.getAttribute("data-hr-id");
+        await next.click();
+        await page.waitForFunction(id=>!!data.done[id],id);
+        assert.equal(await page.locator("#hrLog[open]").count(),0);
+      }
+      await page.reload();
+      await page.waitForFunction(id=>!!data.done[id]&&Object.values(data.hrSprint.runs).some(r=>r.id===id&&r.manual&&r.end),activeId);
       assert.deepEqual(errors,[]);
-      console.log("PASS QuickLog",viewport.width+"x"+viewport.height,"legacy draft, reload, no false attestation, no completion, full coding form");
+      console.log("PASS QuickLog",viewport.width+"x"+viewport.height,"legacy log, late start, one-click completion, reload, no false AC");
     }finally{await context.close();}
   }
 }
