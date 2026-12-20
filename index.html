@@ -446,7 +446,7 @@ body{overflow:hidden!important}
  .dashboard-grid{grid-template-columns:1fr;overflow:visible}
  .map-panel,.schedule-panel{height:auto}
 }
-/* ===== Orbit Universe: deep-space dark theme, HUD, planets ===== */
+/* ===== Dashboard, HUD and study modules ===== */
 :root[data-theme="dark"]{--paper:#03050b;--surface:#0a0f1d;--ink:#e9edf7;--muted:#8a94ab;--line:#182036;--bar-bg:#182036;--navy:#15204a;--box-bg:#060a15;--info-bg:#0c1730;--info-bd:#1b2f55;--c-be:#a78bfa}
 :root[data-theme="dark"] body{background:radial-gradient(1100px 650px at 78% -12%,#1d1450 0,transparent 60%),radial-gradient(900px 600px at -12% 112%,#062a36 0,transparent 55%),var(--paper)}
 :root[data-theme="dark"] .panel{background:linear-gradient(160deg,rgba(14,19,38,.86),rgba(6,9,20,.9));border-color:rgba(140,150,255,.11);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 20px 60px rgba(0,0,0,.35)}
@@ -471,43 +471,6 @@ body{overflow:hidden!important}
 @keyframes lvl{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 .dashboard-grid>.schedule-panel,.dashboard-grid>.planet-panel{grid-column:2;grid-row:1}
 .panel[hidden]{display:none!important}
-.orbit-stage{position:relative;flex:1 1 auto;min-height:0;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 50%,#1a1340 0,#0a0b1f 42%,#010208 100%)}
-#orbit{display:block;width:100%;height:100%;user-select:none}
-#orbit .cam{transform-origin:0 0;transition:transform .9s cubic-bezier(.65,0,.25,1)}
-#orbit .ring{fill:none;stroke:rgba(165,160,255,.16);stroke-width:1;stroke-dasharray:2 6}
-#orbit .star{fill:#fff}
-#orbit .twinkle{animation:twinkle 3.4s ease-in-out infinite alternate}
-@keyframes twinkle{from{opacity:.15}to{opacity:.9}}
-#orbit .sun-core{fill:url(#sunGrad);filter:url(#glow)}
-#orbit .sun-text{fill:#fff7e0;font:800 17px "Be Vietnam Pro",sans-serif;text-anchor:middle}
-#orbit .sun-sub{fill:#ffe7a3;font:700 11px "Be Vietnam Pro",sans-serif;text-anchor:middle}
-#orbit .planet{cursor:pointer;outline:none}
-#orbit .planet-body{transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .4s}
-#orbit .planet:hover .planet-body,#orbit .planet:focus-visible .planet-body{transform:scale(1.18)}
-#orbit .planet:focus-visible .p-track{stroke:#fff}
-#orbit .p-core{filter:url(#glow)}
-#orbit .p-track{fill:none;stroke:rgba(255,255,255,.12);stroke-width:3}
-#orbit .p-ring{fill:none;stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,1,.3,1)}
-#orbit .p-label{fill:#eef1fb;font:700 16px "Be Vietnam Pro",sans-serif;text-anchor:middle;paint-order:stroke;stroke:#02030a;stroke-width:3px;pointer-events:none}
-#orbit .p-meta{fill:#9aa6c4;font:600 12px "Be Vietnam Pro",sans-serif;text-anchor:middle;paint-order:stroke;stroke:#02030a;stroke-width:3px;pointer-events:none}
-#orbit .planet.done .p-meta{fill:#6ee7b7}
-#orbit .p-halo{fill:none;stroke-width:1.5;opacity:0}
-#orbit .planet.current .p-halo{opacity:.9;animation:halo 2.2s ease-in-out infinite}
-@keyframes halo{0%,100%{stroke-opacity:.25}50%{stroke-opacity:.95}}
-#orbit.focused .planet:not(.selected) .planet-body{opacity:.16}
-#orbit.focused .ring,#orbit.focused .sun{opacity:.25;transition:opacity .6s}
-#orbit .shock{fill:none;stroke:#fff;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:shock .9s ease-out forwards}
-@keyframes shock{from{transform:scale(.6);opacity:1}to{transform:scale(3.2);opacity:0}}
-#orbit .moon{cursor:pointer;transform:translate(0px,0px) scale(.1);opacity:0;transition:transform .75s cubic-bezier(.16,1.35,.3,1),opacity .35s;transition-delay:calc(var(--i)*9ms)}
-#orbit .moons.open .moon{transform:translate(var(--dx),var(--dy)) scale(1);opacity:1}
-#orbit .moon circle{stroke-width:1.6;transition:r .2s}
-#orbit .moon:hover circle,#orbit .moon.focus circle{r:7.5;stroke:#fff}
-#orbit .moon-link{stroke:rgba(255,255,255,.08);stroke-width:1}
-.planet-dock{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 2px 2px}
-.dock-chip{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink);font:600 11px "Be Vietnam Pro",sans-serif;cursor:pointer;white-space:nowrap}
-.dock-chip:hover,.dock-chip[aria-pressed="true"]{border-color:var(--chip);box-shadow:0 0 0 1px var(--chip) inset}
-.dock-chip i{width:14px;height:14px;border-radius:50%;background:conic-gradient(var(--chip) calc(var(--p)*1%),rgba(255,255,255,.12) 0)}
-.dock-chip small{color:var(--muted);font-weight:700}
 .planet-panel{display:flex;flex-direction:column;min-height:0;height:100%;overflow:hidden;animation:panel-in .45s cubic-bezier(.2,1,.3,1)}
 @keyframes panel-in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 .pp-scroll{min-height:0;overflow:auto;padding-right:3px}
@@ -583,14 +546,12 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 @media(max-width:1180px){.hud{grid-template-columns:repeat(4,minmax(0,1fr))}.hud-next{grid-column:1/-1}}
 @media(max-width:850px){
  .dashboard-grid>.schedule-panel,.dashboard-grid>.planet-panel{grid-column:1;grid-row:auto;order:-1}
- .orbit-stage{flex:none;height:auto;aspect-ratio:12/7}
  .planet-panel{height:auto;overflow:visible}.pp-scroll{overflow:visible}
 }
 @media(max-width:560px){.hud{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.hud-item{padding:7px 8px}.hud-copy strong{font-size:13px}}
 /* Ẩn mọi thanh cuộn; vẫn cuộn được bằng chuột, cảm ứng, bàn phím */
 *{scrollbar-width:none;-ms-overflow-style:none}
 *::-webkit-scrollbar{display:none}
-@media(prefers-reduced-motion:reduce){#orbit .cam,#orbit .moon,#orbit .planet-body,.planet-panel{transition:none;animation:none}#orbit .twinkle,#orbit .planet.current .p-halo,#orbit .shock{animation:none}}
 
 /* NVIDIA Roadmap V2 palette. Keep all dashboard geometry and motion shared. */
 :root[data-mode="nvidia"]{
@@ -621,25 +582,18 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 :root[data-mode="nvidia"] :is(.hr-summary,.hr-item,#hrLog){--nv-accent:var(--accent);--nv-line:color-mix(in srgb,var(--accent) 32%,var(--line))}
 :root[data-mode="nvidia"][data-theme="dark"] .tag:not(.next){color:var(--on-lime)}
 :root[data-mode="nvidia"][data-theme="dark"] .task input:checked + .box::after{border-color:var(--on-lime)}
-:root[data-mode="nvidia"] .orbit-stage{background:radial-gradient(circle,#1c3022,#14201a 45%,#0c1311)}
-:root[data-mode="nvidia"] #orbit .ring{stroke:#426347}
-:root[data-mode="nvidia"] #orbit .star{fill:#c8ebc9}
-:root[data-mode="nvidia"] #sunGrad stop:first-child{stop-color:#3b6130}
-:root[data-mode="nvidia"] #sunGrad stop:nth-child(2){stop-color:#284821}
-:root[data-mode="nvidia"] #sunGrad stop:last-child{stop-color:#182c19}
-:root[data-mode="nvidia"] #orbit .sun-core{stroke:var(--lime)}
-:root[data-mode="nvidia"] #orbit .sun-text{fill:var(--lime)}
-:root[data-mode="nvidia"] #orbit :is(.p-label,.p-meta){stroke:#0c1311}
-:root[data-mode="nvidia"] #orbit .p-label{fill:#e9f0e9}
-:root[data-mode="nvidia"] #orbit :is(.sun-sub,.p-meta){fill:#b2c9b8}
 </style>
 <link rel="stylesheet" href="./hr-sprint.css">
+<link rel="stylesheet" href="./payai/game.css">
+<script>if(location.hash!=="#nvidia")document.documentElement.classList.add("pay-view")</script>
 </head>
 <body>
+<div id="pay" class="pq">Đang mở bản đồ PayAI…</div>
+<dialog id="payDialog" class="pq" aria-labelledby="payTitle"></dialog>
 <a class="skip-link" href="#timeline">Tới lịch hôm nay</a>
 <div class="app-shell" id="top">
   <header class="topbar">
-    <a class="brand" href="#top" aria-label="What's Up Today - Trang chủ">
+    <a class="brand" href="#payai" aria-label="What's Up Today - Trang chủ">
       <img class="brand-icon" src="favicon.svg?v=2" width="41" height="41" alt="" aria-hidden="true">
       <span><strong>WHAT'S UP TODAY</strong><small id="brandSub">NVIDIA · HARDCORE</small></span>
     </a>
@@ -676,11 +630,10 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   <main class="dashboard-grid">
     <section class="panel map-panel" id="map" aria-labelledby="mapTitle">
       <div class="panel-heading">
-        <div><h2 id="mapTitle">Vũ trụ kỹ năng</h2><p>Bấm một hành tinh để bung các task nhỏ. Esc để quay lại quỹ đạo.</p></div>
-        <button id="orbitPause" class="nav-btn" type="button" aria-pressed="false">Dừng quay</button>
+        <div><h2 id="mapTitle">Kỹ năng NVIDIA</h2><p>Chọn chủ đề để xem bài tập và minh chứng.</p></div>
+        <a href="#payai" class="nav-btn">PayAI ↗</a>
       </div>
-      <div class="orbit-stage"><svg id="orbit" viewBox="0 0 1200 700" role="group" aria-label="Vũ trụ kỹ năng: mỗi hành tinh là một module, vòng sáng là tiến độ"></svg></div>
-      <div id="planetDock" class="planet-dock" aria-label="Danh sách hành tinh"></div>
+      <div id="studyModules" class="studyModules"></div>
     </section>
 
     <section class="panel schedule-panel" id="schedulePanel" aria-labelledby="scheduleTitle">
@@ -780,6 +733,12 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 <script src="./hr-training.js"></script>
 <script src="./hr-ui.js"></script>
 <script src="./device-sync.js"></script>
+<script src="./payai/media.local.js"></script>
+<script src="./payai/audio.js"></script>
+<script src="./payai/course.js"></script>
+<script src="./payai/questions.js"></script>
+<script src="./payai/world.js"></script>
+<script src="./payai/game.js"></script>
 <script>
 /* ============ LỊCH & MỐC THỜI GIAN ============ */
 const DAY = 86400000;
@@ -2620,7 +2579,7 @@ function mergeData(a,b){
   if(o.hrSprint||b.hrSprint)o.hrSprint=HrSprint.merge(o.hrSprint,b.hrSprint);
   for(const k in b.done) if(b.done[k]) o.done[k]=1;
   for(const k in b.at) if(!o.at[k]||(b.at[k]&&b.at[k]<o.at[k])) o.at[k]=b.at[k];
-  for(const k in b.proof) if(!o.proof[k]) o.proof[k]=b.proof[k];
+  for(const k in b.proof) if(!o.proof[k]||(k.startsWith('pay-')&&(b.proof[k]?.updated||'')>(o.proof[k]?.updated||''))) o.proof[k]=b.proof[k];
   for(const k in b.notes) o.notes[k]=mergeText(o.notes[k],b.notes[k]);
   const byD={}; o.shifts.forEach(x=>{byD[x.date]=x;}); b.shifts.forEach(x=>{if(!byD[x.date])byD[x.date]=x;});
   o.shifts=Object.values(byD).sort(byDate);
@@ -3796,10 +3755,11 @@ function importFile(file){
   const r=new FileReader();
   r.onload=()=>{
     try{
-      const incoming=importPayload(JSON.parse(r.result));
+      const payload=JSON.parse(r.result), incoming=importPayload(payload);
       const before=Object.keys(data.done).length;
       data=DeviceSync.profile(mergeData(data,incoming));
       saveData(); buildPlan(); render();
+      if(typeof PayGame!=="undefined"&&payload?.version===2&&payload.payai)PayGame.restoreTravel(payload.payai);
       toast("Đã gộp: thêm "+(Object.keys(data.done).length-before)+" việc đã làm");
     }catch(e){toast("File không hợp lệ");}
   };
@@ -3851,25 +3811,23 @@ function scoreAction(btn){
   const c=data.reviews[cid], nx=c&&Object.values(data.reviews).find(x=>x.task===c.task&&!x.doneAt);
   toast("+5 XP · gặp lại thẻ này ngày "+(nx?dm(fromIso(nx.due)):"sau"));
 }
-/* ============ VŨ TRỤ KỸ NĂNG: hành tinh quay quanh MiniPay ============
+/* ============ NHÓM KỸ NĂNG ============
    Dữ liệu module ở skill-data.js (NODES, NODE_TASKS, TOPIC_ID_RULES). Tiến độ luôn đọc từ data.done. */
-const ORBIT_C={x:600,y:350};
 const ORBIT_RINGS=[
-  {ids:["java","concurrency","dsa","english"],rx:235,ry:118,speed:.05},
-  {ids:["spring","ledger","security","reliability","payments"],rx:390,ry:198,speed:.032},
-  {ids:["messaging","cloud","observability","performance","m9","career"],rx:545,ry:282,speed:.02}
+  {ids:["java","concurrency","dsa","english"]},
+  {ids:["spring","ledger","security","reliability","payments"]},
+  {ids:["messaging","cloud","observability","performance","m9","career"]}
 ];
 const PLANET_HUE={java:"#f59e0b",concurrency:"#fb923c",dsa:"#22d3ee",english:"#38bdf8",spring:"#4ade80",ledger:"#a78bfa",security:"#f43f5e",reliability:"#c084fc",payments:"#facc15",messaging:"#2dd4bf",cloud:"#60a5fa",observability:"#e879f9",performance:"#fb7185",m9:"#818cf8",career:"#fbbf24"};
-// NVIDIA: N-Body là tâm quỹ đạo, các hành tinh nvidia (skill-data.js, track:"nvidia") chia 2 vòng trong + 1 vòng ngoài
+// Thứ tự nhóm kỹ năng NVIDIA trong bảng tiến độ.
 const ORBIT_RINGS_NV=[
-  {ids:["nbody","nvc","nvos","nvarch"],rx:235,ry:118,speed:.05},
-  {ids:["nvpy","nvoa","nvcuda"],rx:390,ry:198,speed:.032},
-  {ids:["nvsys","nvcareer"],rx:545,ry:282,speed:.02}
+  {ids:["nbody","nvc","nvos","nvarch"]},
+  {ids:["nvpy","nvoa","nvcuda"]},
+  {ids:["nvsys","nvcareer"]}
 ];
 Object.assign(PLANET_HUE,{nbody:"#76b900",nvc:"#38bdf8",nvos:"#fb923c",nvarch:"#a78bfa",nvpy:"#facc15",nvoa:"#f43f5e",nvcuda:"#4ade80",nvsys:"#2dd4bf",nvcareer:"#e879f9"});
 function orbitRings(){return modeNv()?ORBIT_RINGS_NV:ORBIT_RINGS;}
-const SVGNS="http://www.w3.org/2000/svg";
-let orbitT=0,orbitLast=0,orbitRAF=0,orbitPaused=false,orbitHover=false,orbitBuilt=false,orbitMode=false,lastLevel=0;
+let lastLevel=0;
 const reduceMotion=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function itemFor(id){
@@ -3879,7 +3837,7 @@ function itemFor(id){
   return null;
 }
 function planetTasks(n){
-  // Task cũ đã gộp vào task v2 (SUPERSEDED) không phải học lại nên không thành vệ tinh
+  // Task cũ đã gộp vào task v2 (SUPERSEDED) không phải học lại nên không hiện lại trong nhóm
   const m=NODE_TASKS[n.id]||{required:[],optional:[]},keep=id=>!dropped(id)&&!!itemFor(id);
   return {required:m.required.filter(keep),optional:m.optional.filter(keep)};
 }
@@ -3905,7 +3863,7 @@ function plannedDates(){
   return out;
 }
 // Một bảng XP cho mọi nơi; tiếng Anh là cửa phỏng vấn của nhà tuyển dụng nên được tính như một kỹ năng
-function xpOf(id){return /^oa-/.test(id)?30:TASKS[id]?40:/^cod-/.test(id)?30:/^lc-/.test(id)?25:/\|en(mock)?$/.test(id)?20:10;}
+function xpOf(id){return id.startsWith('pay-')?0:/^oa-/.test(id)?30:TASKS[id]?40:/^cod-/.test(id)?30:/^lc-/.test(id)?25:/\|en(mock)?$/.test(id)?20:10;}
 function xpInfo(){
   let xp=0;
   Object.keys(data.done).forEach(id=>{if(data.done[id])xp+=xpOf(id);});
@@ -3916,107 +3874,11 @@ function xpInfo(){
 }
 function planetOf(id){return NODES.find(n=>{const m=NODE_TASKS[n.id];return m&&(m.required.includes(id)||m.optional.includes(id));});}
 
-function svgNode(tag,attrs,parent){const el=document.createElementNS(SVGNS,tag);for(const k in attrs)el.setAttribute(k,attrs[k]);if(parent)parent.appendChild(el);return el;}
-function planetRadius(n){return 19+Math.min(13,planetTasks(n).required.length/4);}
-function buildOrbit(){
-  const svg=document.getElementById("orbit"); if(!svg||(orbitBuilt&&orbitMode===modeNv())) return;
-  orbitBuilt=true; orbitMode=modeNv(); svg.innerHTML="";
-  const defs=svgNode("defs",{},svg);
-  defs.innerHTML='<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'+
-    '<radialGradient id="sunGrad" cx="40%" cy="38%"><stop offset="0" stop-color="#fff8d6"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></radialGradient>'+
-    NODES.map(n=>'<radialGradient id="pg-'+n.id+'" cx="35%" cy="30%"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".25" stop-color="'+PLANET_HUE[n.id]+'"/><stop offset="1" stop-color="#05060d"/></radialGradient>').join("");
-  // Sao: vị trí cố định (seed) để không nhảy khi tải lại
-  const stars=svgNode("g",{"aria-hidden":"true"},svg); let seed=7;
-  const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  for(let i=0;i<150;i++) svgNode("circle",{class:"star"+(i%5===0?" twinkle":""),cx:(rnd()*1200).toFixed(1),cy:(rnd()*700).toFixed(1),r:(rnd()*1.3+.2).toFixed(2),opacity:(rnd()*.6+.15).toFixed(2),style:"animation-delay:"+(rnd()*3).toFixed(2)+"s"},stars);
-  const cam=svgNode("g",{class:"cam",id:"orbitCam"},svg);
-  orbitRings().forEach(r=>svgNode("ellipse",{class:"ring",cx:ORBIT_C.x,cy:ORBIT_C.y,rx:r.rx,ry:r.ry},cam));
-  const sun=svgNode("g",{class:"sun","aria-hidden":"true"},cam);
-  svgNode("circle",{class:"sun-core",cx:ORBIT_C.x,cy:ORBIT_C.y,r:50},sun);
-  svgNode("text",{class:"sun-text",x:ORBIT_C.x,y:ORBIT_C.y-2},sun).textContent=modeNv()?"N-Body":"MiniPay";
-  svgNode("text",{class:"sun-sub",x:ORBIT_C.x,y:ORBIT_C.y+15,id:"sunPct"},sun).textContent="0%";
-  orbitRings().forEach(ring=>ring.ids.forEach(id=>{
-    const n=NODES.find(x=>x.id===id); if(!n) return;
-    const r=planetRadius(n),C=2*Math.PI*(r+6);
-    const g=svgNode("g",{class:"planet","data-planet":id,tabindex:"-1",role:"button","aria-label":n.name},cam);
-    const body=svgNode("g",{class:"planet-body"},g);
-    svgNode("circle",{class:"p-halo",r:r+13,stroke:PLANET_HUE[id]},body);
-    svgNode("circle",{class:"p-core",r,fill:"url(#pg-"+id+")"},body);
-    svgNode("circle",{class:"p-track",r:r+6},body);
-    svgNode("circle",{class:"p-ring",r:r+6,stroke:PLANET_HUE[id],"stroke-dasharray":C.toFixed(1),"stroke-dashoffset":C.toFixed(1),transform:"rotate(-90)"},body);
-    svgNode("text",{class:"p-label",y:r+25},body).textContent=n.name;
-    svgNode("text",{class:"p-meta",y:r+40},body);
-  }));
-  svgNode("g",{class:"moons",id:"orbitMoons"},cam);
-  placePlanets();
-}
-function planetPos(id){
-  const rings=orbitRings();
-  for(const ring of rings){
-    const i=ring.ids.indexOf(id); if(i<0) continue;
-    const a=-Math.PI/2+i*2*Math.PI/ring.ids.length+(rings.indexOf(ring)*.6)+ring.speed*orbitT;
-    return {x:ORBIT_C.x+ring.rx*Math.cos(a),y:ORBIT_C.y+ring.ry*Math.sin(a),depth:(Math.sin(a)+1)/2};
-  }
-  return {x:ORBIT_C.x,y:ORBIT_C.y,depth:1};
-}
-function placePlanets(){
-  document.querySelectorAll("#orbit [data-planet]").forEach(g=>{
-    const p=planetPos(g.dataset.planet),s=.82+.24*p.depth;
-    g.setAttribute("transform","translate("+p.x.toFixed(1)+" "+p.y.toFixed(1)+") scale("+s.toFixed(3)+")");
-  });
-}
-function orbitSpinning(){return !orbitPaused&&!orbitHover&&!state.planet&&!reduceMotion&&!document.hidden;}
-function orbitFrame(ts){
-  if(!orbitSpinning()){orbitRAF=0;return;}
-  if(orbitLast) orbitT+=Math.min(.1,(ts-orbitLast)/1000);
-  orbitLast=ts; placePlanets(); orbitRAF=requestAnimationFrame(orbitFrame);
-}
-function orbitKick(){if(!orbitRAF&&orbitSpinning()){orbitLast=0;orbitRAF=requestAnimationFrame(orbitFrame);}}
-
-function renderOrbit(){
-  const svg=document.getElementById("orbit"); if(!svg||typeof NODES==="undefined") return;
-  buildOrbit();
-  const current=data.skillGraph&&data.skillGraph.current;
-  svg.querySelectorAll("[data-planet]").forEach(g=>{
-    const n=NODES.find(x=>x.id===g.dataset.planet),p=planetProgress(n),ring=g.querySelector(".p-ring");
-    ring.setAttribute("stroke-dashoffset",(ring.getAttribute("stroke-dasharray")*(1-p.pct/100)).toFixed(1));
-    g.querySelector(".p-meta").textContent=p.pct+"% · "+p.done+"/"+p.total;
-    g.setAttribute("aria-label",n.name+", "+p.pct+"% hoàn thành, "+p.done+" trên "+p.total+" task bắt buộc"+(current===n.id?", đang học":""));
-    g.classList.toggle("done",p.total>0&&p.done===p.total);
-    g.classList.toggle("current",current===n.id);
-    g.classList.toggle("selected",state.planet===n.id);
-  });
-  const pct=document.getElementById("overallPercent"); document.getElementById("sunPct").textContent=pct?pct.textContent:"";
-  svg.classList.toggle("focused",!!state.planet);
-  const cam=document.getElementById("orbitCam"),moons=document.getElementById("orbitMoons");
-  if(!state.planet){cam.style.transform="";moons.innerHTML="";moons.removeAttribute("data-for");orbitKick();return;}
-  const p=planetPos(state.planet),s=1.75;
-  cam.style.transform="translate("+(ORBIT_C.x-p.x*s).toFixed(1)+"px,"+(ORBIT_C.y-p.y*s).toFixed(1)+"px) scale("+s+")";
-  renderMoons(moons,p);
-}
-// Bung task thành vệ tinh: các vòng đồng tâm quanh hành tinh, mỗi nhánh một màu
-function renderMoons(layer,p){
-  const n=NODES.find(x=>x.id===state.planet),fresh=layer.dataset.for!==n.id,r0=planetRadius(n)*(.82+.24*p.depth)+46;
-  const all=[];planetBranches(n).forEach((b,bi)=>b.ids.forEach(id=>all.push({id,t:b.optional?5:bi%5,label:b.topic})));
-  let ring=0,slot=0,cap=0,radius=0,h="";
-  const next=()=>{radius=r0+ring*17;cap=Math.max(8,Math.floor(2*Math.PI*radius/13));slot=0;};next();
-  all.forEach((m,k)=>{
-    if(slot>=cap){ring++;next();}
-    const left=all.length-k,count=Math.min(cap,left+slot),a=-Math.PI/2+slot*2*Math.PI/count+ring*.25;slot++;
-    const it=itemFor(m.id),done=isDone(m.id),title=(it.kind==="be"?compactTaskText(it.text,m.id):it.text);
-    h+='<g class="moon t'+m.t+(state.focusTask===m.id?" focus":"")+'" data-moon="'+esc(m.id)+'" style="--dx:'+(Math.cos(a)*radius).toFixed(1)+'px;--dy:'+(Math.sin(a)*radius).toFixed(1)+'px;--i:'+k+'"><title>'+esc(title+" · "+m.label+(done?" · đã xong":""))+'</title><circle r="5" fill="'+(done?"var(--t)":"rgba(5,6,13,.85)")+'" stroke="var(--t)"/></g>';
-  });
-  layer.setAttribute("transform","translate("+p.x.toFixed(1)+" "+p.y.toFixed(1)+")");
-  layer.dataset.for=n.id;
-  layer.classList.toggle("open",!fresh);
-  layer.innerHTML=h;
-  if(fresh){layer.getBoundingClientRect();requestAnimationFrame(()=>layer.classList.add("open"));}
-}
-function renderPlanetDock(){
-  const el=document.getElementById("planetDock"); if(!el||typeof NODES==="undefined") return;
+function renderModules(){
+  const el=document.getElementById("studyModules"); if(!el||typeof NODES==="undefined") return;
   el.innerHTML=orbitRings().flatMap(r=>r.ids).map(id=>{
     const n=NODES.find(x=>x.id===id),p=planetProgress(n);
-    return '<button class="dock-chip" type="button" data-planet="'+id+'" aria-pressed="'+(state.planet===id)+'" style="--chip:'+PLANET_HUE[id]+';--p:'+p.pct+'"><i aria-hidden="true"></i>'+esc(n.name)+' <small>'+p.pct+'%</small></button>';
+    return '<button type="button" data-planet="'+id+'" aria-pressed="'+(state.planet===id)+'" style="--chip:'+PLANET_HUE[id]+'"><b>'+esc(n.name)+'</b><small>'+esc(n.theme)+'</small><progress max="100" value="'+p.pct+'"></progress><small>'+p.done+' / '+p.total+' bài</small></button>';
   }).join("");
 }
 function dateChip(iso,done,id){
@@ -4050,24 +3912,22 @@ function renderPlanetPanel(){
   panel.innerHTML='<div class="pp-head"><button class="nav-btn pp-back" type="button" data-act="planet-close" title="Quay lại lịch (Esc)">←</button><div class="pp-orb" style="--p:'+p.pct+'"><span>'+p.pct+'%</span></div><div><h2>'+esc(n.name)+'</h2><p>'+esc(n.week+" · "+p.done+"/"+p.total+" task bắt buộc"+(p.optTotal?" · tuỳ chọn "+p.optDone+"/"+p.optTotal:""))+'</p></div></div>'+
     '<div class="pp-scroll"><p class="pp-goal">'+esc(n.goal)+'</p>'+
     '<div class="pp-actions">'+(deep.length&&!canAdd?'<span class="small">Khối học thêm ngoài lịch chính</span>':deep.length?'<button class="btn" type="button" data-act="plan-deep" data-task="'+esc(deep.join(","))+'">＋ Đào sâu: thêm '+deep.length+' task vào hôm nay</button>':"")+
-      (isCurrent?'<span class="date-chip today">★ Hành tinh đang học</span>':'<button class="btn" type="button" data-act="planet-current">★ Đặt làm hành tinh đang học</button>')+'</div>'+
+      (isCurrent?'<span class="date-chip today">★ Chủ đề đang học</span>':'<button class="btn" type="button" data-act="planet-current">★ Đặt làm chủ đề đang học</button>')+'</div>'+
     '<div class="pp-box"><h3>Lịch đề xuất 7 ngày tới</h3><div class="pp-week">'+week+'</div>'+
-      (upcoming.length?'<ul class="pp-next">'+upcoming.map(u=>'<li><span>'+esc(sprintBlock(u.id)?HrView.label(sprintBlock(u.id)):compactTaskText(itemFor(u.id).text,u.id))+'</span>'+dateChip(u.iso,false,u.id)+'</li>').join("")+'</ul>':'<p class="small">Hành tinh này đã chinh phục xong. Chọn hành tinh khác để học tiếp.</p>')+'</div>'+
+      (upcoming.length?'<ul class="pp-next">'+upcoming.map(u=>'<li><span>'+esc(sprintBlock(u.id)?HrView.label(sprintBlock(u.id)):compactTaskText(itemFor(u.id).text,u.id))+'</span>'+dateChip(u.iso,false,u.id)+'</li>').join("")+'</ul>':'<p class="small">Chủ đề này đã chinh phục xong. Chọn chủ đề khác để học tiếp.</p>')+'</div>'+
     branches.map((b,bi)=>{const t=b.optional?5:bi%5;return '<section class="pp-branch"><div class="pp-branch-head"><i class="moon-dot t'+t+'" style="background:var(--t)"></i>'+esc(b.topic)+'<small>'+b.done+'/'+b.ids.length+'</small></div>'+b.ids.map(id=>row(id,t)).join("")+'</section>';}).join("")+'</div>';
   panel.querySelector(".pp-scroll").scrollTop=scroll;
 }
 function openPlanet(id){
   if(!NODES.some(n=>n.id===id)) return;
-  state.planet=id; state.focusTask=null; renderOrbit(); renderPlanetPanel(); renderPlanetDock();
-  // Điện thoại: bảng task nằm dưới bản đồ, xem vệ tinh bung xong thì cuộn xuống
-  if(matchMedia("(max-width:850px)").matches) setTimeout(()=>document.getElementById("planetPanel").scrollIntoView({behavior:reduceMotion?"auto":"smooth"}),reduceMotion?0:700);
+  state.planet=id; state.focusTask=null;  renderPlanetPanel(); renderModules();
+  if(matchMedia("(max-width:850px)").matches) setTimeout(()=>document.getElementById("planetPanel").scrollIntoView({behavior:reduceMotion?"auto":"smooth"}),0);
 }
-function closePlanet(){state.planet=null;state.focusTask=null;renderOrbit();renderPlanetPanel();renderPlanetDock();}
+function closePlanet(){state.planet=null;state.focusTask=null;renderPlanetPanel();renderModules();}
 function focusTask(id){
   const n=planetOf(id); if(!n) return;
   if(state.planet!==n.id) openPlanet(n.id);
   state.focusTask=id; renderPlanetPanel();
-  document.querySelectorAll("#orbitMoons .moon").forEach(m=>m.classList.toggle("focus",m.dataset.moon===id));
   const row=document.querySelector('[data-task-row="'+CSS.escape(id)+'"]');
   if(row){row.scrollIntoView({block:"nearest",behavior:reduceMotion?"auto":"smooth"});row.classList.add("flash");setTimeout(()=>row.classList.remove("flash"),900);}
 }
@@ -4086,13 +3946,12 @@ function setCurrentPlanet(id){
   Object.keys(g.nodes).forEach(k=>{if(g.nodes[k].status==="current")g.nodes[k]=Object.assign({},g.nodes[k],{status:"available",updatedAt:at});});
   g.nodes[id]=Object.assign({},g.nodes[id],{status:"current",updatedAt:at}); g.current=id; g.updatedAt=at;
   recordActivity("skill.status","skill",id,"orbit",{status:"current"});
-  saveData(); render(); toast("Đã chọn "+NODES.find(n=>n.id===id).name+" làm hành tinh đang học");
+  saveData(); render(); toast("Đã chọn "+NODES.find(n=>n.id===id).name+" làm chủ đề đang học");
 }
-// Thưởng ngay khi tích: sóng sáng trên hành tinh, cộng XP, lên cấp
+// Thưởng ngay khi tích: cộng XP, lên cấp
 function celebrate(id){
   if(typeof document==="undefined"||!isDone(id)) return;
-  const n=planetOf(id), g=n&&document.querySelector('#orbit [data-planet="'+n.id+'"] .planet-body');
-  if(g&&!reduceMotion){const c=svgNode("circle",{class:"shock",r:planetRadius(n),stroke:PLANET_HUE[n.id]},g);setTimeout(()=>c.remove(),950);}
+  const n=planetOf(id);
   const gain=xpOf(id);
   toast("+"+gain+" XP"+(n?" · "+n.name+" "+planetProgress(n).pct+"%":"")+(TASKS[id]?" · thẻ ôn đầu tiên vào ngày mai":""));
 }
@@ -4133,13 +3992,14 @@ function render(){
   renderQueue();
   renderDashboardStats();
   renderDashboardNext();
-  renderOrbit();
-  renderPlanetDock();
+
+  renderModules();
   renderPlanetPanel();
   renderNote();
   const pick=document.getElementById("pick");
   pick.max=isoOf(END_T); pick.value=isoOf(t);
   deviceSync?.refresh();
+  if(typeof PayGame!=='undefined') PayGame.refresh();
 }
 
 function clampView(t){return Math.min(Math.max(t,W0),END_T);}
@@ -4235,25 +4095,12 @@ async function init(){
     else if(b.dataset.act==="planet-current") setCurrentPlanet(state.planet);
     else if(b.dataset.act==="plan-today"||b.dataset.act==="plan-deep"){state.view=clampView(todayUTC());addPlanToday(b.dataset.task.split(","));}
     else if(b.id==="hudNext"&&b.dataset.task) showNextTask(b.dataset.task);
-    else if(b.id==="orbitPause"){orbitPaused=!orbitPaused;b.setAttribute("aria-pressed",orbitPaused);b.textContent=orbitPaused?"Cho quay":"Dừng quay";orbitKick();}
     else if(b.dataset.planet) openPlanet(b.dataset.planet);
     else if(b.dataset.act==="mvd-on"){data.mvd[isoOf(todayUTC())]=1;saveData();render();toast("Đã đánh dấu Ngày tối thiểu");}
     else if(b.dataset.act==="mvd-off"){delete data.mvd[isoOf(todayUTC())];saveData();render();}
     else if(b.dataset.act==="rv-more"){state.rvExtra=(state.rvExtra||0)+3;render();}
     else if(b.dataset.act==="note") openNote();
   });
-  const orbit=document.getElementById("orbit");
-  const orbitPick=e=>{const m=e.target.closest("[data-moon]");if(m)return focusTask(m.dataset.moon);const p=e.target.closest("[data-planet]");if(p)return state.planet===p.dataset.planet?closePlanet():openPlanet(p.dataset.planet);if(state.planet&&e.type==="click")closePlanet();};
-  orbit.addEventListener("click",orbitPick);
-  orbit.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();orbitPick(e);}});
-  orbit.addEventListener("pointerover",e=>{orbitHover=!!e.target.closest("[data-planet]");if(!orbitHover)orbitKick();});
-  orbit.addEventListener("pointerleave",()=>{orbitHover=false;orbitKick();});
-  orbit.addEventListener("focusin",()=>{orbitHover=true;});
-  orbit.addEventListener("focusout",()=>{orbitHover=false;orbitKick();});
-  document.addEventListener("visibilitychange",orbitKick);
-  // Không còn thanh cuộn ngang: lăn chuột dọc thì dải hành tinh trượt ngang
-  const dock=document.getElementById("planetDock");
-  dock.addEventListener("wheel",e=>{if(!e.deltaX&&e.deltaY&&dock.scrollWidth>dock.clientWidth){dock.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
   deviceSync=DeviceSync.mount({
     read:()=>JSON.parse(JSON.stringify(data)),
     merge:mergeDeviceProgress,
@@ -4270,7 +4117,6 @@ async function init(){
     if(!e.target.open){if(state.focusTask===id&&state.proofFor!==id)state.focusTask=null;return;}
     if(state.focusTask===id) return;
     state.focusTask=id; renderPlanetPanel();
-    document.querySelectorAll("#orbitMoons .moon").forEach(m=>m.classList.toggle("focus",m.dataset.moon===state.focusTask));
   },true);
   document.getElementById("prev").onclick=()=>go(-1);
   document.getElementById("next").onclick=()=>go(1);
@@ -4308,7 +4154,7 @@ async function init(){
     try{data=DeviceSync.profile(normalize(JSON.parse(e.newValue)));buildPlan();render();}catch(err){console.warn("Không thể nạp tiến độ cập nhật từ tab khác",err);}
   });
   document.addEventListener("keydown",e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey||document.getElementById("hrLog").open||document.getElementById("devices").open) return;
+    if((typeof PayGame!=="undefined"&&PayGame.visible())||e.ctrlKey||e.metaKey||e.altKey||document.getElementById("hrLog").open||document.getElementById("devices").open) return;
     const tg=e.target;
     if(tg&&((tg.tagName==="INPUT"&&tg.type!=="checkbox")||tg.tagName==="TEXTAREA"||tg.isContentEditable)){if(e.key==="Escape")tg.blur();return;}
     if(document.querySelector(".hr-lock[open]")||document.getElementById("helpDlg").open||document.getElementById("studyDlg").open||document.getElementById("hrRoadmap").open) return;
@@ -4324,6 +4170,7 @@ async function init(){
     else hit=false;
     if(hit) e.preventDefault();
   });
+  if(typeof PayGame!=='undefined') PayGame.init();
   setInterval(tickTimer,1000);
   setInterval(()=>{
     // Sang ngày mới (để máy mở qua đêm): cuộn lịch và chuyển về hôm nay nếu đang xem hôm qua

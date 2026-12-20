@@ -49,7 +49,7 @@ export async function checkDevices(browser,origin,artifacts){
     page.setDefaultTimeout(7000);
     page.on("pageerror",e=>errors.push(String(e)));
     await page.clock.setFixedTime(new Date("2026-12-13T09:00:00+07:00"));
-    await page.goto(origin);
+    await page.goto(origin+"/#nvidia");
     await page.waitForSelector("#timeline .hr-item");
     assert.equal(await page.locator("#intensityBtn,#modeBtn,[data-act=set-intensity]").count(),0);
     assert.equal(await page.evaluate(()=>data.mode+" "+data.intensity),"nvidia hardcore");

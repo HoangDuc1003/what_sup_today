@@ -56,7 +56,7 @@ try{
     const page=await context.newPage();
     const errors=[];
     page.on("pageerror",error=>errors.push(error.message));
-    await page.goto(origin,{waitUntil:"networkidle"});
+    await page.goto(origin+"/#nvidia",{waitUntil:"networkidle"});
     await page.waitForSelector("[data-roadmap=open]");
     const before=await page.evaluate(key=>localStorage.getItem(key),key);
     const geometry=await page.evaluate(()=>({
@@ -101,7 +101,7 @@ try{
     assert.equal(await page.locator('#hrRoadmap [data-roadmap=lesson]').count(),0,"no lesson entry during an unfinished session");
     await page.keyboard.press("Escape");
     await page.reload({waitUntil:"networkidle"});
-    assert.match(await page.locator("#timeline").innerText(),/Tiếp tục · ghi kết quả/);
+    assert.match(await page.locator('#timeline [data-hr="open"]').first().innerText(),/Tiếp tục · 45′/);
     assert.equal(await page.evaluate(()=>Object.values(data.hrSprint?.runs||{}).filter(r=>!r.end).length),1,"draft survives reload");
     assert.deepEqual(errors,[],"no uncaught browser errors");
     console.log("PASS",viewport.width+"x"+viewport.height,"roadmap, recall, timer gating, reload, read-only progress",JSON.stringify(geometry));

@@ -1,0 +1,47 @@
+"use strict";
+const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
+const root=path.resolve(__dirname,".."),src=path.join(root,"extension"),app=path.join(root,"payai");
+const read=(folder,name)=>fs.readFileSync(path.join(folder,name),"utf8").replace(/\r\n/g,"\n");
+function build(out=path.join(root,"extension-dist"),images,clientId=process.env.PAYAI_GMAIL_CLIENT_ID){
+ const config=path.join(src,"oauth.local.json");
+ const local=fs.existsSync(config)?JSON.parse(fs.readFileSync(config,"utf8")):{};
+ clientId=clientId||local.client_id;
+ if(clientId&&!/^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId))throw Error("Client ID của tiện ích Chrome không hợp lệ.");
+ const manifest={
+  manifest_version:3,name:"PayAI • Hôm nay học gì?",version:"1.0.0",minimum_chrome_version:"120",
+  description:"Tab mới với lộ trình Java và AI Systems, các cuộc thi, hộp thư và lối tắt của bạn.",
+  chrome_url_overrides:{newtab:"newtab.html"},background:{service_worker:"worker.js"},
+  permissions:["alarms","storage"],host_permissions:JSON.parse(read(src,"events-hosts.json")),
+  icons:{"128":"icon-192.png"},content_security_policy:{extension_pages:"script-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'"}
+ };
+ if(local.key){
+  crypto.createPublicKey({key:Buffer.from(local.key,"base64"),type:"spki",format:"der"});
+  manifest.key=local.key;
+ }
+ if(clientId){
+  manifest.permissions.push("identity");
+  manifest.host_permissions.push("https://gmail.googleapis.com/*");
+  manifest.oauth2={client_id:clientId,scopes:["https://www.googleapis.com/auth/gmail.metadata"]};
+ }
+ const pack={};
+ if(images)for(const [k,name,hash] of [...JSON.parse(read(app,"pictures.json")),...JSON.parse(read(src,"assets.json"))]){
+  const b=fs.readFileSync(path.resolve(images,name));
+  if(crypto.createHash("sha256").update(b).digest("hex")!==hash)throw Error("Khác ảnh gốc "+name);
+  pack[k]="data:image/png;base64,"+b.toString("base64");
+ }
+ fs.mkdirSync(out,{recursive:true});
+ const write=(name,value)=>fs.writeFileSync(path.join(out,name),value);
+ const scripts=["media","audio","course","questions","world","events","regions","terrain","play","menus","progress","portal","boot"];
+ for(const k of [...scripts.slice(5),"mail","worker"])write(k+".js",read(src,k+".js"));
+ for(const k of scripts.slice(1,5))write(k+".js",read(app,k+".js"));
+ for(const k of fs.readdirSync(app).filter(k=>k.endsWith(".woff2")||k.endsWith("-license.txt")))fs.copyFileSync(path.join(app,k),path.join(out,k));
+ fs.copyFileSync(path.join(root,"icon-192.png"),path.join(out,"icon-192.png"));
+ write("GMAIL.md",read(path.join(root,"reports"),"payai-mail.md"));
+ write("media.js","const PayMedia="+JSON.stringify(pack)+";\n");
+ write("manifest.json",JSON.stringify(manifest,null,2)+"\n");
+ write("newtab.css",read(app,"game.css").split("\n").filter(l=>l.startsWith("@font-face")).join("\n")+"\n"+read(src,"skin.css")+read(src,"portal.css"));
+ write("newtab.html",read(src,"template.html").replace("<style>/*CSS*/</style>",'<link rel="stylesheet" href="newtab.css">').replace("<script>/*JS*/</script>",scripts.map(k=>`<script src="${k}.js"></script>`).join("\n")));
+ return {out,images:Object.keys(pack).length,mail:!!clientId};
+}
+if(require.main===module)console.log(build(undefined,process.argv[2]));
+module.exports={build};

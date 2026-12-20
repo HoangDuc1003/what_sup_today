@@ -2,3 +2,8 @@
 .DS_Store
 node_modules
 *.log
+payai/media.local.js
+
+/extension-dist/
+/extension/*.local.*
+/extension/*.pem

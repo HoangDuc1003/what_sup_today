@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#21335b">
+<title>PayAI • Hôm nay học gì?</title>
+<style>/*CSS*/</style></head>
+<body>
+<main id="stage" aria-label="PayAI • Khám phá sáu vùng">
+ <canvas id="land" tabindex="0" aria-label="Bản đồ. Dùng phím mũi tên hoặc WASD để di chuyển. Bấm vào nhà để tự đi."></canvas>
+ <div id="tags"></div><div id="wash"></div>
+ <div id="desk" hidden></div>
+ <div id="hud">
+   <section id="start" aria-label="Tiện ích tab mới">
+    <div id="utilities">
+     <button data-action="mail" aria-label="Hộp thư Gmail"><span class="mailmark">M</span> Thư <b id="mailCount"></b></button>
+     <button data-action="events"><span aria-hidden="true">◷</span> Sự kiện <b id="eventCount"></b></button>
+     <button id="find" data-action="search" aria-label="Tìm Google" title="Tìm Google (/)">⌕</button>
+    </div>
+    <nav id="apps" aria-label="Ứng dụng của tôi"></nav>
+   </section>
+   <div id="leftTop"><button id="hero" class="shell" data-action="profile" aria-label="Hồ sơ của Hoàng"></button><div id="funds"></div></div>
+   <div id="centerTop"></div>
+   <div id="rightTop"><button class="shell" id="objective" data-action="current"></button><div id="tools"></div></div>
+   <div id="leftBottom"><button class="shell" id="partner" data-action="team"></button><div class="hint" id="hint"></div></div>
+   <nav id="dock" aria-label="Lối tắt trong game"></nav>
+   <section id="mini" class="shell" aria-label="Bản đồ nhỏ">
+     <button id="miniopen" data-action="atlas" aria-label="Phóng to bản đồ sáu vùng"><canvas id="minimap" width="192" height="144"></canvas></button>
+     <div id="pins"></div><button class="mapline" data-action="atlas"></button>
+   </section>
+   <div id="pad"></div>
+   <div id="context"></div><output id="message" role="status"></output>
+ </div>
+ <button id="show" aria-label="Hiện nút điều khiển" data-action="toggle" hidden></button>
+ <div id="loading"><strong>Pay<span>AI</span></strong><p>Đang mở bản đồ…</p></div>
+</main>
+<input type="file" id="restore" hidden accept=".json,application/json">
+<dialog id="window" aria-labelledby="title"></dialog>
+<script>/*JS*/</script></body></html>

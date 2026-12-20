@@ -527,7 +527,9 @@ test("ôn ngắt quãng: +1/+3/+7/+21/+60/+150, chấm dưới 2 thì ôn lại 
 
 
 test("single-page dashboard combines map, schedule, progress and task queue", () => {
-  assert.match(INDEX_HTML, /<svg id="orbit"/);
+  assert.match(INDEX_HTML, /id="studyModules"/);
+  assert.match(INDEX_HTML, /id="payDialog"/);
+  assert.doesNotMatch(INDEX_HTML, /<svg id="orbit"/);
   assert.match(INDEX_HTML, /<script src="\.\/skill-data\.js"><\/script>/);
   assert.doesNotMatch(INDEX_HTML, /<iframe/);
   assert.match(INDEX_HTML, /id="timeline"/);
