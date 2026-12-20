@@ -80,7 +80,9 @@ Mở `index.html#nvidia` để dùng lịch NVIDIA. Khi có bộ ảnh phù hợ
 | 13–15 | Hiệu năng và làm việc nhóm | Báo cáo k6, một PR sửa ticket mới và phản hồi review |
 | 16–18 | Phát hành và phỏng vấn | Nhật ký phục hồi, bản chạy từ máy sạch và demo có số đo |
 
-Ứng dụng lưu minh chứng do người học tự ghi. Hãy dùng [sáu mốc kiểm tra](reports/payai-production.md) để đánh giá thực hành trước khi ghi kết quả lên CV.
+Vào **Sổ nhiệm vụ → Nghiệm thu** để lưu commit, lệnh chạy, số đo, lỗi cần sửa và link review cho từng chặng. Có thể xuất báo cáo văn bản và sao lưu JSON. Dữ liệu tự khai được tách khỏi XP. Xem [đối chiếu yêu cầu tuyển dụng và sáu mốc kiểm tra](reports/payai-production.md) trước khi ghi kết quả lên CV.
+
+Tuần 6 có [công cụ đối soát bản xuất JSON](reports/payai-ledger.md) cho lỗi trước commit và mất phản hồi sau commit. Chạy `node tools/check-payai-ledger.cjs week6.json` từ repo học tập. Công cụ chỉ đọc tệp trên máy.
 
 ## 🧩 Cấu trúc và dữ liệu
 

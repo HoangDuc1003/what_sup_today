@@ -8,7 +8,7 @@ function build(out=path.join(root,"extension-dist"),images,clientId=process.env.
  clientId=clientId||local.client_id;
  if(clientId&&!/^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId))throw Error("Client ID của tiện ích Chrome không hợp lệ.");
  const manifest={
-  manifest_version:3,name:"PayAI • Hôm nay học gì?",version:"1.0.0",minimum_chrome_version:"120",
+  manifest_version:3,name:"PayAI • Hôm nay học gì?",version:"1.1.0",minimum_chrome_version:"120",
   description:"Tab mới với lộ trình Java và AI Systems, các cuộc thi, hộp thư và lối tắt của bạn.",
   chrome_url_overrides:{newtab:"newtab.html"},background:{service_worker:"worker.js"},
   permissions:["alarms","storage"],host_permissions:JSON.parse(read(src,"events-hosts.json")),
@@ -31,7 +31,7 @@ function build(out=path.join(root,"extension-dist"),images,clientId=process.env.
  }
  fs.mkdirSync(out,{recursive:true});
  const write=(name,value)=>fs.writeFileSync(path.join(out,name),value);
- const scripts=["media","audio","course","questions","world","events","regions","terrain","play","menus","progress","portal","boot"];
+ const scripts=["media","audio","course","questions","world","events","regions","terrain","play","menus","reviews","progress","portal","boot"];
  for(const k of [...scripts.slice(5),"mail","worker"])write(k+".js",read(src,k+".js"));
  for(const k of scripts.slice(1,5))write(k+".js",read(app,k+".js"));
  for(const k of fs.readdirSync(app).filter(k=>k.endsWith(".woff2")||k.endsWith("-license.txt")))fs.copyFileSync(path.join(app,k),path.join(out,k));

@@ -32,6 +32,7 @@ const validTask=n=>Number.isInteger(n)&&n>=0&&n<72;
 function checkedState(o){
  if(!o||!Array.isArray(o.done)||!o.proof||!Array.isArray(o.owned)||!o.owned.includes(o.lead)||!o.owned.every(validSpecies))throw Error("Bản lưu không hợp lệ");
  const s=playerState();
+ s.reviews=PayReviews.restore(o.reviews);
  s.recall={};
  for(const w of PayCourse.weeks){
   const row=o.recall?.[w.n];
@@ -65,15 +66,15 @@ function restoreState(){
  }catch{storageBlocked=true;notify("Bản lưu lỗi. Hãy kiểm tra hoặc nhập lại JSON.",8000);}
 }
 function saveState(){
- if(storageBlocked)return;
+ if(storageBlocked)return false;
  try{
   const raw=JSON.stringify(packed());
   if(raw===revision)return;
   if((localStorage.getItem(STATE_KEY)||"")!==revision){
-   restoreState();closePanel();notify("Tiến độ đã đổi ở tab khác. Hãy mở lại bài.");return;
+   restoreState();closePanel();notify("Tiến độ đã đổi ở tab khác. Hãy mở lại bài.");return false;
   }
   localStorage.setItem(STATE_KEY,raw);revision=raw;
- }catch{notify("Chưa lưu được tiến độ. Hãy xuất JSON.");}
+ }catch{notify("Chưa lưu được tiến độ. Hãy xuất JSON.");return false;}
 }
 addEventListener("storage",e=>{
  if(e.key!==STATE_KEY||!e.newValue||e.newValue===revision)return;

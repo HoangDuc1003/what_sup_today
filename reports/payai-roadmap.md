@@ -6,7 +6,7 @@
 
 ## Ngân sách 80/20
 
-Từ 28/12/2026 đến 09/05/2027, nghỉ Tết 04–10/02. Kế hoạch dùng 18 tuần học, tương đương 270 giờ nếu giữ nhịp 15 giờ mỗi tuần. Bài cuối dự kiến vào 06/05, trước OJT giả định vào 10/05. Trong game, lịch tự dời bài chưa xong theo ngày mở ứng dụng. Các ngày dưới đây là mốc ban đầu.
+Từ 28/12/2026 đến 09/05/2027, nghỉ Tết 04–10/02. Kế hoạch dùng 18 tuần học, tương đương 270 giờ nếu giữ nhịp 15 giờ mỗi tuần. Bài cuối dự kiến vào 06/05, trước OJT giả định vào 10/05. Ở bản HTML, lịch tự dời bài chưa xong theo ngày mở ứng dụng. Tab mới đi theo tiến độ của từng khu. Các ngày dưới đây là mốc ban đầu.
 
 | Thời gian | Việc làm | Kết quả cần giữ |
 |---|---|---|
@@ -22,6 +22,10 @@ Từ 28/12/2026 đến 09/05/2027, nghỉ Tết 04–10/02. Kế hoạch dùng 1
 
 Tuần 1 đo đầu vào. Từ tuần 2 dành 5 phút dự đoán, 25 phút viết mã, 10 phút thử ca biên và 5 phút giải thích chi phí. Ghi dấu nếu cần gợi ý. Trong tiện ích, mở **Bốn bài trong tuần → Ôn biến thể** để lưu kết quả. Mục tiêu thử nghiệm là tự giải được 3 trong 4 tuần gần nhất. Nếu chưa đạt, thay bài mới bằng lần thử lại và giữ nguyên tổng giờ. Khi cần giảm tải, cắt phần đọc mở rộng trước.
 
+## Nghiệm thu trên tab mới
+
+Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi ba tuần trong thời gian review đã có. [Hướng dẫn đối soát tuần 6](payai-ledger.md) · [Đối chiếu tuyển dụng và cách đọc kết quả](payai-production.md). Bài nghiên cứu độ mới dữ liệu ở lịch cũ chuyển thành tùy chọn. Bản lưu cũ giữ mã bài và ghi chú. Nếu đã học tuần 15 trước đây, bổ sung bằng chứng phân trang ở mốc 15.
+
 ## Sáu mốc nghiệm thu
 
 | Tuần | Địa điểm | Thử nghiệm phải giải thích được |
@@ -30,7 +34,7 @@ Tuần 1 đo đầu vào. Từ tuần 2 dành 5 phút dự đoán, 25 phút vi�
 | 4–6 | Ngân hàng | Lỗi trước commit và mất phản hồi sau commit đều cho đúng một lần chuyển. Người khác chạy v0.1 từ README. |
 | 7–9 | Phòng AI | Chốt lựa chọn trên validation với tối đa 20 cảnh báo/ngày trước khi chấm test. Giải thích ca bỏ sót. |
 | 10–12 | Xưởng ONNX | Điểm Python và Java khớp trong ngưỡng. Đếm cả lệnh quá hạn chưa có điểm. Khôi phục worker và đối soát. |
-| 13–15 | Trạm hiệu năng | Tái lập phép đo A/B. Nhận lỗi mới, thêm test hồi quy, sửa qua PR và phản hồi người duyệt. |
+| 13–15 | Trạm hiệu năng | Tái lập phép đo A/B. Phân trang không mất hoặc lặp ID. Sửa một lỗi mới qua PR và phản hồi review. |
 | 16–18 | Học viện | Xử lý sự cố do người khác chọn trong 45 phút, báo tác động, phục hồi và đối soát. Bảo vệ số đo từ bản sạch. |
 
 ## Lịch thực hành
@@ -45,9 +49,9 @@ Tuần 1 đo đầu vào. Từ tuần 2 dành 5 phút dự đoán, 25 phút vi�
 - [ ] **29/12 · Định nghĩa lệnh chuyển tiền**<br>
   Viết record TransferRequest gồm from, to, amountMinor và currency. Chỉ hỗ trợ VND nguyên, không dùng double.<br>
   **Tự kiểm** · Test số âm, 0, tràn số, sai loại tiền và tự chuyển. Nêu giới hạn số tiền và cách xử lý từng lỗi.
-- [ ] **30/12 · Nhận lệnh qua REST**<br>
-  Tạo POST /api/transfers với cổng xử lý giả. Chuẩn hóa lỗi bằng ProblemDetail. Đánh dấu rõ đây là bản mô phỏng.<br>
-  **Tự kiểm** · Lưu mẫu request và response hợp lệ, thiếu trường và sai kiểu. Kiểm tra lỗi 400 không lộ stack trace.
+- [ ] **30/12 · Từ ticket mơ hồ đến hợp đồng HTTP**<br>
+  Nhận yêu cầu “chuyển tiền nhanh, báo lỗi dễ hiểu”. Hỏi rõ đơn vị tiền, ai được gửi và kết quả khi nhấn hai lần. Ghi giả định chưa xác nhận. Dựng POST /api/transfers giả lập.<br>
+  **Tự kiểm** · Viết ba ví dụ Given/When/Then với JSON hợp lệ, thiếu trường, sai kiểu. Chạy MockMvc kiểm tra 400 và ProblemDetail. Để hành vi retry cho tuần 5.
 - [ ] **31/12 · Thiết lập kiểm tra cho mỗi PR**<br>
   Chạy ./mvnw verify (Windows dùng mvnw.cmd verify) trên PR. Ghi cách chạy lại và sơ đồ request → service → kho dữ liệu.<br>
   **Tự kiểm** · Lưu hai lượt CI trước và sau sửa một test đỏ. Từ tuần 2 kiểm tra cả báo cáo tích hợp, tránh bỏ sót test.
@@ -67,9 +71,9 @@ Tuần 1 đo đầu vào. Từ tuần 2 dành 5 phút dự đoán, 25 phút vi�
 - [ ] **05/01 · Lưu lệnh chờ xử lý**<br>
   Lưu lệnh ở trạng thái PENDING bằng Spring JDBC. Dùng tham số truy vấn và trả về mã định danh. Chưa thay đổi số dư.<br>
   **Tự kiểm** · Kiểm tra lệnh còn tồn tại sau khi khởi động lại và lệnh sai không tạo bản ghi rác.
-- [ ] **06/01 · Tra cứu trạng thái**<br>
-  Viết GET /api/transfers/{id} với DTO riêng, chỉ xuất các trường cần thiết. Tách lớp HTTP khỏi logic nghiệp vụ.<br>
-  **Tự kiểm** · Kiểm thử 200 và 404. Thay đổi trường nội bộ của bảng và chứng minh hợp đồng JSON không đổi.
+- [ ] **06/01 · Đọc mã và giữ tương thích API**<br>
+  Lần theo POST từ controller đến câu SQL. Thêm GET /api/transfers/{id} với DTO riêng. Ghi trường nào thuộc hợp đồng và trường nào có thể đổi.<br>
+  **Tự kiểm** · Test 200 và 404. Thêm cột nội bộ rồi chạy lại client cũ và so JSON. Trace phải chỉ đúng nơi đọc DB và nơi chuyển DTO.
 - [ ] **07/01 · Kiểm thử bằng Testcontainers**<br>
   Chạy POST → GET trên PostgreSQL Testcontainers trong CI. Cấu hình Failsafe chạy *IT ở integration-test và verify.<br>
   **Tự kiểm** · Xem target/failsafe-reports có test thật. Cố ý làm sai kỳ vọng để verify thất bại rồi sửa và chạy lại.
@@ -92,9 +96,9 @@ Tuần 1 đo đầu vào. Từ tuần 2 dành 5 phút dự đoán, 25 phút vi�
 - [ ] **13/01 · Giới hạn quyền theo ví**<br>
   Ràng buộc ví nguồn với principal cho cả truy vấn đọc và ghi, áp dụng ở service. Kiểm tra người nhận tồn tại.<br>
   **Tự kiểm** · Chạy đủ ma trận quyền. Xác nhận yêu cầu bị chặn không tạo giao dịch và không tiết lộ chủ ví.
-- [ ] **14/01 · Rà soát API trước khi ghi tiền**<br>
-  Thêm mã truy vết, giới hạn kích thước đầu vào và loại thông tin nhạy cảm khỏi log. Mời review hoặc tự review diff sau khi nghỉ.<br>
-  **Tự kiểm** · Báo cáo kết quả test quyền, một lỗi đã sửa và mẫu log an toàn. Demo từ máy sạch trong 3 phút.
+- [ ] **14/01 · Review thay đổi và chốt v0.0**<br>
+  Dùng 30 phút cuối đọc diff của bạn học hoặc một PR Java công khai đã gộp. Che nhận xét có sẵn. Viết một câu hỏi về tính đúng, một test đề xuất và mức ưu tiên. Không gửi ra ngoài.<br>
+  **Tự kiểm** · Đối chiếu nhận xét thật. Áp dụng một phát hiện vào test quyền hoặc log của mình. Lưu link diff, điều mình đoán sai, mã truy vết và demo từ máy sạch.
 
 **Bài chính · 45 phút** · [#3 Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) · Dự phòng nếu đã biết bài chính [#424 Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/)<br>
 **Biến thể · 45 phút** · Đối chiếu hai danh sách ID đã sắp xếp, trả ID thiếu ở mỗi bên. Xử lý cả danh sách rỗng.<br>
@@ -161,8 +165,8 @@ Tuần 1 đo đầu vào. Từ tuần 2 dành 5 phút dự đoán, 25 phút vi�
   Ghi dấu event_id cùng kết quả consumer trong một transaction. Cách ly sự kiện sai schema sau số lần thử giới hạn.<br>
   **Tự kiểm** · Phát lại 100 sự kiện hai lần. Chỉ có 100 kết quả. Một sự kiện sai không cản sự kiện tốt và có thể xử lý lại.
 - [ ] **11/02 · Chốt bản giao dịch v0.1**<br>
-  Mô phỏng hai ca độc lập từ A=100, B=20. Lỗi trước commit hoặc mất phản hồi sau commit. Dự đoán trạng thái rồi retry 30 cùng khóa. Xuất CSV giả lập.<br>
-  **Tự kiểm** · Mỗi ca kết thúc 70/50, hai bút toán, một outbox. Dành 30 phút nhờ bạn chạy v0.1 từ README. Ghi phản hồi vào PR hoặc đánh dấu chỉ tự kiểm.
+  Từ hai DB riêng có A=100, B=20, chuyển 30. Lỗi trước commit hoặc mất phản hồi sau commit. Dự đoán rồi retry cùng khóa. Xuất báo cáo bằng test hoặc SQL cho hai ca.<br>
+  **Tự kiểm** · Đối chiếu bằng tools/check-payai-ledger.cjs của bộ học. Mỗi ca kết thúc 70/50, hai bút toán, một outbox. Dành 30 phút nhờ bạn chạy README. Nếu tự chạy, ghi rõ.
 
 **Bài chính · 45 phút** · [#102 Binary Tree Level Order Traversal](https://leetcode.com/problems/binary-tree-level-order-traversal/) · Dự phòng nếu đã biết bài chính [#994 Rotting Oranges](https://leetcode.com/problems/rotting-oranges/)<br>
 **Biến thể · 45 phút** · Tìm sự kiện đầu tiên tại hoặc sau mốc t trong log đã sắp xếp. Thử ba mốc trùng và trường hợp hết log.<br>
@@ -229,8 +233,8 @@ Tuần 1 đo đầu vào. Từ tuần 2 dành 5 phút dự đoán, 25 phút vi�
   Huấn luyện với ba seed, dừng sớm theo AP validation. Dùng eval và inference_mode khi đánh giá. Lưu state_dict cùng schema.<br>
   **Tự kiểm** · Nạp lại trên CPU, đối chiếu dự đoán. Báo trung bình và khoảng dao động, lưu cả lần kém nhất.
 - [ ] **04/03 · Đánh giá trên tập giữ kín**<br>
-  Chọn giữa quy tắc, logistic và MLP trên validation theo recall với tối đa 20 cảnh báo/ngày. Nếu hòa ưu tiên đơn giản. Khóa cấu hình rồi chấm test một lần.<br>
-  **Tự kiểm** · Lưu model card gồm AP, recall@20, sai dương, sai âm, hạn chế nhãn AML mô phỏng. MLP ở bài ONNX là mẫu học tích hợp dù mô hình khác thắng.
+  Chốt trước múi giờ, xử lý hòa theo ID, tối đa 20 cảnh báo/ngày. Chọn quy tắc, logistic hoặc MLP theo recall trên validation. Nếu hòa ưu tiên đơn giản. Khóa commit và danh sách ID trước khi chấm test một lượt.<br>
+  **Tự kiểm** · Lưu AP, recall@20, số ngày không có ca dương, số mẫu theo ngày, sai dương và sai âm. Đối chiếu baseline và giới hạn nhãn AML mô phỏng. MLP ở bài ONNX là mẫu học tích hợp.
 
 **Bài chính · 45 phút** · [#54 Spiral Matrix](https://leetcode.com/problems/spiral-matrix/) · Dự phòng nếu đã biết bài chính [#73 Set Matrix Zeroes](https://leetcode.com/problems/set-matrix-zeroes/)<br>
 **Biến thể · 45 phút** · Chọn tối đa 20 cảnh báo khác ID mỗi ngày. Xử lý đồng điểm theo ID và thử ngày chỉ có 3 cảnh báo.<br>
@@ -351,29 +355,29 @@ Tuần 1 đo đầu vào. Từ tuần 2 dành 5 phút dự đoán, 25 phút vi�
 **Phỏng vấn** · What evidence would make you revert this optimization?<br>
 **Tài liệu** · [PyTorch • Đọc profiler](https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html) · [PostgreSQL • Khóa và deadlock](https://www.postgresql.org/docs/current/explicit-locking.html) · [Grafana k6 • Ngưỡng kiểm thử](https://grafana.com/docs/k6/latest/using-k6/thresholds/)
 
-### Tuần 15 · Độ mới dữ liệu và sửa lỗi qua PR · 12/04–15/04
+### Tuần 15 · Giao tính năng trên mã có sẵn · 12/04–15/04
 
-**Đầu ra** · Bảng kết quả theo độ trễ và PR sửa một ticket mới.
+**Đầu ra** · PR phân trang tương thích và một ticket sửa lỗi độc lập.
 
-- [ ] **12/04 · Đặt câu hỏi nghiên cứu**<br>
-  Đọc bài GFP và ghi khác biệt giữa trích xuất đặc trưng đồ thị và trì hoãn cập nhật. Đăng ký trước các mức trễ 0, 5 và 60 phút.<br>
-  **Tự kiểm** · Viết giả thuyết, cơ chế bác bỏ, mô hình cố định, chỉ số và rủi ro. Kiểm tra độ phân giải thời gian của dữ liệu.
-- [ ] **13/04 · Phát lại luồng lịch sử**<br>
-  Với mức trễ d, tính đặc trưng từ lịch sử ở [t−d−1h, t−d). Giữ nguyên giao dịch hiện tại. Dùng lát thời gian nghiên cứu riêng hoặc ghi rõ phân tích thăm dò.<br>
-  **Tự kiểm** · Dùng ví dụ tay kiểm tra biên, sự kiện đến muộn và không đọc tương lai. Đặt d=0 phải khớp bản gốc.
-- [ ] **14/04 · Đo chất lượng và độ trễ**<br>
-  Giữ cùng ID, mô hình, K, tải và seed. Đo AP, recall@20 theo ngày và p99 đến khi có điểm. Báo riêng độ cũ dữ liệu.<br>
-  **Tự kiểm** · Vẽ biểu đồ theo d, ghi số nhãn dương và biên dao động qua ngày. Không suy ra tốc độ thực từ replay offline.
+- [ ] **12/04 · Đọc codebase và chốt yêu cầu**<br>
+  Nhận ticket “mở trang sau bị lặp cảnh báo”. Trên phiên bản tuần 12, lần từ API tới SQL, chốt thứ tự khi bằng điểm và hành vi khi có điểm đến muộn. Ghi điều chưa rõ trước khi sửa.<br>
+  **Tự kiểm** · Dùng 5 dòng, mỗi trang 2 dòng, có hai điểm bằng nhau sát ranh giới. Tạo test tái hiện thiếu hoặc trùng khi chèn một điểm mới giữa hai lần đọc. Nếu chưa có phân trang, dựng ca kiểm thử hợp đồng trước.
+- [ ] **13/04 · Giao một thay đổi tương thích**<br>
+  Phân trang trên một lượt xếp hạng ngày đã cố định. Dùng thứ tự điểm giảm, ID tăng và con trỏ gắn với phiên bản lượt chạy. Giữ cách gọi cũ trong thời gian chuyển đổi.<br>
+  **Tự kiểm** · Đọc hết các trang phải trả đúng tập ID, mỗi ID một lần. Kiểm tra trang rỗng, điểm bằng nhau, sai phiên bản và quyền đọc. Ghi cách trở lại API cũ.
+- [ ] **14/04 · Đọc PR và xử lý phản hồi**<br>
+  Viết PR ngắn cho thay đổi phân trang. Nhờ bạn học đổi vai review. Trong phiên cuối, tự đánh giá lại nếu không có bạn và ghi rõ giới hạn. Dùng lại kịch bản k6 thay cho một báo cáo mới.<br>
+  **Tự kiểm** · So p99, lỗi và kế hoạch truy vấn ở cùng tải. Ghi một phản biện, lý do chấp nhận hoặc bác bỏ, commit sửa và test. Tách số liệu lab khỏi dự đoán khi tải tăng.
 - [ ] **15/04 · Sửa lỗi từ ticket của người khác**<br>
   Nhờ bạn giao một lỗi mới chỉ có triệu chứng và tiêu chí chấp nhận. Tái hiện trên nhánh riêng, viết test đỏ, sửa nhỏ nhất, mở PR. Giới hạn ba giờ.<br>
   **Tự kiểm** · Đính kèm lệnh, log đỏ và xanh, rủi ro và phản hồi review. Nếu tự tạo lỗi, ghi rõ chưa được đánh giá độc lập.
 
 **Bài chính · 45 phút** · [#567 Permutation in String](https://leetcode.com/problems/permutation-in-string/) · Dự phòng nếu đã biết bài chính [#121 Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/)<br>
 **Biến thể · 45 phút** · Tìm chuỗi phút vi phạm SLO liên tiếp dài nhất từ log lộn xộn. Xử lý phút bị trùng.<br>
-**Phỏng vấn** · How do stale features change the quality of alerts?<br>
-**Tài liệu** · [GFP • Đặc trưng đồ thị thời gian thực](https://arxiv.org/abs/2402.08593) · [Google • Review mã nguồn](https://google.github.io/eng-practices/review/reviewer/looking-for.html) · [scikit-learn • Average precision](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html)
+**Phỏng vấn** · What happens to page two if a higher score arrives after page one?<br>
+**Tài liệu** · [Google • Review mã nguồn](https://google.github.io/eng-practices/review/reviewer/looking-for.html) · [PostgreSQL • Khóa và deadlock](https://www.postgresql.org/docs/current/explicit-locking.html) · [Grafana k6 • Ngưỡng kiểm thử](https://grafana.com/docs/k6/latest/using-k6/thresholds/)
 
-**Nghiệm thu** · Tái lập phép đo A/B. Nhận lỗi mới, thêm test hồi quy, sửa qua PR và phản hồi người duyệt.
+**Nghiệm thu** · Tái lập phép đo A/B. Phân trang không mất hoặc lặp ID. Sửa một lỗi mới qua PR và phản hồi review.
 
 ### Tuần 16 · Phát hành an toàn · 19/04–22/04
 
@@ -410,9 +414,9 @@ Tuần 1 đo đầu vào. Từ tuần 2 dành 5 phút dự đoán, 25 phút vi�
 - [ ] **28/04 · Đối chiếu hồ sơ với vị trí**<br>
   Viết ba dòng CV có số đo từ repo. Đối chiếu Java backend và AI systems với yêu cầu thực tế. Dẫn một PR, một lần đo tải và một biên bản phục hồi của PayAI.<br>
   **Tự kiểm** · Đánh dấu kỹ năng còn thiếu so với tin tuyển dụng đã chọn. Không tự nhận kinh nghiệm triển khai ngân hàng thực.
-- [ ] **29/04 · Tập trình bày tiếng Anh**<br>
-  Soạn ba câu chuyện ngắn về race condition, rò rỉ dữ liệu và tối ưu không hiệu quả. Nói không nhìn ghi chú.<br>
-  **Tự kiểm** · Ghi âm mỗi câu tối đa 90 giây. Có quyết định cá nhân, phương án bị loại, số đo và bài học.
+- [ ] **29/04 · Phỏng vấn thử có câu hỏi bất ngờ**<br>
+  Dùng một phiên để giải bài chưa thấy do người khác chọn. Trong 45 phút, làm rõ đề, nêu cách đơn giản, lập trình, kiểm thử và giải thích chi phí. Dùng thời gian còn lại cho demo tiếng Anh.<br>
+  **Tự kiểm** · Ghi thời gian, ca biên bị bỏ sót, mức gợi ý. Trả lời 90 giây về một quyết định thật rồi xử lý một yêu cầu thay đổi bất ngờ. Lưu rubric của người nghe hoặc ghi tự kiểm.
 
 **Bài chính · 45 phút** · [#621 Task Scheduler](https://leetcode.com/problems/task-scheduler/) · Dự phòng nếu đã biết bài chính [#981 Time Based Key-Value Store](https://leetcode.com/problems/time-based-key-value-store/)<br>
 **Biến thể · 45 phút** · Lập thứ tự khởi động dịch vụ từ danh sách phụ thuộc. Báo vòng lặp và hỗ trợ dịch vụ độc lập.<br>
@@ -433,8 +437,8 @@ Tuần 1 đo đầu vào. Từ tuần 2 dành 5 phút dự đoán, 25 phút vi�
   Từ clone sạch, chạy test quyền, trùng lệnh, đối soát, leakage, parity, tải và rollback. Ghi kết quả từng nhóm cùng commit.<br>
   **Tự kiểm** · Nếu sai số dư, sai quyền hoặc dùng dữ liệu tương lai, hoãn phát hành và sửa trước. Tách các chỉ số chưa đo.
 - [ ] **06/05 · Bảo vệ phiên bản v1.0**<br>
-  Demo trực tiếp và trả lời ba câu phản biện. Gắn tag khi đã đạt các điều kiện, lưu danh sách giới hạn và kế hoạch 30 ngày OJT.<br>
-  **Tự kiểm** · Xuất hồ sơ minh chứng. Chỉ chọn một hướng tiếp theo từ phản hồi và số đo. Không suy ra thứ hạng nghề nghiệp từ XP.
+  Nhờ người khác chọn lỗi trên bản clone sạch, dùng 45 phút để phát hiện, báo tác động, phục hồi và đối soát. Tận dụng kịch bản tuần 16 nhưng đổi nguyên nhân. Dành thời gian còn lại cho demo và phản biện.<br>
+  **Tự kiểm** · Xuất sáu mốc minh chứng, nêu phần chưa tái lập và mức gợi ý. Chỉ gắn tag khi đạt điều kiện. Nếu còn lỗi chặn, lưu kế hoạch sửa và ngày thử lại. XP không xác nhận thứ hạng.
 
 **Bài chính · 45 phút** · [#146 LRU Cache](https://leetcode.com/problems/lru-cache/) · Dự phòng nếu đã biết bài chính [#200 Number of Islands](https://leetcode.com/problems/number-of-islands/)<br>
 **Biến thể · 45 phút** · Lập lịch retry có thời gian chờ và giới hạn số lần. Nêu vì sao xóa khóa khỏi cache chưa đủ bảo vệ số dư.<br>
@@ -445,7 +449,7 @@ Tuần 1 đo đầu vào. Từ tuần 2 dành 5 phút dự đoán, 25 phút vi�
 
 ## Gợi ý đọc thêm khi chuẩn bị hồ sơ OJT
 
-Câu hỏi tuần 15 là khi dữ liệu lịch sử đến chậm, chất lượng xếp hạng ở cùng ngân sách cảnh báo thay đổi thế nào. Giữ nguyên mô hình, tập ID, múi giờ và số cảnh báo. Ghi số ngày có nhãn dương, độ trễ đầu cuối, average precision và recall@20. So sánh với mốc không chậm. Nếu chỉ phát lại dữ liệu cũ, ghi rõ hạn chế khi suy luận về hệ thống thực. Xem [GFP • Đặc trưng đồ thị thời gian thực](https://arxiv.org/abs/2402.08593).
+Bài mở rộng tùy chọn sau kỳ học là khi dữ liệu lịch sử đến chậm, chất lượng xếp hạng ở cùng ngân sách cảnh báo thay đổi thế nào. Giữ nguyên mô hình, tập ID, múi giờ và số cảnh báo. Ghi số ngày có nhãn dương, độ trễ đầu cuối, average precision và recall@20. So sánh với mốc không chậm. Nếu chỉ phát lại dữ liệu cũ, ghi rõ hạn chế khi suy luận về hệ thống thực. Xem [GFP • Đặc trưng đồ thị thời gian thực](https://arxiv.org/abs/2402.08593).
 
 Ưu tiên PR sửa lỗi, báo cáo đo tải có lệnh tái lập và biên bản phục hồi. Ghi dự án cá nhân mô phỏng. Không suy ra kinh nghiệm vận hành ngân hàng từ các bài lab.
 

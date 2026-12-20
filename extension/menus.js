@@ -80,11 +80,11 @@ function quests(){
  panel(`Sổ nhiệm vụ · ${stageName()}`,`<div class="card">${rank(S.area)}<div><b>${loc().sub}</b><small>${step()}/12 bài · Hạng ${loc().rank}</small></div></div>${loc().weeks.map((title,w)=>{
   const index=S.area*3+w,week=PayCourse.weeks[index],done=Math.min(4,Math.max(0,step()-w*4));
   return button(`${icon(done===4?"badge"+S.area:"book")}<span><small>Tuần ${index+1} · ${done}/4 bài</small><b>${title}</b><small>${week.title}</small></span>${svg("forward")}`,"chapter:"+w,"list "+(targetLesson()===w?"selected":""));
- }).join("")}<div class="menu">${button("Bản đồ","atlas")}${button(S.claim.size?"Nhận thưởng":step()===12?"Qua vùng tiếp":"Đến nhiệm vụ","current","primary")}</div>`);
+ }).join("")}<div class="menu">${button("Nghiệm thu","reviews")}${button("Bản đồ","atlas")}${button(S.claim.size?"Nhận thưởng":step()===12?"Qua vùng tiếp":"Đến nhiệm vụ","current","primary")}</div>`);
 }
 function chapter(w){
  const start=S.area*12+w*4,week=PayCourse.weeks[S.area*3+w];
- panel(loc().weeks[w],`<div class="kicker">Tuần ${week.n} · Hạng ${loc().rank}</div><h3>${week.title}</h3><p>${week.out}</p>${week.gate?`<div class="paper"><b>Nghiệm thu tuần ${week.n}</b><p>${week.gate}</p></div>`:""}${week.rows.map((t,j)=>{
+ panel(loc().weeks[w],`<div class="kicker">Tuần ${week.n} · Hạng ${loc().rank}</div><h3>${week.title}</h3><p>${week.out}</p>${week.gate?`<div class="paper"><b>Nghiệm thu tuần ${week.n}</b><p>${week.gate}</p>${button("Ghi minh chứng tuần "+week.n,"review:"+week.n)}</div>`:""}${week.rows.map((t,j)=>{
   const index=start+j;
   return button(`<i class="num">${zoneNum(j)}</i><span><b>${t.name}</b><small>${S.done.has(index)?S.claim.has(index)?"Chờ nhận thưởng":"Đã xong":index===goalIndex()?"Nhiệm vụ hiện tại":"Xem trước"} · 100 XP</small></span>${svg("forward")}`,"task:"+index,"list "+(index===goalIndex()&&!S.done.has(index)?"selected":""));
  }).join("")}<div class="menu">${button("Ôn biến thể · 45 phút","recall:"+week.n)}${button("Sổ nhiệm vụ","quests")}${button("Đi tới cửa","door:"+w,"primary")}</div>`);
@@ -244,6 +244,10 @@ function actions(key,value,n){
  switch(key){
  case "current":if(S.claim.size){rewards();return;}if(step()>=12){atlas();return;}goDoor(targetLesson());return;
  case "quests":quests();return;
+ case "reviews":reviewsPanel();return;
+ case "review":reviewForm(n);return;
+ case "review-save":saveReview(n);return;
+ case "review-export":exportReview();return;
  case "chapter":chapter(n);return;
  case "recall":recallPanel(n);return;
  case "mark-recall":{
