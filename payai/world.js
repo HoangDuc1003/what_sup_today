@@ -160,17 +160,48 @@ function camera(x,y){
  return [clamp(x*16+8-120,width*16-240),clamp(y*16+5-80,height*16-160)];
 }
 
+// Both clients share the baseline. Web task links also show actual or rolled dates.
+function studyCard(t,base="./payai/learn"){
+ return `<a class="learn-preview" href="${base}/index.html#${t.id}" target="_blank" rel="noopener noreferrer">
+ <img src="${base}/art/${t.id}.svg" width="840" height="234" alt="Sơ đồ bài ${t.name}">
+ <strong>Mở bài học ↗</strong><span>Ví dụ · Các bước làm · Tự kiểm</span></a>`;
+}
+function scheduleHTML(today,done,taskLink,recallLink,base="./payai/learn"){
+ const {calendar,byId}=PayCourse.schedule;
+ const next=PayCourse.tasks.find(t=>!done(t));
+ const focus=calendar.find(w=>w.days.some(d=>d.iso===today))?.n||byId[next?.id]?.week||10;
+ return calendar.map(({n,days,hours})=>{
+   const jobs=days.flatMap(d=>d.jobs);
+   return `<details class="week" ${focus===n?"open":""}><summary>Tuần ${n} · ${days[0].date}–${days[6].date} · ${hours} giờ · ${jobs.filter(done).length}/${jobs.length} bài</summary>${days.map(d=>{
+     const time=d.minutes?Math.floor(d.minutes/60)+" giờ"+(d.minutes%60?" "+d.minutes%60+" phút":""):"Nghỉ";
+     return `<section class="paper"><p><b>${d.weekday} · ${d.date} · ${time}</b>${today===d.iso?" · Hôm nay":""}</p>${d.jobs.map(t=>{
+       const gate=t.i===3&&PayCourse.weeks[t.n-1].gate;
+       return taskLink(t,done(t))+(gate?`<p><b>Nghiệm thu C${t.n}</b> · ${gate}</p>`:"");
+     }).join("")}${d.extras.map(e=>{
+       const w=PayCourse.weeks[e.n-1];
+       const info=e.kind==="drill"?w.drills.map(([name,url],i)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${i?"Dự phòng · ":""}${name} ↗</a>`).join(" / "):
+         e.kind==="english"?e.label+" · "+w.english:(recallLink?recallLink(e):e.label+" · "+w.transfer);
+       return `<p><b>C${e.n} · ${e.kind==="english"?"Anh":e.kind==="drill"?"DSA":"Ôn"} · ${e.minutes}′</b> ${info} · <a class="learn-extra" href="${base}/index.html#${e.id}" target="_blank" rel="noopener noreferrer">Học qua hình ↗</a></p>`;
+     }).join("")}</section>`;
+   }).join("")}</details>`;
+ }).join("");
+}
+
 function plan(today,done,at,off,holidays){
- const dates={},day=86400000,base="2026-12-28",str=t=>new Date(t).toISOString().slice(0,10);
- const occupied=new Set(PayCourse.tasks.filter(t=>done[t.id]).map(t=>at[t.id]));
- let time=Date.parse(today>base?today:base);
+ const {start,capacity}=PayCourse.schedule,dates={},occupied={};
+ for(const t of PayCourse.tasks){
+   if(done[t.id]&&at[t.id])occupied[at[t.id]]=(occupied[at[t.id]]||0)+1;
+ }
+ let time=Date.parse(today>start?today:start);
  for(const t of PayCourse.tasks){
    if(done[t.id]){dates[t.id]=at[t.id]||"";continue;}
-   for(;;time+=day){
-     const s=str(time),d=new Date(time).getUTCDay();
-     if(d>=1&&d<=4&&!holidays[s]&&!off[s]&&!occupied.has(s))break;
+   for(;;time+=86400000){
+     const iso=new Date(time).toISOString().slice(0,10);
+     if(holidays[iso]||off[iso]||(occupied[iso]||0)>=capacity(iso))continue;
+     dates[t.id]=iso;
+     occupied[iso]=(occupied[iso]||0)+1;
+     break;
    }
-   dates[t.id]=str(time); time+=day;
  }
  return dates;
 }
@@ -629,5 +660,5 @@ function mount(canvas,controls){
  return {start,go,hold,release,interact,grass:encounterNow,stop,position,advance,checkpoint:()=>({x,y,scene,face}),restore:s=>shift(s.scene,s.x,s.y,[0,1,2,3].includes(s.face)?s.face:0),scene:()=>scene,leave:()=>{if(scene!=="field")pathTo(...interiors[scene].exit,"exit");}};
 }
 
-return {source,load,frame,getCanvas,monster,houses,rooms,classroom,encounter,can,siteAt,grass,route,plan,wild,species,art,fill,mount,area,wards,names,atlas,interiors,camera,walkable,width,height,form,lineages,people,signposts,pickups,patches,houseAt,accessible,sourceRegion,unlockAt,battleWorld,rootFor};
+return {source,load,frame,getCanvas,monster,houses,rooms,classroom,encounter,can,siteAt,grass,route,plan,studyCard,scheduleHTML,wild,species,art,fill,mount,area,wards,names,atlas,interiors,camera,walkable,width,height,form,lineages,people,signposts,pickups,patches,houseAt,accessible,sourceRegion,unlockAt,battleWorld,rootFor};
 })();

@@ -1,0 +1,333 @@
+// Chapter order is also the key used by the existing recall records.
+const PayPractice = [
+ [
+  "Tìm hai vị trí khác nhau có tổng bằng mục tiêu.",
+  "2 7 11 15 → 9",
+  "0 và 1",
+  "Lưu giá trị đã gặp cùng chỉ số. Với mỗi x, tìm target−x trước khi thêm x. Kỳ vọng O(n), bộ nhớ O(n).",
+  "Thử [3,3] với 6, tránh dùng một dòng hai lần.",
+  "Gom các từ đảo chữ theo khóa là chuỗi ký tự đã sắp xếp. eat, tea cùng nhóm, tan khác nhóm.",
+  "3 3 → 6",
+  "Hai dòng khác nhau",
+  "Lưu 3 đầu tiên rồi kiểm phần bù trước khi thêm 3 thứ hai. Một dòng 3 đơn lẻ không đủ.",
+  "Should the status endpoint report database readiness too?",
+  "Add a GET status endpoint and check its JSON with MockMvc.",
+  "Start the service with the Maven wrapper and call the status endpoint. This checks routing, not database readiness."
+ ],
+ [
+  "Chuỗi có đối xứng khi bỏ dấu câu và không xét hoa thường không?",
+  "A,b,a",
+  "Đúng",
+  "Hai chỉ số từ hai đầu. Bỏ ký tự ngoài chữ và số, so chữ thường rồi dịch vào. O(n) thời gian, O(1) chỗ phụ.",
+  "Chuỗi chỉ gồm dấu câu cũng đối xứng.",
+  "Với dãy tăng [2,4,7] và đích 9, tổng nhỏ thì tăng trái, lớn thì giảm phải. Trả vị trí 1 và 3.",
+  "A:7 A:8",
+  "Xung đột A",
+  "Lưu payload đầu theo ID. Cùng payload là phát lại, khác thì báo xung đột. Dãy rỗng không có lỗi.",
+  "Can a transfer refer to a missing wallet?",
+  "Add foreign keys and verify a database upgrade with existing balances.",
+  "The database rejects an unknown wallet even if an application check is missed. I kept the old account in the migration test."
+ ],
+ [
+  "Đo độ dài đoạn liên tiếp không lặp ký tự dài nhất.",
+  "abba",
+  "2",
+  "Lưu vị trí cuối. Với ký tự ở i, đặt trái bằng max(trái, lần trước + 1). Cập nhật độ dài i−trái+1. O(n).",
+  "Không lùi trái khi gặp lại a cuối chuỗi.",
+  "Trong AABA với k=1, giữ cửa sổ có độ dài trừ tần suất lớn nhất không quá k. Đổi B thành A được 4.",
+  "1 3 và 2 3",
+  "Thiếu 2 và 1",
+  "So hai đầu dãy. Đưa phần tử nhỏ hơn vào danh sách thiếu của phía kia rồi tăng một con trỏ. Nếu bằng tăng cả hai. Chép phần đuôi còn lại.",
+  "Should we conceal the existence of a wallet owned by another user?",
+  "Restrict reads and writes by wallet owner and test the forbidden case.",
+  "A valid token identifies the caller. The service must still check whether the caller owns this wallet."
+ ],
+ [
+  "Dấu ngoặc có đóng đúng thứ tự không?",
+  "([{}])",
+  "Đúng",
+  "Gặp mở thì đẩy ký hiệu đóng mong đợi. Gặp đóng phải khớp đỉnh rồi pop. Cuối cùng stack rỗng. O(n).",
+  "Thử ([)] và dấu đóng đầu chuỗi.",
+  "Nhiệt độ 70,68,72 cho số ngày chờ 2,1,0. Giữ stack chỉ số giảm theo nhiệt độ, pop khi gặp ngày nóng hơn.",
+  "K1 K2 K2 K3",
+  "2",
+  "Cửa sổ K1 K2 kết thúc khi lặp K2. Dời trái qua K2 cũ, cửa sổ mới K2 K3 dài 2.",
+  "Should a checked exception cancel the entire transfer?",
+  "Apply a rollback rule and reproduce a failure between the two entries.",
+  "I stopped the operation after the debit. With the rollback rule, both balances remained unchanged."
+ ],
+ [
+  "Tìm vị trí phần tử trong mảng tăng, không có thì trả −1.",
+  "1 3 7 9 → 7",
+  "2",
+  "Giữ đoạn [lo,hi). Nếu a[mid] nhỏ hơn mục tiêu thì lo=mid+1, còn lại hi=mid. Kiểm lại lo khi kết thúc. O(log n).",
+  "Thử mảng rỗng và khóa lớn hơn phần tử cuối.",
+  "Mảng xoay [4,5,1,2,3] tìm 2 ở chỉ số 3. Mỗi bước xác định nửa tăng và kiểm tra đích thuộc khoảng nào trước khi bỏ một nửa.",
+  "A BEGIN B ROLLBACK",
+  "Chỉ A",
+  "Mỗi BEGIN đẩy độ dài log hiện tại. ROLLBACK cắt log về độ dài đã lưu. Từ chối pop rỗng và quy định cách xử lý khối chưa đóng.",
+  "How long should the client reuse a request key?",
+  "Store the request identity and test a lost response after commit.",
+  "The client keeps the same key for a retry. A separate payment gets a fresh key, even if the amount matches."
+ ],
+ [
+  "Liệt kê giá trị cây nhị phân theo từng tầng.",
+  "Gốc 1, con 2 3",
+  "[1] rồi [2,3]",
+  "Đưa gốc vào queue. Chốt kích thước trước mỗi tầng, lấy đúng chừng đó node rồi đẩy các con. O(n), bộ nhớ theo bề rộng.",
+  "Với gốc rỗng trả danh sách rỗng.",
+  "Cam hỏng lây bốn hướng. Đưa mọi ô hỏng vào queue cùng lúc. [2,1,1] mất hai phút. Còn ô tươi bị cô lập thì trả −1.",
+  "1 4 4 4 8 → 4",
+  "Chỉ số 1",
+  "Dùng lower bound trên đoạn nửa mở, đi về trái khi bằng. Nếu lo bằng độ dài thì không có sự kiện thỏa.",
+  "Can the same event be delivered more than once?",
+  "Record the event ID and its result in the same transaction.",
+  "The worker may see an event twice. A unique ID lets the consumer return the existing result without repeating the effect."
+ ],
+ [
+  "Gộp các khoảng đóng có phần giao.",
+  "1–3, 2–6, 8–9",
+  "1–6, 8–9",
+  "Sắp theo đầu tăng. Nếu đầu mới không vượt cuối đang giữ, cập nhật cuối lớn nhất. Nếu vượt thì bắt đầu khoảng mới. O(n log n).",
+  "Đoạn nằm trọn bên trong không được rút ngắn khoảng.",
+  "Chèn [2,5] vào [1,3],[6,8]. Giữ phần trước, gộp mọi đoạn chồng rồi nối phần sau. Kết quả [1,5],[6,8].",
+  "A lỗi, B, A trùng",
+  "B rồi A thử lại",
+  "Giữ tập đang xử lý và đã xong. Khi A lỗi tạm thời chỉ xếp lại một lần ở cuối, bỏ bản trùng. Các lệnh độc lập giữ thứ tự.",
+  "Which timestamp describes what the service actually knew?",
+  "Exclude later events and check that changing future labels leaves features unchanged.",
+  "At decision time we know the current amount and prior activity. We cannot use the eventual label or events received later."
+ ],
+ [
+  "Lấy k phần tử xuất hiện nhiều nhất.",
+  "1 1 1 2 2 3, k=2",
+  "1 và 2",
+  "Đếm tần suất. Giữ min-heap kích thước k, đẩy từng cặp rồi bỏ phần tử nhỏ nhất nếu quá k. O(n + u log k) với u giá trị khác nhau.",
+  "Chốt quy tắc đồng hạng nếu cần kết quả ổn định.",
+  "Lấy số lớn thứ 2 của [3,1,5,5] bằng min-heap giữ hai số lớn nhất. Đỉnh là 5 vì tính cả số lặp.",
+  "1–5, 3–7, 7–8",
+  "7 đơn vị thời gian",
+  "Dùng khoảng nửa mở, cho phép gộp khoảng chạm nhau. Hợp là [1,8), độ dài 7. Không cộng thô từng khoảng.",
+  "Is the limit twenty alerts per day or per analyst?",
+  "Rank each day separately and report precision and recall at the same budget.",
+  "I sort by score and break ties by ID. I report days with no positives separately to avoid dividing by zero when computing recall."
+ ],
+ [
+  "Đọc ma trận xoắn ốc từ góc trái trên.",
+  "1 2 3 / 4 5 6",
+  "1 2 3 6 5 4",
+  "Giữ bốn biên. Đọc hàng trên, cột phải, hàng dưới và cột trái rồi co biên. Trước mỗi cạnh kiểm lại còn hàng và cột. O(mn).",
+  "Thử riêng ma trận chỉ có một cột.",
+  "Nếu một ô bằng 0, xóa cả hàng và cột gốc có ô đó. Đánh dấu trước khi ghi. [[1,0],[2,3]] thành [[0,0],[2,0]].",
+  "B:9 A:9 C:7",
+  "A B C",
+  "Khử trùng theo ID trong ngày, chốt bản có hiệu lực. Sắp điểm giảm rồi ID tăng, lấy tối đa 20, không tự thêm dòng thiếu.",
+  "Which metric breaks a tie between two candidates?",
+  "Compare the models on validation data and record the decision before opening the test set.",
+  "I would choose logistic regression if recall were tied and it cost less to run. A larger network needs a measurable benefit."
+ ],
+ [
+  "Kiểm tra lưới Sudoku có trùng chữ số đã điền không.",
+  "Hàng 1 có hai số 7",
+  "Sai",
+  "Bỏ ô trống. Lưu tập theo hàng, cột và khối. Chỉ số khối là 3×(r div 3)+(c div 3). Nếu đã thấy thì dừng. Quét đúng 81 ô.",
+  "Lưới hợp lệ chưa chắc có lời giải.",
+  "Tích trừ phần tử hiện tại cho [1,2,3,4] là [24,12,8,6]. Ghi tích tiền tố rồi nhân với tích hậu tố khi đi ngược. Không dùng phép chia.",
+  "1,0 và 1,02",
+  "Lệch 0,02",
+  "Kiểm kích thước hai ma trận trước. Quét theo hàng, dừng tại cặp không hữu hạn hoặc chênh trên epsilon. Với epsilon 0,01 thì cặp mẫu sai.",
+  "Where does normalization take place in each runtime?",
+  "Compare identical inputs, logits and final scores on both runtimes.",
+  "I would check the feature order first. If the tensors match, I would compare logits before applying the sigmoid."
+ ],
+ [
+  "Thiết kế stack có thể đọc min trong O(1).",
+  "push 3 1 1, pop",
+  "min còn 1",
+  "Lưu mỗi phần tử cùng min tại độ sâu đó. Push lấy min của giá trị mới và min cũ. Pop xóa đúng một cặp. Bộ nhớ O(n).",
+  "Thử hai min bằng nhau và stack rỗng.",
+  "Tính hậu tố 2 3 + 4 * bằng stack được 20. Khi gặp toán tử, pop toán hạng phải trước, đặc biệt với trừ và chia.",
+  "b a → a b",
+  "Lấy cột 1 rồi 0",
+  "Tạo bảng tên sang chỉ số duy nhất. Chặn trùng khi tạo bảng, chặn thiếu khi duyệt schema đích. Dùng cùng hoán vị cho mọi dòng.",
+  "Should a scoring outage stop a payment?",
+  "Move inference outside the ledger transaction and track pending events.",
+  "The ledger commits first. A model outage delays the score, so I monitor the backlog and reconcile every event after recovery."
+ ],
+ [
+  "Chọn tổng tiền lớn nhất mà không lấy hai nhà liền nhau.",
+  "2 7 9 3 1",
+  "12",
+  "Giữ hai tổng tốt nhất ở i−2 và i−1. Giá trị mới bằng max(bỏ nhà này, lấy nhà này cộng tổng i−2). Cập nhật đồng thời, O(n) và O(1) bộ nhớ.",
+  "Một nhà chỉ có thể được lấy một lần.",
+  "Giá [1,2,3,0,2] có ngày nghỉ sau bán. Giữ ba trạng thái đang giữ, vừa bán, đang nghỉ. Mua từ trạng thái nghỉ của hôm qua. Lãi 3.",
+  "Vào 2 5, nay 9",
+  "Tuổi lớn nhất 7",
+  "Nếu thời điểm vào không giảm thì phần tử đầu già nhất. Sau khi lấy 2 ra, tuổi là 4. Hàng rỗng báo không có thay vì trừ từ 0.",
+  "Which model version should remain visible after rollback?",
+  "Keep separate scores for each version and route reads back to A.",
+  "I keep both versions and their input contracts. I switch reads back to A and verify missing IDs before closing the incident."
+ ],
+ [
+  "Theo luồng, trả phần tử lớn thứ k sau mỗi lần thêm.",
+  "4 5 8 2 + 3, k=3",
+  "4",
+  "Min-heap chỉ giữ k giá trị lớn nhất. Mỗi lần thêm nếu vượt k thì pop. Đỉnh là số lớn thứ k khi đủ dữ liệu. O(log k) mỗi lần.",
+  "Nếu chưa đủ k phải báo rõ chưa có giá trị.",
+  "Điểm gần gốc nhất trong (1,3),(2,−2) là (2,−2). So bình phương khoảng cách 10 và 8, dùng heap giữ k điểm nhỏ nhất.",
+  "A đúng, A trùng, B trễ",
+  "1 đúng và 1 trễ",
+  "Đi từ danh sách ID đến hạn, gộp lần chấm hợp lệ đầu cho mỗi ID. Thời điểm bằng hạn tính là đúng. Không có điểm mới tính thiếu.",
+  "Should the latency report include failed requests?",
+  "Separate completed requests, timeouts and missed load iterations.",
+  "A low p99 among successful requests can hide timeouts. I report request counts, failures and offered load alongside it."
+ ],
+ [
+  "Tìm độ dài dãy số nguyên liên tiếp dài nhất.",
+  "100 4 200 1 3 2",
+  "4",
+  "Đưa số vào tập. Chỉ bắt đầu đếm từ x khi không có x−1. Đi đến số cuối mỗi chuỗi đúng một lần. O(n) kỳ vọng.",
+  "Lặp số 2 không được làm dài kết quả.",
+  "Hai cột ở hai đầu chứa diện tích là chiều rộng nhân chiều cao thấp hơn. Di chuyển cột thấp hơn. [1,8,6,2,5,4,8,3,7] đạt 49.",
+  "40 90 90 20, k=2",
+  "Hai mẫu 90",
+  "Giữ heap theo thời gian kèm chỉ số đến để xử lý hòa. Xác định ưu tiên mẫu sớm. Nếu chưa đủ k, trả mọi mẫu hiện có.",
+  "How much variation did we observe before the change?",
+  "Compare alternating runs under the same load and record regressions.",
+  "I would revert if errors increased or balances changed. A latency improvement smaller than normal variation is weak evidence."
+ ],
+ [
+  "Có hoán vị của chuỗi ngắn trong chuỗi dài không?",
+  "ab trong eidbaooo",
+  "Có, đoạn ba",
+  "Cửa sổ dài đúng bằng chuỗi mẫu. Cập nhật tần suất ký tự vào và ra rồi so với mẫu. Bảng chữ cố định cho thời gian tuyến tính.",
+  "Kiểm ký tự lặp, ví dụ aa trong ab.",
+  "Với giá [7,1,5,3,6,4], giữ giá thấp nhất đã thấy và mức lãi tốt nhất khi bán hôm nay. Một lần mua bán tối ưu lãi 5.",
+  "8 3 5 3 4",
+  "3 phút",
+  "Khử trùng, chỉ đi từ phút không có tiền nhiệm. Dãy 3,4,5 dài 3. Nếu qua nửa đêm dùng số phút tuyệt đối.",
+  "Should the second page reflect new arrivals?",
+  "Bind the cursor to a fixed run and break equal scores by ID.",
+  "The second page reads the original snapshot. A new alert changes the next run and cannot move an existing row across pages."
+ ],
+ [
+  "Có thể hoàn thành các môn theo quan hệ tiên quyết không?",
+  "A → B → C",
+  "Có",
+  "Vẽ cạnh từ điều kiện tới môn phụ thuộc, đếm bậc vào. Lần lượt lấy các đỉnh bậc 0 và giảm bậc hàng xóm. Đủ V đỉnh nghĩa là không có chu trình. O(V+E).",
+  "Thử vòng A → B → A và một môn độc lập.",
+  "Với Course Schedule II lưu luôn thứ tự lấy khỏi hàng. Nếu không xử lý đủ thì trả mảng rỗng. A trước B và C cho phép A,C,B.",
+  "09:00 10:00 10:00",
+  "Mỗi dòng 10h thấy 1",
+  "Duy trì hai con trỏ theo nhóm cùng giờ. Bỏ các dòng trước t−1h. Tính cho cả nhóm xong mới thêm nhóm hiện tại.",
+  "What counts as recovery for this incident?",
+  "Restore the worker and verify balances and outstanding IDs.",
+  "The drill showed that I could restore this failure mode in a lab. It did not measure recovery from a regional outage."
+ ],
+ [
+  "Sắp tác vụ cùng loại cách nhau ít nhất n ô nghỉ.",
+  "AAABBB với n=2",
+  "8 ô",
+  "Với f là tần suất lớn nhất và m loại cùng đạt f, số ô tối thiểu là max(tổng việc,(f−1)×(n+1)+m). Các loại khác lấp chỗ trống.",
+  "Thử n=0. Lịch mẫu A B nghỉ A B nghỉ A B.",
+  "Với mỗi key lưu danh sách (thời điểm,giá trị) tăng dần. Tra thời điểm 5 trong [2,4,8] trả giá trị lúc 4 bằng tìm kiếm nhị phân.",
+  "DB → API, DB → worker",
+  "DB trước cả hai",
+  "Dùng hàng đợi các service không còn phụ thuộc. Nếu còn đỉnh chưa xử lý mà hàng đã rỗng thì báo vòng. Đưa cả service độc lập vào từ đầu.",
+  "Which part did you implement independently?",
+  "Document the retry test and link the evidence used for the demo.",
+  "I implemented the retry path and reproduced a lost response. The test counts ledger entries after the retry. I still need an independent review."
+ ],
+ [
+  "Thiết kế cache loại phần tử ít được dùng gần đây nhất.",
+  "A B, đọc A, thêm C",
+  "Loại B",
+  "Dùng bản đồ key sang node cùng danh sách liên kết đôi. Mỗi lần get hoặc put chuyển node lên đầu. Khi quá dung lượng, xóa đuôi và khóa tương ứng. O(1) kỳ vọng.",
+  "Cập nhật khóa đã có không được tăng kích thước.",
+  "Đếm đảo trên lưới 110/001 theo bốn hướng. Gặp đất chưa thăm thì BFS toàn cụm rồi tăng đếm. Kết quả 2.",
+  "K7 lỗi lúc 0 và 2",
+  "Thử ở 2 rồi 6",
+  "Min-heap theo thời điểm sẵn sàng, chờ 2 rồi 4 giây và giới hạn ba lượt cả lần đầu. Cache hết hạn không bảo vệ ghi sổ, cần khóa bền trong DB.",
+  "How long can the scoring queue grow before the deadline is missed?",
+  "Measure queue growth and preserve the ledger checks during a load increase.",
+  "I would measure the bottleneck before adding workers. If arrivals exceed capacity I would bound the queue and monitor overdue scores."
+ ]
+].map(([problem,input,result,method,edge,backup,variant,expected,hint,question,pr,demo])=>({problem,input,result,method,edge,backup,variant,expected,hint,question,pr,demo}));
+
+const PayTopics = ["Status API","PostgreSQL","Wallet access","Rollback","Retry","Outbox","Features","Top K","MLP","ONNX","Scoring","Model A/B","Load test","Index A/B","Cursor","Restore","Portfolio","Capacity"];
+const PaySkills = ["Bảng tra","Hai đầu","Cửa sổ","Ngăn xếp","Chia đôi","Theo tầng","Gộp đoạn","Tần suất","Bốn biên","Ô đã gặp","Min từng tầng","Hai tổng","Heap k","Đầu chuỗi","Cửa sổ","Bậc vào","Tần suất","Xóa đuôi"];
+function practiceId(e){return e.id;}
+function practicePicture(e){
+ const p=PayPractice[e.n-1],topic=PayTopics[e.n-1];
+ const safe=s=>s.replaceAll("→","↦");
+ if(e.kind==="drill")return "file "+safe(p.input)+">java "+PaySkills[e.n-1]+">ok "+p.result;
+ if(e.kind==="transfer")return "clock "+safe(p.variant)+">test "+PayReview[e.n-1][0]+">ok "+p.expected;
+ const i=Number(practiceId(e).slice(-1))-1;
+ const [input,action,result]=PayScenes[e.n-1];
+ return ["user "+input+">file "+topic+">test Confirm scope",
+         "java "+topic+">file "+action+">test "+result,
+         "web "+input+">chart "+action+">user "+result][i];
+}
+
+const PayChecks=[
+ "Run mvnw.cmd test. Expect GET /api/status to return 200 and status UP.",
+ "Migrate a snapshot with wallet A. Verify its balance and reject an unknown wallet.",
+ "Read T7 as its owner, then as a different test user. Only the first request should succeed.",
+ "Raise an exception after the debit. Verify that there are no committed entries.",
+ "Replay K7 twice. Expect one transfer ID and exactly two ledger entries.",
+ "Deliver the same event twice. Expect one persisted effect.",
+ "Change a later label and recompute the earlier feature row. Expect identical values.",
+ "Use 3 positives among 20 alerts and 5 positives overall. Expect precision 0.15 and recall 0.60.",
+ "Load the best checkpoint and reproduce its validation score before scoring the holdout.",
+ "Run the same 100 rows twice and compare absolute differences against the agreed tolerance.",
+ "Stop the model in the lab. Payments should commit and pending IDs should be recoverable.",
+ "Read one fixed batch with A, switch to B, then back to A. Compare IDs and scores.",
+ "Compare scheduled and completed iterations with the dropped count after all requests finish.",
+ "Replay A/B/A under the same conditions. Compare tail latency and errors across runs.",
+ "Split equal scores across two pages. Each ID must appear once.",
+ "Compare IDs, balances and pending event counts before and after recovery.",
+ "Follow the README in a clean workspace. Verify that the retry test passes.",
+ "Increase the input rate, then drain the queue. Reconcile accepted transfers with ledger entries."
+];
+
+const PayScenes=[
+ ["Clean machine","GET /api/status","200 OK"],
+ ["Missing wallet","Insert transfer","FK rejects row"],
+ ["Different user","Check owner","Access denied"],
+ ["Debit only","Force rollback","No changes"],
+ ["Lost response","Repeat K7","One payment"],
+ ["Duplicate E7","Check event ID","One effect"],
+ ["New payment","Use past data","No leakage"],
+ ["20 reviews","Rank by score","Measure hits"],
+ ["Two models","Compare recall","Pick on validation"],
+ ["Same row","Compare logits","Check tolerance"],
+ ["Model offline","Queue event","Funds unchanged"],
+ ["Model B fails","Read A again","Keep history"],
+ ["Slow requests","Count timeouts","Report failures"],
+ ["Faster query","Repeat A/B/A","Check errors"],
+ ["New alert","Keep run ID","Stable page 2"],
+ ["Worker stopped","Resume service","Reconcile IDs"],
+ ["Retry claim","Replay test","Show evidence"],
+ ["10× traffic","Monitor backlog","Check ledger"]
+];
+// Operation, trace and edge case for the transfer problem, independent of today's new drill.
+const PayReview=[
+ ["Tìm phần bù","Dòng 0 cần 3, bảng rỗng nên lưu 3 → 0. Dòng 1 cần 3, tìm được chỉ số 0. Trả (0,1).","Chỉ có [3] thì không tìm được cặp. Thời gian kỳ vọng O(n), bộ nhớ O(n)."],
+ ["ID → dữ liệu","Đọc A:7, lưu 7. Đọc A:8, thấy 8 khác 7, giữ nguyên bản cũ và báo A.","A:7 rồi A:7 không xung đột. Dùng O(u) bộ nhớ cho u ID và một lượt quét."],
+ ["Hai con trỏ","1 nhỏ hơn 2 nên phải thêm 1 vào phần thiếu bên phải. 3 lớn hơn 2 nên trái thiếu 2. Hai số 3 khớp.","Một bên rỗng thì chép hết bên còn lại. Đọc tối đa n+m phần tử."],
+ ["Cửa sổ","Độ dài cửa sổ sau mỗi khóa là 1,2,1,2. K2 thứ hai bắt đầu tại vị trí 2 nếu đếm từ 0.","Thử K1 K2 K2 K1. Không lùi biên trái về 1. Kỳ vọng O(n)."],
+ ["Mốc ngăn xếp","Ghi A được độ dài 1. BEGIN lưu 1. Ghi B được 2. ROLLBACK bỏ B và lấy mốc 1 ra.","ROLLBACK ở đầu phải báo lỗi. Với mảng động, tổng số lần bỏ không vượt số lần ghi."],
+ ["Cận dưới","[0,5) thử 2, được 4 nên giữ [0,2). Thử 1 được 4, giữ [0,1). Thử 0 được 1, kết quả 1.","Mốc 9 trả vị trí cuối dãy 5, tức không tìm thấy. O(log n)."],
+ ["Hàng đợi","Nhận A và B. A lỗi nên đánh dấu đang chờ. B chạy xong, bỏ A trùng và chỉ chạy lại A một lượt.","Nếu A lại lỗi, ghi nhận thất bại. Số lượt xử lý bị chặn bởi giới hạn thử lại nhân số ID."],
+ ["Hợp khoảng","[1,5) và [3,7) thành [1,7). Nối [7,8) được [1,8). Dài 8−1.","Khoảng nằm trọn bên trong không đổi kết quả. Sắp xếp O(n log n)."],
+ ["Xếp theo ngày","Hai điểm 9 bằng nhau, A đứng trước B theo ID, C đứng sau. Hạn mức 20 nên chỉ lấy 3.","Thêm một bản A cùng ngày không được tăng số ID. Sau gộp, sắp u ID mất O(u log u)."],
+ ["So sai số","Với hai ma trận 1×1, abs(1,00−1,02) xấp xỉ 0,02. Vượt 0,01 nên trả ô (0,0).","Từ chối hai ma trận khác shape trước khi duyệt. Quét tối đa số ô của một ma trận."],
+ ["Ánh xạ cột","Bảng cột nguồn b → 0, a → 1. Duyệt đích a,b được [1,0]. Dòng [6,4] chuyển thành [4,6].","Nếu nguồn là b,b thì dừng trước suy luận. O(c) để lập ánh xạ cho c cột."],
+ ["Đầu hàng","Tại 9, đầu là 2 nên tuổi 7. Lấy đầu ra thì tuổi 9−5=4. Lấy tiếp thì báo rỗng.","Hai sự kiện cùng giờ vẫn là hai phần tử. O(1) mỗi lần nếu thứ tự thời gian được bảo đảm."],
+ ["Gộp theo ID","A hoàn tất sát hạn, bản lặp không tăng bộ đếm. B quá hạn. Đối chiếu lại danh sách A,B đều đã có điểm.","Nếu thêm C đến hạn mà chưa chấm, tăng thiếu lên 1. Kỳ vọng một lượt quét mỗi danh sách."],
+ ["Heap giới hạn","Giữ 40,90. Thêm 90, bỏ 40. Thêm 20, bỏ 20. Hai bản 90 vẫn có thứ tự theo chỉ số ban đầu.","Ba dòng 90 và k=2 thì giữ hai dòng đầu. O(n log k) với k từ 2 trở lên."],
+ ["Đầu chuỗi","Bỏ 3 lặp. Từ 3 duyệt 4,5 rồi dừng ở 6. Từ 8 dừng ở 9. Chọn độ dài 3.","Dãy rỗng trả 0, chỉ có 8 lặp trả 1. Kỳ vọng O(n) nếu chỉ bắt đầu tại đầu chuỗi."],
+ ["Gom cùng giờ","09:00 chưa thấy ai. 10:00 có cửa sổ [09:00,10:00), gồm đúng dòng đầu cho cả hai lệnh.","10:01 phải bỏ 09:00 và giữ hai lệnh 10:00. Một lượt quét sau khi sắp xếp."],
+ ["Bậc vào","Ban đầu DB=0, API=1, worker=1. Lấy DB rồi giảm cả hai về 0. Có thể chạy API và worker song song.","Thêm API → DB tạo vòng. Đếm số dịch vụ đã lấy ra, O(V+E)."],
+ ["Mốc thử lại","K7 chạy lúc 0 rồi lỗi. Tới 2 chạy lần hai, lỗi. Cộng 4 được 6, lần cuối dù thành công hay thất bại.","Nếu mất phản hồi sau khi ghi, dùng lại K7 và kiểm ID bền vững. Heap có q lệnh cần O(log q) cho mỗi lần lấy."]
+];

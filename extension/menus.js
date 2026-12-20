@@ -47,7 +47,7 @@ function hud(){
  }else{
   $("centerTop").insertAdjacentHTML("beforeend",button("⌂ Sảnh","lobby","backLobby"));
  }
- $("objective").innerHTML=`${rank(a)}<span><small>${pending?"CÓ THỂ NHẬN THƯỞNG":clear?"ĐÃ XONG KHU VỰC":"NHIỆM VỤ • TUẦN "+String(t.n).padStart(2,"0")}</small><b>${pending?"Nhận thưởng × "+pending:clear?"Sang vùng tiếp":t.name}</b></span>${svg("forward")}`;
+ $("objective").innerHTML=`${rank(a)}<span><small>${pending?"CÓ THỂ NHẬN THƯỞNG":clear?"ĐÃ XONG KHU VỰC":"NHIỆM VỤ • TUẦN "+String(PayCourse.schedule.byId[t.id].week).padStart(2,"0")}</small><b>${pending?"Nhận thưởng × "+pending:clear?"Sang vùng tiếp":t.name}</b></span>${svg("forward")}`;
  $("objective").classList.toggle("claim",pending>0);
  $("partner").innerHTML=leadInfo();
  $("hint").innerHTML=`<kbd>WASD</kbd> Đi &nbsp; <kbd>E</kbd> ${inLobby?"Vào khu":"Tương tác"} &nbsp; <kbd>G</kbd> Sảnh`;
@@ -65,7 +65,7 @@ function panel(title,body,kind=""){
  modal.querySelector(".cap button").focus({preventScroll:true});
 }
 function atlas(){
- panel("Bản đồ sáu vùng",`<div class="mapview"><canvas id="maplarge" width="192" height="144" aria-label="Các khu và đường nối"></canvas>${locations.map((r,i)=>`<button class="bigpin ${S.area===i?"here":""}" style="left:${r.node[0]/1.92}%;top:${r.node[1]/1.44}%" data-action="region:${i}"><b>${i+1}</b><span>${r.short}</span></button>`).join("")}</div><div class="reglist">${locations.map((r,i)=>button(`${rank(i)}<span><b>${r.name}</b><small>Tuần ${i*3+1}–${i*3+3} · ${S.zoneStep[i]}/12 bài</small></span>${i===S.area?"●":svg("forward")}`,"region:"+i,"list "+(i===S.area?"selected":""))).join("")}</div><p class="muted">Cả 6 vùng đều mở. Chạm vào một điểm hoặc nhấn phím 1–6 để đến đó.</p>`,"atlas");
+ panel("Bản đồ sáu vùng",`<div class="mapview"><canvas id="maplarge" width="192" height="144" aria-label="Các khu và đường nối"></canvas>${locations.map((r,i)=>`<button class="bigpin ${S.area===i?"here":""}" style="left:${r.node[0]/1.92}%;top:${r.node[1]/1.44}%" data-action="region:${i}"><b>${i+1}</b><span>${r.short}</span></button>`).join("")}</div><div class="reglist">${locations.map((r,i)=>button(`${rank(i)}<span><b>${r.name}</b><small>Chương ${i*3+1}–${i*3+3} · ${S.zoneStep[i]}/12 bài</small></span>${i===S.area?"●":svg("forward")}`,"region:"+i,"list "+(i===S.area?"selected":""))).join("")}</div><p class="muted">Cả 6 vùng đều mở. Chạm vào một điểm hoặc nhấn phím 1–6 để đến đó.</p>`,"atlas");
  mapCanvas($("maplarge"));
 }
 function settings(){
@@ -81,27 +81,36 @@ function settings(){
 const rewardsFor=index=>({coins:50+25*Math.floor(index/12),xp:100,exp:90,item:["ball","potion","candy","candy"][index%4]});
 const rewardText=r=>`<div class="loot"><span>${icon("coin")} +${r.coins}</span><span>${icon(r.item)} ${items[r.item].title} × 1</span><span>+${r.xp} XP</span><span>+${r.exp} EXP</span></div>`;
 function goalIndex(){return S.area*12+Math.min(11,step());}
+function schedulePanel(){
+ const index=t=>(t.n-1)*4+t.i;
+ panel("Lịch 10 tuần · 270 giờ",`<p>28/12/2026 – 07/03/2027 · C là chương gốc. Mỗi bài 3 giờ. Ngày hai bài, học hai buổi riêng. Chọn bài để đến đúng vùng.</p>
+ ${PayWorld.scheduleHTML(today(),t=>S.done.has(index(t)),
+   (t,ok)=>button(`${ok?"✓ ":""}C${t.n}.${t.i+1} · ${t.name}`,"study:"+index(t),"list"),
+   e=>button(e.label,"recall:"+e.n),"./learn")}
+ <div class="menu">${button("Sổ nhiệm vụ","quests")}</div>`);
+}
 function quests(){
  panel(`Sổ nhiệm vụ · ${stageName()}`,`<div class="card">${rank(S.area)}<div><b>${loc().sub}</b><small>${step()}/12 bài · Hạng ${loc().rank}</small></div></div>${loc().weeks.map((title,w)=>{
   const index=S.area*3+w,week=PayCourse.weeks[index],done=Math.min(4,Math.max(0,step()-w*4));
-  return button(`${icon(done===4?"badge"+S.area:"book")}<span><small>Tuần ${index+1} · ${done}/4 bài</small><b>${title}</b><small>${week.title}</small></span>${svg("forward")}`,"chapter:"+w,"list "+(targetLesson()===w?"selected":""));
- }).join("")}<div class="menu">${button("Nghiệm thu","reviews")}${button("Bản đồ","atlas")}${button(S.claim.size?"Nhận thưởng":step()===12?"Qua vùng tiếp":"Đến nhiệm vụ","current","primary")}</div>`);
+  return button(`${icon(done===4?"badge"+S.area:"book")}<span><small>Chương ${index+1} · ${done}/4 bài</small><b>${title}</b><small>${week.title}</small></span>${svg("forward")}`,"chapter:"+w,"list "+(targetLesson()===w?"selected":""));
+ }).join("")}<div class="menu">${button("Lịch 10 tuần","schedule")}${button("Nghiệm thu","reviews")}${button("Bản đồ","atlas")}${button(S.claim.size?"Nhận thưởng":step()===12?"Qua vùng tiếp":"Đến nhiệm vụ","current","primary")}</div>`);
 }
 function chapter(w){
  const start=S.area*12+w*4,week=PayCourse.weeks[S.area*3+w];
- panel(loc().weeks[w],`<div class="kicker">Tuần ${week.n} · Hạng ${loc().rank}</div><h3>${week.title}</h3><p>${week.out}</p>${week.gate?`<div class="paper"><b>Nghiệm thu tuần ${week.n}</b><p>${week.gate}</p>${button("Ghi minh chứng tuần "+week.n,"review:"+week.n)}</div>`:""}${week.rows.map((t,j)=>{
+ panel(loc().weeks[w],`<div class="kicker">Chương ${week.n} · Hạng ${loc().rank}</div><h3>${week.title}</h3><p>${week.out}</p>${week.gate?`<div class="paper"><b>Nghiệm thu chương ${week.n}</b><p>${week.gate}</p>${button("Ghi minh chứng chương "+week.n,"review:"+week.n)}</div>`:""}${week.rows.map((t,j)=>{
   const index=start+j;
-  return button(`<i class="num">${zoneNum(j)}</i><span><b>${t.name}</b><small>${S.done.has(index)?S.claim.has(index)?"Chờ nhận thưởng":"Đã xong":index===goalIndex()?"Nhiệm vụ hiện tại":"Xem trước"} · 100 XP</small></span>${svg("forward")}`,"task:"+index,"list "+(index===goalIndex()&&!S.done.has(index)?"selected":""));
+  return button(`<i class="num">${zoneNum(j)}</i><span><b>${t.name}</b><small>${PayCourse.schedule.byId[t.id].date} · ${S.done.has(index)?S.claim.has(index)?"Chờ nhận thưởng":"Đã xong":index===goalIndex()?"Nhiệm vụ hiện tại":"Xem trước"} · 100 XP</small></span>${svg("forward")}`,"task:"+index,"list "+(index===goalIndex()&&!S.done.has(index)?"selected":""));
  }).join("")}<div class="menu">${button("Ôn biến thể · 45 phút","recall:"+week.n)}${button("Sổ nhiệm vụ","quests")}${button("Đi tới cửa","door:"+w,"primary")}</div>`);
 }
 function taskPanel(index){
  const task=PayCourse.tasks[index],a=task.site,week=Math.floor(index%12/4),r=rewardsFor(index);
  const ok=S.done.has(index),inOrder=S.zoneStep[a]===index%12;
- panel(locations[a].weeks[week],`<div class="spread"><span class="kicker">Tuần ${task.n} · Buổi ${task.i+1}/4 · Hạng ${locations[a].rank}</span>${rank(a)}</div><h3>${task.name}</h3>
+ panel(locations[a].weeks[week],`<div class="spread"><span class="kicker">Tuần ${PayCourse.schedule.byId[task.id].week} · ${PayCourse.schedule.byId[task.id].date} · Chương ${task.n} · Buổi ${task.i+1}/4 · Hạng ${locations[a].rank}</span>${rank(a)}</div><h3>${task.name}</h3>
+ ${PayWorld.studyCard(task,"./learn")}
  <div class="paper"><b>Thực hành · 90 phút</b><p>${task.build}</p><b>Tự kiểm · 90 phút</b><p>${task.verify}</p></div>
  ${rewardText(r)}
  ${proofBox(index,ok,inOrder)}
- <div class="menu">${button("Bốn bài trong tuần","chapter:"+week)}${S.claim.has(index)?button("Nhận thưởng","claim:"+index,"primary"):ok?button("Về bản đồ","close","primary"):inOrder?button("Nộp và trả lời","test:"+index,"primary"):button("Bài hiện tại","task:"+goalIndex(),"primary")}</div>`,"task");
+ <div class="menu">${button("Bốn bài trong chương","chapter:"+week)}${S.claim.has(index)?button("Nhận thưởng","claim:"+index,"primary"):ok?button("Về bản đồ","close","primary"):inOrder?button("Nộp và trả lời","test:"+index,"primary"):button("Bài hiện tại","task:"+goalIndex(),"primary")}</div>`,"task");
 }
 let quiz=null;
 function ask(index){
@@ -168,7 +177,7 @@ function team(prof=false){
 }
 function profile(){
  panel("Hồ sơ của Hoàng",`<div class="card">${icon("trainer","portrait")}<div><h3>Hoàng · Lv. ${1+Math.floor(S.xp/400)}</h3><p>${S.xp} XP · ${S.done.size} / 72 bài</p>${bar(S.done.size,72)}<p>${S.seen.size}/6 vùng đã đi qua · ${S.owned.length} Pokémon</p></div></div>
- <p>Ba tuần một vùng, bốn bài mỗi tuần. Hạng tăng từ E đến S. Các trận đấu về sau đòi hỏi nhiều câu đúng hơn.</p>
+ <p>10 tuần, mỗi vùng ba chương, mỗi chương bốn bài. Hạng tăng từ E đến S. Các trận đấu về sau đòi hỏi nhiều câu đúng hơn.</p>
  ${locations.map((r,i)=>button(`${rank(i)}<span>${r.name}<small>${r.sub}</small></span>${S.zoneStep[i]}/12`,"region:"+i,"list")).join("")}`);
 }
 
@@ -195,7 +204,7 @@ function battleMenu(){
 }
 function strike(){
  const f=fight,q=f.bank[f.idx%f.bank.length];f.question=q;f.options=shuffle(q.options);
- combat(`<span class="kicker">Tuần ${q.week} · Lượt ${f.idx+1}</span><h3>${q.q}</h3>${answers(f.options,"hit")}`);
+ combat(`<span class="kicker">Chương ${q.week} · Lượt ${f.idx+1}</span><h3>${q.q}</h3>${answers(f.options,"hit")}`);
 }
 function hit(i){
  const f=fight,q=f.question;if(!q)return;f.question=null;
@@ -251,11 +260,24 @@ function actions(key,value,n){
  case "campus":goCampus(n);return;
  case "current":if(S.claim.size){rewards();return;}if(step()>=12){atlas();return;}goDoor(targetLesson());return;
  case "quests":quests();return;
+ case "schedule":schedulePanel();return;
+ case "study":{
+  const t=PayCourse.tasks[n];
+  if(!t)return;
+  if(inLobby||S.area!==t.site)changeRegion(t.site);
+  taskPanel(n);return;
+ }
  case "reviews":reviewsPanel();return;
  case "review":reviewForm(n);return;
  case "review-save":saveReview(n);return;
  case "review-export":exportReview();return;
  case "chapter":chapter(n);return;
+ case "source":{
+  const w=PayCourse.weeks[n-1];
+  if(!w)return;
+  if(inLobby||S.area!==w.site)changeRegion(w.site);
+  chapter((n-1)%3);return;
+ }
  case "recall":recallPanel(n);return;
  case "mark-recall":{
   if(!PayCourse.weeks[n-1])return;

@@ -26,7 +26,7 @@ globalThis.__app={
   cutLowPriority,restoreCut,setOff,lagCounts,beFinishDate,aheadTasks,rolledNext,reviewHTML,tutorPrompt,beTotals,scoreCard,seedCards,dueCards,mvdStatus,weekPack,weekStats,catOf,slotIdx,retroHTML,splitTaskTime,SUPERSEDED,dropped,RETIRED,QUEUE_END,OJT_START,OJT_END,inOjt,HORIZON,RV_GAPS,FOCUS_START,inFocus,
   loadData,readStore,restoreSnapshot,mergeDeviceProgress,DeviceSync,HrReading,HrPractice,progressSummary,PROGRESS_SNAPSHOT,KEY1,KEY2,recordActivity,migrateLegacySkillProgress,applyTaskEvents,
   beCap,lcCap,codCap,itemFor,planetTasks,planetProgress,planetBranches,plannedDates,xpInfo,planetOf,NODES,NODE_TASKS,
-  DSA2,DSA_Q,COD_ORDER,LC,WEEKS,BUF,PHASE2,FLEX_WEEKS,REBASE,REBASE_ISO,BUFEND,EXT1,isoOf,fromIso,weekOf,dow,DAY
+  DSA2,DSA_Q,COD_ORDER,COD,LC,WEEKS,BUF,PHASE2,FLEX_WEEKS,REBASE,REBASE_ISO,BUFEND,EXT1,isoOf,fromIso,weekOf,dow,DAY
 };`;
 
 // Nạp app với "hôm nay" là todayIso (12:00 giờ VN), dữ liệu là file tiến độ v1 đã chuyển sang v2
@@ -1836,4 +1836,19 @@ test("C++ cutover retires pending Python-only drills while preserving historical
   for(let n=62;n<=69;n++){const id="oa-"+n;assert.equal(dates[id],undefined,id);assert.ok(a.OA_DRILLS.some(t=>t.id===id));}
   a.data.done["oa-62"]=1;a.data.at["oa-62"]="2026-12-13";a.data.proof["oa-62"]={reason:"Original Python",at:"2026-12-13",q:[]};
   const restored=a.normalize(J(a.data));assert.equal(restored.done["oa-62"],1);assert.equal(restored.proof["oa-62"].reason,"Original Python");
+});
+
+test("MiniPay crosswalk covers every original group, task and algorithm exactly once",()=>{
+  const app=load("2026-12-28",false);
+  const audit=fs.readFileSync(new URL("../docs/minipay-payai.md",import.meta.url),"utf8");
+  const groups=app.FLEX_WEEKS.map(n=>app.WEEKS[n]||app.BUF);
+  const ids=groups.flatMap(g=>g.be.map(t=>t.id));
+  assert.equal(ids.length,142);
+  for(const group of groups){
+    assert.ok(audit.includes(group.goal));
+    for(const text of [...group.en,group.mock].filter(Boolean))assert.ok(audit.includes(text),text);
+  }
+  const expected=[...ids,...app.LC.map(([n])=>"lc-"+n),...app.COD.map(([n])=>"cod-"+n)];
+  const actual=Array.from(audit.matchAll(/^\| `([\w-]+)` \|/gm),m=>m[1]);
+  assert.deepEqual(actual,expected);
 });

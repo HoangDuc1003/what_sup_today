@@ -32,6 +32,14 @@ function build(out=path.join(root,"extension-dist"),images,clientId=process.env.
  }
  fs.mkdirSync(out,{recursive:true});
  const write=(name,value)=>fs.writeFileSync(path.join(out,name),value);
+ fs.mkdirSync(path.join(out,"learn","art"),{recursive:true});
+ for(const name of ["index.html","book.js","book.css","practice.js","notes.js","java.js","lab.js"]){
+  write("learn/"+name,read(app,"learn/"+name));
+ }
+ for(const name of fs.readdirSync(path.join(app,"learn","art"))){
+  if(/^(pay-w\d\d-[1-4]|(drill|transfer)-\d+|english-\d+-[1-3])\.svg$/.test(name))
+   write("learn/art/"+name,read(app,"learn/art/"+name));
+ }
  const scripts=["media","audio","course","questions","world","events","regions","terrain","lobby","play","menus","reviews","progress","portal","boot"];
  for(const k of [...scripts.slice(5),"mail","worker"])write(k+".js",read(src,k+".js"));
  for(const k of scripts.slice(1,5))write(k+".js",read(app,k+".js"));
@@ -40,7 +48,7 @@ function build(out=path.join(root,"extension-dist"),images,clientId=process.env.
  write("GMAIL.md",read(path.join(root,"reports"),"payai-mail.md"));
  write("media.js","const PayMedia="+JSON.stringify(pack)+";\n");
  write("manifest.json",JSON.stringify(manifest,null,2)+"\n");
- write("newtab.css",read(app,"game.css").split("\n").filter(l=>l.startsWith("@font-face")).join("\n")+"\n"+read(src,"skin.css")+read(src,"portal.css"));
+ write("newtab.css",read(app,"game.css").split("\n").filter(l=>l.startsWith("@font-face")).join("\n")+"\n"+read(src,"skin.css")+read(src,"portal.css")+"\n"+read(app,"learn/card.css"));
  write("newtab.html",read(src,"template.html").replace("<style>/*CSS*/</style>",'<link rel="stylesheet" href="newtab.css">').replace("<script>/*JS*/</script>",scripts.map(k=>`<script src="${k}.js"></script>`).join("\n")));
  return {out,images:Object.keys(pack).length,mail:!!clientId};
 }

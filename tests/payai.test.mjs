@@ -5,10 +5,10 @@ import vm from "node:vm";
 const context=vm.createContext({});
 const read=p=>fs.readFileSync(new URL("../"+p,import.meta.url),"utf8");
 for(const file of ["course","questions","world"])vm.runInContext(read("payai/"+file+".js"),context);
-const {tasks,weeks,sites,refs}=vm.runInContext("PayCourse",context);
+const {tasks,weeks,sites,refs,schedule}=vm.runInContext("PayCourse",context);
 const W=vm.runInContext("PayWorld",context),Q=vm.runInContext("PayQuestions",context);
 const legacy=read("index.html");
-test("PayAI covers 18 weeks and links to existing IDs, with 72 unique proof requirements",()=>{
+test("PayAI covers 18 chapters and links to existing IDs, with 72 unique proof requirements",()=>{
  assert.equal(weeks.length,18);
  assert.equal(tasks.length,72);
  assert.equal(new Set(tasks.map(t=>t.id)).size,72);
@@ -26,16 +26,79 @@ test("PayAI covers 18 weeks and links to existing IDs, with 72 unique proof requ
    for(const id of s.legacy)assert(legacy.includes('"'+id+'"'),id);
  }
 });
-test("PayAI schedules one task per study day and leaves Tet and days off free",()=>{
+test("PayAI schedules up to two tasks per study day and leaves Tet and days off free",()=>{
  const holidays={};
  for(let d=4;d<=10;d++)holidays["2027-02-"+String(d).padStart(2,0)]=1;
  const dates=Object.values(W.plan("2026-12-20",{},{},{},holidays));
- assert.equal(dates[0],"2026-12-28");assert.equal(dates.at(-1),"2027-05-06");
- assert.equal(new Set(dates).size,72);
- for(const d of dates)assert(!holidays[d]&&[1,2,3,4].includes(new Date(d).getUTCDay()));
+ assert.equal(dates[0],"2026-12-28");assert.equal(dates.at(-1),"2027-03-06");
+ assert.equal(new Set(dates).size,54);
+ for(const d of dates)assert(!holidays[d]&&d!=="2027-01-01"&&dates.filter(x=>x===d).length<=2);
  const first=tasks[0].id;
  const updated=W.plan("2027-01-04",{[first]:1},{[first]:"2027-01-04"},{"2027-01-05":1},holidays);
  assert.equal(updated[first],"2027-01-04");assert.equal(updated[tasks[1].id],"2027-01-06");
+});
+test("ten calendar weeks retain the full 270 hours and the original task and review order",()=>{
+ const days=schedule.calendar.flatMap(w=>w.days),base=W.plan(schedule.start,{},{},{},{});
+ assert.equal(days.length,70);
+ assert.equal(days.at(-1).iso,"2027-03-07");
+ assert.deepEqual(Array.from(schedule.calendar,w=>w.hours),[30,30,30,30,30,15,15,30,30,30]);
+ assert.deepEqual(days.flatMap(d=>d.jobs),tasks);
+ const extras=days.flatMap(d=>d.extras.map(e=>({...e,iso:d.iso})));
+ const tests=extras.filter(e=>e.kind==="transfer"),drills=extras.filter(e=>e.kind==="drill");
+ assert.equal(extras.length,90);
+ assert.equal(tests.length,18);assert.equal(drills.length,18);
+ for(const [i,w] of weeks.entries()){
+   const speaking=extras.filter(e=>e.kind==="english"&&e.n===w.n);
+   assert.equal(speaking.length,3);
+   assert.equal(new Set(speaking.map(e=>e.iso)).size,3);
+   assert.equal(new Set(speaking.map(e=>e.label)).size,3);
+   assert.equal(tests[i].n,w.n);assert.equal(drills[i].n,w.n);
+   if(i)assert(Date.parse(tests[i].iso)-Date.parse(drills[i-1].iso)>=7*86400000);
+   for(const [j,t] of w.rows.entries())assert.equal(t.id,"pay-w"+String(i+1).padStart(2,"0")+"-"+(j+1));
+ }
+ for(const [i,d] of days.entries()){
+   assert.equal(Date.parse(d.iso),Date.parse(schedule.start)+i*86400000);
+   assert.equal(d.week,1+Math.floor(i/7));
+   assert.equal(d.minutes,180*d.jobs.length+d.extras.reduce((n,e)=>n+(e.kind==="english"?30:45),0));
+   assert(d.minutes<=390);
+   if(d.iso==="2027-01-01"||d.iso>="2027-02-04"&&d.iso<="2027-02-10")assert.equal(d.minutes,0);
+   for(const t of d.jobs){
+     assert.equal(base[t.id],d.iso);assert.equal(schedule.byId[t.id],d);
+   }
+ }
+ assert.deepEqual(Array.from(weeks.filter(w=>w.gate),w=>schedule.byId[w.rows[3].id].week),[2,3,5,7,9,10]);
+});
+test("rolling schedule preserves past dates and fills only unused sessions on a double day",()=>{
+ const [a,b,c,d]=tasks.map(t=>t.id);
+ const done=Object.freeze({[a]:1,[b]:1}),at=Object.freeze({[a]:"2026-10-20",[b]:"2026-12-29"});
+ const dates=W.plan("2026-12-29",done,at,{"2026-12-30":1},{});
+ assert.equal(dates[a],at[a]);assert.equal(dates[b],at[b]);
+ assert.equal(dates[c],"2026-12-29");assert.equal(dates[d],"2026-12-31");
+ assert.equal(Object.keys(dates).length,72);
+});
+test("daily guide, original content, links and MiniPay crosswalk agree with the course",()=>{
+ const guide=read("reports/payai-roadmap.md"),audit=read("docs/minipay-payai.md");
+ const lines=guide.split("\n").filter(s=>/^\| (?:T[2-7]|CN) \d\d\//.test(s));
+ assert.equal(lines.length,70);
+ for(const [i,d] of schedule.calendar.flatMap(w=>w.days).entries()){
+   const row=lines[i];
+   assert(row.startsWith("| "+d.weekday+" "+d.date+" |"));
+   for(const t of d.jobs)assert(row.includes(t.name+"](#"+t.id+")"));
+   for(const e of d.extras)assert(row.includes(e.label+" · C"+e.n+"](#c"+e.n+")"));
+ }
+ for(const w of weeks){
+   for(const text of [w.out,w.english,w.transfer,...w.drills.map(a=>a[1]),...w.refs.map(k=>refs[k][1])])assert(guide.includes(text),text);
+ }
+ for(const t of tasks){
+   assert.equal(guide.split('<a id="'+t.id+'">').length,2);
+   assert(guide.includes("**"+schedule.byId[t.id].date+" · "+t.name+"**"));
+ }
+ for(const [,id] of (guide+"\n"+audit+"\n"+read("reports/payai-ledger.md")).matchAll(/\]\((?:\.\.\/reports\/)?(?:payai-roadmap\.md)?#([\w-]+)\)/g)){
+   assert(guide.includes('<a id="'+id+'">'),id);
+ }
+ assert.equal((audit.match(/^## Nhóm /gm)||[]).length,15);
+ assert.equal((audit.match(/^\| (?:\d+|B) · Anh /gm)||[]).length,44);
+ assert.equal((audit.match(/^\| (?:\d+|B) · Mock /gm)||[]).length,9);
 });
 test("PayAI map finds a safe walk to each school, respects walls and rivers",()=>{
  for(const [x,y] of [[20,56],[24,44],[50,36],...W.houses.map(h=>[h[4],h[5]+1])]){

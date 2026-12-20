@@ -42,6 +42,9 @@ const key='hoang-backend-tracker-v2';
  await travel(0);
  await fit("school");await snap("indoor");await p.keyboard.press('z');await p.waitForSelector('.speech');await cmd("meet:0");await fit("site");
  await cmd('task:pay-w01-1');await fit("mission");await snap("task");
+ const preview=p.locator("#payDialog a.learn-preview");
+ assert.equal(await preview.getAttribute("href"),"./payai/learn/index.html#pay-w01-1");
+ await preview.locator("img").evaluate(img=>img.decode());
  await p.locator("#payProof").fill("test");
  await click("#proofPay input");await click("#proofPay button");
  await p.waitForSelector('#payStatus:not(:empty)');
@@ -65,7 +68,11 @@ const key='hoang-backend-tracker-v2';
    if(i===2)await snap('lab');
    await esc();
  }
- await cmd("plan");await fit("plan");assert.equal(await p.locator(".planrow .taskline").count(),18);await snap("plan");
+ await cmd("plan");await fit("plan");
+ assert.equal(await p.locator("#payDialog details.week").count(),10);
+ assert.equal(await p.locator("#payDialog a.learn-extra").count(),90);
+ assert.equal(await p.locator('#payDialog details.week [data-cmd^="task:"]').count(),72);
+ assert.equal(await p.locator(".planrow .taskline").count(),18);await snap("plan");
  await cmd("week:18");await cmd("task:pay-w18-4");await fit("task18");await esc();
  await cmd("grass");await p.waitForSelector('#payDialog[open] .stage');
  await fit("battle");await snap("fight");
@@ -132,7 +139,7 @@ const key='hoang-backend-tracker-v2';
    assert.match(await p.locator("#feedback").innerText(),/Chiến thắng/);await esc();
  }
  assert.deepEqual(errors,[]);
- console.log("PASS",width,"home, stairs, camera, starter, evolution, Pokédex, 6 schools, task receipt, reload, journal, 18 weeks, defeat, capture, XP, partner, old data, export, NVIDIA, lab, six exams, finale");
+ console.log("PASS",width,"home, stairs, camera, starter, evolution, Pokédex, 6 schools, task receipt, reload, journal, 10 weeks, 18 chapters, defeat, capture, XP, partner, old data, export, NVIDIA, lab, six exams, finale");
  }catch(e){await snap("failure");throw e;}
  await p.close();
  }

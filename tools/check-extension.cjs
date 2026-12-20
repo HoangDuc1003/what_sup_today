@@ -117,8 +117,23 @@ async function check(images){
   await click("current");await see("#proof");await click("test:0");await see("#validation:not(:empty)");
   await click("chapter:0");await click("recall:1");
   for(const k of [0,1,2])await p.locator("#skill"+k).check();
-  await click("mark-recall:1");await click("chapter:0");await click("task:0");
+  await click("mark-recall:1");await click("source:1");await click("task:0");
   await p.locator("#proof").fill("QA only · MockMvc test GET /api/status = 200");await p.locator("#verified").check();
+  const [book]=await Promise.all([p.waitForEvent("popup"),p.locator("#window a.learn-preview").click()]);
+  await book.waitForURL("chrome-extension://"+id+"/learn/index.html#pay-w01-1",{timeout:7000});
+  await book.waitForSelector('figure img[src="art/pay-w01-1.svg"]',{timeout:7000});
+  await book.locator('figure img').evaluate(img=>img.decode());
+  assert.equal(await book.locator("#pick option").count(),162);
+  for(const [id,key] of Object.entries({"01-2":"A","02-2":"B","04-2":"C","04-4":"D","06-2":"E","14-1":"F","15-2":"G"})){
+    await book.selectOption("#pick","pay-w"+id);
+    const example=book.locator(".panel.full details").first();
+    await book.waitForSelector('figure img[src="art/pay-w'+id+'.svg"]');
+    assert.ok((await example.innerText()).includes("Tự kiểm "+key+" ·"));
+    await example.locator("summary").click();
+    assert.ok((await example.locator("pre").innerText()).length>120);
+  }
+  await book.close();
+  assert.equal(await p.locator("#proof").inputValue(),"QA only · MockMvc test GET /api/status = 200");
   await snap("evidence");await click("test:0");await see(".answers");
   const i=await p.evaluate(()=>quiz.options.indexOf(quiz.q.answer));await click("pick:"+i);await click("claim:0");await see(".collect");await close();
   await p.reload();await p.waitForSelector("#loading",{state:"hidden"});
@@ -127,6 +142,21 @@ async function check(images){
    await see('#land[data-zone="lobby"]');
    assert.match(await p.locator('[data-action="campus:0"]').innerText(),/1\/12/);
   }
+  await click("quests");await click("schedule");
+  const weeks=p.locator("#window details.week");
+  assert.equal(await weeks.count(),10);
+  assert.equal(await weeks.locator("a.learn-extra").count(),90);
+  assert.equal(await weeks.locator('[data-action^="study:"]').count(),72);
+  assert.equal(await weeks.locator('[data-action^="recall:"]').count(),18);
+  assert.match(await weeks.first().innerText(),/1\/8 bài/);
+  await weeks.last().evaluate(el=>el.open=true);
+  await snap("calendar");await click("study:71");
+  await see('[data-action="chapter:2"]');
+  assert.match(await p.locator("#window").innerText(),/10 · 06\/03 · Chương 18/);
+  await close();await click("quests");await click("schedule");
+  await weeks.first().evaluate(el=>el.open=true);await click("recall:1");await click("source:1");
+  await see('[data-action="task:0"]');await close();
+  assert.deepEqual(await p.evaluate(()=>[S.area,S.xp,S.done.size,S.recall[1].mask]),[0,100,1,7]);
   await click("quests");await click("reviews");await click("review:3");
   for(const k of [0,1,2])await p.locator("#check-"+k).check();
   await p.locator("#measure-0").fill("6");await p.locator("#measure-1").fill("1");
@@ -161,7 +191,12 @@ async function check(images){
   assert.equal(new URL(request.url()).searchParams.get("q"),term);
   await check();
   console.log("PASS",built.images,"sheets, Chrome newtab",id,"inline Google, 9 layouts, links, persistence, backup, mock mail, event cache",eventCache);
- }catch(e){console.error("test failure",await p.title(),errors,(await p.locator('body').innerText()).slice(0,300));await snap("error");throw e;}
+ }catch(e){
+  // Diagnostic collection must not replace a crash or the original assertion.
+  console.error("test failure",p.isClosed()?"page closed":p.url().split("?")[0],errors);
+  if(!p.isClosed())await snap("error").catch(()=>{});
+  throw e;
+ }
  finally{await ctx.close();}
 }
 (async()=>{console.log("screenshots",shots);await check();if(process.argv[2])await check(process.argv[2]);})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -90,7 +90,7 @@ function begin(n){
  if(t)proof(t.id,{started:true});
  commit();sound("power-up");world.start();
  panel("Giáo sư An",`<div class="speech">${icon("mon"+n)}<div><b>${W.species[n]} đã gia nhập đội!</b><p>Hoàng, cầm theo sổ nhiệm vụ này. Ra khỏi phòng rồi đi về phía bắc. Kỹ sư ở Xưởng Java sẽ hướng dẫn con.</p></div></div>
- ${t?`<div class="qbox"><div class="kicker">Đã nhận · Tuần ${two(t.n)} · ${sites[t.site].name}</div><h3>${t.name}</h3><p>${t.build}</p><b>+100 XP · +90 EXP cho bạn đồng hành</b></div>`:""}
+ ${t?`<div class="qbox"><div class="kicker">Đã nhận · Chương ${two(t.n)} · ${sites[t.site].name}</div><h3>${t.name}</h3><p>${t.build}</p><b>+100 XP · +90 EXP cho bạn đồng hành</b></div>`:""}
  ${act("Ra ngoài","outside")}${t?btn("Đọc nội dung bài","task:"+t.id,"backlink"):""}`,"intro");
  dlg.querySelector(".go").focus({preventScroll:true});
 }
@@ -114,7 +114,7 @@ function hud(scene){
  scene==="hall"?["Nhà của Hoàng","Đi qua tấm thảm đỏ để ra ngoài. Phòng giáo sư ở phía đông bắc làng.","Ra ngoài"]:
  scene==="prof"?(starter()?["Giáo sư An","Con có thể đi về phía bắc để đến Xưởng Java. Hẹn gặp lại!","Ra ngoài"]:["Phòng giáo sư","Đi lên qua hai kệ sách rồi nói chuyện với giáo sư An để chọn bạn đồng hành.","Gặp giáo sư"]):
  !starter()?["Làng Bình Minh","Đi sang phải theo đường đất rồi rẽ lên. Tìm căn nhà mái tím có dấu chấm than.","Tới giáo sư"]:
- t?["Tuần "+two(t.n)+" · "+sites[n].name,t.name,"Đến "+sites[n].name]:
+ t?["Chương "+two(t.n)+" · "+sites[n].name,t.name,"Đến "+sites[n].name]:
  ["PayAI","Hoàn tất 72 nhiệm vụ. Hãy xem những huy hiệu bạn đã đạt được.","Hành trình"];
  const cmd=scene==="prof"&&starter()?"outside":scene==="field"&&starter()&&!t?"story":"advance";
  $("missionBar").innerHTML=`<div><b>${line[0]}</b><p>${line[1]}</p></div>${btn(line[2]+" ▶",cmd,"sub")}`;
@@ -177,7 +177,7 @@ function refresh(){
  if(!owned().includes(prefs.partner))prefs.partner=starter()||0;
  $("payProfile").innerHTML=`${icon("trainer","trainer")}<div><div class="spread"><b>Hoàng</b><em>Lv. ${two(level())}</em></div><div class="xptext"><b>XP</b> ${xp%400} / 400</div>${track(xp%400/4)}</div>${btn(icon(prefs.partner?"mon"+form(prefs.partner):"ball","pal"),"team","partner",'aria-label="Đổi bạn đồng hành"')}`;
  $("payMission").innerHTML=`<div class="qtitle">${icon("note")}<b>Nhiệm vụ chính</b></div>
- <div class="qbody">${active?`<div class="kicker">Tuần ${two(active.n)} &nbsp; · &nbsp; ${sites[n].name}</div>
+ <div class="qbody">${active?`<div class="kicker">Chương ${two(active.n)} &nbsp; · &nbsp; ${sites[n].name}</div>
  <h2>${active.name}</h2><p>${active.build}</p><div class="reward"><span>${icon("star")} +100 XP</span><span>${icon("clock")} 3 giờ</span></div>
  ${act(past(active.id).started?"Tiếp tục nhiệm vụ":"Đến "+sites[n].name,past(active.id).started?"task:"+active.id:"go:"+n)}`:
  `<h2>Hoàn tất PayAI!</h2><p>Bạn đã hoàn thành 72 nhiệm vụ. ${badgeCount()===6?"Mở bảng vàng để xem lại thành tích.":"Gặp Minh để hoàn tất các thử thách còn lại."}</p>${act(badgeCount()===6?"Bảng vàng":"Gặp Minh","story")}`}</div>`;
@@ -225,7 +225,7 @@ function lab(epochs=0,k=20){
  ${epochs?`<p>Trong ${2*k} cảnh báo, mô hình tìm được ${r.hits} ca đúng và bỏ sót ${r.positives-r.hits} ca. Độ chính xác trong số cảnh báo là ${(r.hits*50/k).toFixed(1)}%.</p>`:""}
  </div>
  <details class="week"><summary>Dữ liệu, cách tính và giới hạn</summary><p>1.920 giao dịch giả lập, cách nhau 6 phút. Tập huấn luyện gồm 6 ngày đầu. Hai ngày sau dùng để so sánh, mỗi ngày xếp hạng riêng. Kết quả cộng trên cả hai ngày. Không dùng dữ liệu thật.</p><p>Hồi quy logistic chạy ngay trên CPU bằng JavaScript. Trọng số hiện tại gồm hệ số chặn, số tiền chuẩn hóa và tần suất chuẩn hóa.</p><pre>${r.weights.map(v=>v.toFixed(4)).join("  ")}</pre><p>Loss là sai số cross-entropy trung bình trên tập huấn luyện. Hãy thử đổi K khi giữ nguyên trọng số. Bài minh họa không cộng XP.</p></details>
- <div class="rowbtn">${btn("Bài tuần 8","week:8","sub")}${btn("Về phòng","room:2","sub")}</div>`,"training");
+ <div class="rowbtn">${btn("Bài chương 8","week:8","sub")}${btn("Về phòng","room:2","sub")}</div>`,"training");
 }
 
 
@@ -242,7 +242,7 @@ function inside(i){
    "Đến lúc bảo vệ dự án rồi. Mở bản chạy thử và dùng kết quả đo để giải thích các quyết định của bạn."
   ][i];
   panel(s.name,`<div class="speech">${icon("house"+i)}<div><b>${mentors[i]}</b><p>${job?quote:s.exam}</p></div></div>
-    ${job?act((past(job.id).started?"Tiếp tục · ":"Tuần "+two(job.n)+" · ")+job.name,"task:"+job.id):""}
+    ${job?act((past(job.id).started?"Tiếp tục · ":"Chương "+two(job.n)+" · ")+job.name,"task:"+job.id):""}
     <div class="rowbtn">${btn("Xem 12 nhiệm vụ","meet:"+i,"sub")}${btn("Về phòng","room:"+i,"sub")}</div>`,"talking");
   sound("menu-1");
  };
@@ -264,7 +264,7 @@ function site(i,week){
  ${i===2?btn(icon("mon137")+" Thử huấn luyện AI","lab","sub"):""}
  ${a?.site===i&&a.n===selected?btn((past(a.id).started?"Tiếp tục · ":"Nhiệm vụ · ")+a.name+" ›","task:"+a.id,"go"):""}
  ${doneIn(i)===12?act(wonBadge(i)?"Đấu lại với Minh":"Đấu lấy huy hiệu","exam:"+i):""}
- ${list.map(w=>`<details class="week" ${w.n===selected?"open":""}><summary>Tuần ${two(w.n)} · ${w.title} <small>${count(w.rows)}/4</small></summary>
+ ${list.map(w=>`<details class="week" ${w.n===selected?"open":""}><summary>Chương ${two(w.n)} · ${w.title} <small>${count(w.rows)}/4</small></summary>
  <p>${w.out}</p>${w.rows.map(row).join("")}</details>`).join("")}
  <div class="qbox"><b>Minh · ${rivals[i][0]}</b><p>${rivals[i][wonBadge(i)?2:1]}</p>${doneIn(i)===12?"":"<small>Hoàn thành 12 bài để mở trận phản biện.</small>"}</div>
  <div class="qbox"><b>Nghiệm thu chặng ${i+1}</b><p>${s.exam}</p>${btn("Đấu luyện","battle:"+i,"sub")}</div>
@@ -273,10 +273,12 @@ function site(i,week){
 function plan(){
  const dates=calendar(),next=left(),last=tasks.filter(t=>!isDone(t.id)).at(-1);
  const row=w=>btn(`<i>${two(w.n)}</i><span>${w.title}<small>${fmt(dates[w.rows[0].id])} – ${fmt(dates[w.rows[3].id])} · ${count(w.rows)}/4</small></span>›`,"week:"+w.n,"taskline"+(next?.n===w.n?" highlight":""));
- panel("Lộ trình PayAI",`<div class="qbox"><div class="kicker">Java / NAB · AI Systems Engineering</div><h3>18 tuần học · 72 nhiệm vụ</h3>
- <p>28/12/2026 – 09/05/2027 · Nghỉ Tết 04–10/02. Mỗi tuần 12 giờ làm sản phẩm và 3 giờ DSA, tiếng Anh. Bài chưa xong sẽ chuyển sang buổi trống tiếp theo.</p>
+ panel("Lộ trình PayAI",`<div class="qbox"><div class="kicker">Java / NAB · AI Systems Engineering</div><h3>10 tuần · 72 nhiệm vụ · 270 giờ</h3>
+ <p>28/12/2026 – 07/03/2027 · Nghỉ 01/01 và 04–10/02. C là chương gốc. Ngày hai bài, học hai buổi riêng. Ngày thực tế bên cạnh tên bài tự dời khi nghỉ hoặc trễ.</p>
  <b>${next?`Buổi tiếp theo ${fmt(dates[next.id])} · Dự kiến xong ${dates[last.id].split("-").reverse().join("/")}`:"Đã hoàn thành toàn bộ nhiệm vụ"}</b>
- ${next&&dates[last.id]>"2027-05-09"?"<p>Lịch hiện vượt mốc OJT dự kiến. Dùng thứ Sáu để bù bài, ưu tiên hoàn thành kiểm thử trước khi mở tính năng mới.</p>":""}</div>
+ ${next&&dates[last.id]>PayCourse.schedule.end?"<p>Lịch cuộn đã vượt 10 tuần. Giữ đủ các buổi còn lại và dời ngày hoàn tất.</p>":""}</div>
+ ${W.scheduleHTML(idate(),t=>isDone(t.id),(t,ok)=>btn(`<i>${ok?"✓":"›"}</i><span>C${t.n}.${t.i+1} · ${t.name}<small>${ok?"Đã xong":"Dự kiến"} · ${fmt(dates[t.id])} · 3 giờ</small></span>`,"task:"+t.id,"taskline"+(next===t?" highlight":"")))}
+ <h3>Tra cứu theo chương</h3>
  ${sites.map((s,i)=>`<section class="planrow"><div class="spread"><b>${i+1}. ${s.title}</b><small>${doneIn(i)}/12</small></div>${weeks.filter(w=>w.site===i).map(row).join("")}</section>`).join("")}
  <div class="rowbtn">${btn("Chiến lược 80/20","guide","sub")}${btn("Sổ minh chứng","journal","sub")}</div>`);
 }
@@ -284,14 +286,15 @@ const drafts={};
 function task(t){
  focusTaskId=t.id;
  const w=weeks[t.n-1],p=past(t.id),done=isDone(t.id),a=activeTask();
- panel(`Tuần ${two(t.n)} · Buổi ${t.i+1}/4`,`
+ panel(`Chương ${two(t.n)} · Buổi ${t.i+1}/4`,`
  ${btn("‹ "+sites[t.site].name,"week:"+t.n,"backlink")}
  <h3>${t.name}</h3>
- <div class="kicker">${fmt(calendar()[t.id])} · 2 × 90 phút · 100 XP</div>
+ <div class="kicker">Tuần ${PayCourse.schedule.byId[t.id].week} · ${fmt(calendar()[t.id])} · 2 × 90 phút · 100 XP</div>
  ${!done&&a!==t?`<p class="warn">Đang ưu tiên ${esc(a.name)}. Bạn có thể xem trước hoặc chọn nhận bài này.</p>`:""}
+ ${W.studyCard(t)}
  <div class="qbox"><b>01 &nbsp; Thực hành · 90 phút</b><p>${t.build}</p>
  <b>02 &nbsp; Kiểm chứng · 90 phút</b><p>${t.verify}</p></div>
- <details class="week"><summary>Tài liệu gốc và mục tiêu tuần</summary><p>${w.out}</p>${w.refs.map(ref).join("")}<p><b>DSA · ${w.topic}</b> · 45 phút</p>${w.drills.map(([name,url],j)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${j?"Dự phòng":"Bài chính"} · ${name} ↗</a>`).join("")}<p><b>Biến thể · 45 phút</b> ${w.transfer}</p><p>Tự dự đoán, viết test, sửa và giải thích chi phí. Thử trước khi hỏi AI.</p>${w.gate?`<p><b>Nghiệm thu</b> ${w.gate}</p>`:""}<p><b>Tiếng Anh · 3 × 30 phút</b></p><p lang="en">${w.english}</p><p>Hỏi rõ yêu cầu, viết PR dưới 120 từ, demo 90 giây và trả lời câu hỏi mới bằng một test hoặc số đo.</p></details>
+ <details class="week"><summary>Tài liệu gốc và mục tiêu chương</summary><p>${w.out}</p>${w.refs.map(ref).join("")}<p><b>DSA · ${w.topic}</b> · 45 phút</p>${w.drills.map(([name,url],j)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${j?"Dự phòng":"Bài chính"} · ${name} ↗</a>`).join("")}<p><b>Biến thể · 45 phút</b> ${w.transfer}</p><p>Tự dự đoán, viết test, sửa và giải thích chi phí. Thử trước khi hỏi AI.</p>${w.gate?`<p><b>Nghiệm thu</b> ${w.gate}</p>`:""}<p><b>Tiếng Anh · 3 × 30 phút</b></p><p lang="en">${w.english}</p><p>Hỏi rõ yêu cầu, viết PR dưới 120 từ, demo 90 giây và trả lời câu hỏi mới bằng một test hoặc số đo.</p></details>
  ${t.n===1&&t.i===0?`<details class="week"><summary>Bắt đầu trên Windows</summary><p>Tải khung Maven từ <a href="https://start.spring.io/" target="_blank" rel="noopener">Spring Initializr ↗</a> với Java 21, Spring Web và Validation. Sau khi giải nén, mở PowerShell tại thư mục có pom.xml.</p><pre>java -version\n.\\mvnw.cmd test\n.\\mvnw.cmd spring-boot:run</pre><p>Sau khi viết controller, mở cửa sổ thứ hai và chạy</p><pre>Invoke-RestMethod http://localhost:8080/api/status</pre></details>`:""}
  ${done?`<div class="qbox"><b>✓ Đã ghi nhận · ${esc(p.at||"")}</b><p>${esc(p.reason||p.url||"")}</p>${p.url&&/^https?:\/\//i.test(p.url)?`<a href="${esc(p.url)}" rel="noopener noreferrer" target="_blank">Mở minh chứng ↗</a>`:""}</div>
  ${doneIn(t.site)===12&&!wonBadge(t.site)?act("Đấu lấy huy hiệu","exam:"+t.site):""}<div class="rowbtn">${btn("Mở lại bài","undo:"+t.id,"sub")}${left()?btn("Bài tiếp theo ›","task:"+left().id,"sub"):btn("Xem hồ sơ","journal","sub")}</div>`:
@@ -308,20 +311,20 @@ function journal(){
  <p>Minh chứng do người học tự ghi. Hãy kiểm tra lại trên mã nguồn.</p>
  <div class="rowbtn">${btn("Xuất hồ sơ .md","report","sub")}${btn("Sao lưu .json","backup","sub")}</div></div>
  ${weak.length?`<div class="qbox"><b>${weak.length} câu cần ôn</b><p>${esc(weak[0].q)}</p>${btn("Ôn lại lỗi","battle:review","sub")}</div>`:""}
- ${log.length?log.slice().reverse().map(t=>btn(`<i>✓</i><span>${t.name}<small>${esc(past(t.id).at)} · Tuần ${two(t.n)}</small></span>›`,"task:"+t.id,"taskline finished")).join(""):`<p>Sổ sẽ lưu kết quả thực hành đầu tiên ở đây.</p>${act("Xem bài đầu tiên","task:"+tasks[0].id)}`}`);
+ ${log.length?log.slice().reverse().map(t=>btn(`<i>✓</i><span>${t.name}<small>${esc(past(t.id).at)} · Chương ${two(t.n)}</small></span>›`,"task:"+t.id,"taskline finished")).join(""):`<p>Sổ sẽ lưu kết quả thực hành đầu tiên ở đây.</p>${act("Xem bài đầu tiên","task:"+tasks[0].id)}`}`);
 }
 function report(){
  const content=["# PayAI · Nhật ký thực hành",idate(),`${count(tasks)}/72 nhiệm vụ · ${count(PayQuestions)}/54 câu đã đúng · ${points()} XP`,
  "Minh chứng do người học tự ghi. Chỉ chia sẻ sau khi đã kiểm tra thông tin riêng tư.",
- ...tasks.filter(t=>isDone(t.id)).map(t=>`## Tuần ${t.n} · ${t.name}\n\n${past(t.id).at}\n\n${t.verify}\n\n${past(t.id).reason||past(t.id).url}`)].join("\n\n");
+ ...tasks.filter(t=>isDone(t.id)).map(t=>`## Chương ${t.n} · ${t.name}\n\n${past(t.id).at}\n\n${t.verify}\n\n${past(t.id).reason||past(t.id).url}`)].join("\n\n");
  const url=URL.createObjectURL(new Blob([content],{type:"text/markdown;charset=utf-8"})),a=document.createElement("a");
  a.href=url;a.download="PayAI-"+idate()+".md";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 function guide(){
- panel("Cách chơi và học",`<div class="qbox"><b>Đi đến nơi học</b><p>Bắt đầu ở phòng ngủ. Đi xuống cầu thang, bước lên thảm đỏ rồi tìm giáo sư An ở phía đông bắc. Chọn một Pokémon và nhận bài đầu tiên. Phím B mở bản đồ toàn vùng. Sau nhiệm vụ đầu tiên, nhấn V hoặc chọn Xe đạp để đi nhanh hơn ngoài trời. Đứng sát biển chỉ đường rồi nhấn E để đọc. Chạm tên điểm đến khi đang ngoài trời để Red tự đi. Dùng WASD, phím mũi tên hoặc chạm đường để di chuyển. Giữ Shift hoặc X để chạy. Vào cửa, đến gần người hướng dẫn và nhấn E hoặc Z để nói chuyện. Phím M mở cài đặt, H mở hướng dẫn, X để quay lại. Vào Phòng AI và chọn Huấn luyện AI để thử điều chỉnh ngân sách cảnh báo. Chọn tuần, nhận nhiệm vụ và lưu kết quả sau khi tự kiểm.</p>
+ panel("Cách chơi và học",`<div class="qbox"><b>Đi đến nơi học</b><p>Bắt đầu ở phòng ngủ. Đi xuống cầu thang, bước lên thảm đỏ rồi tìm giáo sư An ở phía đông bắc. Chọn một Pokémon và nhận bài đầu tiên. Phím B mở bản đồ toàn vùng. Sau nhiệm vụ đầu tiên, nhấn V hoặc chọn Xe đạp để đi nhanh hơn ngoài trời. Đứng sát biển chỉ đường rồi nhấn E để đọc. Chạm tên điểm đến khi đang ngoài trời để Red tự đi. Dùng WASD, phím mũi tên hoặc chạm đường để di chuyển. Giữ Shift hoặc X để chạy. Vào cửa, đến gần người hướng dẫn và nhấn E hoặc Z để nói chuyện. Phím M mở cài đặt, H mở hướng dẫn, X để quay lại. Vào Phòng AI và chọn Huấn luyện AI để thử điều chỉnh ngân sách cảnh báo. Chọn chương, nhận nhiệm vụ và lưu kết quả sau khi tự kiểm.</p>
  <b>Bước vào cỏ để đấu</b><p>Khi đi trong cỏ, mỗi bước có thể gặp Pokémon. Chọn Trả lời rồi bấm 1–4 hoặc dùng mũi tên và Z. Bạn khởi đầu với 2 HP, đối thủ có 3. Cấp 16 và 32 cho bạn thêm 1 HP mỗi mốc. Giảm còn 1 HP để ném bóng hoặc trả lời thêm để hạ đối thủ. Mỗi trận thường được dùng một bình hồi 1 HP và đổi bạn một lần. Rút lui để dừng trận.</p>
  <b>Thử thách của Minh</b><p>Hoàn thành 12 bài thực hành tại một địa điểm, sau đó trả lời đúng cả 3 câu của Minh để nhận huy hiệu. Trận này không dùng vật phẩm. Hãy mở Hành trình để xem cốt truyện và bảng vàng. Mở Đội hình để xem EXP, cấp tiến hóa và Pokédex. Mỗi lần thắng hoặc thu phục, Pokémon đang chiến đấu nhận thêm 15 EXP. Trong Pokédex, chọn tên một loài để xem cách tìm và số huy hiệu cần có. Mở Hồ sơ để xem huy hiệu và XP học tập.</p></div>
- <h3>Học theo quy tắc 80/20</h3><p>Giả định 15 giờ/tuần. Từ thứ Hai đến thứ Năm, mỗi chiều dành hai phiên 90 phút cho PayAI. Một bài DSA và một biến thể tuần trước, mỗi bài 45 phút và tiếng Anh ba tối 30 phút. Thứ Sáu để bù bài. Không dồn hai nhiệm vụ vào một buổi.</p>
+ <h3>Học theo quy tắc 80/20</h3><p>10 tuần, 270 giờ. Mỗi chương có bốn bài 180 phút, một bài DSA và một biến thể 45 phút mỗi bài, ba buổi tiếng Anh 30 phút. Học hai bài vào ngày giữa mỗi chương, nghỉ giữa hai buổi. Xem ngày ôn ở Lộ trình.</p>
  <p>Giữ một ứng dụng Spring Boot, một PostgreSQL, một worker và một mô hình CPU. Chỉ thêm Kafka, Kubernetes, GPU hoặc cloud sau khi đo được nhu cầu. Chạy local với tiền và dữ liệu giả lập.</p>
  <h3>Chuẩn bị OJT</h3><p>Ưu tiên giao dịch đúng khi có lỗi, huấn luyện không rò rỉ, suy luận có đối chứng và phát hành có thể phục hồi. Ghi lại một quyết định bị bác bỏ ở mỗi chặng.</p>
  <p>Đề xuất cho AiTA là chọn mẫu cảnh báo cần gán nhãn khi ngân sách có hạn. Hướng lab thứ hai cần xác nhận với giảng viên về CPU/GPU và đề tài. Dùng N-Body để đối chiếu kỹ năng profiling. Chưa có cam kết nhận đề tài.</p>
@@ -517,7 +520,7 @@ const battleQuestion=b=>b.queue[b.idx%b.queue.length];
 function turn(){
  const b=battle,q=battleQuestion(b);
  b.options=shuffle(q.options);
- scene(`<div class="spread"><span>Tuần ${two(q.week)} · ${b.exam?"Phản biện":"Lượt"} ${b.idx+1}${b.exam?"/3":""}</span><b>+${b.gain} XP</b></div><h3>${q.q}</h3>
+ scene(`<div class="spread"><span>Chương ${two(q.week)} · ${b.exam?"Phản biện":"Lượt"} ${b.idx+1}${b.exam?"/3":""}</span><b>+${b.gain} XP</b></div><h3>${q.q}</h3>
  <div class="answers">${b.options.map((s,i)=>btn(`<b>${i+1}</b> ${s}`,"answer:"+i)).join("")}</div><div id="feedback" role="status"></div>`,"quiz");
 }
 

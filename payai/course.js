@@ -32,6 +32,44 @@ paper:["GFP • Đặc trưng đồ thị thời gian thực","https://arxiv.org
 lab:["AiTA Lab • Hướng nghiên cứu","https://aita-lab.github.io/contact/"],
 nv:["NVIDIA • Yêu cầu JR2031426","https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/Vietnam-Hanoi/AI-Acceleration-and-Optimization-Intern---2027_JR2031426"]
 };
+// These checks reuse part of each 90-minute verification session.
+const checks={
+ "pay-w01-2": {
+  "key": "A",
+  "minutes": 10,
+  "goal": "So sánh hai DTO trùng dữ liệu bằng == và equals, rồi tra lại khóa trong Map."
+ },
+ "pay-w02-2": {
+  "key": "B",
+  "minutes": 15,
+  "goal": "Lần theo constructor từ service tới repository, thử thiếu một bean trong test và lưu nguyên nhân cùng kết quả sau sửa."
+ },
+ "pay-w04-2": {
+  "key": "C",
+  "minutes": 25,
+  "goal": "Dùng hai phiên PostgreSQL cùng trừ 80 từ 100. So bản ghi cố định và UPDATE có điều kiện. Chứng minh chỉ một lệnh được ghi sổ."
+ },
+ "pay-w04-4": {
+  "key": "D",
+  "minutes": 15,
+  "goal": "Nhóm ba bút toán theo ví bằng Stream và so với GROUP BY trong SQL. Giải thích vai trò của List và Map."
+ },
+ "pay-w06-2": {
+  "key": "E",
+  "minutes": 20,
+  "goal": "Làm đầy hàng đợi hữu hạn. Kiểm sự kiện bị từ chối vẫn chờ xử lý, sau đó thử lại và đối chiếu ID."
+ },
+ "pay-w14-1": {
+  "key": "F",
+  "minutes": 15,
+  "goal": "Dùng cùng bản JFR để so mẫu cấp phát và heap sau GC. Nêu dữ kiện còn thiếu trước khi kết luận rò rỉ."
+ },
+ "pay-w15-2": {
+  "key": "G",
+  "minutes": 20,
+  "goal": "Đếm câu SQL cho một trang 2 và 20 cảnh báo. Loại truy vấn theo từng dòng, kiểm lại thứ tự ID và quyền đọc."
+ }
+};
 const weeks=[],tasks=[];
 // Each row is a 90-minute implementation and a 90-minute challenge.
 function week(title,out,refsForWeek,topic,...rows){
@@ -39,6 +77,11 @@ function week(title,out,refsForWeek,topic,...rows){
   const w={n,site,title,out,topic,refs:refsForWeek.split(" "),rows:[]};
   rows.forEach(([name,build,verify],i)=>{
     const t={id:`pay-w${String(n).padStart(2,"0")}-${i+1}`,n,i,site,name,build,verify};
+    const check=checks[t.id];
+    if(check){
+      t.check=check;
+      t.verify+=" Tự kiểm "+check.key+" · "+check.minutes+" phút trong buổi này. "+check.goal;
+    }
     tasks.push(t);w.rows.push(t);
   });
   weeks.push(w);
@@ -46,8 +89,8 @@ function week(title,out,refsForWeek,topic,...rows){
 week("API chạy được từ máy sạch","Bản chạy thử có CI và hợp đồng HTTP","spring test review","HashMap",
 ["Khởi tạo PayAI","Dùng Spring Initializr tạo dự án Java 21, Maven, Web và Validation. Tạo GET /api/status trả về tên dịch vụ và trạng thái.","Chạy mvnw.cmd test rồi mvnw.cmd spring-boot:run. Lưu phản hồi HTTP 200 và một test MockMvc kiểm tra JSON."],
 ["Định nghĩa lệnh chuyển tiền","Viết record TransferRequest gồm from, to, amountMinor và currency. Chỉ hỗ trợ VND nguyên, không dùng double.","Test số âm, 0, tràn số, sai loại tiền và tự chuyển. Nêu giới hạn số tiền và cách xử lý từng lỗi."],
-["Từ ticket mơ hồ đến hợp đồng HTTP","Nhận yêu cầu “chuyển tiền nhanh, báo lỗi dễ hiểu”. Hỏi rõ đơn vị tiền, ai được gửi và kết quả khi nhấn hai lần. Ghi giả định chưa xác nhận. Dựng POST /api/transfers giả lập.","Viết ba ví dụ Given/When/Then với JSON hợp lệ, thiếu trường, sai kiểu. Chạy MockMvc kiểm tra 400 và ProblemDetail. Để hành vi retry cho tuần 5."],
-["Thiết lập kiểm tra cho mỗi PR","Chạy ./mvnw verify (Windows dùng mvnw.cmd verify) trên PR. Ghi cách chạy lại và sơ đồ request → service → kho dữ liệu.","Lưu hai lượt CI trước và sau sửa một test đỏ. Từ tuần 2 kiểm tra cả báo cáo tích hợp, tránh bỏ sót test."]);
+["Từ ticket mơ hồ đến hợp đồng HTTP","Nhận yêu cầu “chuyển tiền nhanh, báo lỗi dễ hiểu”. Hỏi rõ đơn vị tiền, ai được gửi và kết quả khi nhấn hai lần. Ghi giả định chưa xác nhận. Dựng POST /api/transfers giả lập.","Viết ba ví dụ Given/When/Then với JSON hợp lệ, thiếu trường, sai kiểu. Chạy MockMvc kiểm tra 400 và ProblemDetail. Để hành vi retry cho chương 5."],
+["Thiết lập kiểm tra cho mỗi PR","Chạy ./mvnw verify (Windows dùng mvnw.cmd verify) trên PR. Ghi cách chạy lại và sơ đồ request → service → kho dữ liệu.","Lưu hai lượt CI trước và sau sửa một test đỏ. Từ chương 2 kiểm tra cả báo cáo tích hợp, tránh bỏ sót test."]);
 week("Cơ sở dữ liệu thật trong test","Schema có phiên bản và kiểm thử tích hợp","test lock","Hai con trỏ",
 ["Khởi động PostgreSQL","Dùng Compose và Flyway tạo V1 accounts, V2 transfers với khóa ngoại, CHECK và mã tiền. Tách dữ liệu mẫu khỏi migration.","So DB trống lên V2 với V1 đã có ví mẫu lên V2. Đối chiếu schema, ID và số dư cũ. Thử ghi số dư âm."],
 ["Lưu lệnh chờ xử lý","Lưu lệnh ở trạng thái PENDING bằng Spring JDBC. Dùng tham số truy vấn và trả về mã định danh. Chưa thay đổi số dư.","Kiểm tra lệnh còn tồn tại sau khi khởi động lại và lệnh sai không tạo bản ghi rác."],
@@ -114,7 +157,7 @@ week("Tối ưu có đối chứng","Một thay đổi có số đo trước và
 ["Thử bác bỏ giả thuyết hiệu năng","Dùng lại kịch bản A/B, thay phân bố ví nóng. Dự đoán điểm nghẽn có dịch chuyển không rồi đối chiếu trace với p99.","Loại lượt máy phát quá tải. Kiểm tra số dư, điểm và lỗi. Chỉ thử gom lô thay cho bài này nếu suy luận là nút thắt."],
 ["Quyết định giữ hay bỏ","Tổng hợp bảng kết quả, đối soát số dư và parity. Nếu không vượt dao động tự nhiên hoặc tăng lỗi, quay lại bản cũ.","Viết ADR một trang với lệnh chạy lại. Chỉ mở nhánh GPU nếu profiler cho thấy chi phí tính toán đủ lớn."]);
 week("Giao tính năng trên mã có sẵn","PR phân trang tương thích và một ticket sửa lỗi độc lập","review lock load","Cửa sổ thời gian",
-["Đọc codebase và chốt yêu cầu","Nhận ticket “mở trang sau bị lặp cảnh báo”. Trên phiên bản tuần 12, lần từ API tới SQL, chốt thứ tự khi bằng điểm và hành vi khi có điểm đến muộn. Ghi điều chưa rõ trước khi sửa.","Dùng 5 dòng, mỗi trang 2 dòng, có hai điểm bằng nhau sát ranh giới. Tạo test tái hiện thiếu hoặc trùng khi chèn một điểm mới giữa hai lần đọc. Nếu chưa có phân trang, dựng ca kiểm thử hợp đồng trước."],
+["Đọc codebase và chốt yêu cầu","Nhận ticket “mở trang sau bị lặp cảnh báo”. Trên phiên bản chương 12, lần từ API tới SQL, chốt thứ tự khi bằng điểm và hành vi khi có điểm đến muộn. Ghi điều chưa rõ trước khi sửa.","Dùng 5 dòng, mỗi trang 2 dòng, có hai điểm bằng nhau sát ranh giới. Tạo test tái hiện thiếu hoặc trùng khi chèn một điểm mới giữa hai lần đọc. Nếu chưa có phân trang, dựng ca kiểm thử hợp đồng trước."],
 ["Giao một thay đổi tương thích","Phân trang trên một lượt xếp hạng ngày đã cố định. Dùng thứ tự điểm giảm, ID tăng và con trỏ gắn với phiên bản lượt chạy. Giữ cách gọi cũ trong thời gian chuyển đổi.","Đọc hết các trang phải trả đúng tập ID, mỗi ID một lần. Kiểm tra trang rỗng, điểm bằng nhau, sai phiên bản và quyền đọc. Ghi cách trở lại API cũ."],
 ["Đọc PR và xử lý phản hồi","Viết PR ngắn cho thay đổi phân trang. Nhờ bạn học đổi vai review. Trong phiên cuối, tự đánh giá lại nếu không có bạn và ghi rõ giới hạn. Dùng lại kịch bản k6 thay cho một báo cáo mới.","So p99, lỗi và kế hoạch truy vấn ở cùng tải. Ghi một phản biện, lý do chấp nhận hoặc bác bỏ, commit sửa và test. Tách số liệu lab khỏi dự đoán khi tải tăng."],
 ["Sửa lỗi từ ticket của người khác","Nhờ bạn giao một lỗi mới chỉ có triệu chứng và tiêu chí chấp nhận. Tái hiện trên nhánh riêng, viết test đỏ, sửa nhỏ nhất, mở PR. Giới hạn ba giờ.","Đính kèm lệnh, log đỏ và xanh, rủi ro và phản hồi review. Nếu tự tạo lỗi, ghi rõ chưa được đánh giá độc lập."]);
@@ -132,7 +175,7 @@ week("Bảo vệ dự án","Bản v1.0 và biên bản tự đánh giá","review
 ["Nâng cấp trên dữ liệu phiên bản cũ","Nhận một thay đổi schema mới. Nâng cấp bản có dữ liệu mô phỏng từ phiên bản cũ, kiểm tra rollout và đường phục hồi khi nâng cấp lỗi.","So ID, số dư, bút toán, outbox trước và sau. Gửi lại cùng khóa cũ không được ghi nợ thêm. Lưu log, thời gian và mọi gợi ý đã dùng."],
 ["Phỏng vấn thiết kế","Trong 45 phút, vẽ lại luồng khi tải tăng 10 lần. Thảo luận pool, backpressure, ordering, ngưỡng cảnh báo và lỗi mô hình.","Nêu giới hạn từng lớp bằng số đo. Giải thích điều kiện cần để tách worker hay thêm broker."],
 ["Chạy bộ nghiệm thu cuối","Từ clone sạch, chạy test quyền, trùng lệnh, đối soát, leakage, parity, tải và rollback. Ghi kết quả từng nhóm cùng commit.","Nếu sai số dư, sai quyền hoặc dùng dữ liệu tương lai, hoãn phát hành và sửa trước. Tách các chỉ số chưa đo."],
-["Bảo vệ phiên bản v1.0","Nhờ người khác chọn lỗi trên bản clone sạch, dùng 45 phút để phát hiện, báo tác động, phục hồi và đối soát. Tận dụng kịch bản tuần 16 nhưng đổi nguyên nhân. Dành thời gian còn lại cho demo và phản biện.","Xuất sáu mốc minh chứng, nêu phần chưa tái lập và mức gợi ý. Chỉ gắn tag khi đạt điều kiện. Nếu còn lỗi chặn, lưu kế hoạch sửa và ngày thử lại. XP không xác nhận thứ hạng."]);
+["Bảo vệ phiên bản v1.0","Nhờ người khác chọn lỗi trên bản clone sạch, dùng 45 phút để phát hiện, báo tác động, phục hồi và đối soát. Tận dụng kịch bản chương 16 nhưng đổi nguyên nhân. Dành thời gian còn lại cho demo và phản biện.","Xuất sáu mốc minh chứng, nêu phần chưa tái lập và mức gợi ý. Chỉ gắn tag khi đạt điều kiện. Nếu còn lỗi chặn, lưu kế hoạch sửa và ngày thử lại. XP không xác nhận thứ hạng."]);
 const practice=[[["#1 Two Sum","https://leetcode.com/problems/two-sum/"],["#49 Group Anagrams","https://leetcode.com/problems/group-anagrams/"],"How does a teammate run your service on a clean machine?"],[["#125 Valid Palindrome","https://leetcode.com/problems/valid-palindrome/"],["#167 Two Sum II - Input Array Is Sorted","https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"],"Which constraint belongs in PostgreSQL and why?"],[["#3 Longest Substring Without Repeating Characters","https://leetcode.com/problems/longest-substring-without-repeating-characters/"],["#424 Longest Repeating Character Replacement","https://leetcode.com/problems/longest-repeating-character-replacement/"],"Why is authentication insufficient to access an account?"],[["#20 Valid Parentheses","https://leetcode.com/problems/valid-parentheses/"],["#739 Daily Temperatures","https://leetcode.com/problems/daily-temperatures/"],"What happens if the process stops after the debit?"],[["#704 Binary Search","https://leetcode.com/problems/binary-search/"],["#33 Search in Rotated Sorted Array","https://leetcode.com/problems/search-in-rotated-sorted-array/"],"How do you distinguish a retry from a second payment?"],[["#102 Binary Tree Level Order Traversal","https://leetcode.com/problems/binary-tree-level-order-traversal/"],["#994 Rotting Oranges","https://leetcode.com/problems/rotting-oranges/"],"What happens when the worker sees the same event twice?"],[["#56 Merge Intervals","https://leetcode.com/problems/merge-intervals/"],["#57 Insert Interval","https://leetcode.com/problems/insert-interval/"],"Which features were actually available at decision time?"],[["#347 Top K Frequent Elements","https://leetcode.com/problems/top-k-frequent-elements/"],["#215 Kth Largest Element in an Array","https://leetcode.com/problems/kth-largest-element-in-an-array/"],"How would you rank alerts if analysts can review only twenty per day?"],[["#54 Spiral Matrix","https://leetcode.com/problems/spiral-matrix/"],["#73 Set Matrix Zeroes","https://leetcode.com/problems/set-matrix-zeroes/"],"When would you choose logistic regression over an MLP?"],[["#36 Valid Sudoku","https://leetcode.com/problems/valid-sudoku/"],["#238 Product of Array Except Self","https://leetcode.com/problems/product-of-array-except-self/"],"How would you locate a difference between Python and Java scores?"],[["#155 Min Stack","https://leetcode.com/problems/min-stack/"],["#150 Evaluate Reverse Polish Notation","https://leetcode.com/problems/evaluate-reverse-polish-notation/"],"Can a model outage affect balances in your design?"],[["#198 House Robber","https://leetcode.com/problems/house-robber/"],["#309 Best Time to Buy and Sell Stock with Cooldown","https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/"],"How do you roll back one model without losing audit history?"],[["#703 Kth Largest Element in a Stream","https://leetcode.com/problems/kth-largest-element-in-a-stream/"],["#973 K Closest Points to Origin","https://leetcode.com/problems/k-closest-points-to-origin/"],"What does p99 hide when clients time out?"],[["#128 Longest Consecutive Sequence","https://leetcode.com/problems/longest-consecutive-sequence/"],["#11 Container With Most Water","https://leetcode.com/problems/container-with-most-water/"],"What evidence would make you revert this optimization?"],[["#567 Permutation in String","https://leetcode.com/problems/permutation-in-string/"],["#121 Best Time to Buy and Sell Stock","https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"],"What happens to page two if a higher score arrives after page one?"],[["#207 Course Schedule","https://leetcode.com/problems/course-schedule/"],["#210 Course Schedule II","https://leetcode.com/problems/course-schedule-ii/"],"What did the recovery drill prove and what did it miss?"],[["#621 Task Scheduler","https://leetcode.com/problems/task-scheduler/"],["#981 Time Based Key-Value Store","https://leetcode.com/problems/time-based-key-value-store/"],"What did you build yourself and which test supports that claim?"],[["#146 LRU Cache","https://leetcode.com/problems/lru-cache/"],["#200 Number of Islands","https://leetcode.com/problems/number-of-islands/"],"How would you handle ten times the load while preserving correctness?"]];
 const variants=[
  "Đo đầu vào. Tìm cặp khoản thu có tổng cho trước. Cấm dùng một dòng hai lần, kể cả khi số tiền bằng nhau.",
@@ -194,5 +237,47 @@ function coach(epochs,k){
 }
 
 
-return {weeks,tasks,sites,refs,coach};
+// The original week number remains the chapter key for saves, quizzes and reviews.
+// 18 chapters × three study days. The middle day has two separate project sessions.
+const start="2026-12-28",dayMs=86400000;
+function capacity(iso){
+ if(iso==="2027-01-01"||iso>="2027-02-04"&&iso<="2027-02-10")return 0;
+ if(iso==="2027-01-02")return 2;
+ if(iso==="2027-01-03")return 1;
+ return [0,1,2,1,1,2,1][new Date(iso).getUTCDay()];
+}
+const days=Array.from({length:70},(_,i)=>{
+ const iso=new Date(Date.parse(start)+i*dayMs).toISOString().slice(0,10);
+ return {iso,date:iso.slice(5).split("-").reverse().join("/"),week:1+Math.floor(i/7),
+   weekday:["T2","T3","T4","T5","T6","T7","CN"][i%7],jobs:[],extras:[],minutes:0};
+});
+const active=days.filter(d=>capacity(d.iso)),byId={};
+const english=["Hỏi rõ yêu cầu","Viết PR dưới 120 từ","Demo 90 giây và trả lời câu hỏi"];
+function extra(i,kind,n,label,minutes){
+ const id=kind+"-"+n+(kind==="english"?"-"+(i%3+1):"");
+ active[i].extras.push({kind,n,label,minutes,id});
+ active[i].minutes+=minutes;
+}
+let cursor=0;
+active.forEach((d,i)=>{
+ const count=capacity(d.iso);
+ d.jobs=tasks.slice(cursor,cursor+count);
+ cursor+=count;
+ d.jobs.forEach(t=>byId[t.id]=d);
+ d.minutes=180*count;
+ extra(i,"english",1+Math.floor(i/3),english[i%3],30);
+});
+// Baseline before the first drill. Start one drill early in chapter 2 so that
+// the last transfer still follows the previous drill by at least seven days.
+extra(0,"transfer",1,"Đo đầu vào",45);
+weeks.forEach((w,i)=>{
+ extra(i<2?3*i:i===2?5:3*(i-1),"drill",w.n,w.drills[0][0],45);
+ if(i)extra(i===17?53:3*(i+1),"transfer",w.n,"Biến thể bài DSA "+i,45);
+});
+const calendar=Array.from({length:10},(_,i)=>{
+ const rows=days.slice(i*7,i*7+7);
+ return {n:i+1,days:rows,hours:rows.reduce((a,d)=>a+d.minutes,0)/60};
+});
+const schedule={start,end:days.at(-1).iso,calendar,byId,capacity};
+return {weeks,tasks,sites,refs,coach,schedule};
 })();

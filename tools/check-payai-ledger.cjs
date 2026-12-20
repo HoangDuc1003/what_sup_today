@@ -1,5 +1,5 @@
 "use strict";
-// Read only an exported snapshot of the two isolated week-6 lab runs.
+// Read only an exported snapshot of the two isolated chapter-6 lab runs.
 const fs=require("node:fs");
 function audit(report){
  const errors=[];
@@ -42,6 +42,6 @@ if(require.main===module){
   if(!process.argv[2])throw Error();
   const errors=audit(JSON.parse(fs.readFileSync(process.argv[2],"utf8").replace(/^\uFEFF/,"")));
   if(errors.length){console.error(errors.join("\n"));process.exitCode=1;}
-  else console.log("PASS · 2/2 ca trên bản xuất tuần 6. Cần đối chiếu nguồn dữ liệu và log CI.");
+  else console.log("PASS · 2/2 ca trên bản xuất chương 6. Cần đối chiếu nguồn dữ liệu và log CI.");
  }catch{console.error("Cần tệp JSON đọc được. Xem reports/payai-ledger.md.");process.exitCode=2;}
 }

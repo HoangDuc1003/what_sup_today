@@ -54,7 +54,7 @@ function reviewsPanel(){
  const issue=rows.find(r=>r.errors.length)||rows.find(r=>!r.ok);
  panel("Nghiệm thu kỹ thuật",`
   <div class="paper"><b>${rows.filter(r=>r.ok).length}/6 tự kiểm · ${rows.filter(r=>r.peer).length}/6 kèm link review</b>
-  <p>${issue?`Ưu tiên tuần ${issue.week} · ${issue.errors[0]||issue.missing[0]}`:"Nhờ người khác chạy lại trên bản sao sạch và đối chiếu báo cáo."}</p></div>
+  <p>${issue?`Ưu tiên chương ${issue.week} · ${issue.errors[0]||issue.missing[0]}`:"Nhờ người khác chạy lại trên bản sao sạch và đối chiếu báo cáo."}</p></div>
   ${rows.map(r=>button(`<i class="num">${String(r.week).padStart(2,"0")}</i><span><b>${r.title}</b><small>${r.label}</small></span>${svg("forward")}`,"review:"+r.week,"list"+(issue===r?" selected":""))).join("")}
   <small>Điểm game tách riêng. Các số do bạn nhập. Ứng dụng không chạy lệnh, xác minh link hoặc xếp hạng.</small>
   <div class="menu">${button("Sổ nhiệm vụ","quests")}${button("Xuất báo cáo .txt","review-export","primary")}</div>`,"reviews");
@@ -64,7 +64,7 @@ function reviewForm(n,saved=false){
  const raw=S.reviews?.[n],r=PayReviews.normalize(raw),state=PayReviews.inspect(g,raw);
  const msgs=[...state.errors,...state.missing];
  const field=(key,label,limit,example)=>`<label>${label}<textarea id="review-${key}" rows="${key==="notes"?3:1}" maxlength="${limit}" placeholder="${example}">${escapeText(r[key])}</textarea></label>`;
- panel("Tuần "+n+" · Nghiệm thu",`
+ panel("Chương "+n+" · Nghiệm thu",`
   <h3>${g.title}</h3><div class="paper" role="status"><b>${saved?"Đã lưu · ":""}${state.label}</b>
   <p>${msgs.length?"Còn thiếu hoặc cần sửa · "+msgs.join(" · "):"Đối chiếu lại bằng chứng với người duyệt trước khi dùng trên CV."}</p></div>
   <p>${PayCourse.weeks[n-1].gate}</p>
@@ -94,7 +94,7 @@ function exportReview(){
  const lines=["PayAI · Hồ sơ tự kiểm","Dữ liệu tự khai. Cần kiểm tra mã nguồn, log và người duyệt. Không suy ra thứ hạng."];
  for(const g of PayReviews.stages){
   const raw=S.reviews?.[g.week],r=PayReviews.normalize(raw),s=PayReviews.inspect(g,raw);
-  lines.push("",`Tuần ${g.week} · ${g.title} · ${s.label} · ${r.at}`,`Commit · ${r.commit||"—"}`,`Chạy lại · ${r.cmd||"—"}`,
+  lines.push("",`Chương ${g.week} · ${g.title} · ${s.label} · ${r.at}`,`Commit · ${r.commit||"—"}`,`Chạy lại · ${r.cmd||"—"}`,
    ...g.checks.map((c,i)=>`[${r.checks[i]?"x":" "}] ${c}`),
    ...g.metrics.map((m,i)=>`${m[0]} · ${r.values[i]||"Chưa đo"} (mục tiêu ${PayReviews.range(m)})`),
    r.notes||"Chưa ghi kết quả",`Review · ${r.peer||"Chưa cung cấp"}`,...s.errors,...s.missing.map(m=>"Còn thiếu · "+m));

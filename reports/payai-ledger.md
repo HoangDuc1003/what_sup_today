@@ -1,4 +1,6 @@
-# Tuần 6 · Đối soát hai ca retry
+# Chương 6 · Tuần 3 · Đối soát hai ca retry
+
+[Trở lại bài đối soát](payai-roadmap.md#pay-w06-4)
 
 Mục đích là phân biệt hai tình huống cùng có triệu chứng phía client. Mỗi ca dùng một DB thử độc lập với A = 100 và B = 20 VND, chưa có giao dịch. Mỗi lần thử đều chuyển 30 từ A sang B. Dùng khóa giả lập, không dùng thông tin thật. Dành phần tự kiểm v0.1 để xuất kết quả.
 

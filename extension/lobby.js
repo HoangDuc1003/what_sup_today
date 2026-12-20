@@ -49,7 +49,7 @@ function enterLobby(returnToDoor=false){
 function lobbyTags(){
  return plazaBuildings.map((d,j)=>{
   const on=j===S.area&&step()<12,done=S.zoneStep[j];
-  return `<button type="button" class="tag campus main ${on?"active":""}" data-action="campus:${j}" aria-label="Vào ${locations[j].name}, ${done} trên 12 bài" title="${locations[j].sub} · Tuần ${j*3+1}–${j*3+3}"><b>${done===12?"✓":zoneNum(j)}</b><span>${d[7]}</span><em>${done}/12</em></button>`;
+  return `<button type="button" class="tag campus main ${on?"active":""}" data-action="campus:${j}" aria-label="Vào ${locations[j].name}, ${done} trên 12 bài" title="${locations[j].sub} · Chương ${j*3+1}–${j*3+3}"><b>${done===12?"✓":zoneNum(j)}</b><span>${d[7]}</span><em>${done}/12</em></button>`;
  }).join("")+`<div id="you" aria-hidden="true"></div>`;
 }
 function goCampus(j){

@@ -1,0 +1,15 @@
+#window a.learn-preview,#payDialog a.learn-preview {
+ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+ padding:9px 13px; margin:12px 0; gap:2px 12px; background:#fffef8;
+ border:2px solid #293958; border-radius:12px; color:#1c3355;
+ text-align:center; text-decoration:none; box-shadow:0 3px #293958;
+}
+a.learn-preview img { grid-row:span 2; width:100%; height:auto; max-height:116px; object-fit:contain; image-rendering:auto }
+a.learn-preview strong { align-self:end; background:#ffe277; padding:4px 8px; border-radius:6px; font-size:16px }
+a.learn-preview span { align-self:start; font-size:12px; line-height:1.5; font-weight:600 }
+a.learn-preview:is(:hover,:focus-visible) strong { background:#b2f4ce }
+a.learn-extra { text-decoration:underline; text-underline-offset:3px }
+@media(max-width:680px){
+ #window a.learn-preview,#payDialog a.learn-preview { display:flex; flex-direction:column; padding:8px }
+ a.learn-preview :is(strong,span) { align-self:center }
+}

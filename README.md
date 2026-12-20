@@ -25,7 +25,7 @@
 ## ✨ Tính năng
 
 - **Tab mới của Chrome** · Mở nhanh Facebook, YouTube, ChatGPT, Gemini, Codeforces, LeetCode và Google Dịch. Gõ trực tiếp vào ô Google giữa sảnh rồi nhấn Enter. Bảy ứng dụng, Thư và Sự kiện nằm chung một hàng. Khi nhân vật di chuyển, hàng này thu gọn. Nhấn `/` hoặc bấm Google để tìm tiếp.
-- **Học qua dự án** · Đọc yêu cầu, làm bài trong repo thực hành của bạn, ghi commit và kết quả test, trả lời câu hỏi rồi nhận thưởng. Mỗi tuần có một bài vận dụng để tự đánh giá sau khi đã học.
+- **Học qua dự án** · Đọc yêu cầu, làm bài trong repo thực hành của bạn, ghi commit và kết quả test, trả lời câu hỏi rồi nhận thưởng. Mỗi chương có một bài vận dụng để tự đánh giá.
 - **Sáu vùng nhập vai** · Với gói hình cục bộ, bắt đầu tại nhà, gặp giáo sư, chọn bạn đồng hành, khám phá bản đồ, đi vào cỏ để ôn tập và nhận vật phẩm. Trong sảnh, bấm biển tên để tự đi đến một trong sáu khu. Dùng WASD hoặc phím mũi tên để di chuyển, E để vào cửa và G để về sảnh.
 - **[Lịch sự kiện](reports/payai-events.md)** · Kiểm tra Devpost, CNCF, Codeforces theo chu kỳ 60 phút khi Chrome hoạt động. Có bộ lọc, thời điểm cập nhật và dữ liệu lưu tạm khi mất kết nối.
 - **[Gmail tùy chọn](reports/payai-mail.md)** · Mặc định mở thư chưa đọc. Sau khi cấu hình OAuth và cấp quyền, tiện ích kiểm tra hằng ngày và hiển thị tối đa 8 thư để mở trực tiếp trong Gmail.
@@ -69,20 +69,26 @@ Mở `index.html#nvidia` để dùng lịch NVIDIA. Khi có bộ ảnh phù hợ
 
 ## 🧭 Lộ trình thực hành
 
-**18 tuần × 15 giờ** · 12 giờ cho dự án, 90 phút thuật toán và 90 phút tiếng Anh mỗi tuần. Dịch vụ Java và mô hình Python là sản phẩm người học tự xây trong quá trình thực hành. Repo này cung cấp ứng dụng học tập, câu hỏi và tiêu chí kiểm chứng.
+**[10 tuần · 270 giờ](reports/payai-roadmap.md)** từ 28/12/2026 đến 07/03/2027. Tám tuần 30 giờ và hai tuần 15 giờ quanh Tết, gồm 216 giờ dự án, 27 giờ thuật toán và 27 giờ tiếng Anh. Vào **Sổ nhiệm vụ → Lịch 10 tuần** trong tab mới hoặc **Nhiệm vụ** trên web để mở từng ngày.
 
-| Tuần | Trọng tâm | Minh chứng cần tạo |
-|---|---|---|
-| 01–03 | Java, Spring Boot, PostgreSQL | CI thực thi test tích hợp, nâng cấp schema và kiểm tra quyền |
-| 04–06 | Giao dịch và outbox | Retry sau khi mất phản hồi chỉ ghi tiền một lần |
-| 07–09 | Python và ML | So sánh mô hình trên cùng ngân sách 20 cảnh báo mỗi ngày |
-| 10–12 | ONNX và vận hành | So điểm Python với Java, khôi phục worker, đối soát |
-| 13–15 | Hiệu năng và làm việc nhóm | Báo cáo k6, một PR sửa ticket mới và phản hồi review |
-| 16–18 | Phát hành và phỏng vấn | Nhật ký phục hồi, bản chạy từ máy sạch và demo có số đo |
+18 tuần gốc trở thành 18 chương, giữ nguyên mã, thứ tự 72 bài và sáu mốc nghiệm thu. [Sổ tay thực hành PayAI](payai/learn/index.html) có 72 bài và 90 buổi bổ trợ kèm hình. Mở từ thẻ nhiệm vụ hoặc lịch 10 tuần trong ứng dụng. [Bảng đối chiếu phiên bản PayAI cũ](docs/minipay-payai.md) tách phần ôn tùy chọn khỏi lịch chính. Tiến độ cũ được giữ theo mã bài. Bài cùng chủ đề không tự động được đánh dấu hoàn tất.
+
+[Bảy phần tự kiểm 80/20](docs/payai-80-20.md) nằm trong 270 giờ.
+
+Dịch vụ Java và mô hình Python là sản phẩm người học tự xây trong quá trình thực hành. Repo này cung cấp ứng dụng học tập, câu hỏi và tiêu chí kiểm chứng.
+
+| Tuần học | Chương | Trọng tâm | Minh chứng cần tạo |
+|---|---|---|---|
+| 01–02 | 01–03 | Java, Spring Boot, PostgreSQL | CI thực thi test tích hợp, nâng cấp schema và kiểm tra quyền |
+| 02–03 | 04–06 | Giao dịch và outbox | Retry sau khi mất phản hồi chỉ ghi tiền một lần |
+| 04–05 | 07–09 | Python và ML | So sánh mô hình trên cùng ngân sách 20 cảnh báo mỗi ngày |
+| 05–07 | 10–12 | ONNX và vận hành | So điểm Python với Java, khôi phục worker, đối soát |
+| 08–09 | 13–15 | Hiệu năng và làm việc nhóm | Báo cáo k6, một PR sửa ticket mới và phản hồi review |
+| 09–10 | 16–18 | Phát hành và phỏng vấn | Nhật ký phục hồi, bản chạy từ máy sạch và demo có số đo |
 
 Vào **Sổ nhiệm vụ → Nghiệm thu** để lưu commit, lệnh chạy, số đo, lỗi cần sửa và link review cho từng chặng. Có thể xuất báo cáo văn bản và sao lưu JSON. Dữ liệu tự khai được tách khỏi XP. Xem [đối chiếu yêu cầu tuyển dụng và sáu mốc kiểm tra](reports/payai-production.md) trước khi ghi kết quả lên CV.
 
-Tuần 6 có [công cụ đối soát bản xuất JSON](reports/payai-ledger.md) cho lỗi trước commit và mất phản hồi sau commit. Chạy `node tools/check-payai-ledger.cjs week6.json` từ repo học tập. Công cụ chỉ đọc tệp trên máy.
+Chương 6 (tuần 3) có [công cụ đối soát bản xuất JSON](reports/payai-ledger.md) cho lỗi trước commit và mất phản hồi sau commit. Chạy `node tools/check-payai-ledger.cjs week6.json` từ repo học tập. Công cụ chỉ đọc tệp trên máy.
 
 ## 🧩 Cấu trúc và dữ liệu
 
