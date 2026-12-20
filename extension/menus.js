@@ -39,6 +39,7 @@ function minimap(){
 function hud(){
  saveState();if(!withArt){desk();return;}
  const a=S.area,t=current(),pending=S.claim.size,clear=step()>=12;
+ const {next,phase}=studyFocus(),preview=phase&&t.n>phase.last;
  $("hero").innerHTML=`<span class="face">${icon("avatar")}</span><span class="info"><span class="pair"><b>Hoàng</b><em>Lv. ${1+Math.floor(S.xp/400)}</em></span><span class="line">XP ${bar(S.xp%400,400)}</span><small>${S.xp%400} / 400 XP</small></span>`;
  $("funds").innerHTML=button(`${icon("coin")} <b>${S.coins.toLocaleString("vi-VN")}</b>`,"shop","cash")+button(`${icon("badge"+a)} <b>${S.done.size}/72</b>`,"profile","cash");
  $("centerTop").innerHTML=tool("back","prev","Vùng trước [")+button(`<small>VÙNG ${zoneNum(a)} / 06</small><b>${stageName()}</b>`,"atlas","place")+tool("forward","next","Vùng tiếp theo ]");
@@ -47,7 +48,7 @@ function hud(){
  }else{
   $("centerTop").insertAdjacentHTML("beforeend",button("⌂ Sảnh","lobby","backLobby"));
  }
- $("objective").innerHTML=`${rank(a)}<span><small>${pending?"CÓ THỂ NHẬN THƯỞNG":clear?"ĐÃ XONG KHU VỰC":"NHIỆM VỤ • TUẦN "+String(PayCourse.schedule.byId[t.id].week).padStart(2,"0")}</small><b>${pending?"Nhận thưởng × "+pending:clear?"Sang vùng tiếp":t.name}</b></span>${svg("forward")}`;
+ $("objective").innerHTML=`${rank(a)}<span><small>${pending?"CÓ THỂ NHẬN THƯỞNG":preview?"ĐANG HỌC · "+phase.title:clear?"ĐÃ XONG KHU VỰC":"NHIỆM VỤ • TUẦN "+String(PayCourse.schedule.byId[t.id].week).padStart(2,"0")}</small><b>${pending?"Nhận thưởng × "+pending:preview?next.name:clear?"Sang vùng tiếp":t.name}</b></span>${svg("forward")}`;
  $("objective").classList.toggle("claim",pending>0);
  $("partner").innerHTML=leadInfo();
  $("hint").innerHTML=`<kbd>WASD</kbd> Đi &nbsp; <kbd>E</kbd> ${inLobby?"Vào khu":"Tương tác"} &nbsp; <kbd>G</kbd> Sảnh`;
@@ -80,12 +81,14 @@ function settings(){
 
 const rewardsFor=index=>({coins:50+25*Math.floor(index/12),xp:100,exp:90,item:["ball","potion","candy","candy"][index%4]});
 const rewardText=r=>`<div class="loot"><span>${icon("coin")} +${r.coins}</span><span>${icon(r.item)} ${items[r.item].title} × 1</span><span>+${r.xp} XP</span><span>+${r.exp} EXP</span></div>`;
+const taskIndex=t=>(t.n-1)*4+t.i;
+const studyFocus=()=>PayCourse.focus(t=>S.done.has(taskIndex(t)));
 function goalIndex(){return S.area*12+Math.min(11,step());}
 function schedulePanel(){
- const index=t=>(t.n-1)*4+t.i;
- panel("Lịch 10 tuần · 270 giờ",`<p>28/12/2026 – 07/03/2027 · C là chương gốc. Mỗi bài 3 giờ. Ngày hai bài, học hai buổi riêng. Chọn bài để đến đúng vùng.</p>
- ${PayWorld.scheduleHTML(today(),t=>S.done.has(index(t)),
-   (t,ok)=>button(`${ok?"✓ ":""}C${t.n}.${t.i+1} · ${t.name}`,"study:"+index(t),"list"),
+ panel("Lịch 10 tuần · 270 giờ",`<p>28/12/2026 – 07/03/2027 · Mỗi ngày dự án có hai buổi 3 giờ vào T2, T4, T5, T7. T3 và T6 chỉ ôn nhẹ. Ngày trên lịch là dự kiến, hãy theo bài còn thiếu.</p>
+ ${PayWorld.lightLinks(today(),studyFocus().next,"./learn")}
+ ${PayWorld.scheduleHTML(today(),t=>S.done.has(taskIndex(t)),
+   (t,ok)=>button(`${ok?"✓ ":""}C${t.n}.${t.i+1} · ${t.name}`,"study:"+taskIndex(t),"list"),
    e=>button(e.label,"recall:"+e.n),"./learn")}
  <div class="menu">${button("Sổ nhiệm vụ","quests")}</div>`);
 }
@@ -104,13 +107,16 @@ function chapter(w){
 }
 function taskPanel(index){
  const task=PayCourse.tasks[index],a=task.site,week=Math.floor(index%12/4),r=rewardsFor(index);
- const ok=S.done.has(index),inOrder=S.zoneStep[a]===index%12;
+ const {phase,next}=studyFocus(),ok=S.done.has(index);
+ const preview=!ok&&phase&&task.n>phase.last;
+ const inOrder=!preview&&S.zoneStep[a]===index%12;
  panel(locations[a].weeks[week],`<div class="spread"><span class="kicker">Tuần ${PayCourse.schedule.byId[task.id].week} · ${PayCourse.schedule.byId[task.id].date} · Chương ${task.n} · Buổi ${task.i+1}/4 · Hạng ${locations[a].rank}</span>${rank(a)}</div><h3>${task.name}</h3>
+ ${preview?`<p>Xem trước · Hoàn thành ${phase.title} trước khi chuyển giai đoạn.</p>`:""}
  ${PayWorld.studyCard(task,"./learn")}
  <div class="paper"><b>Thực hành · 90 phút</b><p>${task.build}</p><b>Tự kiểm · 90 phút</b><p>${task.verify}</p></div>
  ${rewardText(r)}
  ${proofBox(index,ok,inOrder)}
- <div class="menu">${button("Bốn bài trong chương","chapter:"+week)}${S.claim.has(index)?button("Nhận thưởng","claim:"+index,"primary"):ok?button("Về bản đồ","close","primary"):inOrder?button("Nộp và trả lời","test:"+index,"primary"):button("Bài hiện tại","task:"+goalIndex(),"primary")}</div>`,"task");
+ <div class="menu">${button("Bốn bài trong chương","chapter:"+week)}${S.claim.has(index)?button("Nhận thưởng","claim:"+index,"primary"):ok?button("Về bản đồ","close","primary"):inOrder?button("Nộp và trả lời","test:"+index,"primary"):preview?button("Về C"+next.n+"."+(next.i+1),"study:"+taskIndex(next),"primary"):button("Bài hiện tại","task:"+goalIndex(),"primary")}</div>`,"task");
 }
 let quiz=null;
 function ask(index){
@@ -122,7 +128,7 @@ function pick(i){
  if(!quiz)return;
  const {index,q,options}=quiz;quiz=null;
  const ok=q.answer===options[i],t=PayCourse.tasks[index],a=t.site;
- if(ok&&!S.done.has(index)&&S.zoneStep[a]===index%12&&draftEvidence[index]){
+ if(ok&&!S.done.has(index)&&t.n<=studyFocus().phase?.last&&S.zoneStep[a]===index%12&&draftEvidence[index]){
   S.proof[index]={reason:draftEvidence[index],at:today(),trainer:S.lead};delete draftEvidence[index];
   S.done.add(index);S.claim.add(index);advanceProgress();hud();sound("power-up");
  }
@@ -258,7 +264,13 @@ function actions(key,value,n){
  switch(key){
  case "lobby":enterLobby(!inLobby);return;
  case "campus":goCampus(n);return;
- case "current":if(S.claim.size){rewards();return;}if(step()>=12){atlas();return;}goDoor(targetLesson());return;
+ case "current":{
+  if(S.claim.size){rewards();return;}
+  const {phase,next}=studyFocus();
+  if(!next){atlas();return;}
+  if(step()>=12||current().n>phase.last)changeRegion(next.site);
+  goDoor(targetLesson());return;
+ }
  case "quests":quests();return;
  case "schedule":schedulePanel();return;
  case "study":{
@@ -285,7 +297,7 @@ function actions(key,value,n){
   S.recall??={};S.recall[n]={mask,at:today()};saveState();recallPanel(n);return;
  }
  case "task":taskPanel(n);return;
- case "test":if(readEvidence(n))ask(n);return;
+ case "test":if(PayCourse.tasks[n].n<=studyFocus().phase?.last&&readEvidence(n))ask(n);return;
  case "pick":pick(n);return;
  case "claim":claim(n);return;
  case "rewards":rewards();return;

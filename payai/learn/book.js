@@ -21,7 +21,7 @@
    const a=PayNotes[t.id],w=PayCourse.weeks[t.n-1];
    return panel(1,"Cơ chế",p(a.why))+
      panel(2,"Đọc kết quả mẫu",table(a.rows))+
-     panel(3,"Trước khi làm",p(t.build))+
+     panel(3,"Thực hành",p(PayCourse.timeSplit(t))+p(t.build)+(t.core?`<div class="callout"><b>Câu hỏi nghiên cứu</b>${p(t.core.question)}</div>`:""))+
      panel(4,"Ví dụ từng bước",code(a.code),"wide")+
      panel(5,"Thực hành theo thứ tự",steps(a.steps),"side")+
      panel(6,"Lỗi dễ gặp và cách kiểm",p(a.tip))+
@@ -44,11 +44,12 @@
        panel(5,"Thử lại không nhìn mẫu",reveal(["Người trả lời chỉ nói “yes”. Bạn cần chốt thêm điều gì?","Nếu người đọc chỉ có PR này, họ tái hiện kết quả thế nào?","What would you check if the result changed tomorrow?"][step],[a.pr,a.demo,a.question][step])+p("Tự chấm ba ý. Nói rõ điều kiện ban đầu, trình bày một hành động cụ thể và xác định kết quả kiểm được."),"side");
    }
    const [technique,trace,edge]=PayReview[e.n-1];
-   const main=e.kind==="drill",ref=PayJava[main?e.n-1:Math.max(0,e.n-2)];
+   const main=e.kind==="drill",index=main?e.n-1:Math.max(0,e.n-2),ref=PayJava[index];
+   const cpp=`<details><summary>${main?"So với lời giải C++17":"Xem kỹ thuật của bài gốc bằng C++17"}</summary>${p("Lưu vào main.cpp, biên dịch bằng g++ -std=c++17 -Wall main.cpp -o demo. Chạy ./demo hoặc ./demo.exe trên Windows. Đầu ra của bài gốc là "+PayCpp[index].result+".")}${code(PayCpp[index].code)}</details>`;
    const java=`<details><summary>${main?"So với lời giải Java 21":"Xem kỹ thuật của bài gốc bằng Java 21"}</summary>${p("Lưu thành Demo.java rồi chạy java Demo.java trong thư mục chứa tệp. Kết quả của ví dụ gốc là "+ref.result+".")}${code(ref.code)}</details>`;
    return panel(1,"Đề thực hành",p(main?a.problem:w.transfer))+panel(2,"Chạy tay",table([["Đầu vào","Kết quả","Kiểm tiếp"],[main?a.input:a.variant,main?a.result:a.expected,main?a.edge:"Đổi một điều kiện, dự đoán lại trước khi chạy."]]))+
-     panel(3,"Chia 45 phút",steps(["5′ · Viết điều kiện đầu vào và kết quả mong đợi.","25′ · Tự viết hàm, không mở gợi ý.","10′ · Thử mẫu và một trường hợp biên.","5′ · Nêu chi phí và lỗi đầu tiên."]))+
-     panel(4,"Kiểm tra lập luận",reveal("Ghi trạng thái cần giữ sau từng bước. Vì sao không bỏ sót đáp án?",main?a.method:a.hint+" "+trace)+java,"half")+
+     panel(3,"Chia 45 phút",steps(["5′ · Viết điều kiện đầu vào và kết quả mong đợi.","25′ · Tự viết hàm bằng C++17, không mở gợi ý.","10′ · Thử mẫu và một trường hợp biên.","5′ · Nêu chi phí và lỗi đầu tiên."]))+
+     panel(4,"Kiểm tra lập luận",reveal("Ghi trạng thái cần giữ sau từng bước. Vì sao không bỏ sót đáp án?",main?a.method:a.hint+" "+trace)+cpp+java,"half")+
      panel(5,main?"Nếu đã biết đề chính":"Tự chấm",main?reveal(w.drills[1][0]+" · Chỉ dùng thay thế khi đã biết lời giải.",a.backup):p("Ghi riêng ba dấu kiểm. Tự giải không nhìn đáp án, tìm được ca biên và giải thích được thời gian cùng bộ nhớ. Trong tiện ích, quay lại Ôn biến thể để lưu kết quả.")+p(technique+" · "+edge),"half");
  }
  function render(){
@@ -62,7 +63,7 @@
    const title=t?t.name:e.label,hook=t?PayNotes[t.id].ask:e.kind==="english"?PayCourse.weeks[n-1].title:e.kind==="drill"?PayCourse.weeks[n-1].topic:"Ôn lại không nhìn lời giải";
    const art="art/"+a.id+".svg",desc=t?PayNotes[t.id].pic:practicePicture(e);
    const alt=desc.replace(/^#/,"").split(">").map(part=>part.replace(/^[a-z]+ /,"")).join(" → ");
-   page.innerHTML=`<div class="hero"><div><div class="meta">Tuần ${d.week} · ${d.weekday} ${d.date} &nbsp; / &nbsp; C${n}${t?"."+(t.i+1):""} &nbsp; / &nbsp; ${t?180:e.minutes} phút</div><h1><span>${esc(title)}</span></h1><span class="hook">${esc(hook)}</span></div><figure><a href="${art}" target="_blank" rel="noopener"><img src="${art}" alt="${esc(alt)}" width="840" height="234"></a><figcaption>Minh họa · Bấm hình để mở bản lớn</figcaption></figure></div>
+   page.innerHTML=`<div class="hero"><div><div class="meta">${t?PayCourse.phaseFor(n).title:e.kind==="english"?"Tiếng Anh":"DSA C++17"} · Tuần ${d.week} · ${d.weekday} ${d.date} &nbsp; / &nbsp; C${n}${t?"."+(t.i+1):""} &nbsp; / &nbsp; ${t?180:e.minutes} phút</div><h1><span>${esc(title)}</span></h1><span class="hook">${esc(hook)}</span></div><figure><a href="${art}" target="_blank" rel="noopener"><img src="${art}" alt="${esc(alt)}" width="840" height="234"></a><figcaption>Minh họa · Bấm hình để mở bản lớn</figcaption></figure></div>
    <div class="grid">${t?lesson(t):practice(e)}</div>
    <aside><strong>Cùng chương ${n}</strong>${all.filter(x=>x.n===n&&x!==a).map(x=>link(x.id,x.name)).join("")}</aside>`;
    window.scrollTo(0,0);

@@ -24,7 +24,7 @@ Trong tab mới mở **Sổ nhiệm vụ → Nghiệm thu**. Dùng 15 phút cu�
 | Mốc | Phép kiểm số trong tab mới | Phần người duyệt cần làm |
 |---|---|---|
 | 3 | Có test tích hợp thực thi và 0 trường hợp sai quyền được phép | Kiểm tra ma trận đủ người dùng, đọc và ghi. Làm đỏ một test để xác nhận CI thực sự phát hiện lỗi. |
-| 6 | 2/2 ca và 0 sai lệch | Chạy lại test từ DB trống, xác nhận dữ liệu xuất từ kết nối mới, thử tải đồng thời. |
+| 6 | 2/2 ca và 0 sai lệch | Đối chiếu [hai kịch bản tranh một ví](payai-roadmap.md#pay-w05-3), [bảng đo hai cách khóa](payai-roadmap.md#pay-w05-4) và các bản xuất từ kết nối mới. Ghi thông lượng, p95, p99, timeout, lỗi và số lần thử lại trong phần ghi chú. Kiểm tra lại trước khi bắt đầu C7. |
 | 9 | Có ngày test chứa mẫu dương, tối đa 20 cảnh báo/ngày | Tự tính lại recall và AP, kiểm tra độ lớn mẫu và pipeline chỉ fit trên train. Điểm cao trên mẫu nhỏ chưa chứng minh khả năng khái quát. |
 | 12 | Sai số tối đa 10⁻⁵ và 0 sự kiện thiếu sau phục hồi | So cả quyết định đổi phía ở ngưỡng và kiểm tra mẫu số khi worker ngừng. |
 | 15 | Ít nhất 3 cặp đo A/B hợp lệ và 0 ID bị mất hoặc lặp | Giữ cùng snapshot, so thứ tự, tải phát thực tế và các lượt bị loại. Đọc trao đổi PR. |

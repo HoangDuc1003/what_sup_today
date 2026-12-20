@@ -122,6 +122,40 @@ CREATE TEMP TABLE entries(transfer_id text NOT NULL,account_id text NOT NULL,
 -- Sau khi chạy ví dụ, kiểm trạng thái bằng hai câu sau
 SELECT * FROM accounts ORDER BY id;
 SELECT transfer_id,count(*),sum(delta) FROM entries GROUP BY transfer_id;`);
+ if(n===5&&t.i===3){
+   add("A/B · Khóa hàng và kiểm tra phiên bản","A dùng cách khóa của C4.2. B thêm cột version vào accounts bằng migration trong DB thử. Mọi đường ghi của B đều phải tăng version. Đọc đủ hai ví trong cùng transaction, kiểm quyền, số dư và tràn số, rồi cập nhật từng ví theo thứ tự ID cố định. SQL dưới đây dùng tham số đặt tên của Spring JDBC.",`-- B · thêm một lần trong migration
+ALTER TABLE accounts ADD COLUMN version bigint NOT NULL DEFAULT 0;
+-- Đọc cả hai phiên bản trước khi ghi
+SELECT id,balance,version FROM accounts
+ WHERE id IN (:src,:dst) ORDER BY id;
+-- Lặp theo ID, với delta âm ở nguồn và dương ở đích
+UPDATE accounts SET balance=balance+:delta, version=version+1
+ WHERE id=:id AND version=:seen AND balance+:delta>=0;
+-- Mỗi UPDATE phải tác động đúng 1 hàng.
+-- Nếu thiếu, hủy CẢ transaction, đọc lại và phân loại lỗi.
+-- Chỉ khi cả hai thành công mới ghi sổ và kết quả cùng transaction.
+-- Retry từ bên ngoài transaction, dùng lại khóa ban đầu.`);
+   add("Đọc p95, p99 và thông lượng","Đặt hàm trong lớp test Java. Dùng System.nanoTime() đo từ lúc gửi tới kết quả cuối, kể cả retry. Mỗi lệnh logic có một độ trễ, gồm cả lỗi và timeout đến lúc hết hạn. Đo thời gian cả lượt riêng từ lúc thả tải tới khi mọi lệnh kết thúc. Tính số lệnh POSTED duy nhất bằng truy vấn sau lượt đo.",`static double percentileMs(long[] nanos, int p) {
+    if (nanos.length == 0 || p < 1 || p > 100)
+        throw new IllegalArgumentException();
+    var sorted = nanos.clone();
+    java.util.Arrays.sort(sorted);
+    int rank = (int)((p * (long) sorted.length + 99) / 100);
+    return sorted[rank - 1] / 1_000_000.0;
+}
+
+static double tps(long uniquePosted, long elapsedNanos) {
+    if (elapsedNanos <= 0) throw new IllegalArgumentException();
+    return uniquePosted * 1e9 / elapsedNanos;
+}
+
+// Dữ liệu tự kiểm, không phải số đo PayAI
+// 100 lệnh mất lần lượt 1..100 ms → p95=95 ms, p99=99 ms.
+// 90 giao dịch đã ghi trong 2 giây → 45 TPS.
+// Mỗi hàng báo cáo gồm
+// mode,seed,requests,posted,seconds,TPS,p95_ms,p99_ms,
+// retries,timeouts,errors,duplicates,drift`);
+ }
  if(n===6&&t.i===3){
    const start={A:100,B:20,transferId:null,entries:[],outbox:[]},end={A:70,B:50,transferId:"T7",entries:[{wallet:"A",delta:-30,transferId:"T7"},{wallet:"B",delta:30,transferId:"T7"}],outbox:[{eventId:"E7",type:"TransferPosted",transferId:"T7"}]};
    const scenario=beforeRetry=>({firstKey:"K7",retryKey:"K7",returnedId:"T7",beforeRetry,afterRetry:end});
@@ -131,6 +165,8 @@ SELECT transfer_id,count(*),sum(delta) FROM entries GROUP BY transfer_id;`);
  add("Python · chuẩn bị trên Windows","Dùng Python 3 trong thư mục lab, các lệnh cài gói chỉ để bạn tham khảo khi máy chưa có thư viện. Chọn đúng nhóm theo chương. Sau khi chạy, lưu phiên bản bằng python -m pip freeze. Bản CSV nhỏ và bộ lớn đều là dữ liệu mô phỏng.",String.raw`python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install pytest pandas numpy scikit-learn
+# Từ chương 8
+python -m pip install xgboost
 # Từ chương 9
 python -m pip install torch matplotlib
 # Từ chương 10
@@ -167,6 +203,28 @@ check = dict(db.execute("SELECT wallet, SUM(amount) FROM tx GROUP BY wallet"))
 assert check == dict(totals) == {"A":100,"B":110}
 db.close()`);
  if(n===8&&t.i>0)add("Chuẩn bị hàm đo theo ngày","Dùng cùng quy tắc chọn với C8.1. Chạy sau bộ 240 dòng trong cùng notebook, rồi mới chạy ví dụ chính.",PayNotes["pay-w08-1"].code+(t.i===3?"\n"+PayNotes["pay-w08-3"].code:""));
+ if(n===8&&t.i===2)add("So mô hình ở cùng ngân sách cảnh báo","Chạy sau ví dụ chính, hàm metrics của C8.1 và bộ dữ liệu ở trên. Dùng cùng validation có cả hai lớp. Ngưỡng 0,5 chỉ để minh họa. AP dùng tổng precision theo bước tăng recall, PR-AUC dưới đây nội suy hình thang. Đánh giá theo ngày tách riêng khỏi chỉ số toàn tập.",`from sklearn.metrics import (precision_recall_curve, auc,
+    average_precision_score, precision_score, recall_score,
+    confusion_matrix)
+from xgboost import XGBClassifier
+models = {
+    "logistic": make_pipeline(StandardScaler(), LogisticRegression(random_state=7)),
+    "balanced": m,
+    "boost": XGBClassifier(n_estimators=30, max_depth=3,
+                           random_state=7, n_jobs=1)
+}
+for name, model in models.items():
+    model.fit(X_train, y_train)
+    score = model.predict_proba(X_val)[:, 1]
+    precision, recall, _ = precision_recall_curve(y_val, score)
+    pred = score >= 0.5
+    print(name, "AP", average_precision_score(y_val, score),
+          "PR-AUC", auc(recall, precision))
+    print(precision_score(y_val, pred, zero_division=0),
+          recall_score(y_val, pred), confusion_matrix(y_val, pred))
+    scored = val.assign(score=score)
+    for day, group in scored.groupby(scored.ts.dt.date):
+        print(day, metrics(group, k=20))`);
  if(n>=9)add("PyTorch · batch trên CPU","Dùng sau bộ 240 dòng. Tính thống kê chỉ trên train, giữ mean và scale cùng model. Tập 100 mẫu tích hợp dưới đây là probe kỹ thuật. Không dùng để chọn model.",`import torch
 from torch import nn
 from torch.utils.data import TensorDataset, DataLoader

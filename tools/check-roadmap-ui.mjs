@@ -1,6 +1,7 @@
 // Optional browser verification; no runtime dependency is added to the static app.
 // Install Playwright separately, then: node tools/check-roadmap-ui.mjs
 import assert from "node:assert/strict";
+import {checkPayFocus} from "./pay-focus-ui.mjs";
 import {checkDevices} from "./device-checks.mjs";
 import {checkExamUI} from "./exam-ui-checks.mjs";
 import {checkV4UI} from "./v4-ui-checks.mjs";
@@ -107,6 +108,7 @@ try{
     console.log("PASS",viewport.width+"x"+viewport.height,"roadmap, recall, timer gating, reload, read-only progress",JSON.stringify(geometry));
     await context.close();
   }
+  await checkPayFocus(browser,origin,artifacts);
   await checkDevices(browser,origin,artifacts);
   await checkExamUI(browser,origin);
   await checkV4UI(browser,origin);

@@ -9,8 +9,8 @@ import bundle from "../tools/build-extension.cjs";
 import ledger from "../tools/check-payai-ledger.cjs";
 
 const read=f=>fs.readFileSync(new URL("../"+f,import.meta.url),"utf8").replaceAll("\r\n","\n");
-const source=["course","learn/notes","learn/practice","learn/java","learn/lab","world"].map(f=>read("payai/"+f+".js")).join("\n");
-const {PayCourse:C,PayNotes,PayPractice,PayJava,PayChecks,labFor,PayWorld}=vm.runInNewContext(source+";({PayCourse,PayNotes,PayPractice,PayJava,PayChecks,labFor,PayWorld})");
+const source=["course","learn/notes","learn/practice","learn/cpp","learn/java","learn/lab","world"].map(f=>read("payai/"+f+".js")).join("\n");
+const {PayCourse:C,PayNotes,PayPractice,PayCpp,PayJava,PayChecks,labFor,PayWorld}=vm.runInNewContext(source+";({PayCourse,PayNotes,PayPractice,PayCpp,PayJava,PayChecks,labFor,PayWorld})");
 const extras=C.schedule.calendar.flatMap(w=>w.days.flatMap(d=>d.extras));
 const ids=[...C.tasks,...extras].map(t=>t.id);
 test("Study guide maps all 72 tasks and 90 practice sessions to the roadmap",()=>{
@@ -19,6 +19,10 @@ test("Study guide maps all 72 tasks and 90 practice sessions to the roadmap",()=
  assert.equal(Object.keys(PayNotes).length,72);
  assert.equal(PayPractice.length,18);
  assert.equal(PayJava.length,18);
+ assert.equal(PayCpp.length,18);
+ for(const ref of PayCpp){
+   assert.ok(ref.code.includes("int main()")&&ref.result);
+ }
  assert.equal(PayChecks.length,18);
  const guide=read("reports/payai-roadmap.md");
  const links=[...guide.matchAll(/\(\.\.\/payai\/learn\/index.html#([\w-]+)\)/g)].map(m=>m[1]);

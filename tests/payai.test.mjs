@@ -5,7 +5,7 @@ import vm from "node:vm";
 const context=vm.createContext({});
 const read=p=>fs.readFileSync(new URL("../"+p,import.meta.url),"utf8");
 for(const file of ["course","questions","world"])vm.runInContext(read("payai/"+file+".js"),context);
-const {tasks,weeks,sites,refs,schedule}=vm.runInContext("PayCourse",context);
+const {tasks,weeks,sites,refs,schedule,focus,phaseFor}=vm.runInContext("PayCourse",context);
 const W=vm.runInContext("PayWorld",context),Q=vm.runInContext("PayQuestions",context);
 const legacy=read("index.html");
 test("PayAI covers 18 chapters and links to existing IDs, with 72 unique proof requirements",()=>{
@@ -31,11 +31,12 @@ test("PayAI schedules up to two tasks per study day and leaves Tet and days off 
  for(let d=4;d<=10;d++)holidays["2027-02-"+String(d).padStart(2,0)]=1;
  const dates=Object.values(W.plan("2026-12-20",{},{},{},holidays));
  assert.equal(dates[0],"2026-12-28");assert.equal(dates.at(-1),"2027-03-06");
- assert.equal(new Set(dates).size,54);
+ assert.equal(new Set(dates).size,36);
  for(const d of dates)assert(!holidays[d]&&d!=="2027-01-01"&&dates.filter(x=>x===d).length<=2);
  const first=tasks[0].id;
  const updated=W.plan("2027-01-04",{[first]:1},{[first]:"2027-01-04"},{"2027-01-05":1},holidays);
- assert.equal(updated[first],"2027-01-04");assert.equal(updated[tasks[1].id],"2027-01-06");
+ assert.equal(updated[first],"2027-01-04");assert.equal(updated[tasks[1].id],"2027-01-04");
+ assert.equal(updated[tasks[2].id],"2027-01-06");
 });
 test("ten calendar weeks retain the full 270 hours and the original task and review order",()=>{
  const days=schedule.calendar.flatMap(w=>w.days),base=W.plan(schedule.start,{},{},{},{});
@@ -60,7 +61,16 @@ test("ten calendar weeks retain the full 270 hours and the original task and rev
    assert.equal(Date.parse(d.iso),Date.parse(schedule.start)+i*86400000);
    assert.equal(d.week,1+Math.floor(i/7));
    assert.equal(d.minutes,180*d.jobs.length+d.extras.reduce((n,e)=>n+(e.kind==="english"?30:45),0));
-   assert(d.minutes<=390);
+   assert(d.minutes<=435);
+   if(d.jobs.length){
+     assert.ok(["T2","T4","T5","T7"].includes(d.weekday));
+     assert.equal(d.jobs.length,2);
+   }else if(d.minutes){
+     assert.equal(d.minutes,75);
+     assert.ok(["T3","T6"].includes(d.weekday)||d.iso==="2027-01-03");
+     assert.equal(d.extras.filter(e=>e.kind==="english").length,1);
+     assert.equal(d.extras.length,2);
+   }
    if(d.iso==="2027-01-01"||d.iso>="2027-02-04"&&d.iso<="2027-02-10")assert.equal(d.minutes,0);
    for(const t of d.jobs){
      assert.equal(base[t.id],d.iso);assert.equal(schedule.byId[t.id],d);
@@ -70,11 +80,62 @@ test("ten calendar weeks retain the full 270 hours and the original task and rev
 });
 test("rolling schedule preserves past dates and fills only unused sessions on a double day",()=>{
  const [a,b,c,d]=tasks.map(t=>t.id);
- const done=Object.freeze({[a]:1,[b]:1}),at=Object.freeze({[a]:"2026-10-20",[b]:"2026-12-29"});
- const dates=W.plan("2026-12-29",done,at,{"2026-12-30":1},{});
+ const done=Object.freeze({[a]:1,[b]:1}),at=Object.freeze({[a]:"2026-10-20",[b]:"2026-12-28"});
+ const dates=W.plan("2026-12-28",done,at,{"2026-12-30":1},{});
  assert.equal(dates[a],at[a]);assert.equal(dates[b],at[b]);
- assert.equal(dates[c],"2026-12-29");assert.equal(dates[d],"2026-12-31");
+ assert.equal(dates[c],"2026-12-28");assert.equal(dates[d],"2026-12-31");
  assert.equal(Object.keys(dates).length,72);
+});
+test("core budget is 50/30/10/10 every week and all 24 labs precede ML",()=>{
+ const questions=new Set();
+ for(const w of schedule.calendar.slice(0,3)){
+   const hours={backend:0,systems:0,dsa:0,english:0};
+   for(const d of w.days){
+     for(const t of d.jobs){
+       const {backend,systems,question}=t.core;
+       assert.equal(phaseFor(t.n).id,"core");
+       assert.equal(backend+systems,180);
+       assert.ok(question.endsWith("?"));
+       questions.add(question);
+       hours.backend+=backend/60;hours.systems+=systems/60;
+       assert.doesNotMatch([t.name,t.verify,t.build,...weeks[t.n-1].refs].join(" "),/CS50|Python|torch|xgb|karpathy|cs336/i);
+     }
+     for(const e of d.extras)hours[e.kind==="english"?"english":"dsa"]+=e.minutes/60;
+   }
+   assert.deepEqual(hours,{backend:15,systems:9,dsa:3,english:3});
+ }
+ assert.equal(questions.size,24);
+ for(const [i,r] of [[7,"cs50p"],[8,"cs50ai"],[9,"karpathy"],[14,"cs336"]])
+   assert.ok(weeks[i-1].refs.includes(r));
+ assert.match(tasks[18].build,/80\.000 VND/);
+ assert.match(tasks[19].verify,/p99/);
+ assert.match(tasks[23].verify,/C5\.4/);
+});
+test("progress, not the calendar, determines the phase even with non-contiguous saves",()=>{
+ const done=new Set(tasks.slice(0,32).map(t=>t.id));
+ const has=t=>done.has(t.id);
+ assert.equal(focus(has).phase.id,"systems");
+ done.delete(tasks[31].id);
+ assert.equal(focus(has).phase.id,"ml");
+ done.delete(tasks[19].id);
+ const {phase,next,completed,total}=focus(has);
+ assert.equal(phase.id,"core");assert.equal(next.id,"pay-w05-4");
+ assert.equal(completed,23);assert.equal(total,24);
+ const html=W.scheduleHTML("2027-01-26",has,()=>"");
+ assert.match(html,/Payment Core · 23\/24/);
+ assert.match(html,/<details class="week" data-week="3" open><summary>Tuần 3/);
+ const light=schedule.lightDay("2027-01-26",next);
+ assert.equal(light.extras.find(e=>e.kind==="english").n,5);
+ assert.match(W.lightLinks("2027-01-26",next),/english-5-2/);
+ assert.equal(schedule.lightDay("2027-02-05",next),null);
+ assert.equal(schedule.lightDay("2027-01-25",next),null);
+ assert.equal(focus(()=>true).next,null);
+ assert.equal(focus(()=>true).phase,null);
+});
+test("delayed projects only roll into non-school days even beyond the ten-week plan",()=>{
+ const dates=W.plan("2027-03-09",{},{},{"2027-03-10":1},{});
+ assert.equal(dates[tasks[0].id],"2027-03-11");
+ for(const date of Object.values(dates))assert.ok([1,3,4,6].includes(new Date(date).getUTCDay()));
 });
 test("daily guide, original content, links and MiniPay crosswalk agree with the course",()=>{
  const guide=read("reports/payai-roadmap.md"),audit=read("docs/minipay-payai.md");

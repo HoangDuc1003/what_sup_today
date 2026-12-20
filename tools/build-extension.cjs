@@ -9,7 +9,7 @@ function build(out=path.join(root,"extension-dist"),images,clientId=process.env.
  clientId=clientId||local.client_id;
  if(clientId&&!/^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId))throw Error("Client ID của tiện ích Chrome không hợp lệ.");
  const manifest={
-  manifest_version:3,name:"PayAI • Hôm nay học gì?",version:"1.2.0",minimum_chrome_version:"120",
+  manifest_version:3,name:"PayAI • Hôm nay học gì?",version:"1.3.0",minimum_chrome_version:"120",
   description:"Tab mới với lộ trình Java và AI Systems, các cuộc thi, hộp thư và lối tắt của bạn.",
   chrome_url_overrides:{newtab:"newtab.html"},background:{service_worker:"worker.js"},
   permissions:["alarms","storage"],host_permissions:JSON.parse(read(src,"events-hosts.json")),
@@ -33,7 +33,7 @@ function build(out=path.join(root,"extension-dist"),images,clientId=process.env.
  fs.mkdirSync(out,{recursive:true});
  const write=(name,value)=>fs.writeFileSync(path.join(out,name),value);
  fs.mkdirSync(path.join(out,"learn","art"),{recursive:true});
- for(const name of ["index.html","book.js","book.css","practice.js","notes.js","java.js","lab.js"]){
+ for(const name of ["index.html","book.js","book.css","practice.js","notes.js","cpp.js","java.js","lab.js"]){
   write("learn/"+name,read(app,"learn/"+name));
  }
  for(const name of fs.readdirSync(path.join(app,"learn","art"))){

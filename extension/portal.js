@@ -122,10 +122,18 @@ function portalCommand(key,val){
 }
 function desk(){
  document.body.classList.add("simple");const el=$("desk"),start=$("start");el.hidden=false;saveState();
+ const {phase,next}=studyFocus(),t=current();
+ const preview=phase&&t.n>phase.last;
+ const job=preview?next:t,clear=!preview&&step()===12;
+ const todayLinks=PayWorld.lightLinks(today(),next,"./learn");
  el.innerHTML=`<div class="deskHead"><strong>Pay<span>AI</span></strong>${button("Sao lưu","data")}</div>
  <section class="deskTitle"><small>${zoneNum(S.area)} / 06 &nbsp; · &nbsp; ${step()}/12 bài &nbsp; · &nbsp; ${S.xp} XP</small><h1>${loc().name}</h1><p>${loc().sub}</p></section>
  <div class="choices">${locations.map((l,i)=>button(l.short,"region:"+i,S.area===i?"chosen":"")).join("")}</div>
- <div class="deskGrid"><div><b>Hạng ${loc().rank} · Chương ${current().n}</b><h2>${step()===12?"Đã xong khu vực":current().name}</h2><p>${step()===12?loc().sub:current().build}</p>${button(S.claim.size?"Nhận thưởng":step()===12?"Qua vùng tiếp theo":"Mở bài thực hành",step()===12&&!S.claim.size?"next":"current","go")}</div><div>${loc().weeks.map((name,i)=>button(`<small>Chương ${S.area*3+i+1}</small>${name}`,"chapter:"+i)).join("")}</div></div>
+ <div class="deskGrid"><div><b>${PayCourse.phaseFor(job.n).title} · C${job.n}.${job.i+1}</b>
+ ${todayLinks}<h2>${clear?"Đã xong khu vực":job.name}</h2>
+ <p>${clear?loc().sub:job.build}</p>
+ ${!clear&&job.core?`<small>${job.core.question}</small>`:""}
+ ${button(S.claim.size?"Nhận thưởng":!next?"Xem bản đồ":clear?"Qua vùng tiếp theo":preview?"Về bài đang học":todayLinks?"Xem bài dự án kế tiếp":"Mở bài thực hành","current","go")}</div><div>${loc().weeks.map((name,i)=>button(`<small>Chương ${S.area*3+i+1}</small>${name}`,"chapter:"+i)).join("")}</div></div>
  <div class="choices">${button("Ôn trắc nghiệm","fight")}${button("Sổ nhiệm vụ","quests")}${button("Thành tích","profile")}${button("Quà tặng","rewards")}</div>`;
  el.querySelector(".deskHead").after(start);
 }

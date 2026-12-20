@@ -63,28 +63,42 @@ Công cụ đọc và kiểm tra ảnh gốc khi đóng gói. Các ảnh này v�
 <details>
 <summary><b>Bản web và lịch NVIDIA</b></summary>
 
-Mở `index.html#nvidia` để dùng lịch NVIDIA. Khi có bộ ảnh phù hợp, chạy `node tools/prepare-payai-assets.cjs "D:\Assets\FireRed"` rồi mở `index.html` để chơi bản web. Bản này có bản đồ riêng, trận phản biện cuối chặng và bài minh họa huấn luyện trên dữ liệu tổng hợp. Bản web và tab mới dùng chung nội dung học, mỗi bản có kho lưu riêng. Xem [hướng dẫn lịch, đồng bộ và lịch sử NAB](reports/legacy-planner.md).
+Mở `index.html#payai` để dùng lịch học và lưu minh chứng ngay cả khi không có ảnh bản đồ. Trên trang NVIDIA, bấm **PayAI ↗** để chuyển sang lịch này. Mở `index.html#nvidia` để dùng lịch NVIDIA. Khi có bộ ảnh phù hợp, chạy `node tools/prepare-payai-assets.cjs "D:\Assets\FireRed"` rồi mở `index.html` để chơi bản web. Bản này có bản đồ riêng, trận phản biện cuối chặng và bài minh họa huấn luyện trên dữ liệu tổng hợp. Bản web và tab mới dùng chung nội dung học, mỗi bản có kho lưu riêng. Xem [hướng dẫn lịch, đồng bộ và lịch sử NAB](reports/legacy-planner.md).
 
 </details>
 
 ## 🧭 Lộ trình thực hành
 
-**[10 tuần · 270 giờ](reports/payai-roadmap.md)** từ 28/12/2026 đến 07/03/2027. Tám tuần 30 giờ và hai tuần 15 giờ quanh Tết, gồm 216 giờ dự án, 27 giờ thuật toán và 27 giờ tiếng Anh. Vào **Sổ nhiệm vụ → Lịch 10 tuần** trong tab mới hoặc **Nhiệm vụ** trên web để mở từng ngày.
+**[10 tuần · 270 giờ](reports/payai-roadmap.md)** từ 28/12/2026 đến 07/03/2027. Tám tuần 30 giờ và hai tuần 15 giờ quanh Tết. Mở **Sổ nhiệm vụ → Lịch 10 tuần** trong tiện ích hoặc `index.html#payai` trên web. Giữ 18 chương, 72 mã bài, 90 buổi bổ trợ và sáu mốc tự kiểm.
 
-18 tuần gốc trở thành 18 chương, giữ nguyên mã, thứ tự 72 bài và sáu mốc nghiệm thu. [Sổ tay thực hành PayAI](payai/learn/index.html) có 72 bài và 90 buổi bổ trợ kèm hình. Mở từ thẻ nhiệm vụ hoặc lịch 10 tuần trong ứng dụng. [Bảng đối chiếu phiên bản PayAI cũ](docs/minipay-payai.md) tách phần ôn tùy chọn khỏi lịch chính. Tiến độ cũ được giữ theo mã bài. Bài cùng chủ đề không tự động được đánh dấu hoàn tất.
+| Ngày | Bài dự án | Ôn tập | Tổng |
+|---|---|---|---|
+| T2, T5 | 2 bài × 3 giờ | DSA C++17 45 phút và tiếng Anh 30 phút | 7 giờ 15 phút |
+| T3, T6 | Nghỉ dự án | DSA C++17 45 phút và tiếng Anh 30 phút | 1 giờ 15 phút |
+| T4, T7 | 2 bài × 3 giờ | Tiếng Anh 30 phút | 6 giờ 30 phút |
+| Chủ nhật | Nghỉ | Riêng 03/01 ôn bù ngày 01/01 | 0 giờ, riêng 03/01 là 75 phút |
 
-[Bảy phần tự kiểm 80/20](docs/payai-80-20.md) nằm trong 270 giờ.
+Nghỉ từ 04 đến hết 10/02. Ngày làm dự án nên tách thành hai buổi. Lịch cuộn trên web chỉ dời bài trễ sang T2, T4, T5 hoặc T7. Có thể xem trước bài sau. Khi ghi tiến độ, hoàn tất giai đoạn hiện tại trước khi sang giai đoạn tiếp theo.
+
+### 1. Payment Core · C1–C6
+
+Dành **90 giờ đầu** cho Java, Spring Boot và PostgreSQL (45 giờ), kiểm chứng hệ thống (27 giờ), DSA C++17 (9 giờ) và tiếng Anh (9 giờ). Tập trung một câu hỏi trong mỗi bài. Trước khi sang Python, kiểm tra ba việc sau.
+
+1. [C5.3 · Kiểm thử ví nóng](reports/payai-roadmap.md#pay-w05-3). Hai lệnh khác khóa cùng chuyển 80.000 VND từ 100.000 VND. Một thành công, một bị từ chối. Lặp lại với cùng khóa để kiểm một ID duy nhất. Cả hai ca phải còn 20.000 VND và một cặp bút toán.
+2. [C5.4 · Đo hai cách khóa](reports/payai-roadmap.md#pay-w05-4). So sánh khóa hàng với kiểm tra phiên bản trên cùng tải. Báo số giao dịch thành công mỗi giây, p95, p99, số lượt thử lại, lỗi và đối soát.
+3. [C6.4 · Nghiệm thu](reports/payai-roadmap.md#pay-w06-4). Kiểm rollback, mất phản hồi sau commit, gửi lại, outbox và đối soát từ DB sạch. Nếu đã qua C6 theo bản cũ, giữ nguyên minh chứng và tự bổ sung phần đo còn thiếu.
+
+### 2. Machine Learning · C7–C8
+
+Chỉ đọc phần cần dùng của CS50P để xử lý CSV và phần Learning của CS50 AI để phân loại. So sánh quy tắc, logistic và XGBoost trên dữ liệu AML mô phỏng. Kiểm tra lệch lớp, precision, recall, AP, PR-AUC và ngân sách tối đa 20 cảnh báo/ngày. Khóa tập test trước khi chọn mô hình.
+
+### 3. Deep Learning và AI Systems · C9–C18
+
+Dùng micrograd của Karpathy để hiểu gradient rồi thử PyTorch. So điểm Python và Java qua ONNX, đo chi phí chấm điểm, kiểm tra phục hồi và trình bày kết quả. Tham khảo Stanford CS336 ở C14 khi cần phân tích hiệu năng tính toán. Chỉ thử GPU khi profiler chỉ ra lý do. Các khóa học là tài liệu chọn lọc trong giờ dự án.
+
+[Sổ tay thực hành](payai/learn/index.html) có 162 bài và buổi ôn kèm hình. Các bài thuật toán có mã C++17 và Java để đối chiếu. [Bảy phần tự kiểm](docs/payai-80-20.md) nằm trong 270 giờ. [Bảng đối chiếu cũ](docs/minipay-payai.md) giữ mối liên hệ với tiến độ trước đây.
 
 Dịch vụ Java và mô hình Python là sản phẩm người học tự xây trong quá trình thực hành. Repo này cung cấp ứng dụng học tập, câu hỏi và tiêu chí kiểm chứng.
-
-| Tuần học | Chương | Trọng tâm | Minh chứng cần tạo |
-|---|---|---|---|
-| 01–02 | 01–03 | Java, Spring Boot, PostgreSQL | CI thực thi test tích hợp, nâng cấp schema và kiểm tra quyền |
-| 02–03 | 04–06 | Giao dịch và outbox | Retry sau khi mất phản hồi chỉ ghi tiền một lần |
-| 04–05 | 07–09 | Python và ML | So sánh mô hình trên cùng ngân sách 20 cảnh báo mỗi ngày |
-| 05–07 | 10–12 | ONNX và vận hành | So điểm Python với Java, khôi phục worker, đối soát |
-| 08–09 | 13–15 | Hiệu năng và làm việc nhóm | Báo cáo k6, một PR sửa ticket mới và phản hồi review |
-| 09–10 | 16–18 | Phát hành và phỏng vấn | Nhật ký phục hồi, bản chạy từ máy sạch và demo có số đo |
 
 Vào **Sổ nhiệm vụ → Nghiệm thu** để lưu commit, lệnh chạy, số đo, lỗi cần sửa và link review cho từng chặng. Có thể xuất báo cáo văn bản và sao lưu JSON. Dữ liệu tự khai được tách khỏi XP. Xem [đối chiếu yêu cầu tuyển dụng và sáu mốc kiểm tra](reports/payai-production.md) trước khi ghi kết quả lên CV.
 
@@ -115,6 +129,7 @@ Kiểm tra giao diện tùy chọn với Playwright và Chromium. Lệnh kiểm 
 npm install --no-save --no-package-lock playwright
 npx playwright install chromium
 node tools/check-extension.cjs
+node tools/check-learn.cjs
 node tools/check-roadmap-ui.mjs
 ```
 

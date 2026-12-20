@@ -8,6 +8,7 @@ const btn=(label,cmd,cls="",extra="")=>`<button type="button" class="${cls}" dat
 const act=(label,cmd)=>btn(label+" <span>▶</span>",cmd,"go");
 const ref=k=>`<a href="${refs[k][1]}" rel="noopener noreferrer" target="_blank">${refs[k][0]} ↗</a>`;
 const count=list=>list.filter(t=>isDone(t.id)).length;
+const studyFocus=()=>PayCourse.focus(t=>isDone(t.id));
 const left=()=>tasks.find(t=>!isDone(t.id));
 const current=()=>left()?.site??5;
 const doneIn=i=>count(tasks.filter(t=>t.site===i));
@@ -16,10 +17,15 @@ const level=()=>Math.floor(points()/400)+1;
 const track=p=>`<div class="meter"><i style="width:${p}%"></i></div>`;
 const past=id=>data.proof[id]||{};
 const calendar=()=>W.plan(idate(),data.done,data.at,data.off,HOLIDAYS);
-const visible=()=>typeof PayMedia!=="undefined"&&location.hash!=="#nvidia";
+const hasMap=typeof PayMedia!=="undefined";
+const visible=()=>hasMap?location.hash!=="#nvidia":location.hash==="#payai";
 const reduced=()=>matchMedia("(prefers-reduced-motion:reduce)").matches||prefs.calm;
 const available=()=>visible()&&!document.querySelector("dialog[open]");
-const activeTask=()=>tasks.filter(t=>!isDone(t.id)&&past(t.id).started).sort((a,b)=>String(past(b.id).updated).localeCompare(String(past(a.id).updated)))[0]||left();
+const activeTask=()=>{
+ const {phase,next}=studyFocus();
+ return tasks.filter(t=>past(t.id).started&&!isDone(t.id)&&t.n<=phase?.last)
+   .sort((a,b)=>String(past(b.id).updated).localeCompare(String(past(a.id).updated)))[0]||next;
+};
 let room=null;
 let prefs={partner:25,sound:false,calm:false},world,dlg,battle,focusTaskId,ready=false,flashTimer;
 try{Object.assign(prefs,JSON.parse(localStorage.getItem("payai-prefs")||"{}"));}catch{}
@@ -166,19 +172,47 @@ function panel(title,content,cls=""){
  if(room){room.destroy();room=null;}
  dlg.className="pq "+cls;dlg.classList.toggle("calm",reduced());
  dlg.innerHTML=`<div class="dhead"><h2 id="payTitle">${title}</h2>${btn("×","close","close",'aria-label="Đóng"')}</div><div class="dcontent">${content}</div><div id="payStatus" role="status"></div>`;
- W.fill(dlg);if(!dlg.open)dlg.showModal();
+ if(hasMap)W.fill(dlg);
+ if(!dlg.open)dlg.showModal();
  dlg.scrollTop=0;dlg.querySelector(".dcontent").scrollTop=0;
  dlg.querySelector(".close").focus({preventScroll:true});
 }
+// The public build omits the optional personal map assets. Keep the same
+// task dialog, evidence and calendar available at #payai on that build.
+function studyHome(){
+ const active=activeTask(),dates=calendar(),today=idate(),done=t=>isDone(t.id);
+ const opened=new Set(Array.from($("pay").querySelectorAll("details.week[open]"),el=>el.dataset.week));
+ const light=W.lightLinks(today,left());
+ const link=(t,ok)=>btn(`<span>C${t.n}.${t.i+1} · ${t.name}<small>${ok?"Đã xong":"Dự kiến"} · ${fmt(dates[t.id])}</small></span>`,"task:"+t.id,"taskline"+(t===active?" highlight":""));
+ $("pay").innerHTML=`<main class="pay-study">
+ <header><strong>Pay<span>AI</span></strong><b>${count(tasks)}/${tasks.length} bài</b><a href="#nvidia">Lịch NVIDIA ↗</a></header>
+ <div class="study-grid">
+ <section class="study-current">${light}
+ ${active?`<div class="kicker">${PayCourse.phaseFor(active.n).title} · C${active.n}.${active.i+1}</div>
+ <h1>${active.name}</h1><p>${active.build}</p>
+ ${active.core?`<strong>Câu hỏi nghiên cứu</strong><p>${active.core.question}</p>`:""}
+ ${act((light?"Xem bài dự án":past(active.id).started?"Tiếp tục":"Mở bài")+" · "+fmt(dates[active.id]),"task:"+active.id)}`:
+ "<h1>Đã hoàn thành 72 bài</h1><p>Mở từng bài trong lịch để xem lại kết quả.</p>"}
+ <p class="study-hint">Hai buổi dự án vào T2, T4, T5 và T7. T3 và T6 dành cho DSA C++ và tiếng Anh.</p>
+ </section>
+ <section class="study-weeks"><h2>Lịch 10 tuần · 270 giờ</h2>
+ <p class="study-hint">Lịch mẫu từ 28/12/2026 đến 07/03/2027. Ngày dự kiến trên từng bài tự dời nếu bạn học trễ.</p>
+ ${W.scheduleHTML(today,done,link)}
+ </section></div></main>`;
+ if(opened.size)for(const d of $("pay").querySelectorAll("details.week")){
+   if(opened.has(d.dataset.week))d.open=true;
+ }
+}
 function refresh(){
  if(!ready)return;
+ if(!hasMap){if(visible())studyHome();return;}
  xpCache.clear();
  const active=activeTask(),n=active?.site??5,xp=points(),total=count(tasks);
  if(!owned().includes(prefs.partner))prefs.partner=starter()||0;
  $("payProfile").innerHTML=`${icon("trainer","trainer")}<div><div class="spread"><b>Hoàng</b><em>Lv. ${two(level())}</em></div><div class="xptext"><b>XP</b> ${xp%400} / 400</div>${track(xp%400/4)}</div>${btn(icon(prefs.partner?"mon"+form(prefs.partner):"ball","pal"),"team","partner",'aria-label="Đổi bạn đồng hành"')}`;
  $("payMission").innerHTML=`<div class="qtitle">${icon("note")}<b>Nhiệm vụ chính</b></div>
  <div class="qbody">${active?`<div class="kicker">Chương ${two(active.n)} &nbsp; · &nbsp; ${sites[n].name}</div>
- <h2>${active.name}</h2><p>${active.build}</p><div class="reward"><span>${icon("star")} +100 XP</span><span>${icon("clock")} 3 giờ</span></div>
+ ${W.lightLinks(idate(),active)||`<h2>${active.name}</h2><p>${active.build}</p>`}<div class="reward"><span>${icon("star")} +100 XP</span><span>${icon("clock")} 3 giờ</span></div>
  ${act(past(active.id).started?"Tiếp tục nhiệm vụ":"Đến "+sites[n].name,past(active.id).started?"task:"+active.id:"go:"+n)}`:
  `<h2>Hoàn tất PayAI!</h2><p>Bạn đã hoàn thành 72 nhiệm vụ. ${badgeCount()===6?"Mở bảng vàng để xem lại thành tích.":"Gặp Minh để hoàn tất các thử thách còn lại."}</p>${act(badgeCount()===6?"Bảng vàng":"Gặp Minh","story")}`}</div>`;
  $("payBadges").innerHTML=`<div class="spread"><b>Huy hiệu</b><strong>${badgeCount()} / 6</strong></div>
@@ -273,10 +307,11 @@ function site(i,week){
 function plan(){
  const dates=calendar(),next=left(),last=tasks.filter(t=>!isDone(t.id)).at(-1);
  const row=w=>btn(`<i>${two(w.n)}</i><span>${w.title}<small>${fmt(dates[w.rows[0].id])} – ${fmt(dates[w.rows[3].id])} · ${count(w.rows)}/4</small></span>›`,"week:"+w.n,"taskline"+(next?.n===w.n?" highlight":""));
- panel("Lộ trình PayAI",`<div class="qbox"><div class="kicker">Java / NAB · AI Systems Engineering</div><h3>10 tuần · 72 nhiệm vụ · 270 giờ</h3>
- <p>28/12/2026 – 07/03/2027 · Nghỉ 01/01 và 04–10/02. C là chương gốc. Ngày hai bài, học hai buổi riêng. Ngày thực tế bên cạnh tên bài tự dời khi nghỉ hoặc trễ.</p>
+ panel("Lộ trình PayAI",`<div class="qbox"><div class="kicker">Payment Core → ML → AI Systems</div><h3>10 tuần · 72 nhiệm vụ · 270 giờ</h3>
+ <p>28/12/2026 – 07/03/2027 · Nghỉ 01/01 và 04–10/02. Hai buổi dự án vào T2, T4, T5 và T7. T3 và T6 chỉ ôn nhẹ. Ngày thực tế bên cạnh tên bài tự dời khi nghỉ hoặc trễ.</p>
  <b>${next?`Buổi tiếp theo ${fmt(dates[next.id])} · Dự kiến xong ${dates[last.id].split("-").reverse().join("/")}`:"Đã hoàn thành toàn bộ nhiệm vụ"}</b>
  ${next&&dates[last.id]>PayCourse.schedule.end?"<p>Lịch cuộn đã vượt 10 tuần. Giữ đủ các buổi còn lại và dời ngày hoàn tất.</p>":""}</div>
+ ${W.lightLinks(idate(),next)}
  ${W.scheduleHTML(idate(),t=>isDone(t.id),(t,ok)=>btn(`<i>${ok?"✓":"›"}</i><span>C${t.n}.${t.i+1} · ${t.name}<small>${ok?"Đã xong":"Dự kiến"} · ${fmt(dates[t.id])} · 3 giờ</small></span>`,"task:"+t.id,"taskline"+(next===t?" highlight":"")))}
  <h3>Tra cứu theo chương</h3>
  ${sites.map((s,i)=>`<section class="planrow"><div class="spread"><b>${i+1}. ${s.title}</b><small>${doneIn(i)}/12</small></div>${weeks.filter(w=>w.site===i).map(row).join("")}</section>`).join("")}
@@ -286,19 +321,20 @@ const drafts={};
 function task(t){
  focusTaskId=t.id;
  const w=weeks[t.n-1],p=past(t.id),done=isDone(t.id),a=activeTask();
+ const {phase,next}=studyFocus(),preview=!done&&phase&&t.n>phase.last;
  panel(`Chương ${two(t.n)} · Buổi ${t.i+1}/4`,`
- ${btn("‹ "+sites[t.site].name,"week:"+t.n,"backlink")}
+ ${hasMap?btn("‹ "+sites[t.site].name,"week:"+t.n,"backlink"):btn("‹ Lịch 10 tuần","close","backlink")}
  <h3>${t.name}</h3>
  <div class="kicker">Tuần ${PayCourse.schedule.byId[t.id].week} · ${fmt(calendar()[t.id])} · 2 × 90 phút · 100 XP</div>
- ${!done&&a!==t?`<p class="warn">Đang ưu tiên ${esc(a.name)}. Bạn có thể xem trước hoặc chọn nhận bài này.</p>`:""}
+ ${!done&&a!==t?`<p class="warn">Đang ưu tiên ${esc(a.name)}. ${preview?"Xem trước · Hoàn thành "+phase.title+" trước khi chuyển giai đoạn.":"Bạn có thể xem trước hoặc chọn nhận bài này."}</p>`:""}
  ${W.studyCard(t)}
  <div class="qbox"><b>01 &nbsp; Thực hành · 90 phút</b><p>${t.build}</p>
  <b>02 &nbsp; Kiểm chứng · 90 phút</b><p>${t.verify}</p></div>
- <details class="week"><summary>Tài liệu gốc và mục tiêu chương</summary><p>${w.out}</p>${w.refs.map(ref).join("")}<p><b>DSA · ${w.topic}</b> · 45 phút</p>${w.drills.map(([name,url],j)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${j?"Dự phòng":"Bài chính"} · ${name} ↗</a>`).join("")}<p><b>Biến thể · 45 phút</b> ${w.transfer}</p><p>Tự dự đoán, viết test, sửa và giải thích chi phí. Thử trước khi hỏi AI.</p>${w.gate?`<p><b>Nghiệm thu</b> ${w.gate}</p>`:""}<p><b>Tiếng Anh · 3 × 30 phút</b></p><p lang="en">${w.english}</p><p>Hỏi rõ yêu cầu, viết PR dưới 120 từ, demo 90 giây và trả lời câu hỏi mới bằng một test hoặc số đo.</p></details>
+ <details class="week"><summary>Tài liệu gốc và mục tiêu chương</summary><p>${w.out}</p>${w.refs.map(ref).join("")}<p><b>DSA C++17 · ${w.topic}</b> · 45 phút</p>${w.drills.map(([name,url],j)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${j?"Dự phòng":"Bài chính"} · ${name} ↗</a>`).join("")}<p><b>Biến thể · 45 phút</b> ${w.transfer}</p><p>Tự dự đoán, viết test, sửa và giải thích chi phí. Thử trước khi hỏi AI.</p>${w.gate?`<p><b>Nghiệm thu</b> ${w.gate}</p>`:""}<p><b>Tiếng Anh · 3 × 30 phút</b></p><p lang="en">${w.english}</p><p>Hỏi rõ yêu cầu, viết PR dưới 120 từ, demo 90 giây và trả lời câu hỏi mới bằng một test hoặc số đo.</p></details>
  ${t.n===1&&t.i===0?`<details class="week"><summary>Bắt đầu trên Windows</summary><p>Tải khung Maven từ <a href="https://start.spring.io/" target="_blank" rel="noopener">Spring Initializr ↗</a> với Java 21, Spring Web và Validation. Sau khi giải nén, mở PowerShell tại thư mục có pom.xml.</p><pre>java -version\n.\\mvnw.cmd test\n.\\mvnw.cmd spring-boot:run</pre><p>Sau khi viết controller, mở cửa sổ thứ hai và chạy</p><pre>Invoke-RestMethod http://localhost:8080/api/status</pre></details>`:""}
  ${done?`<div class="qbox"><b>✓ Đã ghi nhận · ${esc(p.at||"")}</b><p>${esc(p.reason||p.url||"")}</p>${p.url&&/^https?:\/\//i.test(p.url)?`<a href="${esc(p.url)}" rel="noopener noreferrer" target="_blank">Mở minh chứng ↗</a>`:""}</div>
- ${doneIn(t.site)===12&&!wonBadge(t.site)?act("Đấu lấy huy hiệu","exam:"+t.site):""}<div class="rowbtn">${btn("Mở lại bài","undo:"+t.id,"sub")}${left()?btn("Bài tiếp theo ›","task:"+left().id,"sub"):btn("Xem hồ sơ","journal","sub")}</div>`:
- !p.started?act("Nhận nhiệm vụ","accept:"+t.id):`<form id="proofPay">
+ ${hasMap&&doneIn(t.site)===12&&!wonBadge(t.site)?act("Đấu lấy huy hiệu","exam:"+t.site):""}<div class="rowbtn">${btn("Mở lại bài","undo:"+t.id,"sub")}${left()?btn("Bài tiếp theo ›","task:"+left().id,"sub"):btn(hasMap?"Xem hồ sơ":"Về lịch",hasMap?"journal":"close","sub")}</div>`:
+ preview?act("Về C"+next.n+"."+(next.i+1)+" · "+next.name,"task:"+next.id):!p.started?act("Nhận nhiệm vụ","accept:"+t.id):`<form id="proofPay">
  <label>Kết quả tự kiểm hoặc link commit / PR<textarea maxlength="2400" required placeholder="Ghi lệnh đã chạy, kết quả mong đợi và kết quả thực tế…" id="payProof">${esc(drafts[t.id]??p.reason??p.url??"")}</textarea></label>
  <label class="confirm"><input type="checkbox" required> Tôi đã tự kiểm tra các tiêu chí ở bước 02.</label>
  <button class="go" type="submit">Hoàn thành +100 XP <span>▶</span></button></form>`}`);
@@ -321,10 +357,10 @@ function report(){
  a.href=url;a.download="PayAI-"+idate()+".md";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 function guide(){
- panel("Cách chơi và học",`<div class="qbox"><b>Đi đến nơi học</b><p>Bắt đầu ở phòng ngủ. Đi xuống cầu thang, bước lên thảm đỏ rồi tìm giáo sư An ở phía đông bắc. Chọn một Pokémon và nhận bài đầu tiên. Phím B mở bản đồ toàn vùng. Sau nhiệm vụ đầu tiên, nhấn V hoặc chọn Xe đạp để đi nhanh hơn ngoài trời. Đứng sát biển chỉ đường rồi nhấn E để đọc. Chạm tên điểm đến khi đang ngoài trời để Red tự đi. Dùng WASD, phím mũi tên hoặc chạm đường để di chuyển. Giữ Shift hoặc X để chạy. Vào cửa, đến gần người hướng dẫn và nhấn E hoặc Z để nói chuyện. Phím M mở cài đặt, H mở hướng dẫn, X để quay lại. Vào Phòng AI và chọn Huấn luyện AI để thử điều chỉnh ngân sách cảnh báo. Chọn chương, nhận nhiệm vụ và lưu kết quả sau khi tự kiểm.</p>
+ panel("Cách chơi và học",`<div class="qbox"><b>Đi đến nơi học</b><p>Bắt đầu ở phòng ngủ. Đi xuống cầu thang, bước lên thảm đỏ rồi tìm giáo sư An ở phía đông bắc. Chọn một Pokémon và nhận bài đầu tiên. Phím B mở bản đồ toàn vùng. Sau nhiệm vụ đầu tiên, nhấn V hoặc chọn Xe đạp để đi nhanh hơn ngoài trời. Đứng sát biển chỉ đường rồi nhấn E để đọc. Chạm tên điểm đến khi đang ngoài trời để Red tự đi. Dùng WASD, phím mũi tên hoặc chạm đường để di chuyển. Giữ Shift hoặc X để chạy. Vào cửa, đến gần người hướng dẫn và nhấn E hoặc Z để nói chuyện. Phím M mở cài đặt, H mở hướng dẫn, X để quay lại. Sau khi chốt Payment Core ở chương 6, vào Phòng AI để thử điều chỉnh ngân sách cảnh báo. Chọn chương, nhận nhiệm vụ và lưu kết quả sau khi tự kiểm.</p>
  <b>Bước vào cỏ để đấu</b><p>Khi đi trong cỏ, mỗi bước có thể gặp Pokémon. Chọn Trả lời rồi bấm 1–4 hoặc dùng mũi tên và Z. Bạn khởi đầu với 2 HP, đối thủ có 3. Cấp 16 và 32 cho bạn thêm 1 HP mỗi mốc. Giảm còn 1 HP để ném bóng hoặc trả lời thêm để hạ đối thủ. Mỗi trận thường được dùng một bình hồi 1 HP và đổi bạn một lần. Rút lui để dừng trận.</p>
  <b>Thử thách của Minh</b><p>Hoàn thành 12 bài thực hành tại một địa điểm, sau đó trả lời đúng cả 3 câu của Minh để nhận huy hiệu. Trận này không dùng vật phẩm. Hãy mở Hành trình để xem cốt truyện và bảng vàng. Mở Đội hình để xem EXP, cấp tiến hóa và Pokédex. Mỗi lần thắng hoặc thu phục, Pokémon đang chiến đấu nhận thêm 15 EXP. Trong Pokédex, chọn tên một loài để xem cách tìm và số huy hiệu cần có. Mở Hồ sơ để xem huy hiệu và XP học tập.</p></div>
- <h3>Học theo quy tắc 80/20</h3><p>10 tuần, 270 giờ. Mỗi chương có bốn bài 180 phút, một bài DSA và một biến thể 45 phút mỗi bài, ba buổi tiếng Anh 30 phút. Học hai bài vào ngày giữa mỗi chương, nghỉ giữa hai buổi. Xem ngày ôn ở Lộ trình.</p>
+ <h3>Học theo quy tắc 80/20</h3><p>10 tuần, 270 giờ. Mỗi chương có bốn bài 180 phút, một bài DSA và một biến thể 45 phút mỗi bài, ba buổi tiếng Anh 30 phút. Học hai bài vào T2, T4, T5 và T7. T3 và T6 ôn C++17 và tiếng Anh. Xem ngày ôn ở Lộ trình.</p>
  <p>Giữ một ứng dụng Spring Boot, một PostgreSQL, một worker và một mô hình CPU. Chỉ thêm Kafka, Kubernetes, GPU hoặc cloud sau khi đo được nhu cầu. Chạy local với tiền và dữ liệu giả lập.</p>
  <h3>Chuẩn bị OJT</h3><p>Ưu tiên giao dịch đúng khi có lỗi, huấn luyện không rò rỉ, suy luận có đối chứng và phát hành có thể phục hồi. Ghi lại một quyết định bị bác bỏ ở mỗi chặng.</p>
  <p>Đề xuất cho AiTA là chọn mẫu cảnh báo cần gán nhãn khi ngân sách có hạn. Hướng lab thứ hai cần xác nhận với giảng viên về CPU/GPU và đề tài. Dùng N-Body để đối chiếu kỹ năng profiling. Chưa có cam kết nhận đề tài.</p>
@@ -588,10 +624,10 @@ function answer(i){
 function commands(e){
  const el=e.target.closest("[data-cmd]");if(!el)return;
  const [cmd,arg]=el.dataset.cmd.split(":");
- if(!starter()&&["accept","arena","battle","exam","team","grass","partner"].includes(cmd)){
+ if(hasMap&&!starter()&&["accept","arena","battle","exam","team","grass","partner"].includes(cmd)){
    announce("Gặp giáo sư An để chọn bạn đồng hành trước nhé.");return;
  }
- if(cmd!=="expand"&&cmd!=="dir"&&cmd!=="grass"&&cmd!=="go")world.stop();
+ if(cmd!=="expand"&&cmd!=="dir"&&cmd!=="grass"&&cmd!=="go")world?.stop();
  const t=tasks.find(t=>t.id===arg);
  if(cmd!=="answer"&&cmd!=="dir"&&cmd!=="audio")sound("menu-1");
  switch(cmd){
@@ -603,6 +639,7 @@ function commands(e){
  case "week":site(weeks[+arg-1].site,+arg);break;
  case "task":task(t);break;
  case "accept":
+   if(t.n>studyFocus().phase?.last){task(t);break;}
    for(const other of tasks)if(past(other.id).started&&!isDone(other.id))proof(other.id,{started:false});
    proof(t.id,{started:true});commit();task(t);announce("Đã nhận nhiệm vụ");break;
  case "undo":if(wonBadge(t.site))mark("pay-exam-"+t.site,false);mark(t.id,false);proof(t.id,{started:false});commit();task(t);break;
@@ -662,14 +699,34 @@ function commands(e){
 function switchPage(){
  const show=visible();
  document.documentElement.classList.toggle("pay-view",show);
- window.scrollTo(0,0);
- document.title=show?"PayAI · Hành trình AI Systems":"Hôm nay làm gì – NVIDIA · Hardcore";
+ window.scrollTo({top:0,left:0,behavior:"instant"});
+ document.title=show?"PayAI · Lộ trình AI Systems":"Hôm nay làm gì – NVIDIA · Hardcore";
  if(!show){dlg.close();world?.stop();return;}
  world?.start();refresh();
 }
 async function init(){
  dlg=$("payDialog");switchPage();window.addEventListener("hashchange",switchPage);
- if(typeof PayMedia==="undefined"){document.querySelectorAll('a[href="#payai"]').forEach(a=>{if(a.matches(".brand"))a.href="#nvidia";else a.hidden=true;});return;}
+ for(const node of [dlg,$("pay")])node.addEventListener("click",commands);
+ dlg.addEventListener("input",e=>{if(e.target.id==="payProof")drafts[focusTaskId]=e.target.value;});
+ dlg.addEventListener("close",()=>{if(!dlg.open){battle=null;room?.destroy();room=null;if(pendingGrowth)showGrowth();}world?.start();});
+ dlg.addEventListener("submit",e=>{
+   e.preventDefault();const taskId=focusTaskId,txt=$("payProof").value.trim(),url=/^https?:\/\/[^\s/]+\/\S+$/i.test(txt);
+   if(!url&&txt.length<16){announce("Ghi kết quả cụ thể hơn hoặc dán link minh chứng.");$("payProof").focus();return;}
+   if(isDone(taskId)){announce("Nhiệm vụ đã xong trên thiết bị khác.");return;}
+   const pending=tasks.find(t=>t.id===taskId);
+   if(pending.n>studyFocus().phase?.last){task(pending);return;}
+   if(!hasMap){
+     proof(taskId,{started:false,url:url?txt:"",reason:url?"":txt,at:idate()});
+     mark(taskId,true,{proof:true});delete drafts[taskId];
+     commit();task(pending);announce("Đã lưu kết quả");return;
+   }
+   const last=level(),trainer=past(taskId).trainer||companion(),old=form(trainer),wasLvl=lvl(trainer);proof(taskId,{trainer:past(taskId).trainer||trainer,exp:90,started:false,url:url?txt:"",reason:url?"":txt,q:[],at:idate()});mark(taskId,true,{proof:true});delete drafts[taskId];
+   commit();growth(trainer,old);task(tasks.find(t=>t.id===taskId));sound("power-up");announce("+100 XP · +90 EXP"+(lvl(trainer)>wasLvl?" · "+member(trainer)+" Lv. "+lvl(trainer):"")+(level()>last?" · Hoàng Lv. "+level():""));
+ });
+ if(!hasMap){
+  document.querySelector('a.brand[href="#payai"]').href="#nvidia";
+  ready=true;refresh();return;
+ }
  try{
   await W.load();
   home();ready=true;savePrefs();refresh();
@@ -680,21 +737,11 @@ async function init(){
  }catch(e){
   console.error(e);$("pay").innerHTML="<p>Thiếu dữ liệu hình ảnh PayAI. Mở bản HTML đã đóng gói hoặc <a href='#nvidia'>xem lịch NVIDIA</a>.</p>";return;
  }
- for(const node of [dlg,$("pay")])node.addEventListener("click",commands);
  $("pay").addEventListener("pointerdown",e=>{
    const b=e.target.closest("[data-dir]");if(!b)return;
    b.setPointerCapture(e.pointerId);b.classList.add("held");world.hold(b.dataset.dir);
  });
  for(const name of ["pointerup","pointercancel","lostpointercapture"])$("pay").addEventListener(name,e=>{const b=e.target.closest("[data-dir]");if(b){b.classList.remove("held");world.release();}});
- dlg.addEventListener("input",e=>{if(e.target.id==="payProof")drafts[focusTaskId]=e.target.value;});
- dlg.addEventListener("close",()=>{if(!dlg.open){battle=null;room?.destroy();room=null;if(pendingGrowth)showGrowth();}world.start();});
- dlg.addEventListener("submit",e=>{
-   e.preventDefault();const taskId=focusTaskId,txt=$("payProof").value.trim(),url=/^https?:\/\/[^\s/]+\/\S+$/i.test(txt);
-   if(!url&&txt.length<16){announce("Ghi kết quả cụ thể hơn hoặc dán link minh chứng.");$("payProof").focus();return;}
-   if(isDone(taskId)){announce("Nhiệm vụ đã xong trên thiết bị khác.");return;}
-   const last=level(),trainer=past(taskId).trainer||companion(),old=form(trainer),wasLvl=lvl(trainer);proof(taskId,{trainer:past(taskId).trainer||trainer,exp:90,started:false,url:url?txt:"",reason:url?"":txt,q:[],at:idate()});mark(taskId,true,{proof:true});delete drafts[taskId];
-   commit();growth(trainer,old);task(tasks.find(t=>t.id===taskId));sound("power-up");announce("+100 XP · +90 EXP"+(lvl(trainer)>wasLvl?" · "+member(trainer)+" Lv. "+lvl(trainer):"")+(level()>last?" · Hoàng Lv. "+level():""));
- });
  document.addEventListener("keydown",e=>{
    if(e.defaultPrevented||!visible()||e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
    const code=e.key.toLowerCase();

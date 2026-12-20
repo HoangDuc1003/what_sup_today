@@ -658,35 +658,40 @@ const PayNotes = {
   "answer": "Khóa mới tạo ý định mới. Khi lần trước đã commit, tác động có thể xảy ra lần hai."
  },
  "pay-w05-3": {
-  "ask": "32 luồng tranh một số dư",
-  "why": "Dùng DB thật và 32 tác vụ độc lập. Cho tất cả chờ tại cùng một điểm rồi thả. Mỗi lần rút 10 từ ví có 100 nên nhiều nhất 10 lần thành công. Lặp với một khóa chung trên dữ liệu khởi tạo lại.",
+  "ask": "Hai yêu cầu đồng thời có đại diện cho cùng một giao dịch?",
+  "why": "Thử hai lệnh chuyển 80.000 VND khi ví chỉ có 100.000 VND. Nếu hai khóa khác nhau, một lệnh phải bị từ chối vì thiếu tiền. Nếu cùng khóa và nội dung, cả hai phản hồi cuối phải trỏ về một giao dịch. Kiểm số dư và số bút toán từ kết nối mới sau commit.",
   "pic": "#Yêu cầu=32>Thành công=10>Từ chối=22",
   "steps": [
-   "Dùng 32 luồng và barrier trước lúc mượn kết nối. Tắt cờ lỗi HTTP của C5.2.",
-   "Thử từng kịch bản với DB riêng. Thu toàn bộ kết quả, đóng executor sau thử và ghi lỗi kỹ thuật.",
-   "So số lệnh/ID thực trong DB với kỳ vọng, tổng số dư trước sau và số lần timeout."
+   "Đặt barrier trước khi mượn kết nối. Thử 2 luồng với 2 khóa, sau đó 2 luồng với 1 khóa trên DB mới. Tắt mô phỏng mất phản hồi.",
+   "Tăng lên 32 luồng như ví dụ. Đặt lại số dư về 100 và rút 10 mỗi lệnh. Chạy cả hai chiều chuyển trên bộ dữ liệu riêng.",
+   "Chờ các Future, ghi timeout, đếm ID đã commit, đối chiếu từng cặp bút toán và tổng tiền. Kiểm thêm trường hợp chạy qua hai tiến trình."
   ],
   "code": "var gate = new CyclicBarrier(32);\n// Dùng executor có đủ 32 luồng, chưa giữ kết nối DB\nvar jobs = IntStream.range(0,32).mapToObj(i ->\n  pool.submit(() -> {\n    gate.await(10, TimeUnit.SECONDS);\n    return send(\"K\"+i, 10);\n  })).toList();",
   "rows": [
    [
-    "Biến thể",
-    "Khóa",
-    "Lệnh đã ghi"
+    "Kịch bản",
+    "ID đã ghi",
+    "Số dư nguồn"
    ],
    [
-    "Độc lập",
-    "32",
-    "10"
-   ],
-   [
-    "Cùng ý định",
+    "2 lệnh khác khóa",
     "1",
-    "1"
+    "20.000"
    ],
    [
-    "Hai chiều",
-    "Riêng",
-    "Tổng không đổi"
+    "2 lệnh cùng khóa",
+    "1",
+    "20.000"
+   ],
+   [
+    "32 lệnh khác khóa",
+    "10",
+    "0"
+   ],
+   [
+    "32 lệnh cùng khóa",
+    "1",
+    "90"
    ]
   ],
   "tip": "Chờ mọi Future với timeout, phân loại lỗi kỹ thuật riêng. Nếu lấy kết nối trước barrier và pool có ít hơn 32 kết nối, test có thể kẹt vì chính cách dựng thử nghiệm.",
@@ -694,13 +699,13 @@ const PayNotes = {
   "answer": "Không. Đếm ID duy nhất và bút toán trong DB. Một khóa lặp chỉ được tạo một cặp bút toán."
  },
  "pay-w05-4": {
-  "ask": "Khi nào thử lại, khi nào dừng?",
-  "why": "ADR là ghi chú quyết định gồm bối cảnh, lựa chọn, phương án bỏ qua và hệ quả. Phân loại theo trạng thái giao dịch để ngăn vòng retry mù và tránh khuếch đại tải.",
-  "pic": "bug Lỗi>test Phân loại>clock Giới hạn>file ADR",
+  "ask": "Cách khóa nào giữ đúng sổ và có p99 thấp hơn?",
+  "why": "Khóa bi quan chờ quyền sửa hàng. Khóa lạc quan kiểm tra phiên bản đã đọc khi cập nhật. Nếu có xung đột, toàn bộ giao dịch phải quay lui rồi mới thử lại. Tính cả thời gian chờ và thử lại khi đo độ trễ người gọi.",
+  "pic": "lock Khóa hàng>clock So với version>chart TPS và p99>test Đối soát",
   "steps": [
-   "Chọn ba lỗi trong bảng, xác định tầng chịu trách nhiệm và giới hạn tổng thời gian trước khi chạy.",
-   "Lặp lại thí nghiệm tranh chấp mười lần, giữ cùng tập seed để có thể chạy lại.",
-   "Viết ADR với bảng kết quả trên từng vòng, nêu rõ một trường hợp tuyệt đối không retry."
+   "Chạy lại C5.3 trên cả hai bản, ít nhất 10 vòng, ghi seed, ID đơn nhất, lỗi và sai lệch. Sửa sai sổ trước khi đo tốc độ.",
+   "Đo ở DB riêng đủ tiền. Giữ nguyên số lệnh, số luồng, tỷ lệ ví nóng, pool và phần cứng. Làm nóng, đặt lại dữ liệu rồi chạy A/B, B/A, A/B.",
+   "Lưu số liệu từng lượt theo ví dụ ở mục 9. So p99, TPS, số lần thử lại và lỗi. Ghi quyết định cùng giới hạn của thí nghiệm trong ADR."
   ],
   "code": "Ví dụ chính sách thử nghiệm\nTổng 3 lượt trong 2 giây, chỉ một tầng retry\nChờ ngẫu nhiên 0–100 ms rồi 0–200 ms\nTheo dõi attempts, timeout, drift và ID duy nhất",
   "rows": [
@@ -725,7 +730,7 @@ const PayNotes = {
     "Chưa rõ"
    ]
   ],
-  "tip": "Chạy lại C5.3 với 10 seed cố định. Lưu số thành công, từ chối, lỗi khóa, timeout và drift của từng vòng. Không dùng trung bình để che một vòng lệch sổ.",
+  "tip": "Đừng lấy 32 yêu cầu làm mẫu đo p99. Thu nhiều mẫu cho mỗi cấu hình. Đếm riêng timeout và giới hạn retry. Giao dịch thiếu tiền là lỗi nghiệp vụ. Mất phản hồi sau commit thì tra lại theo khóa cũ.",
   "quiz": "Nếu client và service đều thử 3 lần thì tệ nhất bao nhiêu lần gọi xuống dưới?",
   "answer": "Có thể tới 9 lần. Đặt ngân sách ở một tầng và ghi rõ phạm vi."
  },
@@ -869,7 +874,7 @@ const PayNotes = {
     "70 / 50"
    ]
   ],
-  "tip": "Lưu trạng thái trước, sau lỗi và sau retry từ truy vấn thật. Dùng tên trường trong hướng dẫn đối soát đi kèm. Nhờ bạn chạy từ README sạch và ghi chỗ họ bị kẹt.",
+  "tip": "Kiểm bằng kết nối mới. Lưu log hai ca retry và bảng đo C5.4. Nếu còn sai lệch, lỗi tranh chấp chưa giải thích hoặc chưa đo được p99, quay lại C5 trước khi xác nhận xong C6.4.",
   "quiz": "Cùng số dư cuối có đủ chứng minh hai thí nghiệm khác nhau?",
   "answer": "Chưa. Cần trạng thái trung gian và số bút toán, outbox theo từng lần. Lưu kết quả kiểm tra cùng commit."
  },
@@ -1099,9 +1104,9 @@ const PayNotes = {
   "why": "Hồi quy logistic cộng các đặc trưng theo trọng số rồi dùng sigmoid. Chuẩn hóa bằng thống kê train để các thang đo dễ so sánh. Thử class_weight trên cùng validation và giữ danh sách đặc trưng.",
   "pic": "file X train>py StandardScaler>chart Logistic>test So trên val",
   "steps": [
-   "Chuẩn bị ma trận đặc trưng bằng mẫu Python bên dưới. Cột nhãn phải tách riêng khỏi đầu vào.",
-   "Fit hai pipeline trên train. Lấy xác suất lớp 1 trên val, không làm tròn trước khi xếp hạng.",
-   "Dùng metrics và average_precision_score như C8.2. In confusion_matrix(y_val,p>=0.5) từ sklearn.metrics."
+   "Tách nhãn khỏi đặc trưng. Dùng các mốc thời gian đã chốt ở C7, chỉ fit trên train.",
+   "Thử class_weight=None và balanced. Giữ xác suất lớp 1 chưa làm tròn. Dùng thêm XGBoost ở mục 9 làm đối chứng.",
+   "Trên validation, lưu AP, PR-AUC hình thang, precision, recall và recall@20. Ghi cả ma trận nhầm lẫn ở ngưỡng đã chọn."
   ],
   "code": "from sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nm = make_pipeline(StandardScaler(),\n    LogisticRegression(class_weight=\"balanced\",random_state=7))\nm.fit(X_train,y_train)\np = m.predict_proba(X_val)[:,1]",
   "rows": [
@@ -1276,7 +1281,7 @@ const PayNotes = {
  },
  "pay-w09-4": {
   "ask": "Chốt quyết định trước khi mở tập test",
-  "why": "So quy tắc, logistic và MLP trên đúng cùng tập validation. Viết quy tắc chọn trước, khóa phiên bản mã, fixture, múi giờ và ngân sách. Sau đó chấm một lần trên test.",
+  "why": "So quy tắc, logistic, XGBoost và MLP trên cùng validation. Chốt quy tắc chọn và khóa phiên bản mã, dữ liệu, múi giờ và ngân sách. Chấm một lượt trên test. Bảng dưới minh họa cách phá hòa với ba phương án.",
   "pic": "#Quy tắc=40>Logistic=65>MLP=65",
   "steps": [
    "Chốt lựa chọn bằng bảng validation. Lưu tên model, scaler, ID, checksum, commit và quy tắc hòa.",

@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import {pathToFileURL} from "node:url";
+import {build} from "./build-extension.cjs";
+
+// No personal media, Chrome profile or OAuth configuration is needed. The full
+// MV3 lifecycle and optional map pack are covered separately by check-extension.
+export async function checkPayFocus(browser,origin,artifacts){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"pay-focus-"));
+ try{
+  build(dir,undefined,null);
+  for(const width of [375,1280]){
+   const context=await browser.newContext({viewport:{width,height:840},timezoneId:"Asia/Ho_Chi_Minh",reducedMotion:"reduce"});
+   const page=await context.newPage(),errors=[];
+   page.setDefaultTimeout(5000);
+   page.on("pageerror",err=>errors.push(err.message));
+   await page.route("**/*",route=>{
+    const url=new URL(route.request().url());
+    if(url.pathname.endsWith("/media.local.js"))return route.fulfill({contentType:"text/javascript",body:""});
+    return url.origin===origin||url.protocol==="file:"?route.continue():route.abort();
+   });
+   const capture=async name=>{
+    assert.deepEqual(errors,[]);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name);
+    await page.screenshot({path:path.join(artifacts,"pay-"+name+"-"+width+".png")});
+   };
+   await page.clock.setFixedTime(new Date("2027-01-26T19:00:00+07:00"));
+   await page.goto(origin+"/#nvidia");
+   await page.locator('a.nav-btn[href="#payai"]').click();
+   await page.waitForSelector(".pay-study .pay-light");
+   assert.equal(await page.locator(".pay-study .week").count(),10);
+   assert.equal(await page.locator(".pay-study .taskline").count(),72);
+   assert.match(await page.locator(".pay-study .pay-light a").first().getAttribute("href"),/#english-1-2$/);
+   const light=await page.locator(".study-current .pay-light").boundingBox();
+   assert.ok(light.y>=0&&light.y+light.height<=840,"Both short reviews should be visible on entry");
+   assert.equal(await page.locator(".pay-study .pay-light a").count(),2);
+   await capture("school");
+   await page.locator(".study-current .go").click();
+   await page.locator('[data-cmd="accept:pay-w01-1"]').click();
+   await page.fill("#payProof","QA only · GET /api/status returned HTTP 200");
+   await page.check("#proofPay input");
+   await page.click("#proofPay button");
+   await page.waitForSelector('[data-cmd="undo:pay-w01-1"]');
+   await page.clock.setFixedTime(new Date("2027-01-27T09:00:00+07:00"));
+   await page.reload();
+   await page.waitForSelector('.study-current [data-cmd="task:pay-w01-2"]');
+   assert.equal(await page.locator(".pay-light").count(),0);
+   await capture("core");
+   await page.locator(".study-weeks .week").nth(3).locator("summary").click();
+   await page.click('[data-cmd="task:pay-w07-1"]');
+   assert.equal(await page.locator('#payDialog [data-cmd^="accept:"]').count(),0);
+   await page.click('#payDialog [data-cmd="task:pay-w01-2"]');
+   await page.waitForSelector('#payDialog [data-cmd="accept:pay-w01-2"]');
+   await page.keyboard.press("Escape");
+   await page.goto(pathToFileURL(path.join(dir,"newtab.html")).href);
+   await page.waitForSelector("#desk .deskGrid");
+   await page.click('[data-action="region:2"]');
+   await page.click('[data-action="chapter:0"]');
+   await page.click('[data-action="task:24"]');
+   assert.equal(await page.locator("#proof").count(),0);
+   await page.click('#window [data-action="study:0"]');
+   await page.waitForSelector("#proof");
+   await capture("extension-task");
+   // Simulate an existing v1 save at the boundary, with an older proof.
+   await page.evaluate(()=>{
+     const state=JSON.parse(localStorage.getItem("payai-newtab-v1"));
+     state.done=Array.from({length:24},(_,i)=>i);
+     for(const i of state.done)state.proof[i]={at:"2027-01-16",reason:"old proof "+i,trainer:state.lead};
+     localStorage.setItem("payai-newtab-v1",JSON.stringify(state));
+   });
+   await page.reload();
+   await page.waitForSelector("#desk .deskGrid");
+   assert.deepEqual(await page.evaluate(()=>[S.area,S.done.size,S.proof[23].reason]),[2,24,"old proof 23"]);
+   await page.click('[data-action="current"]');
+   await page.waitForSelector("#proof");
+   assert.match(await page.locator("#window").innerText(),/CS50P/);
+   // Leaving a single lock benchmark incomplete brings a migrated save
+   // back to that task even after a later lesson was already completed.
+   await page.evaluate(()=>{
+     const state=JSON.parse(localStorage.getItem("payai-newtab-v1"));
+     state.done.splice(19,1);
+     delete state.proof[19];
+     localStorage.setItem("payai-newtab-v1",JSON.stringify(state));
+   });
+   await page.clock.setFixedTime(new Date("2027-01-29T19:00:00+07:00"));
+   await page.reload();
+   await page.waitForSelector("#desk .pay-light");
+   assert.match(await page.locator("#desk .pay-light a").first().getAttribute("href"),/#english-5-2$/);
+   await page.click('[data-action="current"]');
+   await page.waitForSelector('[data-action="test:19"]');
+   assert.match(await page.locator("#window").innerText(),/p99/);
+   assert.deepEqual(errors,[]);
+   await context.close();
+   console.log("PASS PayAI",width,"web schedule, evidence, phase preview and offline extension save");
+  }
+ }finally{
+  fs.rmSync(dir,{recursive:true,force:true});
+ }
+}

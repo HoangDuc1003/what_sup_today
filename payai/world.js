@@ -162,26 +162,40 @@ function camera(x,y){
 
 // Both clients share the baseline. Web task links also show actual or rolled dates.
 function studyCard(t,base="./payai/learn"){
- return `<a class="learn-preview" href="${base}/index.html#${t.id}" target="_blank" rel="noopener noreferrer">
+ const {title}=PayCourse.phaseFor(t.n);
+ return `<div class="pay-focus"><b>${title} · ${PayCourse.timeSplit(t)}</b>
+ ${t.core?.backend===135?"<p>Trong 90 phút tự kiểm, dành 45 phút cho test backend và 45 phút cho câu hỏi hệ thống.</p>":""}
+ ${t.core?`<p>${t.core.question}</p>`:""}</div>
+ <a class="learn-preview" href="${base}/index.html#${t.id}" target="_blank" rel="noopener noreferrer">
  <img src="${base}/art/${t.id}.svg" width="840" height="234" alt="Sơ đồ bài ${t.name}">
  <strong>Mở bài học ↗</strong><span>Ví dụ · Các bước làm · Tự kiểm</span></a>`;
 }
+function lightLinks(today,next,base="./payai/learn"){
+ const day=PayCourse.schedule.lightDay(today,next);
+ if(!day)return "";
+ return `<div class="pay-light"><b>Hôm nay · Ôn nhẹ 75 phút</b>${day.extras.map(e=>
+   `<a href="${base}/index.html#${e.id}" target="_blank" rel="noopener noreferrer">${e.kind==="english"?"Tiếng Anh":"DSA C++"} ${e.minutes}′ · ${e.label} ↗</a>`).join("")}</div>`;
+}
 function scheduleHTML(today,done,taskLink,recallLink,base="./payai/learn"){
  const {calendar,byId}=PayCourse.schedule;
- const next=PayCourse.tasks.find(t=>!done(t));
- const focus=calendar.find(w=>w.days.some(d=>d.iso===today))?.n||byId[next?.id]?.week||10;
- return calendar.map(({n,days,hours})=>{
+ const {phase,next,completed,total}=PayCourse.focus(done);
+ const focus=byId[next?.id]?.week||calendar.find(w=>w.days.some(d=>d.iso===today))?.n||10;
+ const intro=next?`<section class="pay-focus"><b>${phase.title} · ${completed}/${total} bài</b>
+ <p>Tiếp theo · C${next.n}.${next.i+1} · ${next.name}</p>
+ ${phase.id==="core"?"<p>90 giờ · Backend 50% · Systems 30% · DSA C++ 10% · Tiếng Anh 10%</p>":""}
+ <details><summary>Khi nào chuyển giai đoạn?</summary><p>${phase.finish}</p></details></section>`:"";
+ return intro+calendar.map(({n,days,hours})=>{
    const jobs=days.flatMap(d=>d.jobs);
-   return `<details class="week" ${focus===n?"open":""}><summary>Tuần ${n} · ${days[0].date}–${days[6].date} · ${hours} giờ · ${jobs.filter(done).length}/${jobs.length} bài</summary>${days.map(d=>{
+   return `<details class="week" data-week="${n}"${focus===n?" open":""}><summary>Tuần ${n} · ${days[0].date}–${days[6].date} · ${hours} giờ · ${jobs.filter(done).length}/${jobs.length} bài</summary>${days.map(d=>{
      const time=d.minutes?Math.floor(d.minutes/60)+" giờ"+(d.minutes%60?" "+d.minutes%60+" phút":""):"Nghỉ";
-     return `<section class="paper"><p><b>${d.weekday} · ${d.date} · ${time}</b>${today===d.iso?" · Hôm nay":""}</p>${d.jobs.map(t=>{
+     return `<section class="paper"><p><b>${d.weekday} · ${d.date} · ${time}${!d.jobs.length&&d.minutes?" · Ôn nhẹ":""}</b>${today===d.iso?" · Hôm nay":""}</p>${d.jobs.map(t=>{
        const gate=t.i===3&&PayCourse.weeks[t.n-1].gate;
        return taskLink(t,done(t))+(gate?`<p><b>Nghiệm thu C${t.n}</b> · ${gate}</p>`:"");
      }).join("")}${d.extras.map(e=>{
        const w=PayCourse.weeks[e.n-1];
        const info=e.kind==="drill"?w.drills.map(([name,url],i)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${i?"Dự phòng · ":""}${name} ↗</a>`).join(" / "):
          e.kind==="english"?e.label+" · "+w.english:(recallLink?recallLink(e):e.label+" · "+w.transfer);
-       return `<p><b>C${e.n} · ${e.kind==="english"?"Anh":e.kind==="drill"?"DSA":"Ôn"} · ${e.minutes}′</b> ${info} · <a class="learn-extra" href="${base}/index.html#${e.id}" target="_blank" rel="noopener noreferrer">Học qua hình ↗</a></p>`;
+       return `<p><b>C${e.n} · ${e.kind==="english"?"Anh":e.kind==="drill"?"DSA C++":"Ôn C++"} · ${e.minutes}′</b> ${info} · <a class="learn-extra" href="${base}/index.html#${e.id}" target="_blank" rel="noopener noreferrer">Học qua hình ↗</a></p>`;
      }).join("")}</section>`;
    }).join("")}</details>`;
  }).join("");
@@ -660,5 +674,5 @@ function mount(canvas,controls){
  return {start,go,hold,release,interact,grass:encounterNow,stop,position,advance,checkpoint:()=>({x,y,scene,face}),restore:s=>shift(s.scene,s.x,s.y,[0,1,2,3].includes(s.face)?s.face:0),scene:()=>scene,leave:()=>{if(scene!=="field")pathTo(...interiors[scene].exit,"exit");}};
 }
 
-return {source,load,frame,getCanvas,monster,houses,rooms,classroom,encounter,can,siteAt,grass,route,plan,studyCard,scheduleHTML,wild,species,art,fill,mount,area,wards,names,atlas,interiors,camera,walkable,width,height,form,lineages,people,signposts,pickups,patches,houseAt,accessible,sourceRegion,unlockAt,battleWorld,rootFor};
+return {source,load,frame,getCanvas,monster,houses,rooms,classroom,encounter,can,siteAt,grass,route,plan,studyCard,lightLinks,scheduleHTML,wild,species,art,fill,mount,area,wards,names,atlas,interiors,camera,walkable,width,height,form,lineages,people,signposts,pickups,patches,houseAt,accessible,sourceRegion,unlockAt,battleWorld,rootFor};
 })();

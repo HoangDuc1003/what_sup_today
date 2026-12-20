@@ -34,7 +34,7 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 | `w01-equals-pass-by-value` | Trong hàng đợi | — | equals và truyền tham trị |
 | `w01-string-pool` | Trong hàng đợi | — | String pool và phép đo nối chuỗi |
 | `w01-equals-hashcode` | Trong hàng đợi | — | Hợp đồng equals/hashCode trên Money |
-| `w01-immutable-record` | Trong hàng đợi · ôn web | [C1.2 · 29/12](../reports/payai-roadmap.md#pay-w01-2) | Record DTO có trong PayAI. So sánh class Money bất biến với record |
+| `w01-immutable-record` | Trong hàng đợi · ôn web | [C1.2 · 28/12](../reports/payai-roadmap.md#pay-w01-2) | Record DTO có trong PayAI. So sánh class Money bất biến với record |
 | `w01-integer-cache` | Trong hàng đợi | — | Autoboxing và Integer cache |
 | `w01-readme-qa` | Trong hàng đợi | — | Bộ 10 câu trả lời Java bằng tiếng Anh |
 | `w01-multimodule-junit` | Trong hàng đợi | [C1.1 · 28/12](../reports/payai-roadmap.md#pay-w01-1) | Maven có sẵn. Bổ sung lab JUnit nhiều module |
@@ -60,7 +60,7 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 | `w02-treeify` | Gộp → w04-hashmap-note | — | Treeify trong mã nguồn JDK |
 | `w02-myhashmap` | Trong hàng đợi | — | Tự viết MyHashMap và kiểm thử |
 | `w02-map-comparison` | Trong hàng đợi | — | Lab lựa chọn Map |
-| `w02-exceptions` | Gộp → w04-errors-money | [C4.3 · 08/01](../reports/payai-roadmap.md#pay-w04-3), [C10.3 · 29/01](../reports/payai-roadmap.md#pay-w10-3) | Có rollback và đóng tài nguyên. Bổ sung custom exception |
+| `w02-exceptions` | Gộp → w04-errors-money | [C4.3 · 09/01](../reports/payai-roadmap.md#pay-w04-3), [C10.3 · 30/01](../reports/payai-roadmap.md#pay-w10-3) | Có rollback và đóng tài nguyên. Bổ sung custom exception |
 | `w02-optional-comparator` | Gộp → w04-errors-money | — | Optional và chuỗi Comparator |
 | `w02-hashmap-note` | Gộp → w04-hashmap-note | — | Sơ đồ HashMap |
 
@@ -104,7 +104,7 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 | `w04-lambda` | Gộp → w04-stream-lab | — | Capture và this trong lambda |
 | `w04-stream-lab` | Trong hàng đợi | — | Lab Stream có kiểm thử |
 | `w04-stream-advanced` | Trong hàng đợi | — | Collector nâng cao và giới hạn parallel stream |
-| `w04-errors-money` | Trong hàng đợi · ôn web | [C1.2 · 29/12](../reports/payai-roadmap.md#pay-w01-2), [C4.3 · 08/01](../reports/payai-roadmap.md#pay-w04-3) | Kiểm tiền, tràn và rollback đã có. Bổ sung Optional và suppressed exception |
+| `w04-errors-money` | Trong hàng đợi · ôn web | [C1.2 · 28/12](../reports/payai-roadmap.md#pay-w01-2), [C4.3 · 09/01](../reports/payai-roadmap.md#pay-w04-3) | Kiểm tiền, tràn và rollback đã có. Bổ sung Optional và suppressed exception |
 | `w04-jmh-parallel` | Lưu trữ | — | JMH so sánh stream tuần tự và song song |
 | `w04-jvm-note` | Trong hàng đợi | — | JVM, escape analysis và xác minh GC trong container |
 | `w04-oom-lab` | Trong hàng đợi | — | Phân tích OOM và happens-before |
@@ -121,10 +121,10 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 
 | Mã gốc | Trạng thái gốc | Phần chung trong PayAI | Phần còn thiếu để ôn tùy chọn |
 |---|---|---|---|
-| `w05-race-lab` | Trong hàng đợi | [C5.3 · 12/01](../reports/payai-roadmap.md#pay-w05-3) | Có tranh chấp trên ví. Bổ sung race trên counter và javap |
+| `w05-race-lab` | Trong hàng đợi | [C5.3 · 13/01](../reports/payai-roadmap.md#pay-w05-3) | Có tranh chấp trên ví. Bổ sung race trên counter và javap |
 | `w05-fix-jmh` | Gộp → w05-race-lab | — | Đối chiếu các cơ chế đồng bộ bộ đếm |
 | `w05-chm-note` | Trong hàng đợi | — | Đọc ConcurrentHashMap.putVal |
-| `w05-deadlock-lab` | Trong hàng đợi · ôn web | [C4.2 · 08/01](../reports/payai-roadmap.md#pay-w04-2), [C5.3 · 12/01](../reports/payai-roadmap.md#pay-w05-3) | Có khóa theo thứ tự và luồng ngược. Bổ sung tái hiện deadlock và thread dump |
+| `w05-deadlock-lab` | Trong hàng đợi · ôn web | [C4.2 · 07/01](../reports/payai-roadmap.md#pay-w04-2), [C5.3 · 13/01](../reports/payai-roadmap.md#pay-w05-3) | Có khóa theo thứ tự và luồng ngược. Bổ sung tái hiện deadlock và thread dump |
 | `w05-pool-virtual` | Trong hàng đợi | — | Thread pool, virtual threads và JEP 491 |
 | `w05-completablefuture` | Gộp → w05-pool-virtual | — | CompletableFuture với ba dịch vụ giả |
 | `w05-scoped-structured` | Lưu trữ | — | ScopedValue và structured concurrency |
@@ -133,10 +133,10 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 
 | Buổi cũ | Đề riêng để ôn thêm | Bài có thể dùng làm ví dụ |
 |---|---|---|
-| 5 · Anh 1 | Speaking: race condition & deadlock bằng ví dụ chuyển tiền (ghi âm 2 phút) | [C5.3 · 12/01](../reports/payai-roadmap.md#pay-w05-3) |
+| 5 · Anh 1 | Speaking: race condition & deadlock bằng ví dụ chuyển tiền (ghi âm 2 phút) | [C5.3 · 13/01](../reports/payai-roadmap.md#pay-w05-3) |
 | 5 · Anh 2 | Mock F3 30 phút: concurrency + virtual threads | — |
 | 5 · Anh 3 | Pitch “Tell me about yourself” bản 60 giây + 1 câu STAR (giá trị Proactive learner) | — |
-| 5 · Mock | Mock interview F3 45 phút: Java core + JVM + concurrency; chấm 1–5 theo 4 tiêu chí, viết lại 3 câu yếu nhất | [C5.3 · 12/01](../reports/payai-roadmap.md#pay-w05-3) |
+| 5 · Mock | Mock interview F3 45 phút: Java core + JVM + concurrency; chấm 1–5 theo 4 tiêu chí, viết lại 3 câu yếu nhất | [C5.3 · 13/01](../reports/payai-roadmap.md#pay-w05-3) |
 
 ## Nhóm 6 · Spring Boot 4 nền tảng + MiniPay M0
 
@@ -148,16 +148,16 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 | `w06-beans` | Trong hàng đợi | — | Vòng đời bean, DI và điều kiện cấu hình |
 | `w06-autoconfig-mvc` | Gộp → w06-beans | — | Auto-configuration và condition report |
 | `w06-m0-db` | Trong hàng đợi · ôn web | [C2.1 · 31/12](../reports/payai-roadmap.md#pay-w02-1), [C16.1 · 25/02](../reports/payai-roadmap.md#pay-w16-1) | Compose và Flyway có sẵn. Bổ sung PostgreSQL 18, validate và chạy lại migration |
-| `w06-m0-accounts-api` | Trong hàng đợi | [C1.2 · 29/12](../reports/payai-roadmap.md#pay-w01-2), [C1.3 · 29/12](../reports/payai-roadmap.md#pay-w01-3) | Có DTO, validation và ProblemDetail cho transfers. Thiếu API accounts |
-| `w06-m0-tests` | Trong hàng đợi · ôn web | [C1.3 · 29/12](../reports/payai-roadmap.md#pay-w01-3), [C2.4 · 03/01](../reports/payai-roadmap.md#pay-w02-4) | Có MockMvc và PostgreSQL thật. Thiếu cấu hình riêng Boot 4 và JUnit 6 |
-| `w06-m0-ci` | Trong hàng đợi | [C1.4 · 30/12](../reports/payai-roadmap.md#pay-w01-4), [C2.4 · 03/01](../reports/payai-roadmap.md#pay-w02-4) | CI và test tích hợp đã có. Bổ sung kiểm ranh giới module và cổng CVE |
-| `w06-aop-m0-readme` | Trong hàng đợi | [C2.3 · 02/01](../reports/payai-roadmap.md#pay-w02-3), [C4.3 · 08/01](../reports/payai-roadmap.md#pay-w04-3), [C17.1 · 01/03](../reports/payai-roadmap.md#pay-w17-1) | Có trace và proxy. Bổ sung breakpoint DispatcherServlet và ADR-001 |
+| `w06-m0-accounts-api` | Trong hàng đợi | [C1.2 · 28/12](../reports/payai-roadmap.md#pay-w01-2), [C1.3 · 30/12](../reports/payai-roadmap.md#pay-w01-3) | Có DTO, validation và ProblemDetail cho transfers. Thiếu API accounts |
+| `w06-m0-tests` | Trong hàng đợi · ôn web | [C1.3 · 30/12](../reports/payai-roadmap.md#pay-w01-3), [C2.4 · 02/01](../reports/payai-roadmap.md#pay-w02-4) | Có MockMvc và PostgreSQL thật. Thiếu cấu hình riêng Boot 4 và JUnit 6 |
+| `w06-m0-ci` | Trong hàng đợi | [C1.4 · 30/12](../reports/payai-roadmap.md#pay-w01-4), [C2.4 · 02/01](../reports/payai-roadmap.md#pay-w02-4) | CI và test tích hợp đã có. Bổ sung kiểm ranh giới module và cổng CVE |
+| `w06-aop-m0-readme` | Trong hàng đợi | [C2.3 · 02/01](../reports/payai-roadmap.md#pay-w02-3), [C4.3 · 09/01](../reports/payai-roadmap.md#pay-w04-3), [C17.1 · 01/03](../reports/payai-roadmap.md#pay-w17-1) | Có trace và proxy. Bổ sung breakpoint DispatcherServlet và ADR-001 |
 | `w06-di-from-scratch` | Lưu trữ | — | Tự viết DI container |
 
 | Buổi cũ | Đề riêng để ôn thêm | Bài có thể dùng làm ví dụ |
 |---|---|---|
 | 6 · Anh 1 | Speaking: IoC/DI là gì, vì sao cần container (ghi âm 2 phút) | — |
-| 6 · Anh 2 | Mock F3 30 phút: Spring core (bean, scope, proxy, auto-config) | [C4.3 · 08/01](../reports/payai-roadmap.md#pay-w04-3) |
+| 6 · Anh 2 | Mock F3 30 phút: Spring core (bean, scope, proxy, auto-config) | [C4.3 · 09/01](../reports/payai-roadmap.md#pay-w04-3) |
 | 6 · Anh 3 | Trình bày 3 phút: life of a request trong Spring Boot (vẽ lên giấy) | [C2.3 · 02/01](../reports/payai-roadmap.md#pay-w02-3) |
 
 ## Nhóm 7 · PostgreSQL + JPA + ledger kép → MiniPay M1
@@ -166,22 +166,22 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 
 | Mã gốc | Trạng thái gốc | Phần chung trong PayAI | Phần còn thiếu để ôn tùy chọn |
 |---|---|---|---|
-| `w07-pg-index` | Trong hàng đợi | [C14.1 · 18/02](../reports/payai-roadmap.md#pay-w14-1), [C14.2 · 19/02](../reports/payai-roadmap.md#pay-w14-2) | Có EXPLAIN và thử index. Thiếu lab B-tree nhiều triệu dòng |
+| `w07-pg-index` | Trong hàng đợi | [C14.1 · 18/02](../reports/payai-roadmap.md#pay-w14-1), [C14.2 · 18/02](../reports/payai-roadmap.md#pay-w14-2) | Có EXPLAIN và thử index. Thiếu lab B-tree nhiều triệu dòng |
 | `w07-pg-mvcc-isolation` | Trong hàng đợi | — | MVCC, isolation, VACUUM và bất thường đọc |
-| `w07-pg-locking` | Trong hàng đợi | [C4.2 · 08/01](../reports/payai-roadmap.md#pay-w04-2), [C5.3 · 12/01](../reports/payai-roadmap.md#pay-w05-3) | Có thứ tự khóa. Thiếu các chế độ khóa DB và pg_locks |
-| `w07-m1-money` | Trong hàng đợi | [C1.2 · 29/12](../reports/payai-roadmap.md#pay-w01-2) | Có minor unit cho VND. Bổ sung Money đa tiền tệ và ISO 4217 |
+| `w07-pg-locking` | Trong hàng đợi | [C4.2 · 07/01](../reports/payai-roadmap.md#pay-w04-2), [C5.3 · 13/01](../reports/payai-roadmap.md#pay-w05-3) | Có thứ tự khóa. Thiếu các chế độ khóa DB và pg_locks |
+| `w07-m1-money` | Trong hàng đợi | [C1.2 · 28/12](../reports/payai-roadmap.md#pay-w01-2) | Có minor unit cho VND. Bổ sung Money đa tiền tệ và ISO 4217 |
 | `w07-m1-ledger` | Trong hàng đợi · ôn web | [C4.1 · 07/01](../reports/payai-roadmap.md#pay-w04-1), [C4.4 · 09/01](../reports/payai-roadmap.md#pay-w04-4) | Có sổ kép và đối soát. Thiếu deferred trigger, phân quyền ghi và reversal |
 | `w07-jpa-basics` | Trong hàng đợi | — | JPA, lazy loading và persistence context |
-| `w07-m1-transfer` | Trong hàng đợi · ôn web | [C4.2 · 08/01](../reports/payai-roadmap.md#pay-w04-2), [C4.3 · 08/01](../reports/payai-roadmap.md#pay-w04-3) | Có khóa theo ID và rollback checked exception. Bổ sung self-invocation và version |
-| `w07-m1-tests` | Trong hàng đợi | [C4.4 · 09/01](../reports/payai-roadmap.md#pay-w04-4), [C5.3 · 12/01](../reports/payai-roadmap.md#pay-w05-3) | Có kiểm bất biến. Thiếu cặp thí nghiệm lost update có và không khóa |
+| `w07-m1-transfer` | Trong hàng đợi · ôn web | [C4.2 · 07/01](../reports/payai-roadmap.md#pay-w04-2), [C4.3 · 09/01](../reports/payai-roadmap.md#pay-w04-3) | Có khóa theo ID và rollback checked exception. Bổ sung self-invocation và version |
+| `w07-m1-tests` | Trong hàng đợi | [C4.4 · 09/01](../reports/payai-roadmap.md#pay-w04-4), [C5.3 · 13/01](../reports/payai-roadmap.md#pay-w05-3) | Có kiểm bất biến. Thiếu cặp thí nghiệm lost update có và không khóa |
 | `w07-n-plus-1-statement` | Trong hàng đợi | — | Đếm và sửa N+1 trong Hibernate |
 
 | Buổi cũ | Đề riêng để ôn thêm | Bài có thể dùng làm ví dụ |
 |---|---|---|
-| 7 · Anh 1 | Speaking: B-tree index và vì sao thứ tự cột quan trọng (ghi âm 2 phút) | [C14.2 · 19/02](../reports/payai-roadmap.md#pay-w14-2) |
-| 7 · Anh 2 | Mock F3 30 phút: ACID, isolation, MVCC, locking | [C4.2 · 08/01](../reports/payai-roadmap.md#pay-w04-2) |
+| 7 · Anh 1 | Speaking: B-tree index và vì sao thứ tự cột quan trọng (ghi âm 2 phút) | [C14.2 · 18/02](../reports/payai-roadmap.md#pay-w14-2) |
+| 7 · Anh 2 | Mock F3 30 phút: ACID, isolation, MVCC, locking | [C4.2 · 07/01](../reports/payai-roadmap.md#pay-w04-2) |
 | 7 · Anh 3 | Vòng tiếng Anh NAB: tình huống “bất đồng với đồng đội về thiết kế” theo STAR | — |
-| 7 · Mock | Mock interview F3 45 phút: DB + concurrency; viết lại 3 câu yếu nhất | [C5.3 · 12/01](../reports/payai-roadmap.md#pay-w05-3) |
+| 7 · Mock | Mock interview F3 45 phút: DB + concurrency; viết lại 3 câu yếu nhất | [C5.3 · 13/01](../reports/payai-roadmap.md#pay-w05-3) |
 
 ## Nhóm 8 · Security cho API ngân hàng → MiniPay M2
 
@@ -189,20 +189,20 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 
 | Mã gốc | Trạng thái gốc | Phần chung trong PayAI | Phần còn thiếu để ôn tùy chọn |
 |---|---|---|---|
-| `w08-security-chain` | Trong hàng đợi | [C3.2 · 05/01](../reports/payai-roadmap.md#pay-w03-2) | Có Resource Server. Bổ sung TRACE chuỗi filter |
-| `w08-jwt-manual` | Trong hàng đợi | [C3.2 · 05/01](../reports/payai-roadmap.md#pay-w03-2) | Có kiểm token. Thiếu lab ký và xác thực RS256 bằng Nimbus |
-| `w08-m2-resource-server` | Trong hàng đợi | [C3.2 · 05/01](../reports/payai-roadmap.md#pay-w03-2), [C3.3 · 05/01](../reports/payai-roadmap.md#pay-w03-3) | Có xác thực và kiểm chủ ví. Bổ sung ánh xạ scope, role và JWKS |
-| `w08-m2-bola` | Trong hàng đợi · ôn web | [C3.3 · 05/01](../reports/payai-roadmap.md#pay-w03-3) | Có chặn đọc và ghi chéo ví. So sánh thêm điều kiện chủ sở hữu SQL và service |
+| `w08-security-chain` | Trong hàng đợi | [C3.2 · 04/01](../reports/payai-roadmap.md#pay-w03-2) | Có Resource Server. Bổ sung TRACE chuỗi filter |
+| `w08-jwt-manual` | Trong hàng đợi | [C3.2 · 04/01](../reports/payai-roadmap.md#pay-w03-2) | Có kiểm token. Thiếu lab ký và xác thực RS256 bằng Nimbus |
+| `w08-m2-resource-server` | Trong hàng đợi | [C3.2 · 04/01](../reports/payai-roadmap.md#pay-w03-2), [C3.3 · 06/01](../reports/payai-roadmap.md#pay-w03-3) | Có xác thực và kiểm chủ ví. Bổ sung ánh xạ scope, role và JWKS |
+| `w08-m2-bola` | Trong hàng đợi · ôn web | [C3.3 · 06/01](../reports/payai-roadmap.md#pay-w03-3) | Có chặn đọc và ghi chéo ví. So sánh thêm điều kiện chủ sở hữu SQL và service |
 | `w08-m2-rate-limit` | Trong hàng đợi | — | Bucket4j, 429 và Retry-After |
-| `w08-m2-audit-pii` | Trong hàng đợi | [C3.1 · 04/01](../reports/payai-roadmap.md#pay-w03-1), [C16.2 · 26/02](../reports/payai-roadmap.md#pay-w16-2) | Có rà log nhạy cảm. Thiếu audit append-only và kiểm che PII |
-| `w08-supply-chain` | Gộp → w06-m0-ci | [C16.2 · 26/02](../reports/payai-roadmap.md#pay-w16-2) | Có kiểm dependency. Thiếu Dependabot và chặn CI |
+| `w08-m2-audit-pii` | Trong hàng đợi | [C3.1 · 04/01](../reports/payai-roadmap.md#pay-w03-1), [C16.2 · 25/02](../reports/payai-roadmap.md#pay-w16-2) | Có rà log nhạy cảm. Thiếu audit append-only và kiểm che PII |
+| `w08-supply-chain` | Gộp → w06-m0-ci | [C16.2 · 25/02](../reports/payai-roadmap.md#pay-w16-2) | Có kiểm dependency. Thiếu Dependabot và chặn CI |
 | `w08-threat-model` | Trong hàng đợi | [C3.1 · 04/01](../reports/payai-roadmap.md#pay-w03-1) | Có ranh giới tin cậy. Thiếu bảng STRIDE năm mối đe dọa |
 | `w08-oauth2-keycloak` | Gộp → w08-m2-resource-server | — | Keycloak, OIDC, PKCE và client credentials |
 
 | Buổi cũ | Đề riêng để ôn thêm | Bài có thể dùng làm ví dụ |
 |---|---|---|
-| 8 · Anh 1 | Speaking: JWT validation gồm những bước nào (ghi âm 2 phút) | [C3.2 · 05/01](../reports/payai-roadmap.md#pay-w03-2) |
-| 8 · Anh 2 | Mock F3 30 phút: Spring Security, OAuth2, OWASP API | [C3.3 · 05/01](../reports/payai-roadmap.md#pay-w03-3) |
+| 8 · Anh 1 | Speaking: JWT validation gồm những bước nào (ghi âm 2 phút) | [C3.2 · 04/01](../reports/payai-roadmap.md#pay-w03-2) |
+| 8 · Anh 2 | Mock F3 30 phút: Spring Security, OAuth2, OWASP API | [C3.3 · 06/01](../reports/payai-roadmap.md#pay-w03-3) |
 | 8 · Anh 3 | Trình bày 3 phút: threat model MiniPay | [C3.1 · 04/01](../reports/payai-roadmap.md#pay-w03-1) |
 
 ## Nhóm 9 · Idempotency + Chứng minh Concurrency → MiniPay M3
@@ -212,21 +212,21 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 | Mã gốc | Trạng thái gốc | Phần chung trong PayAI | Phần còn thiếu để ôn tùy chọn |
 |---|---|---|---|
 | `w10-m4-idempotency` | Trong hàng đợi · ôn web | [C5.1 · 11/01](../reports/payai-roadmap.md#pay-w05-1) | Có khóa và fingerprint. Thiếu quy ước 422 và 409 đang xử lý của bản cũ |
-| `w10-m4-idem-concurrency` | Trong hàng đợi | [C5.3 · 12/01](../reports/payai-roadmap.md#pay-w05-3) | Có thử trùng đồng thời. Bổ sung cấu hình 50 request và ON CONFLICT |
-| `w09-m3-optimistic` | Trong hàng đợi | [C5.2 · 12/01](../reports/payai-roadmap.md#pay-w05-2), [C5.4 · 13/01](../reports/payai-roadmap.md#pay-w05-4) | Có retry hữu hạn. Thiếu optimistic locking với Version và Retryable |
+| `w10-m4-idem-concurrency` | Trong hàng đợi | [C5.3 · 13/01](../reports/payai-roadmap.md#pay-w05-3) | Có thử trùng đồng thời. Bổ sung cấu hình 50 request và ON CONFLICT |
+| `w09-m3-optimistic` | Trong hàng đợi | [C5.2 · 11/01](../reports/payai-roadmap.md#pay-w05-2), [C5.4 · 13/01](../reports/payai-roadmap.md#pay-w05-4) | Có retry hữu hạn. Thiếu optimistic locking với Version và Retryable |
 | `w09-m3-conditional-update` | Trong hàng đợi | — | Conditional UPDATE trừ số dư |
-| `w09-m3-retry-rules` | Gộp → w09-m3-optimistic | [C5.2 · 12/01](../reports/payai-roadmap.md#pay-w05-2), [C5.4 · 13/01](../reports/payai-roadmap.md#pay-w05-4) | Có phân loại lỗi. Bổ sung exception Spring và ranh giới retry |
-| `w09-m3-10k-test` | Trong hàng đợi | [C5.3 · 12/01](../reports/payai-roadmap.md#pay-w05-3) | Có 32 luồng. Thiếu 10.000 lệnh và 64 virtual threads |
+| `w09-m3-retry-rules` | Gộp → w09-m3-optimistic | [C5.2 · 11/01](../reports/payai-roadmap.md#pay-w05-2), [C5.4 · 13/01](../reports/payai-roadmap.md#pay-w05-4) | Có phân loại lỗi. Bổ sung exception Spring và ranh giới retry |
+| `w09-m3-10k-test` | Trong hàng đợi | [C5.3 · 13/01](../reports/payai-roadmap.md#pay-w05-3) | Có 32 luồng. Thiếu 10.000 lệnh và 64 virtual threads |
 | `w09-m3-benchmark-adr` | Trong hàng đợi | [C5.4 · 13/01](../reports/payai-roadmap.md#pay-w05-4), [C14.4 · 20/02](../reports/payai-roadmap.md#pay-w14-4) | Có ADR và A/B. Thiếu so sánh ba chiến lược khóa trên cùng tải |
-| `w09-m3-query-tuning` | Gộp → w07-pg-index | [C14.1 · 18/02](../reports/payai-roadmap.md#pay-w14-1), [C14.2 · 19/02](../reports/payai-roadmap.md#pay-w14-2) | Có EXPLAIN. Thiếu truy vấn sao kê MiniPay |
-| `w09-m3-readme` | Trong hàng đợi | [C5.4 · 13/01](../reports/payai-roadmap.md#pay-w05-4), [C17.1 · 01/03](../reports/payai-roadmap.md#pay-w17-1), [C17.2 · 02/03](../reports/payai-roadmap.md#pay-w17-2) | Có số liệu, README và demo. Bổ sung ghi âm chống chi đôi |
+| `w09-m3-query-tuning` | Gộp → w07-pg-index | [C14.1 · 18/02](../reports/payai-roadmap.md#pay-w14-1), [C14.2 · 18/02](../reports/payai-roadmap.md#pay-w14-2) | Có EXPLAIN. Thiếu truy vấn sao kê MiniPay |
+| `w09-m3-readme` | Trong hàng đợi | [C5.4 · 13/01](../reports/payai-roadmap.md#pay-w05-4), [C17.1 · 01/03](../reports/payai-roadmap.md#pay-w17-1), [C17.2 · 01/03](../reports/payai-roadmap.md#pay-w17-2) | Có số liệu, README và demo. Bổ sung ghi âm chống chi đôi |
 
 | Buổi cũ | Đề riêng để ôn thêm | Bài có thể dùng làm ví dụ |
 |---|---|---|
 | 9 · Anh 1 | Speaking: optimistic vs pessimistic locking (ghi âm 2 phút) | — |
 | 9 · Anh 2 | Mock F3 30 phút: transaction, isolation, retry | [C5.4 · 13/01](../reports/payai-roadmap.md#pay-w05-4) |
-| 9 · Anh 3 | Trình bày 3 phút: MiniPay chống double-spend thế nào | [C5.3 · 12/01](../reports/payai-roadmap.md#pay-w05-3) |
-| 9 · Mock | Mock interview F3 45 phút: Spring + JPA + transaction + MiniPay; viết lại 3 câu yếu nhất | [C4.3 · 08/01](../reports/payai-roadmap.md#pay-w04-3) |
+| 9 · Anh 3 | Trình bày 3 phút: MiniPay chống double-spend thế nào | [C5.3 · 13/01](../reports/payai-roadmap.md#pay-w05-3) |
+| 9 · Mock | Mock interview F3 45 phút: Spring + JPA + transaction + MiniPay; viết lại 3 câu yếu nhất | [C4.3 · 09/01](../reports/payai-roadmap.md#pay-w04-3) |
 
 ## Nhóm 10 · Payment State Machine + Webhook → MiniPay M4
 
@@ -234,11 +234,11 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 
 | Mã gốc | Trạng thái gốc | Phần chung trong PayAI | Phần còn thiếu để ôn tùy chọn |
 |---|---|---|---|
-| `w10-m4-state-machine` | Trong hàng đợi · ôn web | [C2.2 · 02/01](../reports/payai-roadmap.md#pay-w02-2), [C5.4 · 13/01](../reports/payai-roadmap.md#pay-w05-4) | Có PENDING và kết quả chưa rõ. Thiếu máy trạng thái provider đầy đủ |
+| `w10-m4-state-machine` | Trong hàng đợi · ôn web | [C2.2 · 31/12](../reports/payai-roadmap.md#pay-w02-2), [C5.4 · 13/01](../reports/payai-roadmap.md#pay-w05-4) | Có PENDING và kết quả chưa rõ. Thiếu máy trạng thái provider đầy đủ |
 | `w10-m4-provider-client` | Trong hàng đợi | — | Mock provider và HTTP Service Client |
 | `w10-m4-saga` | Trong hàng đợi | — | Saga nạp, rút và bút toán bù |
 | `w10-m4-webhook` | Trong hàng đợi | — | Webhook HMAC, chống phát lại và sai thứ tự |
-| `w10-m4-readme` | Trong hàng đợi | [C18.2 · 05/03](../reports/payai-roadmap.md#pay-w18-2) | Có thiết kế chịu tải. Bổ sung luồng provider, webhook và README M4 |
+| `w10-m4-readme` | Trong hàng đợi | [C18.2 · 04/03](../reports/payai-roadmap.md#pay-w18-2) | Có thiết kế chịu tải. Bổ sung luồng provider, webhook và README M4 |
 | `w09-m3-skew-chaos` | Lưu trữ | — | Write skew và chaos test cơ sở dữ liệu |
 | `w09-m3-random-invariant` | Lưu trữ | [C5.4 · 13/01](../reports/payai-roadmap.md#pay-w05-4) | Có seed và chạy lặp. Thiếu sinh chuỗi lệnh ngẫu nhiên kiểm bất biến |
 | `w10-m4-risk-tdd` | Trong hàng đợi · ôn web | — | TDD hạn mức KYC và biên ngày UTC+7 |
@@ -256,22 +256,22 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 
 | Mã gốc | Trạng thái gốc | Phần chung trong PayAI | Phần còn thiếu để ôn tùy chọn |
 |---|---|---|---|
-| `w11-m5-outbox` | Trong hàng đợi · ôn web | [C6.1 · 14/01](../reports/payai-roadmap.md#pay-w06-1), [C6.2 · 15/01](../reports/payai-roadmap.md#pay-w06-2) | Có ghi outbox nguyên tử. Bổ sung phép đối chứng dual-write bị mất sự kiện |
-| `w11-m5-relay` | Trong hàng đợi | [C6.2 · 15/01](../reports/payai-roadmap.md#pay-w06-2) | Có worker theo lô. Thiếu SKIP LOCKED và thứ tự theo tài khoản |
+| `w11-m5-outbox` | Trong hàng đợi · ôn web | [C6.1 · 14/01](../reports/payai-roadmap.md#pay-w06-1), [C6.2 · 14/01](../reports/payai-roadmap.md#pay-w06-2) | Có ghi outbox nguyên tử. Bổ sung phép đối chứng dual-write bị mất sự kiện |
+| `w11-m5-relay` | Trong hàng đợi | [C6.2 · 14/01](../reports/payai-roadmap.md#pay-w06-2) | Có worker theo lô. Thiếu SKIP LOCKED và thứ tự theo tài khoản |
 | `w11-m5-sqs-local` | Trong hàng đợi | — | SQS cục bộ bằng ElasticMQ |
-| `w11-m5-idempotent-consumer` | Trong hàng đợi · ôn web | [C6.3 · 15/01](../reports/payai-roadmap.md#pay-w06-3), [C11.2 · 02/02](../reports/payai-roadmap.md#pay-w11-2) | Có chống lặp event. Thiếu consumer thông báo riêng |
-| `w11-m5-dlq` | Trong hàng đợi | [C6.3 · 15/01](../reports/payai-roadmap.md#pay-w06-3) | Có cách ly. Thiếu chính sách redrive SQS và runbook DLQ |
-| `w11-exactly-once-adr` | Gộp → w11-m5-readme | [C6.3 · 15/01](../reports/payai-roadmap.md#pay-w06-3) | Có xử lý trùng. Thiếu ADR về bảo đảm giao nhận |
+| `w11-m5-idempotent-consumer` | Trong hàng đợi · ôn web | [C6.3 · 16/01](../reports/payai-roadmap.md#pay-w06-3), [C11.2 · 01/02](../reports/payai-roadmap.md#pay-w11-2) | Có chống lặp event. Thiếu consumer thông báo riêng |
+| `w11-m5-dlq` | Trong hàng đợi | [C6.3 · 16/01](../reports/payai-roadmap.md#pay-w06-3) | Có cách ly. Thiếu chính sách redrive SQS và runbook DLQ |
+| `w11-exactly-once-adr` | Gộp → w11-m5-readme | [C6.3 · 16/01](../reports/payai-roadmap.md#pay-w06-3) | Có xử lý trùng. Thiếu ADR về bảo đảm giao nhận |
 | `w11-modulith-events` | Lưu trữ | — | Spring Modulith event registry |
-| `w11-m5-e2e` | Trong hàng đợi | [C6.4 · 16/01](../reports/payai-roadmap.md#pay-w06-4), [C11.2 · 02/02](../reports/payai-roadmap.md#pay-w11-2) | Có luồng qua worker. Thiếu E2E qua ElasticMQ tới thông báo |
+| `w11-m5-e2e` | Trong hàng đợi | [C6.4 · 16/01](../reports/payai-roadmap.md#pay-w06-4), [C11.2 · 01/02](../reports/payai-roadmap.md#pay-w11-2) | Có luồng qua worker. Thiếu E2E qua ElasticMQ tới thông báo |
 | `w11-m5-readme` | Trong hàng đợi | [C6.4 · 16/01](../reports/payai-roadmap.md#pay-w06-4), [C17.1 · 01/03](../reports/payai-roadmap.md#pay-w17-1) | Có bàn giao và sơ đồ. Thiếu ADR-003 SQS và Kafka |
 
 | Buổi cũ | Đề riêng để ôn thêm | Bài có thể dùng làm ví dụ |
 |---|---|---|
 | 11 · Anh 1 | Speaking: outbox giải quyết dual-write thế nào (ghi âm 2 phút) | [C6.1 · 14/01](../reports/payai-roadmap.md#pay-w06-1) |
-| 11 · Anh 2 | Mock F3 30 phút: messaging, at-least-once, idempotent consumer | [C6.3 · 15/01](../reports/payai-roadmap.md#pay-w06-3) |
+| 11 · Anh 2 | Mock F3 30 phút: messaging, at-least-once, idempotent consumer | [C6.3 · 16/01](../reports/payai-roadmap.md#pay-w06-3) |
 | 11 · Anh 3 | Trình bày 3 phút: luồng event của MiniPay | [C6.4 · 16/01](../reports/payai-roadmap.md#pay-w06-4) |
-| 11 · Mock | Mock interview F3 45 phút: messaging + security + 1 system design nhỏ | [C6.3 · 15/01](../reports/payai-roadmap.md#pay-w06-3) |
+| 11 · Mock | Mock interview F3 45 phút: messaging + security + 1 system design nhỏ | [C6.3 · 16/01](../reports/payai-roadmap.md#pay-w06-3) |
 
 ## Nhóm 12 · Đóng gói Docker chuẩn Production & AWS → MiniPay M6
 
@@ -279,8 +279,8 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 
 | Mã gốc | Trạng thái gốc | Phần chung trong PayAI | Phần còn thiếu để ôn tùy chọn |
 |---|---|---|---|
-| `w12-docker-image` | Trong hàng đợi · ôn web | [C16.1 · 25/02](../reports/payai-roadmap.md#pay-w16-1), [C16.2 · 26/02](../reports/payai-roadmap.md#pay-w16-2) | Có Compose, non-root và kiểm image. Thiếu multi-stage JRE 25 và cờ JVM |
-| `w12-pitch-star` | Trong hàng đợi | [C17.2 · 02/03](../reports/payai-roadmap.md#pay-w17-2) | Có demo 3 phút. Thiếu pitch 60 giây và STAR về deadlock |
+| `w12-docker-image` | Trong hàng đợi · ôn web | [C16.1 · 25/02](../reports/payai-roadmap.md#pay-w16-1), [C16.2 · 25/02](../reports/payai-roadmap.md#pay-w16-2) | Có Compose, non-root và kiểm image. Thiếu multi-stage JRE 25 và cờ JVM |
+| `w12-pitch-star` | Trong hàng đợi | [C17.2 · 01/03](../reports/payai-roadmap.md#pay-w17-2) | Có demo 3 phút. Thiếu pitch 60 giây và STAR về deadlock |
 | `w12-aws-account` | Trong hàng đợi | — | IAM, ngân sách và mạng AWS |
 | `w12-aws-readme` | Gộp → w12-aws-account | [C16.1 · 25/02](../reports/payai-roadmap.md#pay-w16-1), [C17.1 · 01/03](../reports/payai-roadmap.md#pay-w17-1) | Có hướng dẫn local. Thiếu sơ đồ triển khai AWS |
 | `w12-terraform-base` | Trong hàng đợi | — | Terraform, state và vòng đời tài nguyên |
@@ -294,7 +294,7 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 |---|---|---|
 | 12 · Anh 1 | Speaking: IAM role vs user, least privilege (ghi âm 2 phút) | — |
 | 12 · Anh 2 | Mock F3 30 phút: AWS cho backend (ECS, RDS, SQS, IAM) | — |
-| 12 · Anh 3 | Pitch MiniPay 60 giây + 3 phút (ghi âm) | [C17.2 · 02/03](../reports/payai-roadmap.md#pay-w17-2) |
+| 12 · Anh 3 | Pitch MiniPay 60 giây + 3 phút (ghi âm) | [C17.2 · 01/03](../reports/payai-roadmap.md#pay-w17-2) |
 
 ## Nhóm 13 · Observability + reconciliation → MiniPay M7
 
@@ -302,17 +302,17 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 
 | Mã gốc | Trạng thái gốc | Phần chung trong PayAI | Phần còn thiếu để ôn tùy chọn |
 |---|---|---|---|
-| `w13-m7-logging` | Trong hàng đợi · ôn web | [C11.2 · 02/02](../reports/payai-roadmap.md#pay-w11-2), [C16.2 · 26/02](../reports/payai-roadmap.md#pay-w16-2) | Có trace và kiểm log. Thiếu log JSON gắn trường nghiệp vụ |
-| `w13-m7-metrics` | Gộp → w13-m7-logging | [C12.1 · 11/02](../reports/payai-roadmap.md#pay-w12-1), [C13.3 · 16/02](../reports/payai-roadmap.md#pay-w13-3) | Có đo chỉ số. Thiếu Micrometer, outbox lag và DLQ |
+| `w13-m7-logging` | Trong hàng đợi · ôn web | [C11.2 · 01/02](../reports/payai-roadmap.md#pay-w11-2), [C16.2 · 25/02](../reports/payai-roadmap.md#pay-w16-2) | Có trace và kiểm log. Thiếu log JSON gắn trường nghiệp vụ |
+| `w13-m7-metrics` | Gộp → w13-m7-logging | [C12.1 · 11/02](../reports/payai-roadmap.md#pay-w12-1), [C13.3 · 17/02](../reports/payai-roadmap.md#pay-w13-3) | Có đo chỉ số. Thiếu Micrometer, outbox lag và DLQ |
 | `w13-m7-reconciliation` | Trong hàng đợi · ôn web | [C4.4 · 09/01](../reports/payai-roadmap.md#pay-w04-4) | Có tính lại số dư. Bổ sung snapshot MVCC và đối chiếu song song |
-| `w13-system-design` | Gộp → w10-m4-readme | [C18.2 · 05/03](../reports/payai-roadmap.md#pay-w18-2) | Có thiết kế khi tải tăng. Bổ sung rubric thiết kế thanh toán M4 |
-| `w16-m8-k6` | Trong hàng đợi · ôn web | [C13.2 · 16/02](../reports/payai-roadmap.md#pay-w13-2), [C14.3 · 19/02](../reports/payai-roadmap.md#pay-w14-3) | Có k6 và ví nóng. Thiếu ramp 50–200 RPS |
-| `w16-m8-flamegraph` | Trong hàng đợi · ôn web | [C14.1 · 18/02](../reports/payai-roadmap.md#pay-w14-1), [C14.2 · 19/02](../reports/payai-roadmap.md#pay-w14-2) | Có JFR và kiểm chứng giả thuyết. Bổ sung flame graph |
+| `w13-system-design` | Gộp → w10-m4-readme | [C18.2 · 04/03](../reports/payai-roadmap.md#pay-w18-2) | Có thiết kế khi tải tăng. Bổ sung rubric thiết kế thanh toán M4 |
+| `w16-m8-k6` | Trong hàng đợi · ôn web | [C13.2 · 15/02](../reports/payai-roadmap.md#pay-w13-2), [C14.3 · 20/02](../reports/payai-roadmap.md#pay-w14-3) | Có k6 và ví nóng. Thiếu ramp 50–200 RPS |
+| `w16-m8-flamegraph` | Trong hàng đợi · ôn web | [C14.1 · 18/02](../reports/payai-roadmap.md#pay-w14-1), [C14.2 · 18/02](../reports/payai-roadmap.md#pay-w14-2) | Có JFR và kiểm chứng giả thuyết. Bổ sung flame graph |
 | `w16-perf-report` | Trong hàng đợi · ôn web | [C14.4 · 20/02](../reports/payai-roadmap.md#pay-w14-4), [C17.1 · 01/03](../reports/payai-roadmap.md#pay-w17-1) | Có ADR và bảng kết quả. Bổ sung báo cáo một trang kèm flame graph |
 | `w13-ai-usage` | Trong hàng đợi | — | Nhật ký sử dụng AI và các gợi ý đã loại |
-| `w13-video-readme` | Trong hàng đợi · ôn web | [C17.1 · 01/03](../reports/payai-roadmap.md#pay-w17-1), [C17.2 · 02/03](../reports/payai-roadmap.md#pay-w17-2) | Có README và video. Thiếu yêu cầu công khai bằng tiếng Anh và ghi việc dùng AI |
+| `w13-video-readme` | Trong hàng đợi · ôn web | [C17.1 · 01/03](../reports/payai-roadmap.md#pay-w17-1), [C17.2 · 01/03](../reports/payai-roadmap.md#pay-w17-2) | Có README và video. Thiếu yêu cầu công khai bằng tiếng Anh và ghi việc dùng AI |
 | `w13-tag-v1` | Trong hàng đợi · ôn web | [C18.4 · 06/03](../reports/payai-roadmap.md#pay-w18-4) | Có điều kiện gắn tag. Thiếu release GitHub và retro riêng |
-| `w13-m7-tracing` | Trong hàng đợi | [C11.2 · 02/02](../reports/payai-roadmap.md#pay-w11-2), [C14.1 · 18/02](../reports/payai-roadmap.md#pay-w14-1) | Có theo trace. Thiếu OpenTelemetry và Grafana |
+| `w13-m7-tracing` | Trong hàng đợi | [C11.2 · 01/02](../reports/payai-roadmap.md#pay-w11-2), [C14.1 · 18/02](../reports/payai-roadmap.md#pay-w14-1) | Có theo trace. Thiếu OpenTelemetry và Grafana |
 | `w13-slo-runbook` | Trong hàng đợi | [C12.1 · 11/02](../reports/payai-roadmap.md#pay-w12-1), [C12.4 · 13/02](../reports/payai-roadmap.md#pay-w12-4) | Có chỉ số và runbook. Thiếu dashboard và alert theo SLO cũ |
 | `w13-banking-101` | Trong hàng đợi | — | Clearing, settlement và nghiệp vụ ngân hàng |
 | `w13-ai-recon-explainer` | Trong hàng đợi | — | LLM giải thích sai lệch đối soát |
@@ -321,10 +321,10 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 
 | Buổi cũ | Đề riêng để ôn thêm | Bài có thể dùng làm ví dụ |
 |---|---|---|
-| 13 · Anh 1 | Speaking: log, metric, trace khác nhau thế nào (ghi âm 2 phút) | [C11.2 · 02/02](../reports/payai-roadmap.md#pay-w11-2) |
-| 13 · Anh 2 | Mock F3 30 phút: system design payment | [C18.2 · 05/03](../reports/payai-roadmap.md#pay-w18-2) |
-| 13 · Anh 3 | Tập video demo 3 phút trước gương, sửa 5 lỗi | [C17.2 · 02/03](../reports/payai-roadmap.md#pay-w17-2) |
-| 13 · Mock | Mock interview F3 60 phút: system design “payment system” + MiniPay end-to-end | [C18.2 · 05/03](../reports/payai-roadmap.md#pay-w18-2) |
+| 13 · Anh 1 | Speaking: log, metric, trace khác nhau thế nào (ghi âm 2 phút) | [C11.2 · 01/02](../reports/payai-roadmap.md#pay-w11-2) |
+| 13 · Anh 2 | Mock F3 30 phút: system design payment | [C18.2 · 04/03](../reports/payai-roadmap.md#pay-w18-2) |
+| 13 · Anh 3 | Tập video demo 3 phút trước gương, sửa 5 lỗi | [C17.2 · 01/03](../reports/payai-roadmap.md#pay-w17-2) |
+| 13 · Mock | Mock interview F3 60 phút: system design “payment system” + MiniPay end-to-end | [C18.2 · 04/03](../reports/payai-roadmap.md#pay-w18-2) |
 
 ## Nhóm 16 · MiniPay M8: hiệu năng + CV
 
@@ -332,20 +332,20 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 
 | Mã gốc | Trạng thái gốc | Phần chung trong PayAI | Phần còn thiếu để ôn tùy chọn |
 |---|---|---|---|
-| `w16-cv` | Trong hàng đợi · ôn web | [C17.3 · 02/03](../reports/payai-roadmap.md#pay-w17-3) | Có ba dòng CV với số liệu. Bổ sung CV tiếng Anh một trang |
+| `w16-cv` | Trong hàng đợi · ôn web | [C17.3 · 03/03](../reports/payai-roadmap.md#pay-w17-3) | Có ba dòng CV với số liệu. Bổ sung CV tiếng Anh một trang |
 | `w16-star-bank` | Trong hàng đợi · ôn web | — | Năm câu chuyện STAR theo giá trị NAB |
 | `w16-m8-jmh-vt` | Lưu trữ | — | JMH cho Money và virtual threads |
 | `w16-m8-quality-gates` | Lưu trữ | — | Ngưỡng PIT và coverage nâng cao |
 | `w16-alumni-nab` | Trong hàng đợi | — | Kết nối alumni FPT tại NAB |
 | `w16-profile` | Trong hàng đợi | — | Hồ sơ LinkedIn và GitHub đồng bộ CV |
 | `w16-ielts-diag` | Trong hàng đợi | — | IELTS chẩn đoán bốn kỹ năng |
-| `w16-oss-pr` | Trong hàng đợi | [C15.3 · 23/02](../reports/payai-roadmap.md#pay-w15-3), [C15.4 · 24/02](../reports/payai-roadmap.md#pay-w15-4) | Có PR và review. Thiếu đóng góp dự án nguồn mở ngoài nhóm |
+| `w16-oss-pr` | Trong hàng đợi | [C15.3 · 24/02](../reports/payai-roadmap.md#pay-w15-3), [C15.4 · 24/02](../reports/payai-roadmap.md#pay-w15-4) | Có PR và review. Thiếu đóng góp dự án nguồn mở ngoài nhóm |
 
 | Buổi cũ | Đề riêng để ôn thêm | Bài có thể dùng làm ví dụ |
 |---|---|---|
-| 16 · Anh 1 | Luyện pitch CV 2 phút | [C17.3 · 02/03](../reports/payai-roadmap.md#pay-w17-3) |
+| 16 · Anh 1 | Luyện pitch CV 2 phút | [C17.3 · 03/03](../reports/payai-roadmap.md#pay-w17-3) |
 | 16 · Anh 2 | Mock F3 behavioral: 5 giá trị NAB | — |
-| 16 · Anh 3 | Pitch MiniPay 3 phút (bản cuối) | [C17.2 · 02/03](../reports/payai-roadmap.md#pay-w17-2) |
+| 16 · Anh 3 | Pitch MiniPay 3 phút (bản cuối) | [C17.2 · 01/03](../reports/payai-roadmap.md#pay-w17-2) |
 | 16 · Mock | Final mock interview F3 60 phút: Java core + Spring + DB + MiniPay | [C17.4 · 03/03](../reports/payai-roadmap.md#pay-w17-4) |
 
 ## Nhóm B · Tuần đệm: tổng kiểm tra + chuẩn bị OJT / StarCamp
@@ -358,7 +358,7 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 | `b-quiz-40` | Lưu trữ | — | Quiz tổng 40 câu |
 | `b-patch-weak` | Lưu trữ | — | Làm lại lab yếu nhất không nhìn ghi chú |
 | `b-final-oa` | Trong hàng đợi | [C17.4 · 03/03](../reports/payai-roadmap.md#pay-w17-4) | Có bài mới 45 phút. Thiếu bộ Codility Java ba bài 90 phút |
-| `b-final-mock` | Trong hàng đợi | [C17.4 · 03/03](../reports/payai-roadmap.md#pay-w17-4), [C18.2 · 05/03](../reports/payai-roadmap.md#pay-w18-2) | Có phỏng vấn thử. Thiếu mock 60 phút theo rubric F3 |
+| `b-final-mock` | Trong hàng đợi | [C17.4 · 03/03](../reports/payai-roadmap.md#pay-w17-4), [C18.2 · 04/03](../reports/payai-roadmap.md#pay-w18-2) | Có phỏng vấn thử. Thiếu mock 60 phút theo rubric F3 |
 | `b-fpt-starcamp` | Trong hàng đợi | — | Xác minh lịch OJT và StarCamp |
 | `b-plan-phase2` | Lưu trữ | — | Kế hoạch giai đoạn hai theo syllabus |
 | `b-human-mock` | Trong hàng đợi | [C17.4 · 03/03](../reports/payai-roadmap.md#pay-w17-4) | Có đề từ người khác. Bổ sung phỏng vấn trực tiếp F3 |
@@ -366,7 +366,7 @@ Các phiên bản công cụ cũ là bối cảnh lịch sử. Giữ stack của
 
 | Buổi cũ | Đề riêng để ôn thêm | Bài có thể dùng làm ví dụ |
 |---|---|---|
-| B · Anh 1 | Speaking: tự giới thiệu + MiniPay 60 giây | [C17.2 · 02/03](../reports/payai-roadmap.md#pay-w17-2) |
+| B · Anh 1 | Speaking: tự giới thiệu + MiniPay 60 giây | [C17.2 · 01/03](../reports/payai-roadmap.md#pay-w17-2) |
 | B · Anh 2 | Mock F3 tổng hợp | [C17.4 · 03/03](../reports/payai-roadmap.md#pay-w17-4) |
 
 ## Kho thuật toán riêng của lịch cũ

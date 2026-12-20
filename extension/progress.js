@@ -86,7 +86,7 @@ function proofBox(i,ok,inOrder){
  if(ok)return `<div class="paper"><b>Minh chứng · ${escapeText(S.proof[i]?.at)}</b><p class="evidence">${escapeText(S.proof[i]?.reason)}</p></div>`;
  if(!inOrder)return `<p>Đọc trước bài này hoặc hoàn tất bài hiện tại để mở phần nộp.</p>`;
  const w=PayCourse.weeks[PayCourse.tasks[i].n-1];
- return `<details><summary>Tài liệu, thuật toán và tiếng Anh</summary>${w.refs.map(k=>`<p><a target="_blank" rel="noreferrer" href="${PayCourse.refs[k][1]}">${PayCourse.refs[k][0]} ↗</a></p>`).join("")}<p>45 phút giải bài chính, 45 phút ôn biến thể trong mục Bốn bài trong chương.</p>${w.drills.map(([title,url],j)=>`<p>${j?"Dự phòng":"Bài chính"} · <a target="_blank" rel="noreferrer" href="${url}">${title} ↗</a></p>`).join("")}<p>Tiếng Anh · 3 × 30 phút. Hỏi rõ ticket, viết PR dưới 120 từ, demo 90 giây và trả lời câu hỏi mới.</p><p>${w.english}</p></details>
+ return `<details><summary>Tài liệu, thuật toán và tiếng Anh</summary>${w.refs.map(k=>`<p><a target="_blank" rel="noreferrer" href="${PayCourse.refs[k][1]}">${PayCourse.refs[k][0]} ↗</a></p>`).join("")}<p>DSA C++17 · 45 phút giải bài chính, 45 phút ôn biến thể trong mục Bốn bài trong chương.</p>${w.drills.map(([title,url],j)=>`<p>${j?"Dự phòng":"Bài chính"} · <a target="_blank" rel="noreferrer" href="${url}">${title} ↗</a></p>`).join("")}<p>Tiếng Anh · 3 × 30 phút. Hỏi rõ ticket, viết PR dưới 120 từ, demo 90 giây và trả lời câu hỏi mới.</p><p>${w.english}</p></details>
  <label class="evidence">Minh chứng thực hành<textarea id="proof" rows="3" maxlength="4000" placeholder="Commit, lệnh test, kết quả thực tế và một giới hạn…">${escapeText(draftEvidence[i])}</textarea></label>
  <label><input type="checkbox" id="verified"> Tôi đã chạy và kiểm tra kết quả.</label><small id="validation" role="status"></small>`;
 }
@@ -145,7 +145,7 @@ function recallPanel(n){
  const retry=recent.filter(t=>S.recall?.[t.n]&&S.recall[t.n].mask!==7);
  panel("Ôn biến thể · Chương "+n,`
  <div class="paper"><b>${n===1?"Đo đầu vào":"Vận dụng kiến thức của bài DSA trước"} · 45 phút</b><p>${w.transfer}</p></div>
- <p>5 phút dự đoán, 25 phút viết mã, 10 phút kiểm thử và 5 phút giải thích. Nếu cần, xin một gợi ý sau lần thử đầu.</p>
+ <p>5 phút dự đoán, 25 phút viết C++17, 10 phút kiểm thử và 5 phút giải thích. Nếu cần, xin một gợi ý sau lần thử đầu.</p>
  ${["Tự giải trong 45 phút, không dùng gợi ý","Đã thử ca biên và thấy test phát hiện lỗi trước khi sửa","Giải thích được kết quả, thời gian và bộ nhớ"].map((v,i)=>`<p><label><input id="skill${i}" type="checkbox" ${mark?.mask&(1<<i)?"checked":""}> ${v}</label></p>`).join("")}
  <small>${mark?"Đã lưu "+mark.at+" · ":""}Tự đánh giá đến chương ${n} · đạt ${pass}/${recent.length}. Mục tiêu 3/4 chương gần nhất. Không cộng XP.</small>
  ${retry.length?`<p>Thử lại sau 7 ngày · Chương ${retry.map(t=>t.n).join(", ")}</p>`:""}

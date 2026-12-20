@@ -33,7 +33,7 @@ async function run(){
  if(withArt&&(S.intro||location.hash==="#sanh")){
   S.area=saved.area;enterLobby();
  }else{
-  changeRegion(saved.area);if(withArt&&checkFloor(S.area,saved.x,saved.y)){x=saved.x;y=saved.y;trail=prev=[x,y];syncPos();savePlace();}
+  changeRegion(withArt?saved.area:studyFocus().next?.site??saved.area);if(withArt&&checkFloor(S.area,saved.x,saved.y)){x=saved.x;y=saved.y;trail=prev=[x,y];syncPos();savePlace();}
  }
  $("loading").hidden=true;
  if(withArt&&!inLobby&&!S.intro){S.intro=true;saveState();homeRoom();}
