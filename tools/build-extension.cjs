@@ -33,7 +33,9 @@ function build(out=path.join(root,"extension-dist"),images,clientId=process.env.
  fs.mkdirSync(out,{recursive:true});
  const write=(name,value)=>fs.writeFileSync(path.join(out,name),value);
  fs.mkdirSync(path.join(out,"learn","art"),{recursive:true});
- for(const name of ["index.html","book.js","book.css","practice.js","notes.js","cpp.js","java.js","lab.js"]){
+ // The unpacked extension serves /learn/index.html from its own directory.
+ write("learn/index.html",read(app,"learn/index.html").replace(/<base [^>]+>\n/,""));
+ for(const name of ["book.js","book.css","practice.js","notes.js","cpp.js","java.js","lab.js"]){
   write("learn/"+name,read(app,"learn/"+name));
  }
  for(const name of fs.readdirSync(path.join(app,"learn","art"))){

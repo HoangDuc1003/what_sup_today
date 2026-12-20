@@ -17,6 +17,7 @@ const level=()=>Math.floor(points()/400)+1;
 const track=p=>`<div class="meter"><i style="width:${p}%"></i></div>`;
 const past=id=>data.proof[id]||{};
 const calendar=()=>W.plan(idate(),data.done,data.at,data.off,HOLIDAYS);
+const title="PayAI · Lộ trình AI Systems";
 const hasMap=typeof PayMedia!=="undefined";
 const visible=()=>hasMap?location.hash!=="#nvidia":location.hash==="#payai";
 const reduced=()=>matchMedia("(prefers-reduced-motion:reduce)").matches||prefs.calm;
@@ -700,7 +701,7 @@ function switchPage(){
  const show=visible();
  document.documentElement.classList.toggle("pay-view",show);
  window.scrollTo({top:0,left:0,behavior:"instant"});
- document.title=show?"PayAI · Lộ trình AI Systems":"Hôm nay làm gì – NVIDIA · Hardcore";
+ document.title=show?title:"Hôm nay làm gì – NVIDIA · Hardcore";
  if(!show){dlg.close();world?.stop();return;}
  world?.start();refresh();
 }
@@ -781,5 +782,5 @@ async function init(){
  });
  if(!storageOK)announce("Chưa lưu được tự động. Hãy xuất JSON trước khi đóng.");
 }
-return {init,refresh,visible,restoreTravel};
+return {init,refresh,visible,restoreTravel,title};
 })();

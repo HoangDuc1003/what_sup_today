@@ -3691,15 +3691,16 @@ function beep(){
     [0,0.35,0.7].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.18,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+d+0.3);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+0.3);});
   }catch(e){/* không phát được âm thanh */}
 }
+const plannerTitle=()=>typeof PayGame!=="undefined"&&PayGame.visible()?PayGame.title:BASE_TITLE;
 function finishTimer(){
   const label=timer.label||"Hẹn giờ";
   timer.endAt=0; timer.left=0; saveTimer(); renderTimer();
-  document.title=BASE_TITLE;
+  document.title=plannerTitle();
   toast("Hết giờ: "+label); beep();
   try{if(window.Notification&&Notification.permission==="granted")new Notification("Hết giờ",{body:label,icon:"icon-192.png"});}catch(e){/* bỏ qua */}
 }
 function tickTimer(){
-  if(!timer.endAt){document.title=BASE_TITLE;return;}
+  if(!timer.endAt){document.title=plannerTitle();return;}
   const left=timerLeft();
   if(left<=0){finishTimer();return;}
   const c=document.getElementById("tmClock"), b=document.getElementById("tmBar");

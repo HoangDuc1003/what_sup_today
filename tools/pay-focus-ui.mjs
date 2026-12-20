@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {pathToFileURL} from "node:url";
+import {fileURLToPath,pathToFileURL} from "node:url";
 import {build} from "./build-extension.cjs";
 
 // No personal media, Chrome profile or OAuth configuration is needed. The full
@@ -18,6 +18,10 @@ export async function checkPayFocus(browser,origin,artifacts){
    page.on("pageerror",err=>errors.push(err.message));
    await page.route("**/*",route=>{
     const url=new URL(route.request().url());
+    // Simulate Vercel's clean URL. Relative scripts must still load under /payai/learn/.
+    if(url.origin===origin&&url.pathname==="/payai/learn"){
+     return route.fulfill({path:fileURLToPath(new URL("../payai/learn/index.html",import.meta.url)),contentType:"text/html"});
+    }
     if(url.pathname.endsWith("/media.local.js"))return route.fulfill({contentType:"text/javascript",body:""});
     return url.origin===origin||url.protocol==="file:"?route.continue():route.abort();
    });
@@ -36,6 +40,8 @@ export async function checkPayFocus(browser,origin,artifacts){
    const light=await page.locator(".study-current .pay-light").boundingBox();
    assert.ok(light.y>=0&&light.y+light.height<=840,"Both short reviews should be visible on entry");
    assert.equal(await page.locator(".pay-study .pay-light a").count(),2);
+   await page.evaluate(()=>tickTimer());
+   assert.match(await page.title(),/^PayAI/);
    await capture("school");
    await page.locator(".study-current .go").click();
    await page.locator('[data-cmd="accept:pay-w01-1"]').click();
@@ -54,6 +60,17 @@ export async function checkPayFocus(browser,origin,artifacts){
    await page.click('#payDialog [data-cmd="task:pay-w01-2"]');
    await page.waitForSelector('#payDialog [data-cmd="accept:pay-w01-2"]');
    await page.keyboard.press("Escape");
+   await page.goto(origin+"/payai/learn#pay-w01-1");
+   await page.locator("#page .hero").waitFor();
+   assert.equal(await page.locator("#pick option").count(),162);
+   assert.match(await page.title(),/Khởi tạo PayAI/);
+   await page.locator("figure img").evaluate(img=>img.decode());
+   await page.click("#next");
+   await page.waitForURL(origin+"/payai/learn#pay-w01-2");
+   await page.getByRole("heading",{name:"Định nghĩa lệnh chuyển tiền"}).waitFor();
+   await page.goto(pathToFileURL(path.join(dir,"learn","index.html")).href+"#drill-1");
+   await page.locator("#page .hero").waitFor();
+   await page.locator("figure img").evaluate(img=>img.decode());
    await page.goto(pathToFileURL(path.join(dir,"newtab.html")).href);
    await page.waitForSelector("#desk .deskGrid");
    await page.click('[data-action="region:2"]');

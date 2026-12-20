@@ -2,7 +2,9 @@
 (()=>{
  const all=[],byId=new Map(),pick=document.getElementById("pick"),page=document.getElementById("page");
  const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
- const link=(id,title)=>`<a href="#${id}">${esc(title)}</a>`;
+ // Keep same-page links on the actual URL, independent of the asset base.
+ const lessonURL=id=>new URL("#"+id,location.href).href;
+ const link=(id,title)=>`<a href="${esc(lessonURL(id))}">${esc(title)}</a>`;
  const panel=(n,title,inner,cls="")=>`<section class="panel ${cls}"><h2><b>${n}</b>${esc(title)}</h2>${inner}</section>`;
  const p=s=>`<p>${esc(s)}</p>`;
  const steps=arr=>`<ol>${arr.map(l=>`<li>${esc(l)}</li>`).join("")}</ol>`;
@@ -58,7 +60,7 @@
    document.title=a.name+" · PayAI";
    for(const [key,other] of [["prev",all[idx-1]],["next",all[idx+1]]]){
      const el=document.getElementById(key);
-     if(other)el.href="#"+other.id;else el.removeAttribute("href");
+     if(other)el.href=lessonURL(other.id);else el.removeAttribute("href");
    }
    const title=t?t.name:e.label,hook=t?PayNotes[t.id].ask:e.kind==="english"?PayCourse.weeks[n-1].title:e.kind==="drill"?PayCourse.weeks[n-1].topic:"Ôn lại không nhìn lời giải";
    const art="art/"+a.id+".svg",desc=t?PayNotes[t.id].pic:practicePicture(e);
