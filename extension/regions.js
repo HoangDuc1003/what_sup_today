@@ -70,7 +70,7 @@ const patchAt=(r,x,y)=>r.grass.some(([a,b,w,h])=>x>=a&&y>=b&&x<a+w&&y<b+h);
 const idOf=(x,y)=>x+48*y;
 const vectors={u:[0,-1,1],d:[0,1,0],l:[-1,0,2],r:[1,0,3]};
 function checkFloor(i,x,y){
- const l=locations[i];
+ const l=i===-1?plaza:locations[i];
  return x>=0&&y>=0&&x<48&&y<40&&inside(l.open,x,y)&&!inside(l.block,x,y)&&!l.npcs.some(([a,b])=>x===a&&y===b);
 }
 function route(i,x,y,tx,ty,near=false){

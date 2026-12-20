@@ -30,9 +30,13 @@ async function run(){
  initPortal();restoreState();if(withArt)await load();defineHouses();document.body.classList.toggle("calm",S.calm);
  await document.fonts.ready;zoom=0;
  const saved=readPlace();
- changeRegion(saved.area);if(withArt&&checkFloor(S.area,saved.x,saved.y)){x=saved.x;y=saved.y;trail=prev=[x,y];syncPos();savePlace();}
+ if(withArt&&(S.intro||location.hash==="#sanh")){
+  S.area=saved.area;enterLobby();
+ }else{
+  changeRegion(saved.area);if(withArt&&checkFloor(S.area,saved.x,saved.y)){x=saved.x;y=saved.y;trail=prev=[x,y];syncPos();savePlace();}
+ }
  $("loading").hidden=true;
- if(withArt&&!S.intro){S.intro=true;saveState();homeRoom();}
+ if(withArt&&!inLobby&&!S.intro){S.intro=true;saveState();homeRoom();}
  if(withArt)requestAnimationFrame(draw);
  canvas.addEventListener("click",canvasClick);
  canvas.addEventListener("wheel",e=>{e.preventDefault();if(Math.abs(e.deltaY)>4)setZoom(e.deltaY>0?0:1);},{passive:false});
@@ -43,10 +47,10 @@ async function run(){
  });
  modal.addEventListener("click",e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel();}});
  const walkKey={w:"u",a:"l",s:"d",d:"r",arrowup:"u",arrowdown:"d",arrowleft:"l",arrowright:"r"};
- function begin(k){held=k;dest=null;road=[];if(!walking)manual(k,performance.now());}
+ function begin(k){compactSearch();held=k;dest=null;road=[];if(!walking)manual(k,performance.now());}
  document.addEventListener("keydown",e=>{
-  if(e.altKey||e.metaKey||e.ctrlKey||e.target.matches("input,textarea,select"))return;
-  if(!modal.open&&e.key==="/"){e.preventDefault();searchPanel();return;}
+  if(e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.target.matches("input,textarea,select"))return;
+  if(!modal.open&&e.key==="/"){e.preventDefault();showSearch(true);return;}
   const k=e.key.toLowerCase();
   if(modal.open){
    if(k==="b"&&modal.classList.contains("atlas")){e.preventDefault();closePanel();}
@@ -59,11 +63,11 @@ async function run(){
   if(k==="shift"||k==="x"){fast=true;return;}
   if(withArt&&walkKey[k]){e.preventDefault();if(!e.repeat)begin(walkKey[k]);return;}
   if(e.repeat)return;
-  const cmd={e:"interact",z:"interact",b:"atlas",f:"full",h:"toggle",m:"settings",q:"quests",i:"bag",r:"rewards","[":"prev","]":"next"}[k];
+  const cmd={g:"lobby",e:"interact",z:"interact",b:"atlas",f:"full",h:"toggle",m:"settings",q:"quests",i:"bag",r:"rewards","[":"prev","]":"next"}[k];
   if(cmd&& (withArt||!["interact","toggle"].includes(cmd))){e.preventDefault();control(cmd);}
   else if(/^[1-6]$/.test(k)){e.preventDefault();changeRegion(+k-1);}
   else if(["+","=","-"].includes(k)){e.preventDefault();setZoom(k==="-"?0:1);}
-  else if(k==="escape"){if($("stage").classList.contains("bare"))control("toggle");else stopWalk();}
+  else if(k==="escape"){if($("stage").classList.contains("bare"))control("toggle");else {compactSearch();stopWalk();}}
  });
  document.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k==="shift"||k==="x")fast=false;if(held===walkKey[k])held="";});
  $("pad").addEventListener("pointerdown",e=>{const btn=e.target.closest("[data-walk]");if(btn){e.preventDefault();btn.setPointerCapture(e.pointerId);begin(btn.dataset.walk);}});

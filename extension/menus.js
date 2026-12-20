@@ -42,10 +42,15 @@ function hud(){
  $("hero").innerHTML=`<span class="face">${icon("avatar")}</span><span class="info"><span class="pair"><b>Hoàng</b><em>Lv. ${1+Math.floor(S.xp/400)}</em></span><span class="line">XP ${bar(S.xp%400,400)}</span><small>${S.xp%400} / 400 XP</small></span>`;
  $("funds").innerHTML=button(`${icon("coin")} <b>${S.coins.toLocaleString("vi-VN")}</b>`,"shop","cash")+button(`${icon("badge"+a)} <b>${S.done.size}/72</b>`,"profile","cash");
  $("centerTop").innerHTML=tool("back","prev","Vùng trước [")+button(`<small>VÙNG ${zoneNum(a)} / 06</small><b>${stageName()}</b>`,"atlas","place")+tool("forward","next","Vùng tiếp theo ]");
+ if(inLobby){
+  $("centerTop").innerHTML=button(`${icon("map")}<span><small>PAYAI · 06 KHU</small><b>Sảnh trung tâm</b></span>`,"atlas","lobbyTitle");
+ }else{
+  $("centerTop").insertAdjacentHTML("beforeend",button("⌂ Sảnh","lobby","backLobby"));
+ }
  $("objective").innerHTML=`${rank(a)}<span><small>${pending?"CÓ THỂ NHẬN THƯỞNG":clear?"ĐÃ XONG KHU VỰC":"NHIỆM VỤ • TUẦN "+String(t.n).padStart(2,"0")}</small><b>${pending?"Nhận thưởng × "+pending:clear?"Sang vùng tiếp":t.name}</b></span>${svg("forward")}`;
  $("objective").classList.toggle("claim",pending>0);
  $("partner").innerHTML=leadInfo();
- $("hint").innerHTML=`<kbd>WASD</kbd> Đi &nbsp; <kbd>E</kbd> Tương tác`;
+ $("hint").innerHTML=`<kbd>WASD</kbd> Đi &nbsp; <kbd>E</kbd> ${inLobby?"Vào khu":"Tương tác"} &nbsp; <kbd>G</kbd> Sảnh`;
  $("dock").innerHTML=[["book","Nhiệm vụ","quests"],["ball","Đội hình","team"],["bag","Túi đồ","bag"],["fight","Đấu luyện","grass"],["ribbon","Nhận quà","rewards"]].map(([im,text,key])=>button(`${icon(im)}<span>${text}</span>${key==="rewards"&&(pending||S.gift)?`<i>${pending+Number(S.gift)}</i>`:""}`,key,"shortcut")).join("");
  $("pad").innerHTML=`<div class="cross">${[["u","▲"],["l","◀"],["r","▶"],["d","▼"]].map(([k,label])=>`<button class="${k}" data-walk="${k}" aria-label="${{u:"Lên",d:"Xuống",l:"Trái",r:"Phải"}[k]}">${label}</button>`).join("")}</div><div class="ab">${button("B","atlas")}${button("A","interact")}</div>`;
  updateTools();minimap();paintImages($("hud"));setTags();
@@ -219,7 +224,7 @@ function capture(){
 }
 function heal(){S.hp=S.max;hud();sound("power-up");panel("Trạm hồi sức",`<div class="card">${leadInfo()}</div><p>${species[evolved()]} đã hồi phục toàn bộ HP và có thể tiếp tục hành trình.</p><div class="menu">${button("Về bản đồ","close")}${button("Đến bãi đấu","grass","primary")}</div>`);}
 function npc(j){
- const msgs=["Bấm vào nhà có dấu chấm than để đến nơi nhận nhiệm vụ.","Mỗi khu có ba nhà học. Cứ bốn bài, bạn sẽ chuyển sang nhà tiếp theo.","Vào bãi cỏ để thử một câu hỏi. Đối thủ còn 1 HP thì dùng Poké Ball.","Bấm vào bản đồ nhỏ dưới góc phải để thăm một vùng khác.","Kẹo trong túi giúp bạn đồng hành tăng 30 EXP. Bạn có thể nhặt thêm trên đường."];
+ const msgs=[inLobby?"Chọn biển tên màu vàng để tiếp tục khu đang học.":"Bấm vào nhà có dấu chấm than để đến nơi nhận nhiệm vụ.","Mỗi khu có ba nhà học. Cứ bốn bài, bạn sẽ chuyển sang nhà tiếp theo.","Vào bãi cỏ để thử một câu hỏi. Đối thủ còn 1 HP thì dùng Poké Ball.","Bấm vào bản đồ nhỏ dưới góc phải để thăm một vùng khác.","Kẹo trong túi giúp bạn đồng hành tăng 30 EXP. Bạn có thể nhặt thêm trên đường."];
  panel("Người dân · "+loc().name,`<div class="card">${icon("guide","portrait")}<p>${msgs[j%msgs.length]}</p></div><div class="menu">${button("Đã hiểu","close")}${button("Xem các vùng","atlas","primary")}</div>`);
 }
 function homeRoom(hall=false){
@@ -242,6 +247,8 @@ function visit(j){
 }
 function actions(key,value,n){
  switch(key){
+ case "lobby":enterLobby(!inLobby);return;
+ case "campus":goCampus(n);return;
  case "current":if(S.claim.size){rewards();return;}if(step()>=12){atlas();return;}goDoor(targetLesson());return;
  case "quests":quests();return;
  case "reviews":reviewsPanel();return;
@@ -265,9 +272,10 @@ function actions(key,value,n){
  case "prof":team(true);return;
  case "first":if(S.area!==0)changeRegion(0);goDoor(0);return;
  case "lead":{
+  const firstPick=!S.chosen;
   if(![1,4,7,...S.owned].includes(n))return;
   if(!S.chosen&&!S.done.size&&S.owned.length===1)S.owned=[n];
-  if(!S.owned.includes(n))S.owned.push(n);S.exp[n]??=0;S.lead=n;S.chosen=true;hud();sound("power-up");closePanel();notify(`${species[evolved()]} đi cùng Hoàng!`);return;
+  if(!S.owned.includes(n))S.owned.push(n);S.exp[n]??=0;S.lead=n;S.chosen=true;hud();sound("power-up");closePanel();if(firstPick&&withArt)enterLobby();notify(`${species[evolved()]} đi cùng Hoàng!`);return;
  }
  case "bag":bag();return;
  case "shop":bag(true);return;
@@ -276,7 +284,7 @@ function actions(key,value,n){
  case "home":if(S.area!==0)changeRegion(0);goDoor(loc().doors.findIndex(d=>d[2]==="home"));return;
  case "stairs":homeRoom(true);return;
  case "outside":closePanel();return;
- case "toProf":goDoor(loc().doors.findIndex(d=>d[2]==="prof"));return;
+ case "toProf":if(inLobby||S.area!==0)changeRegion(0);goDoor(loc().doors.findIndex(d=>d[2]==="prof"));return;
  case "fight":startFight();return;
  case "strike":strike();return;
  case "hit":hit(n);return;

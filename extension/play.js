@@ -32,18 +32,20 @@ function notify(message,ms=2200){
 }
 function stopWalk(){held="";road=[];dest=null;walking=null;syncPos();}
 function release(){held="";fast=false;}
-function syncPos(){canvas.dataset.zone=String(S.area);canvas.dataset.tile=`${x},${y}`;}
+function syncPos(){canvas.dataset.zone=inLobby?"lobby":String(S.area);canvas.dataset.tile=`${x},${y}`;}
 function resize(){
  lastFrame=0;
  width=canvas.width=innerWidth;height=canvas.height=innerHeight;ctx.imageSmoothingEnabled=false;
  if(!width||!height)return;
  if(zoom===0)desired=defaultScale();else desired=focusScale();
  cam.t=desired;tagsKey="";updateCamera(x,y,true);
+ placeSearch();
 }
 const narrow=()=>width/height<.95;
-function defaultScale(){return Math.max(6,Math.min(width/(narrow()?39.5:47.6),height/40.5));}
+function defaultScale(){if(inLobby)return Math.max(5,Math.min(width/(width<850?50:60),height/34));return Math.max(6,Math.min(width/(narrow()?39.5:47.6),height/40.5));}
 function focusScale(){return Math.max(defaultScale()*1.72,Math.min(width/16.5,height/14));}
 function setZoom(value){
+ if(value)compactSearch();
  zoom=value;desired=zoom?focusScale():defaultScale();updateTools();
 }
 function updateCamera(px,py,snap=false){
@@ -51,8 +53,9 @@ function updateCamera(px,py,snap=false){
  cam.t=Math.abs(cam.t-desired)<.05?desired:cam.t+(desired-cam.t)*r;
  const t=cam.t;
  const fit=defaultScale(),f=Math.min(1,Math.max(0,(t/fit-1)/.67));
- const tx=width/2-t*(24+f*(px+.5-24)),ty=height/2-t*(19.4+f*(py+.5-19.4))-(narrow()&&!zoom?Math.min(45,height*.055):0);
- cam.x=Math.round(tx);cam.y=Math.round(ty);
+ const center=inLobby?lobbyCenter():19.4;
+ const tx=width/2-t*(24+f*(px+.5-24)),ty=height/2-t*(center+f*(py+.5-center))-(narrow()&&!zoom?Math.min(45,height*.055):0);
+ cam.x=Math.round(tx);cam.y=Math.round(ty+(inLobby&&!zoom?portraitOffset():0));
 }
 function overhead(tx,ty){return [Math.round(cam.x+tx*cam.t),Math.round(cam.y+ty*cam.t)];}
 function draw(t){
@@ -73,16 +76,19 @@ function draw(t){
  const tempo=S.calm?0:Math.floor(t/220),u=cam.t,scale=u/16;
  ctx.fillStyle="#315ca2";ctx.fillRect(0,0,width,height);
  ctx.save();ctx.translate(cam.x,cam.y);ctx.scale(scale,scale);
- const bg=makeLandscape(S.area);
+ const bg=inLobby?plazaGround():makeLandscape(S.area);
  ctx.drawImage(bg,-PAD*16,-PAD*16);
- drawWeather(t,tempo,false);
+ if(inLobby)plazaMotion(ctx,tempo);else drawWeather(t,tempo,false);
  const sprite=(im,b,c,size=1)=>ctx.drawImage(im,Math.round(16*b+8-im.width*size/2),Math.round(16*c+16-im.height*size),Math.round(im.width*size),Math.round(im.height*size));
- for(const [j,[a,b]] of loc().gifts.entries())if(!S.taken.has(S.area+"-"+j)){
+ for(const [j,[a,b]] of scene().gifts.entries())if(!S.taken.has(S.area+"-"+j)){
   const item=art("ball");sprite(item,a,b-.04-(S.calm?0:Math.sin(t/360+j)*.065),.81);
  }
  const pals=[];
- for(const [a,b,n] of loc().npcs)pals.push([frame("npc",9,n,16,24,"orange"),a,b,1.13]);
- const [gx,gy,gw,gh]=loc().grass[0];
+ if(inLobby)for(const [a,b,n] of [[6,13,1],[27,13,52],[42,12,7],[6,26,137],[26,27,77],[42,27,133]]){
+  pals.push([monster(n,false,true,(tempo+n)%2),a,b+.08,1]);
+ }
+ for(const [a,b,n] of scene().npcs)pals.push([frame("npc",9,n,16,24,"orange"),a,b,1.13]);
+ const [gx,gy,gw,gh]=scene().grass[0];
  pals.push([monster(loc().wild[1],false,true,tempo%2),gx+Math.floor(gw/2),gy+Math.floor(gh/2),1]);
  const dx=walking?trail[0]+(prev[0]-trail[0])*p:prev[0],dy=walking?trail[1]+(prev[1]-trail[1])*p:prev[1];
  if(S.lead)pals.push([monster(evolved(),false,true,tempo%2),dx,dy+.12,1.15]);
@@ -98,7 +104,7 @@ function draw(t){
   const end=road[road.length-1];ctx.fillStyle="#fff4bc8a";ctx.fillRect(end[0]*16+1,end[1]*16+8,14,6);
   for(let j=0;j<road.length;j+=2){const [a,b]=road[j];ctx.fillStyle="#fff3bd";ctx.fillRect(a*16+7,b*16+11,3,3);}
  }
- drawWeather(t,tempo,true);
+ if(!inLobby)drawWeather(t,tempo,true);
  ctx.restore();
  locateTags(px,py);
 }
@@ -126,7 +132,8 @@ function drawWeather(t,tick,front){
  }
 }
 function setTags(){
- $("tags").innerHTML=loc().doors.map((d,j)=>{
+ if(inLobby){$("tags").innerHTML=lobbyTags();tagsKey="";locateTags(x,y);return;}
+ $("tags").innerHTML=scene().doors.map((d,j)=>{
   const on=d[2]===targetLesson()&&step()<12;
   const kind=d[2],eligible=typeof kind==="number"||["prof","shop","travel","heal"].includes(kind);
   return `<button type="button" class="tag ${on?"active":""} ${eligible?"main":""}" aria-label="${titleFor(S.area,d)}" data-action="door:${j}">${on?'<b>!</b>':""}<span>${titleFor(S.area,d)}</span></button>`;
@@ -134,11 +141,11 @@ function setTags(){
  tagsKey="";locateTags(x,y);
 }
 function locateTags(px,py){
- const key=[S.area,cam.x,cam.y,cam.t.toFixed(1),x,y,S.labels,zoom].join("|");
+ const key=[S.area,cam.x,cam.y,cam.t.toFixed(1),x,y,S.labels,zoom,inLobby].join("|");
  if(key!==tagsKey){
   tagsKey=key;
   const labels=$("tags").querySelectorAll("button");
-  loc().doors.forEach(([a,b,type,h,offset=0],j)=>{
+  scene().doors.forEach(([a,b,type,h,offset=0],j)=>{
    const e=labels[j];if(!e)return;
    const [left,top]=overhead(a+.5+offset,b-h+.06);e.classList.toggle("under",h<0);
    e.style.left=left+"px";e.style.top=top+"px";
@@ -152,30 +159,31 @@ function locateTags(px,py){
  if(mark){
   const [a,b]=overhead(px+.5,py-(cam.t<15?1.8:1.18));mark.style.transform=`translate(${a}px,${b}px)`;
  }
- const closest=loc().doors.findIndex(([a,b])=>Math.abs(x-a)+Math.abs(y-b)<=1);
+ const closest=scene().doors.findIndex(([a,b])=>Math.abs(x-a)+Math.abs(y-b)<=1);
  const c=closest>=0?String(closest):"";
  if(contextKey!==S.area+"/"+c){contextKey=S.area+"/"+c;
-  $("context").innerHTML=c?`<button data-action="door:${c}"><b>E</b> ${titleFor(S.area,loc().doors[c])}</button>`:"";
+  $("context").innerHTML=c?`<button data-action="${inLobby?"campus":"door"}:${c}"><b>E</b> ${inLobby?"Vào "+plazaLabel(+c):titleFor(S.area,scene().doors[c])}</button>`:"";
  }
 }
 function goStep(nx,ny,t,auto){
  const diff=Object.values(vectors).find(([dx,dy])=>x+dx===nx&&y+dy===ny);
- if(!diff||!checkFloor(S.area,nx,ny)){stopWalk();return;}
+ if(!diff||!checkFloor(inLobby?-1:S.area,nx,ny)){stopWalk();return;}
  face=diff[2];trail=prev;prev=[x,y];x=nx;y=ny;direction=2-direction;
  const running=fast||auto||autoRun;
  walking={at:t,ms:S.calm?26:running?78:142,running};syncPos();
 }
 function manual(k,t){
  const [dx,dy,dir]=vectors[k];face=dir;
- if(checkFloor(S.area,x+dx,y+dy))goStep(x+dx,y+dy,t,false);
+ if(checkFloor(inLobby?-1:S.area,x+dx,y+dy))goStep(x+dx,y+dy,t,false);
  else if(k==="u"){
-  const d=loc().doors.findIndex(([a,b])=>x===a&&y===b);
-  if(d>=0){held="";visit(d);}
+  const d=scene().doors.findIndex(([a,b])=>x===a&&y===b);
+  if(d>=0){held="";if(inLobby)changeRegion(d);else visit(d);}
  }
 }
 function walkTo(a,b,action=null,near=false){
  if(modal.open)return;
- const path=route(S.area,x,y,a,b,near);
+ compactSearch();
+ const path=route(inLobby?-1:S.area,x,y,a,b,near);
  if(!path){notify("Lối này bị chắn. Hãy chạm vào cửa nhà hoặc phần đường trống.");return;}
  held="";road=path;dest=action;
  if(!walking&&!road.length)land();
@@ -187,46 +195,51 @@ function land(){
   const action=dest;dest=null;held="";action();return;
  }
  if(!road.length){
-  const j=loc().gifts.findIndex(([a,b])=>x===a&&y===b);
+  const j=scene().gifts.findIndex(([a,b])=>x===a&&y===b);
   if(j!==-1&&!S.taken.has(S.area+"-"+j)){pickup(j);return;}
  }
- if(!dest&&patchAt(loc(),x,y)&&++stepCount>=3){stepCount=0;startFight();}
+ if(!dest&&patchAt(scene(),x,y)&&++stepCount>=3){stepCount=0;startFight();}
 }
 function pickup(j){
  const id=S.area+"-"+j;if(S.taken.has(id))return;
  S.taken.add(id);const what=["ball","potion","candy"][j];S.bag[what]++;sound("gold-1");notify(`Đã nhặt ${items[what].title} × 1`);hud();
 }
 function goDoor(j){
+ if(inLobby)changeRegion(S.area);
  if(!withArt){visit(j);return;}
- closePanel();const [a,b]=loc().doors[j];walkTo(a,b,()=>visit(j));
+ closePanel();const [a,b]=scene().doors[j];walkTo(a,b,()=>visit(j));
 }
 function toGrass(){
  if(!withArt){startFight();return;}
- closePanel();const [a,b,w,h]=loc().grass[0];walkTo(a+Math.floor(w/2),b+Math.floor(h/2),startFight);
+ closePanel();const [a,b,w,h]=scene().grass[0];walkTo(a+Math.floor(w/2),b+Math.floor(h/2),startFight);
 }
 function interact(){
  if(modal.open||walking)return;
- const j=loc().doors.findIndex(([a,b])=>Math.abs(x-a)+Math.abs(y-b)<2);
- if(j>=0){goDoor(j);return;}
- const n=loc().npcs.findIndex(([a,b])=>Math.abs(x-a)+Math.abs(y-b)===1);
+ const j=scene().doors.findIndex(([a,b])=>Math.abs(x-a)+Math.abs(y-b)<2);
+ if(j>=0){if(inLobby)goCampus(j);else goDoor(j);return;}
+ const n=scene().npcs.findIndex(([a,b])=>Math.abs(x-a)+Math.abs(y-b)===1);
  if(n>=0){npc(n);return;}
- if(patchAt(loc(),x,y))startFight();else goDoor(targetLesson());
+ if(patchAt(scene(),x,y))startFight();else if(inLobby)atlas();else goDoor(targetLesson());
 }
 function canvasClick(e){
+ compactSearch();
  const a=(e.clientX-cam.x)/cam.t,b=(e.clientY-cam.y)/cam.t;
- const d=loc().doors.findIndex(([x,y,k,h,ox=0])=>k==="travel"?Math.abs(a-x-1.5)<2&&Math.abs(b-y)<1.7:a>=x+ox-1.8&&a<=x+ox+2.8&&b>=y-(h<0?(k===2?8:4):h)-.1&&b<=y+.9);
- if(d>=0){goDoor(d);return;}
- const npcIndex=loc().npcs.findIndex(([x,y])=>Math.abs(a-x-.5)<.74&&Math.abs(b-y)<1);
- if(npcIndex>=0){const [x,y]=loc().npcs[npcIndex];walkTo(x,y,()=>npc(npcIndex),true);return;}
- const j=loc().gifts.findIndex(([x,y],j)=>!S.taken.has(S.area+"-"+j)&&Math.abs(a-x-.5)<.72&&Math.abs(b-y-.5)<.85);
- if(j>=0){const [x,y]=loc().gifts[j];walkTo(x,y,()=>pickup(j));return;}
+ const d=inLobby?campusHit(a,b):scene().doors.findIndex(([x,y,k,h,ox=0])=>k==="travel"?Math.abs(a-x-1.5)<2&&Math.abs(b-y)<1.7:a>=x+ox-1.8&&a<=x+ox+2.8&&b>=y-(h<0?(k===2?8:4):h)-.1&&b<=y+.9);
+ if(d>=0){if(inLobby)goCampus(d);else goDoor(d);return;}
+ const npcIndex=scene().npcs.findIndex(([x,y])=>Math.abs(a-x-.5)<.74&&Math.abs(b-y)<1);
+ if(npcIndex>=0){const [x,y]=scene().npcs[npcIndex];walkTo(x,y,()=>npc(npcIndex),true);return;}
+ const j=scene().gifts.findIndex(([x,y],j)=>!S.taken.has(S.area+"-"+j)&&Math.abs(a-x-.5)<.72&&Math.abs(b-y-.5)<.85);
+ if(j>=0){const [x,y]=scene().gifts[j];walkTo(x,y,()=>pickup(j));return;}
  const tx=Math.floor(a),ty=Math.floor(b);
- if(patchAt(loc(),tx,ty)&&checkFloor(S.area,tx,ty))walkTo(tx,ty,startFight);
+ if(patchAt(scene(),tx,ty)&&checkFloor(inLobby?-1:S.area,tx,ty))walkTo(tx,ty,startFight);
  else walkTo(tx,ty);
 }
 function changeRegion(i){
+ compactSearch();
+ const saved=inLobby?readPlace():null;
+ if(inLobby){inLobby=false;contextKey="";zoom=0;}
  if(!withArt){closePanel();S.area=(i+6)%6;S.seen.add(S.area);desk();return;}
- stopWalk();closePanel();S.area=(i+6)%6;S.seen.add(S.area);[x,y]=loc().spawn;prev=[x-1,y];trail=prev;face=0;stepCount=0;syncPos();
+ stopWalk();closePanel();S.area=(i+6)%6;S.seen.add(S.area);[x,y]=saved?.area===S.area&&checkFloor(S.area,saved.x,saved.y)?[saved.x,saved.y]:loc().spawn;prev=[x-1,y];trail=prev;face=0;stepCount=0;syncPos();
  makeLandscape(S.area);resize();hud();savePlace();$("message").classList.remove("on");
  if(!S.calm)$("wash").animate([{opacity:.88},{opacity:0}],{duration:380});
  sound("menu-1");

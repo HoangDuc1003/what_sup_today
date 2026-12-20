@@ -11,12 +11,22 @@
  <div id="desk" hidden></div>
  <div id="hud">
    <section id="start" aria-label="Tiện ích tab mới">
-    <div id="utilities">
-     <button data-action="mail" aria-label="Hộp thư Gmail"><span class="mailmark">M</span> Thư <b id="mailCount"></b></button>
-     <button data-action="events"><span aria-hidden="true">◷</span> Sự kiện <b id="eventCount"></b></button>
-     <button id="find" data-action="search" aria-label="Tìm Google" title="Tìm Google (/)">⌕</button>
+    <div id="launch">
+     <label for="query" class="googleWord">Google</label>
+     <form id="findForm" role="search" method="get" action="https://www.google.com/search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="query" name="q" type="search" required maxlength="1024" autocomplete="off" placeholder="Tìm kiếm trên Google" aria-label="Tìm kiếm trên Google">
+      <button type="submit" aria-label="Tìm kiếm" title="Tìm kiếm (Enter)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+     </form>
+     <div id="shortcuts">
+      <nav id="apps" aria-label="Ứng dụng của tôi"></nav>
+      <div id="utilities">
+       <button data-action="mail" aria-label="Hộp thư Gmail" title="Thư"><i class="mailmark">M</i><span>Thư</span><b id="mailCount"></b></button>
+       <button data-action="events" aria-label="Lịch thi và sự kiện" title="Sự kiện"><i>◷</i><span>Sự kiện</span><b id="eventCount"></b></button>
+      </div>
+     </div>
     </div>
-    <nav id="apps" aria-label="Ứng dụng của tôi"></nav>
+    <button id="find" data-action="search" title="Tìm kiếm và lối tắt (/)" aria-label="Hiện Google và lối tắt">Google <kbd>/</kbd></button>
    </section>
    <div id="leftTop"><button id="hero" class="shell" data-action="profile" aria-label="Hồ sơ của Hoàng"></button><div id="funds"></div></div>
    <div id="centerTop"></div>

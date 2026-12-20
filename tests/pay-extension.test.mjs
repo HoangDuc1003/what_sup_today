@@ -21,7 +21,8 @@ test("PayAI course, public roadmap and transfer exercises stay in sync",()=>{
 test("MV3 new-tab bundle contains its scripts and omits Gmail permissions without configuration",t=>{
  const out=fs.mkdtempSync(path.join(os.tmpdir(),"payai-desk-"));
  t.after(()=>fs.rmSync(out,{recursive:true,force:true}));
- const info=build(out);
+ const info=build(out,undefined,null);
+ assert.equal(info.mail,false);
  const get=f=>fs.readFileSync(path.join(out,f),"utf8");
  const manifest=JSON.parse(get("manifest.json"));
  assert.equal(manifest.manifest_version,3);
@@ -30,6 +31,10 @@ test("MV3 new-tab bundle contains its scripts and omits Gmail permissions withou
  assert.equal(manifest.host_permissions.some(p=>p.includes("gmail.")),info.mail);
  assert.equal(manifest.chrome_url_overrides.newtab,"newtab.html");
  const page=get("newtab.html");
+ assert.match(page,/<form id="findForm" role="search" method="get" action="https:\/\/www\.google\.com\/search">/);
+ assert.match(page,/<input id="query" name="q" type="search" required/);
+ assert.ok(page.indexOf('id="findForm"')<page.indexOf("<dialog"));
+ assert.ok(!manifest.oauth2&&!manifest.key);
  const scripts=[...page.matchAll(/<script src="([\w.-]+)"><\/script>/g)];
  assert.equal(scripts.length,(page.match(/<script/g)||[]).length);
  assert.ok(scripts.length>8);

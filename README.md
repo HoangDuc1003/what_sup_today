@@ -24,9 +24,9 @@
 
 ## ✨ Tính năng
 
-- **Tab mới của Chrome** · Mở nhanh Facebook, YouTube, ChatGPT, Gemini, Codeforces, LeetCode và Google Dịch. Khi trang có tiêu điểm, nhấn `/` để tìm với Google.
+- **Tab mới của Chrome** · Mở nhanh Facebook, YouTube, ChatGPT, Gemini, Codeforces, LeetCode và Google Dịch. Gõ trực tiếp vào ô Google giữa sảnh rồi nhấn Enter. Bảy ứng dụng, Thư và Sự kiện nằm chung một hàng. Khi nhân vật di chuyển, hàng này thu gọn. Nhấn `/` hoặc bấm Google để tìm tiếp.
 - **Học qua dự án** · Đọc yêu cầu, làm bài trong repo thực hành của bạn, ghi commit và kết quả test, trả lời câu hỏi rồi nhận thưởng. Mỗi tuần có một bài vận dụng để tự đánh giá sau khi đã học.
-- **Sáu vùng nhập vai** · Với gói hình cục bộ, bắt đầu tại nhà, gặp giáo sư, chọn bạn đồng hành, khám phá bản đồ, đi vào cỏ để ôn tập và nhận vật phẩm. Dùng WASD hoặc phím mũi tên để di chuyển.
+- **Sáu vùng nhập vai** · Với gói hình cục bộ, bắt đầu tại nhà, gặp giáo sư, chọn bạn đồng hành, khám phá bản đồ, đi vào cỏ để ôn tập và nhận vật phẩm. Trong sảnh, bấm biển tên để tự đi đến một trong sáu khu. Dùng WASD hoặc phím mũi tên để di chuyển, E để vào cửa và G để về sảnh.
 - **[Lịch sự kiện](reports/payai-events.md)** · Kiểm tra Devpost, CNCF, Codeforces theo chu kỳ 60 phút khi Chrome hoạt động. Có bộ lọc, thời điểm cập nhật và dữ liệu lưu tạm khi mất kết nối.
 - **[Gmail tùy chọn](reports/payai-mail.md)** · Mặc định mở thư chưa đọc. Sau khi cấu hình OAuth và cấp quyền, tiện ích kiểm tra hằng ngày và hiển thị tối đa 8 thư để mở trực tiếp trong Gmail.
 - **Sao lưu** · Xuất và nhập tiến độ JSON. Bản tab mới có thể nhập minh chứng học từ bản web v2. Hãy xuất dữ liệu trước khi gỡ tiện ích, đổi đường dẫn hoặc chuyển máy.

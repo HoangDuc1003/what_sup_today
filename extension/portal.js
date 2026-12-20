@@ -20,6 +20,7 @@ function refreshCounts(){
  }
 }
 async function update(action){
+ if(!globalThis.chrome?.runtime?.id){notify("Dữ liệu trực tuyến có trong tiện ích Chrome.");return;}
  if(busy&&action!=="status")return;
  if(action!=="status"){busy=true;refreshCounts();}
  try{
@@ -32,6 +33,16 @@ async function update(action){
 }
 function initPortal(){
  $("apps").innerHTML=links.map(([title,mark,tone,url])=>`<a href="${url}" title="${title}" aria-label="${title}" rel="noreferrer"><i style="background:${tone}">${mark}</i><span>${title}</span></a>`).join("");
+ const query=$("query");
+ query.addEventListener("focus",()=>{if(withArt){release();stopWalk();}});
+ query.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!e.isComposing){e.preventDefault();compactSearch();query.blur();if(withArt)canvas.focus();}
+ });
+ $("findForm").addEventListener("submit",e=>{
+  query.value=query.value.trim();
+  if(!query.value){e.preventDefault();query.focus();}
+ });
+ if(!globalThis.chrome?.runtime?.id)return;
  chrome.storage.onChanged.addListener((changes,area)=>{
   if(area==="local"&&changes.payEvents)feed=changes.payEvents.newValue||{items:[],errors:[]};
   if(area==="session"&&changes.payMail)mails=changes.payMail.newValue||{items:[],configured:mails.configured};
@@ -53,7 +64,7 @@ function mailPanel(){
  panel("Thư chưa đọc",`<div class="spread"><a class="direct" href="${inbox}" target="_blank" rel="noreferrer">Mở Gmail ↗</a><small>${mails.updatedAt?"Lần kiểm tra "+stampTime(mails.updatedAt):"Kiểm tra mỗi ngày"}</small></div>
  <div id="outlist"></div>
  <p class="soft">${!mails.configured?"Cần Client ID của tiện ích Chrome để bật xem trước thư. Bạn vẫn có thể mở hộp thư trực tiếp.":!mails.connected?"Khi kết nối, tiện ích lấy tối đa 8 thư chưa đọc trong Inbox. Tiêu đề và người gửi chỉ lưu trong phiên Chrome.":mails.error?escapeText(mails.error):mails.items.length?"Bấm vào thư để đọc trong Gmail.":"Hiện không có thư chưa đọc trong Inbox."}</p>
- ${!mails.configured?'<details><summary>Thiết lập Gmail</summary><p>Mở hướng dẫn trong thư mục tiện ích. Tạo OAuth Client loại Chrome Extension cho ID bên dưới. Chạy lại công cụ đóng gói với Client ID và tải lại tiện ích.</p><code>'+chrome.runtime.id+'</code></details>':""}
+ ${!mails.configured&&globalThis.chrome?.runtime?.id?'<details><summary>Thiết lập Gmail</summary><p>Mở hướng dẫn trong thư mục tiện ích. Tạo OAuth Client loại Chrome Extension cho ID bên dưới. Chạy lại công cụ đóng gói với Client ID và tải lại tiện ích.</p><code>'+chrome.runtime.id+'</code></details>':""}
  <small role="status">${busy?"Đang kiểm tra…":escapeText(mails.error||issue)}</small>
  <div class="menu">${mails.configured?button(mails.connected?"Kiểm tra ngay":"Kết nối Gmail",mails.connected?"mail-refresh":"mail-connect","primary",busy):""}${mails.connected?button("Ngắt kết nối","mail-disconnect","",busy):""}</div>`,"portal");
  for(const row of mails.items)externalRow(safeMail(row.url),row.subject,row.from,stampTime(row.date));
@@ -72,15 +83,33 @@ function eventPanel(){
   externalRow(PayEvents.safeURL(event.url),event.title,`${event.category} · ${event.source}${event.cached?" · Đã lưu":""}`,`${live?"Đang thi · Kết thúc ":event.source==="Devpost"?"Hạn nộp · ":""}${stampTime(when,event.dateOnly)}${event.dateOnly?" · Theo ngày công bố":""}`);
  }
 }
-function searchPanel(){
- view="search";panel("Tìm trên Google",`<form id="findForm" method="get" action="https://www.google.com/search"><input name="q" type="search" aria-label="Từ khóa" required placeholder="Tìm kiếm…" maxlength="1024"><button class="primary">Tìm</button></form>`,"portal");
- $("findForm").elements.q.focus();
+function placeSearch(){
+ const start=$("start");
+ start.style.removeProperty("--launch-y");
+ if(!inLobby||zoom||start.classList.contains("compact"))return;
+ const half=$("launch").offsetHeight/2;
+ const phone=width<=800&&width<height;
+ const firstRow=cam.y+4.9*cam.t-35;
+ const gymTop=cam.y+21.7*cam.t-46;
+ const target=phone?firstRow-half-9:Math.min(height*.46,gymTop-half-7);
+ start.style.setProperty("--launch-y",Math.round(target)+"px");
+}
+function compactSearch(){
+ if(withArt){$("query").blur();$("start").classList.add("compact");}
+}
+function showSearch(focus=false){
+ $("start").classList.remove("compact");
+ if(withArt)placeSearch();
+ if(focus){
+  if($("stage").classList.contains("bare"))control("toggle");
+  $("query").focus();
+ }
 }
 function portalCommand(key,val){
  switch(key){
  case "mail":mailPanel();return true;
  case "events":eventPanel();return true;
- case "search":searchPanel();return true;
+ case "search":showSearch(true);return true;
  case "filter":category=["Tất cả","AI","Systems","Thuật toán"][+val]||"Tất cả";eventPanel();return true;
  case "event-refresh":update("events:refresh");return true;
  case "mail-connect":case "mail-disconnect":case "mail-refresh":update("mail:"+key.slice(5));return true;
@@ -92,10 +121,11 @@ function portalCommand(key,val){
  return false;
 }
 function desk(){
- document.body.classList.add("simple");const el=$("desk");el.hidden=false;saveState();
+ document.body.classList.add("simple");const el=$("desk"),start=$("start");el.hidden=false;saveState();
  el.innerHTML=`<div class="deskHead"><strong>Pay<span>AI</span></strong>${button("Sao lưu","data")}</div>
  <section class="deskTitle"><small>${zoneNum(S.area)} / 06 &nbsp; · &nbsp; ${step()}/12 bài &nbsp; · &nbsp; ${S.xp} XP</small><h1>${loc().name}</h1><p>${loc().sub}</p></section>
  <div class="choices">${locations.map((l,i)=>button(l.short,"region:"+i,S.area===i?"chosen":"")).join("")}</div>
  <div class="deskGrid"><div><b>Hạng ${loc().rank} · Tuần ${current().n}</b><h2>${step()===12?"Đã xong khu vực":current().name}</h2><p>${step()===12?loc().sub:current().build}</p>${button(S.claim.size?"Nhận thưởng":step()===12?"Qua vùng tiếp theo":"Mở bài thực hành",step()===12&&!S.claim.size?"next":"current","go")}</div><div>${loc().weeks.map((name,i)=>button(`<small>Tuần ${S.area*3+i+1}</small>${name}`,"chapter:"+i)).join("")}</div></div>
  <div class="choices">${button("Ôn trắc nghiệm","fight")}${button("Sổ nhiệm vụ","quests")}${button("Thành tích","profile")}${button("Quà tặng","rewards")}</div>`;
+ el.querySelector(".deskHead").after(start);
 }

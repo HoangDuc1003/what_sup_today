@@ -19,7 +19,7 @@ function readPlace(){
  return {area:0};
 }
 function savePlace(){
- if(!withArt||document.hidden)return;
+ if(!withArt||inLobby||document.hidden)return;
  try{localStorage.setItem(PLACE_KEY,JSON.stringify({area:S.area,x,y}));}catch{}
 }
 function packed(){
