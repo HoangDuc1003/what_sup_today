@@ -42,7 +42,7 @@ function enterLobby(returnToDoor=false){
  stopWalk();closePanel();inLobby=true;zoom=0;
  const door=plaza.doors[S.area];
  [x,y]=returnToDoor?[door[0],door[1]+Number(checkFloor(-1,door[0],door[1]+1))]:plaza.spawn;
- prev=trail=[x-1,y];face=0;stepCount=0;contextKey="";syncPos();resize();showSearch();hud();
+ prev=trail=[x-1,y];face=0;stepCount=0;contextKey="";syncPos();resize();hud();
  $("message").classList.remove("on");
  if(!S.calm)$("wash").animate([{opacity:.75},{opacity:0}],{duration:300});
 }

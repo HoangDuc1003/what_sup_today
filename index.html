@@ -4,9 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hôm nay làm gì – NVIDIA · Hardcore</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
-<link rel="manifest" href="manifest.json?v=2">
+<script id="payai-entry">
+if (location.protocol!=="file:" && (!location.hash || location.hash==="#sanh")) {
+  location.replace("./payai/play.html"+location.hash);
+}
+</script>
+<link rel="icon" type="image/png" href="payai/brand/google-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="payai/brand/google-180.png">
+<link rel="manifest" href="manifest.json?v=3">
 <meta name="theme-color" content="#1F3A5F">
 <meta name="color-scheme" content="light dark">
 <script>try{var th=localStorage.getItem("hoang-theme");document.documentElement.dataset.theme=(th==="light"||th==="dark")?th:"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
@@ -595,7 +600,7 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 <div class="app-shell" id="top">
   <header class="topbar">
     <a class="brand" href="#payai" aria-label="What's Up Today - Trang chủ">
-      <img class="brand-icon" src="favicon.svg?v=2" width="41" height="41" alt="" aria-hidden="true">
+      <img class="brand-icon" src="payai/brand/google-32.png" width="41" height="41" alt="" aria-hidden="true">
       <span><strong>WHAT'S UP TODAY</strong><small id="brandSub">NVIDIA · HARDCORE</small></span>
     </a>
     <div class="date-controls" aria-label="Điều hướng lịch">
@@ -739,6 +744,7 @@ summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 <script src="./payai/course.js"></script>
 <script src="./payai/questions.js"></script>
 <script src="./payai/world.js"></script>
+<script src="./payai/handbook.js"></script>
 <script src="./payai/game.js"></script>
 <script>
 /* ============ LỊCH & MỐC THỜI GIAN ============ */
@@ -3697,7 +3703,7 @@ function finishTimer(){
   timer.endAt=0; timer.left=0; saveTimer(); renderTimer();
   document.title=plannerTitle();
   toast("Hết giờ: "+label); beep();
-  try{if(window.Notification&&Notification.permission==="granted")new Notification("Hết giờ",{body:label,icon:"icon-192.png"});}catch(e){/* bỏ qua */}
+  try{if(window.Notification&&Notification.permission==="granted")new Notification("Hết giờ",{body:label,icon:"payai/brand/google-192.png"});}catch(e){/* bỏ qua */}
 }
 function tickTimer(){
   if(!timer.endAt){document.title=plannerTitle();return;}

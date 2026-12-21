@@ -26,8 +26,12 @@ function control(action){
  default:actions(key,value,n);
  }
 }
-async function run(){
- initPortal();restoreState();if(withArt)await load();defineHouses();document.body.classList.toggle("calm",S.calm);
+async function startGame(){
+ if(typeof PayWeb!=="undefined")withArt=await PayWeb.loadMap();
+ if(withArt)await load();
+ restoreState();
+ if(typeof PayWeb!=="undefined")PayWeb.restoreProgress();
+ defineHouses();document.body.classList.toggle("calm",S.calm);
  await document.fonts.ready;zoom=0;
  const saved=readPlace();
  if(withArt&&(S.intro||location.hash==="#sanh")){
@@ -35,6 +39,7 @@ async function run(){
  }else{
   changeRegion(withArt?saved.area:studyFocus().next?.site??saved.area);if(withArt&&checkFloor(S.area,saved.x,saved.y)){x=saved.x;y=saved.y;trail=prev=[x,y];syncPos();savePlace();}
  }
+ gameReady=true;
  $("loading").hidden=true;
  if(withArt&&!inLobby&&!S.intro){S.intro=true;saveState();homeRoom();}
  if(withArt)requestAnimationFrame(draw);
@@ -42,15 +47,20 @@ async function run(){
  canvas.addEventListener("wheel",e=>{e.preventDefault();if(Math.abs(e.deltaY)>4)setZoom(e.deltaY>0?0:1);},{passive:false});
  addEventListener("resize",resize);
  addEventListener("blur",release);
+}
+function run(){
+ initPortal();
+ PayHandbook.bind($("desk"),schedulePanel);
  addEventListener("click",e=>{
   const b=e.target.closest("[data-action]");if(b&&!b.disabled)control(b.dataset.action);
  });
  modal.addEventListener("click",e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel();}});
  const walkKey={w:"u",a:"l",s:"d",d:"r",arrowup:"u",arrowdown:"d",arrowleft:"l",arrowright:"r"};
- function begin(k){compactSearch();held=k;dest=null;road=[];if(!walking)manual(k,performance.now());}
+ function begin(k){held=k;dest=null;road=[];if(!walking)manual(k,performance.now());}
  document.addEventListener("keydown",e=>{
   if(e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.target.matches("input,textarea,select"))return;
-  if(!modal.open&&e.key==="/"){e.preventDefault();showSearch(true);return;}
+  if(!modal.open&&e.key==="/"){e.preventDefault();searchPanel();return;}
+  if(!gameReady)return;
   const k=e.key.toLowerCase();
   if(modal.open){
    if(k==="b"&&modal.classList.contains("atlas")){e.preventDefault();closePanel();}
@@ -67,10 +77,14 @@ async function run(){
   if(cmd&& (withArt||!["interact","toggle"].includes(cmd))){e.preventDefault();control(cmd);}
   else if(/^[1-6]$/.test(k)){e.preventDefault();changeRegion(+k-1);}
   else if(["+","=","-"].includes(k)){e.preventDefault();setZoom(k==="-"?0:1);}
-  else if(k==="escape"){if($("stage").classList.contains("bare"))control("toggle");else {compactSearch();stopWalk();}}
+  else if(k==="escape"){if($("stage").classList.contains("bare"))control("toggle");else stopWalk();}
  });
  document.addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(k==="shift"||k==="x")fast=false;if(held===walkKey[k])held="";});
  $("pad").addEventListener("pointerdown",e=>{const btn=e.target.closest("[data-walk]");if(btn){e.preventDefault();btn.setPointerCapture(e.pointerId);begin(btn.dataset.walk);}});
  for(const event of ["pointerup","pointercancel","lostpointercapture"])document.addEventListener(event,e=>{if(e.target.closest("[data-walk]"))release();});
+ startGame().catch(error=>{
+   console.error(error);
+   $("loading").textContent="Không mở được bản đồ. "+error.message;
+ });
 }
-run().catch(e=>{console.error(e);$("loading").hidden=false;$("loading").textContent="Không mở được bản đồ. "+e.message;});
+run();

@@ -77,7 +77,7 @@ function saveState(){
  }catch{notify("Chưa lưu được tiến độ. Hãy xuất JSON.");return false;}
 }
 addEventListener("storage",e=>{
- if(e.key!==STATE_KEY||!e.newValue||e.newValue===revision)return;
+ if(!gameReady||e.key!==STATE_KEY||!e.newValue||e.newValue===revision)return;
  restoreState();
  if(modal.open&&!modal.classList.contains("portal"))closePanel();
  hud();notify("Đã đồng bộ tiến độ từ tab khác.");
@@ -108,6 +108,20 @@ function exportData(){
 function dataPanel(){
  panel("Tiến độ trên máy",`<p>${S.done.size}/72 nhiệm vụ. Bản sao chỉ chứa dữ liệu học và trò chơi, không chứa thư hay quyền truy cập.</p><div class="menu">${button("Xuất JSON","export","primary")}${button("Nhập JSON","import")}</div>`);
 }
+// Reuse the v2 import rules on the website's first visit. Existing game records win.
+function mergeLearning(next,data,keepUnverified=false){
+ for(const [i,{id}] of PayCourse.tasks.entries()){
+  if(!data.done?.[id]||next.done.has(i))continue;
+  const old=data.proof?.[id],at=old?.at||data.at?.[id];
+  const reason=[old?.reason,old?.url].find(s=>typeof s==="string"&&s.trim());
+  if(!reason&&!keepUnverified)continue;
+  next.proof[i]={reason:reason?.slice(0,4000)||"Đã hoàn thành trên lịch cũ · chưa có minh chứng",
+   at:/^\d{4}-\d\d-\d\d$/.test(at)?at:today(),trainer:next.lead};
+  next.done.add(i);
+  const r=rewardsFor(i);
+  next.xp+=r.xp;next.exp[next.lead]=(next.exp[next.lead]||0)+r.exp;
+ }
+}
 let pendingImport;
 $("restore").addEventListener("change",async e=>{
  const file=e.target.files[0];e.target.value="";if(!file)return;
@@ -116,16 +130,9 @@ $("restore").addEventListener("change",async e=>{
   const raw=JSON.parse(await file.text());
   if(raw.version!==2||!raw.data?.done||!raw.data?.proof)throw Error();
   const next=raw.newtab?checkedState(raw.newtab):checkedState(packed());
-  if(!raw.newtab){
-   for(const [i,t] of PayCourse.tasks.entries()){
-    const proof=raw.data.proof[t.id],txt=proof?.reason||proof?.url;
-    if(next.done.has(i)||!raw.data.done[t.id]||typeof txt!=="string"||!txt.trim())continue;
-    next.done.add(i);next.proof[i]={at:/^\d{4}-\d\d-\d\d$/.test(proof.at)?proof.at:today(),reason:txt.slice(0,4000),trainer:next.lead};
-    next.xp+=100;next.exp[next.lead]+=90;
-   }
-  }
+  if(!raw.newtab)mergeLearning(next,raw.data);
   pendingImport={next,place:raw.newtab?raw.place:null};
-  panel("Xác nhận nhập",`<p>${raw.newtab?"Thay tiến độ tiện ích hiện tại bằng bản lưu đã chọn.":"Gộp minh chứng học từ PayAI v2. Đội hình hiện tại được giữ nguyên."}</p><p>Sau khi nhập sẽ có ${next.done.size}/72 bài. Hiện có ${S.done.size}/72 bài.</p><div class="menu">${button("Xuất bản hiện tại","export")}${button("Xác nhận nhập","restore-ok","primary")}</div>`);
+  panel("Xác nhận nhập",`<p>${raw.newtab?"Thay tiến độ trò chơi hiện tại bằng bản lưu đã chọn.":"Gộp minh chứng học từ PayAI v2. Đội hình hiện tại được giữ nguyên."}</p><p>Sau khi nhập sẽ có ${next.done.size}/72 bài. Hiện có ${S.done.size}/72 bài.</p><div class="menu">${button("Xuất bản hiện tại","export")}${button("Xác nhận nhập","restore-ok","primary")}</div>`);
  }catch{pendingImport=null;panel("Không nhập được",`<p>Chọn bản sao JSON phiên bản 2 từ PayAI. Tiến độ hiện tại chưa thay đổi.</p>`);}
 });
 function finishImport(){

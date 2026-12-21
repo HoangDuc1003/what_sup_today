@@ -48,7 +48,11 @@ function hud(){
  }else{
   $("centerTop").insertAdjacentHTML("beforeend",button("⌂ Sảnh","lobby","backLobby"));
  }
- $("objective").innerHTML=`${rank(a)}<span><small>${pending?"CÓ THỂ NHẬN THƯỞNG":preview?"ĐANG HỌC · "+phase.title:clear?"ĐÃ XONG KHU VỰC":"NHIỆM VỤ • TUẦN "+String(PayCourse.schedule.byId[t.id].week).padStart(2,"0")}</small><b>${pending?"Nhận thưởng × "+pending:preview?next.name:clear?"Sang vùng tiếp":t.name}</b></span>${svg("forward")}`;
+ const light=!pending&&PayCourse.schedule.lightDay(today(),next);
+ $("objective").dataset.action=light?"schedule":"current";
+ $("objective").innerHTML=light?
+  `${rank(a)}<span><small>ÔN NHẸ · 75 PHÚT</small><b>DSA C++ và tiếng Anh</b></span>${svg("forward")}`:
+  `${rank(a)}<span><small>${pending?"CÓ THỂ NHẬN THƯỞNG":preview?"ĐANG HỌC · "+phase.title:clear?"ĐÃ XONG KHU VỰC":"NHIỆM VỤ • TUẦN "+String(PayCourse.schedule.byId[t.id].week).padStart(2,"0")}</small><b>${pending?"Nhận thưởng × "+pending:preview?next.name:clear?"Sang vùng tiếp":t.name}</b></span>${svg("forward")}`;
  $("objective").classList.toggle("claim",pending>0);
  $("partner").innerHTML=leadInfo();
  $("hint").innerHTML=`<kbd>WASD</kbd> Đi &nbsp; <kbd>E</kbd> ${inLobby?"Vào khu":"Tương tác"} &nbsp; <kbd>G</kbd> Sảnh`;
@@ -73,6 +77,7 @@ function settings(){
  if(!withArt){dataPanel();return;}
  panel("Điều khiển",`<p class="soft">Mỗi tab tiếp tục tiến độ học trên máy. Sao lưu trước khi xóa tiện ích hoặc đổi máy.</p>
  <div class="menu">${button("Xuất tiến độ","export")}${button("Nhập tiến độ","import")}${button(zoom?"Toàn cảnh vùng":"Theo nhân vật","zoom")}${button("Toàn màn hình","full")}${button("Tên nhà "+(S.labels?"✓":"○"),"names")}${button("Âm thanh "+(S.sound?"✓":"○"),"audio")}${button("Giảm chuyển động "+(S.calm?"✓":"○"),"calm")}${button("Chọn Pokémon đầu","prof")}${button("Đến nhà của Hoàng","home")}${button("Ẩn nút","toggle")}</div>
+ ${typeof PayWeb!=="undefined"?PayWeb.links():""}
  <h3>Chơi nhanh</h3><p>Chạm vào nhà hoặc đường đi để tự di chuyển. Dùng WASD hoặc phím mũi tên, giữ Shift để chạy. E hoặc Z để tương tác. Vào bãi cỏ để đấu. Nút A trên điện thoại tương đương phím E.</p>
  <p>B mở bản đồ nhỏ thành bản đồ lớn. Dùng 1–6 chuyển vùng, + và − để đổi góc nhìn. H ẩn hoặc hiện nút, F bật toàn màn hình. M mở bảng này. Esc quay lại.</p>
  <details><summary>Nguồn hình ảnh và âm thanh</summary><p>PayAI dùng ảnh gốc FireRed / LeafGreen từ bộ tệp bạn cung cấp. Tên người trích xuất được lưu trong bảng ảnh. Hiệu ứng đòn đánh của wormintheworks. Âm thanh CC0 từ Ninja Adventure. Mỗi khu, bài tập và quy tắc thưởng được thiết kế cho PayAI.</p></details>`,"settings");

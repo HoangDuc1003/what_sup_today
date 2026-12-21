@@ -166,15 +166,15 @@ function studyCard(t,base="./payai/learn"){
  return `<div class="pay-focus"><b>${title} · ${PayCourse.timeSplit(t)}</b>
  ${t.core?.backend===135?"<p>Trong 90 phút tự kiểm, dành 45 phút cho test backend và 45 phút cho câu hỏi hệ thống.</p>":""}
  ${t.core?`<p>${t.core.question}</p>`:""}</div>
- <a class="learn-preview" href="${base}/index.html#${t.id}" target="_blank" rel="noopener noreferrer">
+ <a class="learn-preview" href="${base}/index.html#${t.id}" aria-expanded="false">
  <img src="${base}/art/${t.id}.svg" width="840" height="234" alt="Sơ đồ bài ${t.name}">
- <strong>Mở bài học ↗</strong><span>Ví dụ · Các bước làm · Tự kiểm</span></a>`;
+ <strong>Mở bài học ›</strong><span>Ví dụ · Các bước làm · Tự kiểm</span></a>`;
 }
 function lightLinks(today,next,base="./payai/learn"){
  const day=PayCourse.schedule.lightDay(today,next);
  if(!day)return "";
  return `<div class="pay-light"><b>Hôm nay · Ôn nhẹ 75 phút</b>${day.extras.map(e=>
-   `<a href="${base}/index.html#${e.id}" target="_blank" rel="noopener noreferrer">${e.kind==="english"?"Tiếng Anh":"DSA C++"} ${e.minutes}′ · ${e.label} ↗</a>`).join("")}</div>`;
+   `<a href="${base}/index.html#${e.id}" aria-expanded="false">${e.kind==="english"?"Tiếng Anh":"DSA C++"} ${e.minutes}′ · ${e.label} ›</a>`).join("")}</div>`;
 }
 function scheduleHTML(today,done,taskLink,recallLink,base="./payai/learn"){
  const {calendar,byId}=PayCourse.schedule;
@@ -195,7 +195,7 @@ function scheduleHTML(today,done,taskLink,recallLink,base="./payai/learn"){
        const w=PayCourse.weeks[e.n-1];
        const info=e.kind==="drill"?w.drills.map(([name,url],i)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${i?"Dự phòng · ":""}${name} ↗</a>`).join(" / "):
          e.kind==="english"?e.label+" · "+w.english:(recallLink?recallLink(e):e.label+" · "+w.transfer);
-       return `<p><b>C${e.n} · ${e.kind==="english"?"Anh":e.kind==="drill"?"DSA C++":"Ôn C++"} · ${e.minutes}′</b> ${info} · <a class="learn-extra" href="${base}/index.html#${e.id}" target="_blank" rel="noopener noreferrer">Học qua hình ↗</a></p>`;
+       return `<p><b>C${e.n} · ${e.kind==="english"?"Anh":e.kind==="drill"?"DSA C++":"Ôn C++"} · ${e.minutes}′</b> ${info} · <a class="learn-extra" href="${base}/index.html#${e.id}" aria-expanded="false">Học qua hình ›</a></p>`;
      }).join("")}</section>`;
    }).join("")}</details>`;
  }).join("");

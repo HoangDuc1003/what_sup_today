@@ -1,5 +1,10 @@
 tests/
 payai/media.local.js
 
-extension/
+extension/*.local.*
+extension/*.pem
+extension/mail.js
+extension/worker.js
+extension/events-hosts.json
+.claude/
 extension-dist/

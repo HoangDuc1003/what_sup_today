@@ -13,7 +13,7 @@ function build(out=path.join(root,"extension-dist"),images,clientId=process.env.
   description:"Tab mới với lộ trình Java và AI Systems, các cuộc thi, hộp thư và lối tắt của bạn.",
   chrome_url_overrides:{newtab:"newtab.html"},background:{service_worker:"worker.js"},
   permissions:["alarms","storage"],host_permissions:JSON.parse(read(src,"events-hosts.json")),
-  icons:{"128":"icon-192.png"},content_security_policy:{extension_pages:"script-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'"}
+  icons:{"32":"brand/google-32.png","128":"brand/google-128.png"},content_security_policy:{extension_pages:"script-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'"}
  };
  if(local.key){
   crypto.createPublicKey({key:Buffer.from(local.key,"base64"),type:"spki",format:"der"});
@@ -42,16 +42,29 @@ function build(out=path.join(root,"extension-dist"),images,clientId=process.env.
   if(/^(pay-w\d\d-[1-4]|(drill|transfer)-\d+|english-\d+-[1-3])\.svg$/.test(name))
    write("learn/art/"+name,read(app,"learn/art/"+name));
  }
- const scripts=["media","audio","course","questions","world","events","regions","terrain","lobby","play","menus","reviews","progress","portal","boot"];
- for(const k of [...scripts.slice(5),"mail","worker"])write(k+".js",read(src,k+".js"));
- for(const k of scripts.slice(1,5))write(k+".js",read(app,k+".js"));
+ // The website and new tab share the same DOM, script order and styles.
+ const html=read(app,"play.html")
+   .replace('<link rel="manifest" href="../manifest.json">\n',"")
+   .replace('<script src="web.js"></script>','<script src="media.js"></script>')
+   .replace(/<script src="([^"]+)"><\/script>/g,(tag,file)=>{
+     if(file==="media.js")return tag;
+     const name=path.basename(file);
+     write(name,read(app,file));
+     return '<script src="'+name+'"></script>';
+   });
+ for(const name of ["mail.js","worker.js"])write(name,read(src,name));
  for(const k of fs.readdirSync(app).filter(k=>k.endsWith(".woff2")||k.endsWith("-license.txt")))fs.copyFileSync(path.join(app,k),path.join(out,k));
- fs.copyFileSync(path.join(root,"icon-192.png"),path.join(out,"icon-192.png"));
+ fs.mkdirSync(path.join(out,"brand"),{recursive:true});
+ for(const size of [32,128,"word"]){
+  const file="brand/google-"+size+".png";
+  fs.copyFileSync(path.join(app,file),path.join(out,file));
+ }
  write("GMAIL.md",read(path.join(root,"reports"),"payai-mail.md"));
  write("media.js","const PayMedia="+JSON.stringify(pack)+";\n");
  write("manifest.json",JSON.stringify(manifest,null,2)+"\n");
- write("newtab.css",read(app,"game.css").split("\n").filter(l=>l.startsWith("@font-face")).join("\n")+"\n"+read(src,"skin.css")+read(src,"portal.css")+"\n"+read(app,"learn/card.css"));
- write("newtab.html",read(src,"template.html").replace("<style>/*CSS*/</style>",'<link rel="stylesheet" href="newtab.css">').replace("<script>/*JS*/</script>",scripts.map(k=>`<script src="${k}.js"></script>`).join("\n")));
+ const sheets=[...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)];
+ write("newtab.css",sheets.map(([,file])=>read(app,file)).join("\n"));
+ write("newtab.html",html.replace(/(<link rel="stylesheet" href="[^"]+">\s*)+/,'<link rel="stylesheet" href="newtab.css">\n'));
  return {out,images:Object.keys(pack).length,mail:!!clientId};
 }
 if(require.main===module)console.log(build(undefined,process.argv[2]));

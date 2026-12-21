@@ -43,6 +43,20 @@ export async function checkPayFocus(browser,origin,artifacts){
    await page.evaluate(()=>tickTimer());
    assert.match(await page.title(),/^PayAI/);
    await capture("school");
+   const verifyBook=async (link,container)=>{
+     const route=page.url(),tabs=context.pages().length;
+     const id=await link.evaluate(a=>a.hash.slice(1));
+     await link.click();
+     const side=page.locator(container+" .study-side");
+     await side.locator("figure img").evaluate(img=>img.decode());
+     assert.equal(await side.locator("#pick").inputValue(),id);
+     assert.equal(page.url(),route);
+     assert.equal(context.pages().length,tabs);
+     await side.locator(".study-cap button").click();
+     await page.keyboard.press("Escape");
+     await page.locator(container).waitFor({state:"hidden"});
+   };
+   await verifyBook(page.locator(".study-current .pay-light a").first(),"#payDialog");
    await page.locator(".study-current .go").click();
    await page.locator('[data-cmd="accept:pay-w01-1"]').click();
    await page.fill("#payProof","QA only · GET /api/status returned HTTP 200");
@@ -60,6 +74,54 @@ export async function checkPayFocus(browser,origin,artifacts){
    await page.click('#payDialog [data-cmd="task:pay-w01-2"]');
    await page.waitForSelector('#payDialog [data-cmd="accept:pay-w01-2"]');
    await page.keyboard.press("Escape");
+   const oldSave=await page.evaluate(()=>localStorage.getItem("hoang-backend-tracker-v2"));
+   await page.goto(origin+"/");
+   await page.waitForSelector("#desk .deskGrid");
+   assert.equal(new URL(page.url()).pathname,"/payai/play.html");
+   await page.locator(".desk-figure").evaluate(img=>img.decode());
+   await capture("web-game");
+   for(let i=0;i<2;i++){
+    assert.deepEqual(await page.evaluate(()=>[S.done.size,S.proof[0]?.reason,S.xp]),[1,"QA only · GET /api/status returned HTTP 200",100]);
+    if(!i){await page.reload();await page.waitForSelector("#desk .deskGrid");}
+   }
+   assert.equal(await page.evaluate(()=>localStorage.getItem("hoang-backend-tracker-v2")),oldSave);
+   await page.click('#desk [data-action="schedule"]');
+   assert.equal(await page.locator('#window [data-action^="study:"]').count(),72);
+   await page.keyboard.press("Escape");
+   await page.click('#desk [data-action="current"]');
+   await page.waitForSelector('[data-action="test:1"]');
+   await verifyBook(page.locator('#window a[href$="#pay-w01-2"]').first(),"#window");
+   await page.click('#desk [data-action="web-map"]');
+   await page.setInputFiles("#mapFile",{name:"media.js",mimeType:"text/javascript",buffer:Buffer.from("const PayMedia={};window.bad=true;")});
+   await page.waitForFunction(()=>document.querySelector("#mapStatus").textContent.includes("khớp"));
+   assert.equal(await page.evaluate(()=>!!window.bad||withArt),false);
+   await page.keyboard.press("Escape");
+   const pack=process.env.PAYAI_TEST_MEDIA;
+   if(pack&&width===1280){
+    assert.equal(new URL(page.url()).hostname,"127.0.0.1");
+    await page.click('[data-action="web-map"]');
+    await page.setInputFiles("#mapFile",pack);
+    await page.waitForSelector("#homepic");
+    const act=key=>page.locator('[data-action="'+key+'"]:visible').first().click();
+    await act("stairs");await act("toProf");await act("lead:4");
+    await page.waitForSelector('#land[data-zone="lobby"]');
+    assert.equal(await page.locator(".campus:visible").count(),6);
+    await capture("web-lobby");
+    await act("campus:0");
+    await page.waitForSelector('#land[data-zone="0"]');
+    await act("current");
+    await verifyBook(page.locator('#window a[href$="#pay-w01-2"]').first(),"#window");
+    await page.reload();
+    await page.waitForSelector('#land[data-zone="lobby"]');
+    await act("settings");await act("web-map");await act("web-forget");
+    await page.waitForSelector("#desk .deskGrid");
+    assert.deepEqual(await page.evaluate(()=>[withArt,S.done.size,S.xp]),[false,1,100]);
+    console.log("PASS local web map import, game, cache, removal and same save");
+   }
+   await page.goto(origin+"/docs/payai-review.html");
+   assert.equal(await page.locator('a[href*="/learn/index.html#pay-w"]').count(),72);
+   await page.evaluate(()=>document.querySelectorAll("details").forEach(el=>el.open=true));
+   await capture("report");
    await page.goto(origin+"/payai/learn#pay-w01-1");
    await page.locator("#page .hero").waitFor();
    assert.equal(await page.locator("#pick option").count(),162);
@@ -105,6 +167,7 @@ export async function checkPayFocus(browser,origin,artifacts){
    await page.reload();
    await page.waitForSelector("#desk .pay-light");
    assert.match(await page.locator("#desk .pay-light a").first().getAttribute("href"),/#english-5-2$/);
+   await verifyBook(page.locator("#desk .pay-light a").last(),"#window");
    await page.click('[data-action="current"]');
    await page.waitForSelector('[data-action="test:19"]');
    assert.match(await page.locator("#window").innerText(),/p99/);

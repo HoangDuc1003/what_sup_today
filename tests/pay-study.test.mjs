@@ -65,7 +65,10 @@ test("All diagrams match the generator and extension, including fonts and script
    assert.equal(get(file),svg);
    assert.ok(svg.includes("<text")&&!/NaN|undefined|<script|<image|<foreignObject/i.test(svg));
  }
- for(const m of get("index.html").matchAll(/(?:src|href)="([^"]+)"/g))assert.equal(get(m[1]),read("payai/learn/"+m[1]));
+ for(const m of get("index.html").matchAll(/(?:src|href)="([^"]+)"/g)){
+   if(m[1].endsWith(".png"))assert.deepEqual(fs.readFileSync(path.join(out,"learn",m[1])),fs.readFileSync(new URL("../payai/learn/"+m[1],import.meta.url)));
+   else assert.equal(get(m[1]),read("payai/learn/"+m[1]));
+ }
  for(const m of get("book.css").matchAll(/url\(([^)]+)\)/g))assert.ok(fs.statSync(path.join(out,"learn",m[1])).size>0);
 });
 test("PayAI review accounts for each of the 80 unassigned legacy IDs once",()=>{

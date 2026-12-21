@@ -1,9 +1,10 @@
 "use strict";
-(()=>{
- const all=[],byId=new Map(),pick=document.getElementById("pick"),page=document.getElementById("page");
+function mountPayBook(root,base="",initial=""){
+ const embedded=root!==document;
+ const all=[],byId=new Map(),pick=root.getElementById("pick"),page=root.getElementById("page");
  const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
  // Keep same-page links on the actual URL, independent of the asset base.
- const lessonURL=id=>new URL("#"+id,location.href).href;
+ const lessonURL=id=>embedded?"#"+id:new URL("#"+id,location.href).href;
  const link=(id,title)=>`<a href="${esc(lessonURL(id))}">${esc(title)}</a>`;
  const panel=(n,title,inner,cls="")=>`<section class="panel ${cls}"><h2><b>${n}</b>${esc(title)}</h2>${inner}</section>`;
  const p=s=>`<p>${esc(s)}</p>`;
@@ -54,21 +55,24 @@
      panel(4,"Kiểm tra lập luận",reveal("Ghi trạng thái cần giữ sau từng bước. Vì sao không bỏ sót đáp án?",main?a.method:a.hint+" "+trace)+cpp+java,"half")+
      panel(5,main?"Nếu đã biết đề chính":"Tự chấm",main?reveal(w.drills[1][0]+" · Chỉ dùng thay thế khi đã biết lời giải.",a.backup):p("Ghi riêng ba dấu kiểm. Tự giải không nhìn đáp án, tìm được ca biên và giải thích được thời gian cùng bộ nhớ. Trong tiện ích, quay lại Ôn biến thể để lưu kết quả.")+p(technique+" · "+edge),"half");
  }
- function render(){
-   const id=location.hash.slice(1),a=byId.get(id)||all[0],{t,e,d,n}=a,idx=all.indexOf(a);
+ function render(id){
+   const a=byId.get(id)||all[0],{t,e,d,n}=a,idx=all.indexOf(a);
    pick.value=a.id;
-   document.title=a.name+" · PayAI";
+   if(!embedded)document.title=a.name+" · PayAI";
    for(const [key,other] of [["prev",all[idx-1]],["next",all[idx+1]]]){
-     const el=document.getElementById(key);
+     const el=root.getElementById(key);
      if(other)el.href=lessonURL(other.id);else el.removeAttribute("href");
    }
    const title=t?t.name:e.label,hook=t?PayNotes[t.id].ask:e.kind==="english"?PayCourse.weeks[n-1].title:e.kind==="drill"?PayCourse.weeks[n-1].topic:"Ôn lại không nhìn lời giải";
-   const art="art/"+a.id+".svg",desc=t?PayNotes[t.id].pic:practicePicture(e);
+   const art=base+"art/"+a.id+".svg",desc=t?PayNotes[t.id].pic:practicePicture(e);
    const alt=desc.replace(/^#/,"").split(">").map(part=>part.replace(/^[a-z]+ /,"")).join(" → ");
-   page.innerHTML=`<div class="hero"><div><div class="meta">${t?PayCourse.phaseFor(n).title:e.kind==="english"?"Tiếng Anh":"DSA C++17"} · Tuần ${d.week} · ${d.weekday} ${d.date} &nbsp; / &nbsp; C${n}${t?"."+(t.i+1):""} &nbsp; / &nbsp; ${t?180:e.minutes} phút</div><h1><span>${esc(title)}</span></h1><span class="hook">${esc(hook)}</span></div><figure><a href="${art}" target="_blank" rel="noopener"><img src="${art}" alt="${esc(alt)}" width="840" height="234"></a><figcaption>Minh họa · Bấm hình để mở bản lớn</figcaption></figure></div>
+   page.innerHTML=`<div class="hero"><div><div class="meta">${t?PayCourse.phaseFor(n).title:e.kind==="english"?"Tiếng Anh":"DSA C++17"} · Tuần ${d.week} · ${d.weekday} ${d.date} &nbsp; / &nbsp; C${n}${t?"."+(t.i+1):""} &nbsp; / &nbsp; ${t?180:e.minutes} phút</div><h1><span>${esc(title)}</span></h1><span class="hook">${esc(hook)}</span></div><figure><a href="${art}" target="_blank" rel="noopener"><img src="${art}" alt="${esc(alt)}" width="840" height="234"></a><figcaption>${embedded?"Bấm hình để phóng to":"Minh họa · Bấm hình để mở bản lớn"}</figcaption></figure></div>
    <div class="grid">${t?lesson(t):practice(e)}</div>
    <aside><strong>Cùng chương ${n}</strong>${all.filter(x=>x.n===n&&x!==a).map(x=>link(x.id,x.name)).join("")}</aside>`;
-   window.scrollTo(0,0);
+   if(embedded){
+     root.getElementById("returnTask").hidden=a.id===initial;
+     page.scrollTop=0;
+   }else window.scrollTo(0,0);
  }
  page.addEventListener("click",async e=>{
    if(!e.target.matches(".copy"))return;
@@ -76,8 +80,29 @@
    try{await navigator.clipboard.writeText(pre.textContent);b.textContent="Đã sao chép";}
    catch{const r=document.createRange();r.selectNodeContents(pre);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="Nhấn Ctrl + C";}
  });
+ if(embedded){
+   pick.onchange=()=>render(pick.value);
+   root.getElementById("returnTask").onclick=()=>render(initial);
+   root.addEventListener("click",e=>{
+     const link=e.target.closest("a");
+     if(!link)return;
+     if(link.closest("figure")){
+       e.preventDefault();
+       const big=link.closest("figure").classList.toggle("large");
+       root.querySelector("figcaption").textContent=big?"Bấm hình để thu nhỏ":"Bấm hình để phóng to";
+     }else if(link.getAttribute("href")?.startsWith("#")){
+       e.preventDefault();
+       render(link.hash.slice(1));
+       if(!link.isConnected)pick.focus({preventScroll:true});
+     }
+   });
+   render(initial);
+   return;
+ }
  pick.onchange=()=>location.hash=pick.value;
- document.getElementById("print").onclick=()=>window.print();
- window.addEventListener("hashchange",render);
- render();
-})();
+ root.getElementById("print").onclick=()=>window.print();
+ const route=()=>render(location.hash.slice(1));
+ window.addEventListener("hashchange",route);
+ route();
+}
+if(document.getElementById("pick")&&document.getElementById("page"))mountPayBook(document);

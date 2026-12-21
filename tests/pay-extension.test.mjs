@@ -31,10 +31,27 @@ test("MV3 new-tab bundle contains its scripts and omits Gmail permissions withou
  assert.equal(manifest.host_permissions.some(p=>p.includes("gmail.")),info.mail);
  assert.equal(manifest.chrome_url_overrides.newtab,"newtab.html");
  const page=get("newtab.html");
- assert.match(page,/<form id="findForm" role="search" method="get" action="https:\/\/www\.google\.com\/search">/);
- assert.match(page,/<input id="query" name="q" type="search" required/);
- assert.ok(page.indexOf('id="findForm"')<page.indexOf("<dialog"));
+ const web=read("payai/play.html").replaceAll("\r\n","\n");
+ const scriptPaths=source=>[...source.matchAll(/<script src="([^"]+)">/g)].map(m=>m[1]);
+ assert.equal(scriptPaths(web)[0],"web.js");
+ assert.equal(scriptPaths(page)[0],"media.js");
+ assert.deepEqual(scriptPaths(page).slice(1),scriptPaths(web).slice(1).map(f=>path.basename(f)));
+ assert.doesNotMatch(web,/media\.js|worker\.js|mail\.js|oauth\.local|extension-dist/);
+ assert.doesNotMatch(page,/web\.js|\.\.\/extension|rel="manifest"/);
+ const sheets=[...web.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)];
+ assert.ok(sheets.length>=4);
+ assert.equal(get("newtab.css"),sheets.map(m=>read("payai/"+m[1]).replaceAll("\r\n","\n")).join("\n"));
+ assert.doesNotMatch(page,/google-home|playNow|findForm/);
+ assert.match(page,/id="find" data-action="search"/);
+ assert.match(get("portal.js"),/<form id="quickForm" role="search" method="get" action="https:\/\/www\.google\.com\/search">/);
  assert.ok(!manifest.oauth2&&!manifest.key);
+ for(const size of [32,128]){
+   const img=fs.readFileSync(path.join(out,manifest.icons[size]));
+   assert.equal(img.readUInt32BE(16),size);
+   assert.equal(img.readUInt32BE(20),size);
+ }
+ assert.ok(get("portal.js").includes("brand/google-word.png")&&fs.existsSync(path.join(out,"brand/google-word.png")));
+ assert.ok(page.includes('src="handbook.js"'));
  const scripts=[...page.matchAll(/<script src="([\w.-]+)"><\/script>/g)];
  assert.equal(scripts.length,(page.match(/<script/g)||[]).length);
  assert.ok(scripts.length>8);

@@ -10,7 +10,7 @@
 
 **Mở tab mới, nhận một nhiệm vụ kỹ thuật và lưu bằng chứng bạn đã giải được nó.**
 
-[🚀 Cài đặt](#install) · [📚 72 nhiệm vụ](reports/payai-roadmap.md) · [🧪 Tiêu chí nghiệm thu](reports/payai-production.md) · [📆 Lịch NVIDIA](reports/legacy-planner.md)
+[🎮 Mở PayAI trên web](https://what-sup-today.vercel.app/) · [🚀 Cài đặt](#install) · [📚 72 nhiệm vụ](reports/payai-roadmap.md) · [🧪 Tiêu chí nghiệm thu](reports/payai-production.md) · [📆 Lịch NVIDIA](reports/legacy-planner.md)
 
 </div>
 
@@ -24,7 +24,7 @@
 
 ## ✨ Tính năng
 
-- **Tab mới của Chrome** · Mở nhanh Facebook, YouTube, ChatGPT, Gemini, Codeforces, LeetCode và Google Dịch. Gõ trực tiếp vào ô Google giữa sảnh rồi nhấn Enter. Bảy ứng dụng, Thư và Sự kiện nằm chung một hàng. Khi nhân vật di chuyển, hàng này thu gọn. Nhấn `/` hoặc bấm Google để tìm tiếp.
+- **Tab mới của Chrome** · Vào thẳng PayAI. Bảy lối tắt nằm bên trái. Thư, Sự kiện và Google nằm bên phải. Nhấn `/` hoặc bấm Google để tìm kiếm.
 - **Học qua dự án** · Đọc yêu cầu, làm bài trong repo thực hành của bạn, ghi commit và kết quả test, trả lời câu hỏi rồi nhận thưởng. Mỗi chương có một bài vận dụng để tự đánh giá.
 - **Sáu vùng nhập vai** · Với gói hình cục bộ, bắt đầu tại nhà, gặp giáo sư, chọn bạn đồng hành, khám phá bản đồ, đi vào cỏ để ôn tập và nhận vật phẩm. Trong sảnh, bấm biển tên để tự đi đến một trong sáu khu. Dùng WASD hoặc phím mũi tên để di chuyển, E để vào cửa và G để về sảnh.
 - **[Lịch sự kiện](reports/payai-events.md)** · Kiểm tra Devpost, CNCF, Codeforces theo chu kỳ 60 phút khi Chrome hoạt động. Có bộ lọc, thời điểm cập nhật và dữ liệu lưu tạm khi mất kết nối.
@@ -63,7 +63,13 @@ Công cụ đọc và kiểm tra ảnh gốc khi đóng gói. Các ảnh này v�
 <details>
 <summary><b>Bản web và lịch NVIDIA</b></summary>
 
-Mở `index.html#payai` để dùng lịch học và lưu minh chứng ngay cả khi không có ảnh bản đồ. Trên trang NVIDIA, bấm **PayAI ↗** để chuyển sang lịch này. Mở `index.html#nvidia` để dùng lịch NVIDIA. Khi có bộ ảnh phù hợp, chạy `node tools/prepare-payai-assets.cjs "D:\Assets\FireRed"` rồi mở `index.html` để chơi bản web. Bản này có bản đồ riêng, trận phản biện cuối chặng và bài minh họa huấn luyện trên dữ liệu tổng hợp. Bản web và tab mới dùng chung nội dung học, mỗi bản có kho lưu riêng. Xem [hướng dẫn lịch, đồng bộ và lịch sử NAB](reports/legacy-planner.md).
+[Mở PayAI](https://what-sup-today.vercel.app/) để học bằng cùng giao diện với tab mới. Chưa có bộ ảnh thì dùng bàn học với sáu vùng, lịch 10 tuần, bài thực hành, sổ tay và các mốc nghiệm thu.
+
+1. Để chơi với hình trên máy, chọn **Bật bản đồ** và mở `extension-dist/media.js` của bản đã đóng gói đủ 25 ảnh. Web kiểm tra từng ảnh rồi lưu vào bộ nhớ đệm trên trình duyệt. Dữ liệu ảnh không được tải lên. Khi đổi trình duyệt hoặc xóa dữ liệu trang, chọn lại tệp. Nhấn **M → Quản lý bản đồ** để gỡ ảnh và giữ tiến độ.
+2. Lần đầu vào giao diện mới, web đọc các bài PayAI đã hoàn thành và minh chứng trong lịch v2 trên cùng trang. Lịch cũ được giữ nguyên. Web và tiện ích lưu riêng. Chọn **Sao lưu** hoặc **M → Xuất tiến độ** rồi nhập JSON ở bản kia. Khi nhập bản lưu game, hãy xuất bản hiện tại trước khi xác nhận thay thế.
+3. Web mở hộp thư qua Gmail và tải lịch công khai khi mở **Sự kiện**. Nếu nguồn hạn chế truy cập từ trình duyệt, dùng liên kết đến ban tổ chức. Tiện ích Chrome có thêm xem trước thư khi được cấp quyền và cập nhật nền.
+
+[Lịch PayAI cũ](https://what-sup-today.vercel.app/#payai) và [lịch NVIDIA](https://what-sup-today.vercel.app/#nvidia) vẫn hoạt động. Để dùng bản đồ cũ cục bộ, chạy `node tools/prepare-payai-assets.cjs "D:\Assets\FireRed"` rồi mở `index.html`. Xem [hướng dẫn lịch, đồng bộ và lịch sử NAB](reports/legacy-planner.md).
 
 </details>
 
@@ -97,6 +103,8 @@ Chỉ đọc phần cần dùng của CS50P để xử lý CSV và phần Learni
 Dùng micrograd của Karpathy để hiểu gradient rồi thử PyTorch. So điểm Python và Java qua ONNX, đo chi phí chấm điểm, kiểm tra phục hồi và trình bày kết quả. Tham khảo Stanford CS336 ở C14 khi cần phân tích hiệu năng tính toán. Chỉ thử GPU khi profiler chỉ ra lý do. Các khóa học là tài liệu chọn lọc trong giờ dự án.
 
 [Sổ tay thực hành](payai/learn/index.html) có 162 bài và buổi ôn kèm hình. Các bài thuật toán có mã C++17 và Java để đối chiếu. [Bảy phần tự kiểm](docs/payai-80-20.md) nằm trong 270 giờ. [Bảng đối chiếu cũ](docs/minipay-payai.md) giữ mối liên hệ với tiến độ trước đây.
+
+Bấm **Mở bài học** trên thẻ nhiệm vụ hoặc **Học qua hình** trong lịch để xem sổ tay bên cạnh. Trên màn hình hẹp, bấm × hoặc Esc để quay về nhiệm vụ. Đóng sổ tay vẫn giữ phần minh chứng đang nhập. [Báo cáo đánh giá lộ trình](https://what-sup-today.vercel.app/docs/payai-review) có phân tích từng tuần, tám góc nhìn và sáu mốc nghiệm thu. Có thể mở [tệp HTML cục bộ](docs/payai-review.html) để xem lịch tương tác.
 
 Dịch vụ Java và mô hình Python là sản phẩm người học tự xây trong quá trình thực hành. Repo này cung cấp ứng dụng học tập, câu hỏi và tiêu chí kiểm chứng.
 

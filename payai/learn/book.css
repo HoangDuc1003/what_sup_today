@@ -49,3 +49,47 @@ aside a{background:#e2f1fd;border-radius:8px;font-size:14px;text-decoration:none
 @media(max-width:1000px){main{margin:0;padding:22px 18px}.hero{grid-template-columns:1fr}.hero figure{width:min(100%,650px);margin:auto}.panel{grid-column:span 6}.wide,.full{grid-column:1/-1}.side{grid-column:span 6}nav small{display:none}}
 @media(max-width:700px){.grid{display:flex;flex-direction:column}.hero{padding:0 0 18px;gap:12px}main{padding:18px 11px}nav{flex-wrap:wrap;padding:8px 12px;gap:6px}nav small{display:inline;font-size:11px;padding-left:6px;margin-left:6px}nav strong{font-size:18px}nav a,nav button{padding:6px 9px;font-size:13px}select{order:5;width:100%}.panel{padding:0 13px 14px}h2{margin:0 -13px 12px;font-size:18px}pre{font-size:14px;padding:12px}th,td{font-size:13px;padding:6px}.meta{font-size:11px}}
 @media print{header,.copy,aside,figcaption{display:none}body{background:white}main{margin:0;box-shadow:none;border:none;padding:0}.panel{break-inside:avoid;display:block}*{print-color-adjust:exact}.grid{display:block}.panel{margin-bottom:10px}}
+
+/* Inside the game the host owns the frame. Only the lesson body scrolls. */
+:host{
+ --ink:#162542;--blue:#c6ebff;--rose:#ffcbdc;--yellow:#ffe89d;--mint:#bef2d9;--lilac:#e4d9ff;
+ display:flex;flex-direction:column;container-type:inline-size;line-height:1.5;font-weight:500;letter-spacing:normal
+}
+:host nav{width:100%;flex:none;gap:7px;margin:0;padding:10px 15px;background:#fff5d4;border-bottom:1px solid #dfcea1;flex-wrap:wrap}
+:host nav :is(a,select,button){font-weight:750;font-size:14px;line-height:1.4;font-family:inherit;box-shadow:0 2px #22395e;border:2px solid #253f61;border-radius:7px;background:#fffefa;padding:6px 10px}
+:host nav select{flex:1;min-width:120px;order:0}
+:host nav button{background:#ffde77}
+:host nav a{font-size:17px;line-height:1.15}
+:host main{
+ flex:1;overflow:auto;overscroll-behavior:contain;width:100%;padding:16px;margin:0;background:transparent;
+ border:0;border-radius:0;box-shadow:none;scrollbar-width:thin;scrollbar-color:#a9b9c8 transparent
+}
+:host main:focus-visible{outline-offset:-3px}
+:host .hero{display:grid;grid-template-columns:1fr;gap:10px;padding:0 0 14px;overflow-wrap:anywhere}
+:host .meta{color:#974813;letter-spacing:0;text-transform:none;font-size:13px}
+:host h1{font-size:22px;color:#20385a;letter-spacing:-.03em;margin:6px 0}
+:host h1 span,:host .hook{background:none;padding:0}
+:host .hook{font-size:1em;color:#285a81}
+:host .hero figure{width:100%;min-width:0;padding:8px;border-radius:10px;border:2px solid #293958;background:#fffef8;box-shadow:0 2px #293958;overflow:auto}
+:host figure a{width:min(100%,490px);margin:auto;cursor:zoom-in}
+:host figure.large a{width:840px;cursor:zoom-out}
+:host .grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+:host .panel{grid-column:1/-1;padding:0 14px 12px;border:2px solid #c2ced7;border-radius:9px;background:white;box-shadow:none}
+:host h2{font-size:16px;color:#21466a;padding:10px 0 0;gap:8px;background:none;margin:0 0 8px}
+:host h2 b{width:27px;height:27px;font-size:14px;border-width:1.5px}
+:host pre{font-size:14px;margin:6px 0;padding:12px}
+:host .copy{background:#b2f4ce;font-family:inherit}
+:host aside{gap:6px;padding-bottom:8px}
+:host aside strong{width:100%}
+@container (min-width:660px){
+ :host .hero{grid-template-columns:minmax(0,1fr) 48%;gap:16px}
+ :host .hero:has(.large){grid-template-columns:1fr}
+ :host .panel:is(:first-child,:nth-child(2),:nth-child(5):not(.half,.side),:nth-child(6),:nth-child(7),:nth-child(8),.half){grid-column:span 1}
+}
+@container (max-width:440px){
+ :host main{padding:12px 9px}
+ :host nav{padding:8px;gap:5px}
+ :host nav select{min-width:110px}
+ :host nav :is(a,select,button){padding:6px;font-size:13px}
+ :host .panel{padding:0 10px 10px}
+}

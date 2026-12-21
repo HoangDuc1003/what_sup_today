@@ -1,7 +1,8 @@
 
 "use strict";
 const {source,load,frame,getCanvas,monster,art,species,form,wild,lineages}=PayWorld;
-const SFX=PayAudio,withArt=!!PayMedia.harbor;
+const SFX=PayAudio;
+let withArt=!!PayMedia.harbor;
 const $=s=>document.getElementById(s);
 const locations=[
  {

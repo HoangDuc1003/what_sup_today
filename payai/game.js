@@ -186,7 +186,7 @@ function studyHome(){
  const light=W.lightLinks(today,left());
  const link=(t,ok)=>btn(`<span>C${t.n}.${t.i+1} · ${t.name}<small>${ok?"Đã xong":"Dự kiến"} · ${fmt(dates[t.id])}</small></span>`,"task:"+t.id,"taskline"+(t===active?" highlight":""));
  $("pay").innerHTML=`<main class="pay-study">
- <header><strong>Pay<span>AI</span></strong><b>${count(tasks)}/${tasks.length} bài</b><a href="#nvidia">Lịch NVIDIA ↗</a></header>
+ <header><strong>Pay<span>AI</span></strong><b>${count(tasks)}/${tasks.length} bài</b><a href="./payai/play.html">Vào game</a><a href="#nvidia">Lịch NVIDIA ↗</a></header>
  <div class="study-grid">
  <section class="study-current">${light}
  ${active?`<div class="kicker">${PayCourse.phaseFor(active.n).title} · C${active.n}.${active.i+1}</div>
@@ -708,6 +708,7 @@ function switchPage(){
 async function init(){
  dlg=$("payDialog");switchPage();window.addEventListener("hashchange",switchPage);
  for(const node of [dlg,$("pay")])node.addEventListener("click",commands);
+ if(!hasMap)PayHandbook.bind($("pay"),plan);
  dlg.addEventListener("input",e=>{if(e.target.id==="payProof")drafts[focusTaskId]=e.target.value;});
  dlg.addEventListener("close",()=>{if(!dlg.open){battle=null;room?.destroy();room=null;if(pendingGrowth)showGrowth();}world?.start();});
  dlg.addEventListener("submit",e=>{

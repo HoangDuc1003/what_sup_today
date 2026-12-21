@@ -2,8 +2,13 @@
 <html lang="vi"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="theme-color" content="#21335b">
+<link rel="icon" type="image/png" href="brand/google-32.png">
 <title>PayAI • Hôm nay học gì?</title>
-<style>/*CSS*/</style></head>
+<link rel="manifest" href="../manifest.json">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="../extension/skin.css">
+<link rel="stylesheet" href="../extension/portal.css">
+<link rel="stylesheet" href="learn/card.css"></head>
 <body>
 <main id="stage" aria-label="PayAI • Khám phá sáu vùng">
  <canvas id="land" tabindex="0" aria-label="Bản đồ. Dùng phím mũi tên hoặc WASD để di chuyển. Bấm vào nhà để tự đi."></canvas>
@@ -11,22 +16,12 @@
  <div id="desk" hidden></div>
  <div id="hud">
    <section id="start" aria-label="Tiện ích tab mới">
-    <div id="launch">
-     <label for="query" class="googleWord">Google</label>
-     <form id="findForm" role="search" method="get" action="https://www.google.com/search">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-      <input id="query" name="q" type="search" required maxlength="1024" autocomplete="off" placeholder="Tìm kiếm trên Google" aria-label="Tìm kiếm trên Google">
-      <button type="submit" aria-label="Tìm kiếm" title="Tìm kiếm (Enter)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-     </form>
-     <div id="shortcuts">
       <nav id="apps" aria-label="Ứng dụng của tôi"></nav>
       <div id="utilities">
        <button data-action="mail" aria-label="Hộp thư Gmail" title="Thư"><i class="mailmark">M</i><span>Thư</span><b id="mailCount"></b></button>
        <button data-action="events" aria-label="Lịch thi và sự kiện" title="Sự kiện"><i>◷</i><span>Sự kiện</span><b id="eventCount"></b></button>
+       <button id="find" data-action="search" title="Tìm trên Google (/)" aria-label="Tìm trên Google"><img src="brand/google-32.png" width="18" height="18" alt=""><span>Google</span></button>
       </div>
-     </div>
-    </div>
-    <button id="find" data-action="search" title="Tìm kiếm và lối tắt (/)" aria-label="Hiện Google và lối tắt">Google <kbd>/</kbd></button>
    </section>
    <div id="leftTop"><button id="hero" class="shell" data-action="profile" aria-label="Hồ sơ của Hoàng"></button><div id="funds"></div></div>
    <div id="centerTop"></div>
@@ -45,4 +40,20 @@
 </main>
 <input type="file" id="restore" hidden accept=".json,application/json">
 <dialog id="window" aria-labelledby="title"></dialog>
-<script>/*JS*/</script></body></html>
+<script src="web.js"></script>
+<script src="audio.js"></script>
+<script src="course.js"></script>
+<script src="questions.js"></script>
+<script src="world.js"></script>
+<script src="../extension/events.js"></script>
+<script src="../extension/regions.js"></script>
+<script src="../extension/terrain.js"></script>
+<script src="../extension/lobby.js"></script>
+<script src="../extension/play.js"></script>
+<script src="../extension/menus.js"></script>
+<script src="../extension/reviews.js"></script>
+<script src="../extension/progress.js"></script>
+<script src="../extension/portal.js"></script>
+<script src="handbook.js"></script>
+<script src="../extension/boot.js"></script>
+</body></html>

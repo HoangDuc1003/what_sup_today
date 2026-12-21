@@ -6,47 +6,36 @@ const root=path.resolve(__dirname,".."),{build}=require("./build-extension.cjs")
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),"payai-test-"));
 const shots=process.env.PAY_TEST_DIR||tmp;
 async function checkSearchLayout(page,images){
- const form=page.locator("#findForm");
- assert.equal(await form.getAttribute("action"),"https://www.google.com/search");
- assert.equal(await form.getAttribute("method"),"get");
- assert.equal(await page.locator(".googleWord").innerText(),"Google");
  const actual=await page.locator("#apps a").evaluateAll(list=>list.map(a=>a.href));
  assert.deepEqual(actual,["https://www.facebook.com/","https://www.youtube.com/","https://chatgpt.com/","https://gemini.google.com/","https://codeforces.com/","https://leetcode.com/","https://translate.google.com/"]);
  for(const [width,height] of [[1920,942],[1366,768],[1280,720],[1024,768],[960,540],[768,1024],[390,842],[360,740],[1440,900]]){
   await page.setViewportSize({width,height});
   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
   const layout=await page.evaluate(()=>{
-   const controls=[...document.querySelectorAll("#shortcuts a,#shortcuts button")];
-   const buttons=[...controls,document.querySelector("#query"),document.querySelector("#findForm button"),...document.querySelectorAll(".campus")];
+   const buttons=[...document.querySelectorAll("#apps a,#utilities button,.campus")];
    const hidden=buttons.filter(el=>{
     const {left,top,width,height}=el.getBoundingClientRect();
     return !el.contains(document.elementFromPoint(left+width/2,top+height/2));
    });
-   const ys=controls.map(el=>el.getBoundingClientRect().top);
-   const f=document.querySelector("#findForm").getBoundingClientRect();
-   return {hidden:hidden.map(el=>el.title||el.id),count:controls.length,rows:Math.max(...ys)-Math.min(...ys),
-    offCenter:Math.abs(f.left+f.width/2-innerWidth/2),campus:document.querySelectorAll(".campus").length};
+   return {hidden:hidden.map(el=>el.title||el.id||el.innerText),count:buttons.length};
   });
   assert.deepEqual(layout.hidden,[],width+"x"+height+" obstructed "+layout.hidden);
-  assert.equal(layout.count,9);assert.equal(layout.campus,images?6:0);
-  assert.ok(layout.rows<1&&layout.offCenter<2,JSON.stringify(layout));
+  assert.equal(layout.count,images?16:10);
  }
- const q=page.locator("#query");
- await page.keyboard.press("/");
- assert.equal(await page.evaluate(()=>document.activeElement.id),"query");
+ await page.locator("#find").click();
+ await page.locator(".search-mark").evaluate(i=>i.decode());
+ const q=page.locator("#quickForm input");
+ assert.equal(await q.evaluate(el=>document.activeElement===el),true);
+ await q.fill("   ");await q.press("Enter");assert.equal(await q.inputValue(),"");
+ await q.press("Escape");await page.waitForSelector("#window",{state:"hidden"});
+ await page.keyboard.press("/");await q.waitFor();
  const tile=await page.locator("#land").getAttribute("data-tile");
  await page.keyboard.type("wasd 123 gqe /");
  assert.equal(await q.inputValue(),"wasd 123 gqe /");
  assert.equal(await page.locator("#land").getAttribute("data-tile"),tile);
- assert.equal(await page.locator("dialog[open]").count(),0);
- await q.fill("   ");await q.press("Enter");assert.equal(await q.inputValue(),"");
- await q.press("Escape");
- if(images){
-  assert.equal(await form.isVisible(),false);
-  await page.locator("#find").click();
-  assert.equal(await form.isVisible(),true);
- }
- await q.blur();
+ // The first Escape clears a populated native search input.
+ await q.press("Escape");assert.equal(await q.inputValue(),"");
+ await q.press("Escape");await page.waitForSelector("#window",{state:"hidden"});
 }
 async function check(images){
  const dir=path.join(tmp,images?"full":"desk");
@@ -63,6 +52,7 @@ async function check(images){
   const id=new URL(worker.url()).host;
   p.setDefaultTimeout(7000);p.on("pageerror",e=>errors.push(e.message));
   p.on("console",m=>{if(m.type()==="error"&&/Content Security Policy|Uncaught/.test(m.text()))errors.push(m.text());});
+  await p.clock.setFixedTime(new Date("2027-01-04T10:00:00+07:00"));
   await p.goto("chrome://newtab/");
   await p.waitForSelector("#loading",{state:"hidden"});
   assert.equal(await p.evaluate(()=>chrome.runtime?.id),id);
@@ -70,10 +60,11 @@ async function check(images){
   const close=()=>click("close");
   const see=s=>p.waitForSelector(s);
   const check=async()=>{assert.deepEqual(errors,[]);};
+  assert.equal(await p.locator("#playNow,#findForm").count(),0);
+  await p.waitForFunction(()=>gameReady);
   if(images){
-   if(await p.locator("#homepic").count()){
-    await click("stairs");await click("toProf");await see(".teamgrid");await click("lead:4");
-   }
+   await see("#homepic");
+   await click("stairs");await click("toProf");await see(".teamgrid");await click("lead:4");
    await see('#land[data-zone="lobby"]');await p.waitForTimeout(400);
    assert.equal(await p.locator(".campus:visible").count(),6);
    assert.ok(await p.evaluate(()=>plaza.doors.every(([a,b])=>route(-1,x,y,a,b)?.length>0)));
@@ -81,7 +72,7 @@ async function check(images){
    for(const i of [0,1,2,5,4,3]){
     await click("campus:"+i);await see(`#land[data-zone="${i}"]`);
     if(i%2===0)await click("lobby");else await p.keyboard.press("g");
-    await see('#land[data-zone="lobby"]');await see("#query");
+    await see('#land[data-zone="lobby"]');await see("#find");
    }
    await p.keyboard.press("e");await see('#land[data-zone="3"]');
    await click("lobby");await p.keyboard.press("g");
@@ -96,7 +87,7 @@ async function check(images){
    await p.keyboard.press("ArrowRight");
    await p.waitForFunction(t=>!walking&&document.querySelector("#land").dataset.tile!==t,startTile);
    assert.equal(await p.locator("#findForm").isVisible(),false);
-   await p.keyboard.press("/");await see("#query");
+   await p.keyboard.press("/");await see("#quickForm");await close();
   }
   assert.equal(await worker.evaluate(async()=>(await chrome.alarms.get("payai:hourly"))?.periodInMinutes),60);
   // Test an inbox response without OAuth, accounts or personal data.
@@ -119,24 +110,74 @@ async function check(images){
   for(const k of [0,1,2])await p.locator("#skill"+k).check();
   await click("mark-recall:1");await click("source:1");await click("task:0");
   await p.locator("#proof").fill("QA only · MockMvc test GET /api/status = 200");await p.locator("#verified").check();
-  const [book]=await Promise.all([p.waitForEvent("popup"),p.locator("#window a.learn-preview").click()]);
-  await book.waitForURL("chrome-extension://"+id+"/learn/index.html#pay-w01-1",{timeout:7000});
-  await book.waitForSelector('figure img[src="art/pay-w01-1.svg"]',{timeout:7000});
-  await book.locator('figure img').evaluate(img=>img.decode());
+  const tabs=ctx.pages().length,url=p.url(),book=p.locator(".study-side");
+  const preview=p.locator("#window a.learn-preview");
+  await preview.scrollIntoViewIfNeeded();
+  const scroll=()=>p.locator("#window .inside").evaluate(el=>el.scrollTop);
+  await p.locator("#window .inside").evaluate(el=>el.scrollTop=32);
+  const startScroll=await scroll();
+  await preview.click();
+  await book.locator('figure img[src$="/art/pay-w01-1.svg"]').evaluate(img=>img.decode());
+  await book.locator("main").waitFor();
   assert.equal(await book.locator("#pick option").count(),162);
+  assert.equal(await scroll(),startScroll);
+  await snap("handbook");
+  for(const [width,height] of [[1920,942],[1024,768],[960,540],[768,1024],[390,842],[320,740],[1440,900]]){
+    await p.setViewportSize({width,height});
+    const left=await p.locator(".study-task").boundingBox(),right=await book.boundingBox();
+    assert.ok(right.x>=0&&right.x+right.width<=width&&right.y+right.height<=height);
+    if(width>850)assert.ok(left.x+left.width<=right.x);
+    assert.ok(await book.locator("main").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    if(width===390||width===1920)await snap("handbook-"+width);
+  }
+  if(!images){
+    for(const width of [1440,360]){
+      await p.setViewportSize({width,height:900});
+      const bad=await book.locator("#pick").evaluate(async picker=>{
+        const root=picker.getRootNode(),bad=[];
+        for(const {value} of picker.options){
+          picker.value=value;picker.dispatchEvent(new Event("change"));
+          const img=root.querySelector("figure img");
+          await img.decode();
+          for(const el of root.querySelectorAll("details"))el.open=true;
+          if(!img.src.endsWith("/art/"+value+".svg")||img.naturalWidth!==840||
+            root.querySelectorAll(".panel").length!==(value.startsWith("pay-")?9:5)||
+            [...root.querySelectorAll("nav,main,.panel,pre,table")].some(el=>el.scrollWidth>el.clientWidth+2))bad.push(value);
+        }
+        return bad;
+      });
+      assert.deepEqual(bad,[],width+"px "+bad);
+    }
+    await p.setViewportSize({width:1440,height:900});
+    await book.locator("#returnTask").click();
+  }
+  await book.locator("figure img").click();await book.locator("figure.large img").click();
+  await book.locator("#next").click();await book.locator("#returnTask").click();
+  assert.equal(await book.locator("#pick").inputValue(),"pay-w01-1");
   for(const [id,key] of Object.entries({"01-2":"A","02-2":"B","04-2":"C","04-4":"D","06-2":"E","14-1":"F","15-2":"G"})){
-    await book.selectOption("#pick","pay-w"+id);
+    await book.locator("#pick").selectOption("pay-w"+id);
     const example=book.locator(".panel.full details").first();
-    await book.waitForSelector('figure img[src="art/pay-w'+id+'.svg"]');
+    await book.locator('figure img[src$="/art/pay-w'+id+'.svg"]').waitFor();
     assert.ok((await example.innerText()).includes("Tự kiểm "+key+" ·"));
     await example.locator("summary").click();
     assert.ok((await example.locator("pre").innerText()).length>120);
   }
-  await book.close();
+  await p.keyboard.press("Escape");
+  await book.waitFor({state:"detached"});
+  assert.ok(await p.locator("#verified").isChecked());
+  assert.equal(p.url(),url);assert.equal(ctx.pages().length,tabs);
+  await preview.click();await book.locator("#pick").waitFor();
+  const top=await scroll();
+  await book.locator("main").evaluate(el=>el.scrollTop=600);
+  assert.equal(await scroll(),top);
+  await book.locator(".study-cap button").click();
+  assert.equal(await scroll(),top);
+  assert.equal(await preview.getAttribute("aria-expanded"),"false");
   assert.equal(await p.locator("#proof").inputValue(),"QA only · MockMvc test GET /api/status = 200");
   await snap("evidence");await click("test:0");await see(".answers");
   const i=await p.evaluate(()=>quiz.options.indexOf(quiz.q.answer));await click("pick:"+i);await click("claim:0");await see(".collect");await close();
   await p.reload();await p.waitForSelector("#loading",{state:"hidden"});
+  await p.waitForFunction(()=>gameReady);
   assert.deepEqual(await p.evaluate(()=>[S.xp,S.zoneStep[0],S.done.size,S.claim.size,S.coins]),[100,1,1,0,230]);
   if(images){
    await see('#land[data-zone="lobby"]');
@@ -149,6 +190,12 @@ async function check(images){
   assert.equal(await weeks.locator('[data-action^="study:"]').count(),72);
   assert.equal(await weeks.locator('[data-action^="recall:"]').count(),18);
   assert.match(await weeks.first().innerText(),/1\/8 bài/);
+  await weeks.first().evaluate(el=>el.open=true);
+  const extra=weeks.first().locator(".learn-extra").first();
+  await extra.click();
+  await book.locator("#pick").waitFor();
+  assert.equal(await book.locator("#pick").inputValue(),await extra.evaluate(el=>el.hash.slice(1)));
+  await book.locator(".study-cap button").click();
   await weeks.last().evaluate(el=>el.open=true);
   await snap("calendar");await click("study:71");
   await see('[data-action="chapter:2"]');
@@ -177,20 +224,28 @@ async function check(images){
   await p.locator("#restore").setInputFiles(file);await click("restore-ok");
   await p.waitForTimeout(400);
   assert.equal(await p.evaluate(()=>S.reviews[3].values[1]),"0");
-  if(images)await p.keyboard.press("/");
   await click("events");await snap("events");await close();
   const eventCache=await worker.evaluate(async()=>{const {payEvents}=await chrome.storage.local.get("payEvents");return {count:payEvents?.items?.length,errors:payEvents?.errors};});
+  await p.clock.setFixedTime(new Date("2027-01-26T19:00:00+07:00"));
+  await p.reload();await p.waitForFunction(()=>gameReady);
+  if(images)await p.locator("#objective").click();
+  await p.locator(images?"#window .pay-light a":"#desk .pay-light a").first().click();
+  await see(".study-side #pick");
+  assert.equal(await p.locator(".study-side #pick").inputValue(),"english-1-2");
+  await p.locator(".study-cap button").click();await close();
   // Intercept the navigation before it leaves the test profile.
   const term="Java + kiểm thử & SQL";
   await p.route("https://www.google.com/search?*",route=>route.fulfill({status:200,contentType:"text/plain",body:"ok"}));
   const search=p.waitForRequest(r=>r.url().startsWith("https://www.google.com/search?"));
-  await p.locator("#query").fill("  "+term+"  ");
-  if(images)await p.locator("#query").press("Enter");else await p.locator("#findForm button").click();
+  await p.keyboard.press("/");await see("#quickForm");
+  await p.locator("#quickForm input").fill("  "+term+"  ");
+  if(images)await p.locator("#quickForm input").press("Enter");
+  else await p.locator("#quickForm button").click();
   const request=await search;
   assert.equal(request.method(),"GET");
   assert.equal(new URL(request.url()).searchParams.get("q"),term);
   await check();
-  console.log("PASS",built.images,"sheets, Chrome newtab",id,"inline Google, 9 layouts, links, persistence, backup, mock mail, event cache",eventCache);
+  console.log("PASS",built.images,"sheets, Chrome newtab",id,"direct PayAI, 9 layouts, inline handbook, links, persistence, backup, mock mail, event cache",eventCache);
  }catch(e){
   // Diagnostic collection must not replace a crash or the original assertion.
   console.error("test failure",p.isClosed()?"page closed":p.url().split("?")[0],errors);

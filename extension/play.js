@@ -18,7 +18,7 @@ const playerState=()=>({
  area:0,coins:180,xp:0,lead:4,hp:3,max:3,bag:{potion:2,candy:1,ball:4},owned:[4],exp:{4:0},done:new Set(),taken:new Set(),claim:new Set(),gift:true,
  zoneStep:[0,0,0,0,0,0],seen:new Set([0]),sound:false,calm:matchMedia("(prefers-reduced-motion: reduce)").matches,labels:true,
 });
-let S=playerState();
+let S=playerState(),gameReady=false;
 const loc=()=>locations[S.area],taskFor=(a,k)=>PayCourse.tasks[12*a+k];
 const step=()=>S.zoneStep[S.area],targetLesson=()=>Math.min(2,Math.floor(step()/4));
 const current=()=>taskFor(S.area,Math.min(step(),11));
@@ -39,13 +39,11 @@ function resize(){
  if(!width||!height)return;
  if(zoom===0)desired=defaultScale();else desired=focusScale();
  cam.t=desired;tagsKey="";updateCamera(x,y,true);
- placeSearch();
 }
 const narrow=()=>width/height<.95;
 function defaultScale(){if(inLobby)return Math.max(5,Math.min(width/(width<850?50:60),height/34));return Math.max(6,Math.min(width/(narrow()?39.5:47.6),height/40.5));}
 function focusScale(){return Math.max(defaultScale()*1.72,Math.min(width/16.5,height/14));}
 function setZoom(value){
- if(value)compactSearch();
  zoom=value;desired=zoom?focusScale():defaultScale();updateTools();
 }
 function updateCamera(px,py,snap=false){
@@ -182,7 +180,6 @@ function manual(k,t){
 }
 function walkTo(a,b,action=null,near=false){
  if(modal.open)return;
- compactSearch();
  const path=route(inLobby?-1:S.area,x,y,a,b,near);
  if(!path){notify("Lối này bị chắn. Hãy chạm vào cửa nhà hoặc phần đường trống.");return;}
  held="";road=path;dest=action;
@@ -222,7 +219,6 @@ function interact(){
  if(patchAt(scene(),x,y))startFight();else if(inLobby)atlas();else goDoor(targetLesson());
 }
 function canvasClick(e){
- compactSearch();
  const a=(e.clientX-cam.x)/cam.t,b=(e.clientY-cam.y)/cam.t;
  const d=inLobby?campusHit(a,b):scene().doors.findIndex(([x,y,k,h,ox=0])=>k==="travel"?Math.abs(a-x-1.5)<2&&Math.abs(b-y)<1.7:a>=x+ox-1.8&&a<=x+ox+2.8&&b>=y-(h<0?(k===2?8:4):h)-.1&&b<=y+.9);
  if(d>=0){if(inLobby)goCampus(d);else goDoor(d);return;}
@@ -235,7 +231,6 @@ function canvasClick(e){
  else walkTo(tx,ty);
 }
 function changeRegion(i){
- compactSearch();
  const saved=inLobby?readPlace():null;
  if(inLobby){inLobby=false;contextKey="";zoom=0;}
  if(!withArt){closePanel();S.area=(i+6)%6;S.seen.add(S.area);desk();return;}
