@@ -18,7 +18,7 @@ const track=p=>`<div class="meter"><i style="width:${p}%"></i></div>`;
 const past=id=>data.proof[id]||{};
 const calendar=()=>W.plan(idate(),data.done,data.at,data.off,HOLIDAYS);
 const title="PayAI · Lộ trình AI Systems";
-const hasMap=typeof PayMedia!=="undefined";
+let hasMap=typeof PayMedia!=="undefined";
 const visible=()=>hasMap?location.hash!=="#nvidia":location.hash==="#payai";
 const reduced=()=>matchMedia("(prefers-reduced-motion:reduce)").matches||prefs.calm;
 const available=()=>visible()&&!document.querySelector("dialog[open]");
@@ -706,6 +706,16 @@ function switchPage(){
  world?.start();refresh();
 }
 async function init(){
+ // The classic pack is generated locally and never included in a public deploy.
+ if(!hasMap&&(location.protocol==="file:"||["localhost","127.0.0.1","[::1]"].includes(location.hostname))){
+  await new Promise(resolve=>{
+   const script=document.createElement("script");
+   script.onload=script.onerror=resolve;
+   script.src="./payai/media.local.js";
+   document.head.append(script);
+  });
+  hasMap=typeof PayMedia!=="undefined";
+ }
  dlg=$("payDialog");switchPage();window.addEventListener("hashchange",switchPage);
  for(const node of [dlg,$("pay")])node.addEventListener("click",commands);
  if(!hasMap)PayHandbook.bind($("pay"),plan);
