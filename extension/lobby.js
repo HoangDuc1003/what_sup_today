@@ -31,11 +31,11 @@ function lobbyCenter(){
  const t=defaultScale(),top=height<610?92:height<820?128:146;
  return Math.min(17.9,Math.max(15.8,4.9+(height/2-top)/t));
 }
-// Reserve a strip below the phone HUD and above the first row of signs.
+// Keep the first row of signs below the phone HUD and the last row of buildings above the pad.
 function portraitOffset(){
  if(width>800||width>=height)return 0;
- const bankTop=height/2-(lobbyCenter()-4.9)*defaultScale()-Math.min(45,height*.055)-32;
- return Math.max(0,(width<=680?299:254)-bankTop);
+ const bankTop=height/2-(lobbyCenter()-4.9)*defaultScale()-lift()-32;
+ return Math.max(0,(width>680?254:Math.min(299,Math.max(205,height-(short()?445:506))))-bankTop);
 }
 function enterLobby(returnToDoor=false){
  if(!withArt)return atlas();

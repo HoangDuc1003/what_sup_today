@@ -66,6 +66,9 @@ const sql=fs.readFileSync(path.join(__dirname,"../docs/payai-supabase.sql"),"utf
   await assert.rejects(db.exec(sql),e=>e.code==="42P07");
   await db.exec("rollback");
   assert.equal((await one("select count(*)::int as n from public.payai_progress")).n,2);
+  // A grant on a single column is still access for visitors who have not signed in.
+  await db.exec("grant select (backup) on public.payai_progress to anon");
+  assert.deepEqual((await db.query(verify)).rows.map(r=>r.anon_access),[false,true]);
   console.log("PASS PostgreSQL migration, anon, two users, RLS, column grants, stale update, transactional rerun");
  }finally{await db.close();}
 })().catch(error=>{console.error(error.message);process.exitCode=1;});

@@ -5,6 +5,30 @@ import path from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {build} from "./build-extension.cjs";
 
+// Signs and controls may never hide a resident for good. Safari's toolbars leave an iPhone about 660px.
+async function checkResidents(browser,origin,pack,artifacts){
+ for(const [width,height] of [[390,664],[390,844],[1280,840]]){
+  const phone=width<600,context=await browser.newContext({viewport:{width,height},isMobile:phone,hasTouch:phone,reducedMotion:"reduce"});
+  const page=await context.newPage();
+  await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+  await page.goto(origin+"/payai/play.html");
+  await page.locator('#desk [data-action="web-map"]').click();
+  await page.setInputFiles("#mapFile",pack);
+  await page.waitForSelector("#homepic",{timeout:15000});
+  for(let zone=5;zone>=-1;zone--){
+   const hidden=await page.evaluate(zone=>{
+    if(zone<0)enterLobby();else changeRegion(zone);
+    $("context").hidden=true;
+    const seen=(a,s)=>document.elementFromPoint(...overhead(a.u+s*a.dx+.5,a.v+s*a.dy+.4))===canvas;
+    return Residents.list().filter(a=>!seen(a,0)&&!seen(a,a.len)).map(a=>a.name);
+   },zone);
+   assert.deepEqual(hidden,[],`${width}×${height}, zone ${zone}`);
+  }
+  await page.screenshot({path:path.join(artifacts,`pay-lobby-${width}x${height}.png`)});
+  await context.close();
+ }
+ console.log("PASS every resident can be reached on phone and desktop maps");
+}
 // No personal media, Chrome profile or OAuth configuration is needed. The full
 // MV3 lifecycle and optional map pack are covered separately by check-extension.
 export async function checkPayFocus(browser,origin,artifacts){
@@ -120,6 +144,7 @@ export async function checkPayFocus(browser,origin,artifacts){
     await page.waitForSelector("#desk .deskGrid");
     assert.deepEqual(await page.evaluate(()=>[withArt,S.done.size,S.xp]),[false,1,100]);
     console.log("PASS local web map import, game, cache, removal and same save");
+    await checkResidents(browser,origin,pack,artifacts);
    }
    await page.goto(origin+"/docs/payai-review.html");
    assert.equal(await page.locator('a[href*="/learn/index.html#pay-w"]').count(),72);

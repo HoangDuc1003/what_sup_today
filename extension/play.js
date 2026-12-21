@@ -20,8 +20,8 @@ function paintImages(el){
  }
 }
 const playerState=()=>({
- days:[],forge:Forge.restore(),buddy:Companion.restore(),paid:new Set(),completedAt:{},proof:{},learning:PayStudy.restore(),area:0,coins:180,xp:0,lead:4,hp:3,max:3,bag:{potion:2,candy:1,ball:4},owned:[4],exp:{4:0},done:new Set(),taken:new Set(),claim:new Set(),gift:true,
- zoneStep:[0,0,0,0,0,0],seen:new Set([0]),sound:false,calm:matchMedia("(prefers-reduced-motion: reduce)").matches,labels:true,
+ days:[],forge:Forge.restore(),buddy:Companion.restore(),paid:new Set(),completedAt:{},proof:{},reviews:{},recall:{},audit:{},learning:PayStudy.restore(),area:0,coins:180,xp:0,lead:4,hp:3,max:3,bag:{potion:2,candy:1,ball:4},owned:[4],exp:{4:0},done:new Set(),taken:new Set(),claim:new Set(),gift:true,
+ zoneStep:[0,0,0,0,0,0],seen:new Set([0]),sound:false,intro:false,chosen:false,calm:matchMedia("(prefers-reduced-motion: reduce)").matches,labels:true,
 });
 let S=playerState(),gameReady=false;
 const loc=()=>locations[S.area],taskFor=(a,k)=>PayCourse.tasks[12*a+k];
@@ -42,10 +42,14 @@ function resize(){
  lastFrame=0;
  width=canvas.width=innerWidth;height=canvas.height=innerHeight;ctx.imageSmoothingEnabled=false;
  if(!width||!height)return;
+ document.body.classList.toggle("short",short());
  if(zoom===0)desired=defaultScale();else desired=focusScale();
  cam.t=desired;tagsKey="";updateCamera(x,y,true);
 }
 const narrow=()=>width/height<.95;
+// Safari's toolbars leave an iPhone about 660px. The minimap and partner card make room, B and the dock still open them.
+const short=()=>width<=680&&height<740&&width<height;
+const lift=()=>narrow()&&!zoom&&!short()?Math.min(45,height*.055):0;
 function defaultScale(){if(inLobby)return Math.max(5,Math.min(width/(width<850?50:60),height/34));return Math.max(6,Math.min(width/(narrow()?39.5:47.6),height/40.5));}
 function focusScale(){return Math.max(defaultScale()*1.72,Math.min(width/16.5,height/14));}
 function setZoom(value){
@@ -57,7 +61,7 @@ function updateCamera(px,py,snap=false){
  const t=cam.t;
  const fit=defaultScale(),f=Math.min(1,Math.max(0,(t/fit-1)/.67));
  const center=inLobby?lobbyCenter():19.4;
- const tx=width/2-t*(24+f*(px+.5-24)),ty=height/2-t*(center+f*(py+.5-center))-(narrow()&&!zoom?Math.min(45,height*.055):0);
+ const tx=width/2-t*(24+f*(px+.5-24)),ty=height/2-t*(center+f*(py+.5-center))-lift();
  cam.x=Math.round(tx);cam.y=Math.round(ty+(inLobby&&!zoom?portraitOffset():0));
 }
 function overhead(tx,ty){return [Math.round(cam.x+tx*cam.t),Math.round(cam.y+ty*cam.t)];}

@@ -26,6 +26,37 @@ test("No automatic first overwrite, stale edit, deleted row or rollback",()=>{
  assert.equal(PayCloud.direction(base,"changed",row),"push");
  assert.equal(PayCloud.direction(base,"changed",remote),"compare");
 });
+test("Older copies are capped, never duplicated, and give way to the main save",()=>{
+ let quota=5e6,clock=Date.parse("2026-12-20T10:00:00+07:00");const store=new Map();
+ const localStorage={getItem:k=>store.get(k)??null,removeItem:k=>store.delete(k),setItem(k,v){
+  let used=v.length;for(const [key,text] of store)if(key!==k)used+=text.length;
+  if(used>quota)throw Error("QuotaExceededError");store.set(k,v);
+ }};
+ const messages=[];
+ const app=vm.runInNewContext(read("daily")+read("progress")+`;Date.now=now;({versions,keepVersion,reopen(){revision=localStorage.getItem(STATE_KEY);keptDay="";},save(note){
+   S={area:0,paid:new Set(),done:new Set(),claim:new Set(),seen:new Set(),taken:new Set(),learning:{records:{csv:{note}}}};return saveState();
+  }})`,{S:null,now:()=>clock,localStorage,PayCloud:{changed(){}},notify:m=>messages.push(m),$:()=>target,addEventListener(){}});
+ const raw=(n,size=0)=>JSON.stringify({done:[n],learning:{records:{}},pad:"x".repeat(size)});
+ const kept=()=>[...app.versions()].map(v=>v.state.done[0]);
+ for(let n=0;n<12;n++)assert.ok(app.keepVersion("QA",raw(n)));
+ assert.deepEqual(kept(),[11,10,9,8,7,6,5,4,3,2]);
+ assert.ok(app.keepVersion("QA",raw(5)));assert.equal(kept().length,10);
+ assert.equal(new Set([...app.versions()].map(v=>v.at)).size,10);
+ for(let n=20;n<24;n++)assert.ok(app.keepVersion("QA",raw(n,300000)));
+ assert.deepEqual(kept(),[23,22,21]);assert.ok(store.get("payai-history-v1").length<=1e6);
+ // One copy above the cap is refused and the earlier copies stay.
+ assert.equal(app.keepVersion("QA",raw(30,1e6)),false);assert.deepEqual(kept(),[23,22,21]);
+ assert.equal(app.keepVersion("QA","not JSON"),false);
+ // The first change of a day keeps how the last day ended, once.
+ store.clear();app.save("ngày đầu");app.save("cuối ngày đầu");assert.equal(app.versions().length,0);
+ clock+=86400000;app.save("hôm sau");app.save("hôm sau, thêm");app.reopen();app.save("hôm sau, tab mới");
+ assert.deepEqual([...app.versions()].map(v=>v.state.learning.records.csv.note),["cuối ngày đầu"]);
+ // A full disk drops the older copies, never the save itself.
+ app.keepVersion("QA",raw(1,200000));quota=store.get("payai-history-v1").length+300;
+ app.save("ghi chú dài "+"y".repeat(400));
+ assert.equal(app.versions().length,0);assert.match(store.get("payai-newtab-v1"),/ghi chú dài/);
+ assert.match(messages.at(-1),/hết chỗ/);
+});
 test("Login limits configuration to a Supabase project and public key",()=>{
  const url="https://exampleinvalid.supabase.co",key=["sb","publishable","testfixtureonly"].join("_");
  assert.ok(PayCloud.valid(url,key));

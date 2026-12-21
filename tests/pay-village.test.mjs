@@ -9,10 +9,10 @@ function world(){
  return vm.runInNewContext(source+`
  defineHouses();
  const S={lead:Forge.id,forge:Forge.restore(),done:new Set()};
- ;({S,Forge,Companion,Residents,places:[plaza,...locations],VillageTales,PayCourse,PayLibrary,checkFloor,patchAt,route})`,env);
+ ;({S,Forge,Companion,Residents,places:[plaza,...locations],VillageTales,PayCourse,PayLibrary,checkFloor,patchAt,route,titleFor})`,env);
 }
 test("Each resident has a reachable patrol separate from gifts, doors, tall grass and other patrols",()=>{
- const {Residents,places,VillageTales,PayCourse,checkFloor,patchAt,route}=world();
+ const {Residents,places,VillageTales,PayCourse,checkFloor,patchAt,route,titleFor}=world();
  for(const [index,r] of places.entries()){
   const zone=index-1,actors=Residents.patrols(zone),used=new Set();
   const stories=VillageTales[index][3];
@@ -21,6 +21,9 @@ test("Each resident has a reachable patrol separate from gifts, doors, tall gras
   assert.equal(actors.filter(a=>a.guest).length,[5,1,1,1,1,2,2][index]);
   assert.ok(stories.every(([,n,ask,answer])=>ask!==answer&&PayCourse.tasks[n]&&(zone<0||PayCourse.tasks[n].site===zone)));
   if(zone<0)assert.equal(new Set(stories.map(([,n])=>PayCourse.tasks[n].site)).size,6);
+  // Signs are widest on a phone, where one tile is about 10px. None may cover a whole walk.
+  const signs=zone<0?[]:r.doors.filter(d=>typeof d[2]==="number"||d[2]==="shop"||d[2]==="travel");
+  const covered=(x,y)=>signs.some(d=>Math.abs(x-d[0]-(d[4]||0))<.29*titleFor(zone,d).length+.8&&y+.4<d[1]-d[3]&&y+2.8>d[1]-d[3]);
   for(const a of actors){
    for(let k=0;k<=a.len;k++){
     const x=a.u+k*a.dx,y=a.v+k*a.dy,label=[a.name,x,y].join(" ");
@@ -30,6 +33,7 @@ test("Each resident has a reachable patrol separate from gifts, doors, tall gras
     used.add(x+","+y);
     assert.ok(route(zone,...r.spawn,x,y,true),label);
    }
+   assert.ok(!covered(a.u,a.v)||!covered(a.u+a.len*a.dx,a.v+a.len*a.dy),a.name+" stays behind a sign");
    const dirs=new Set(),steps=new Set();
    for(let t=0;t<160;t++){
     Residents.advance(a,90);

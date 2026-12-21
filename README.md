@@ -23,6 +23,18 @@ Mở **Xây dựng PayAI** để thực hành tại vùng đang chọn, hoặc *
 - **Muốn đào sâu**, mở Ngân hàng → C5.3. Thử dự đoán khi hai lệnh cùng rút 80.000 VND từ 100.000 VND. Đi từ sổ kép tới khóa DB hoặc bộ nhớ CPU, sau đó so hai phương án ở C5.4.
 - **Khám phá kiến thức** cho phép tìm và mở từng nhánh. **Tập trung** mở rộng bài đọc. Khi có bản đồ, bấm mục tiêu trên màn hình để xem các lựa chọn hoặc nhấn L để mở thư viện.
 
+![Sảnh trung tâm PayAI](docs/images/payai-lobby.jpg)
+
+| 1 · Xưởng Java | 2 · Ngân hàng |
+|---|---|
+| ![Bản đồ Xưởng Java](docs/images/payai-map-1.jpg) | ![Bản đồ Ngân hàng](docs/images/payai-map-2.jpg) |
+| **3 · Phòng AI** | **4 · Xưởng ONNX** |
+| ![Bản đồ Phòng AI](docs/images/payai-map-3.jpg) | ![Bản đồ Xưởng ONNX](docs/images/payai-map-4.jpg) |
+| **5 · Trạm hiệu năng** | **6 · Học viện** |
+| ![Bản đồ Trạm hiệu năng](docs/images/payai-map-5.jpg) | ![Bản đồ Học viện](docs/images/payai-map-6.jpg) |
+
+Ảnh chụp khi đã bật bản đồ. Repo không kèm bộ ảnh gốc. Khi chưa bật bản đồ, PayAI mở bàn học:
+
 | Máy tính | Điện thoại |
 |---|---|
 | ![Bàn học PayAI](docs/images/payai-journey.png) | ![CS50P trên điện thoại](docs/images/payai-mobile.png) |
@@ -96,11 +108,12 @@ Web mở thư qua Gmail và tải lịch công khai khi mở **Sự kiện**. Ti
 Dữ liệu lưu cục bộ theo từng trình duyệt. Để đồng bộ qua Internet, xem [thiết lập Supabase](docs/payai-supabase.md). Khi chưa cấu hình, bạn có thể dùng JSON. Chọn **Sao lưu → Xuất JSON**, chuyển tệp qua kênh riêng và chọn **Nhập JSON** ở máy còn lại. Xuất một bản ở máy đích trước khi thay thế. Tệp có ghi chú và minh chứng cá nhân, không nên chia sẻ công khai.
 
 - **Thay bằng tệp** khôi phục toàn bộ trạng thái trò chơi, nhiệm vụ, lịch sử nhận thưởng, đội hình, minh chứng, Boss, sở thích, ghi chú và bài đang học. Mọi thay đổi chỉ có trên máy đích sẽ bị thay thế.
-- **Chỉ gộp học tập** hợp các bài hoàn thành, dấu lưu, trạng thái và nối ghi chú khác nhau. Hoạt động từ tệp được ưu tiên để tiếp tục. Giữ đội hình, túi đồ, XP, thiết lập và kết quả tự kiểm trùng trên máy đích. Nhiệm vụ mới có thể nhận thưởng một lần tại máy đích. Gộp không truyền thao tác bỏ dấu hoặc hoàn tác. Nếu ghi chú ghép vượt giới hạn, ứng dụng dừng gộp.
+- **Chỉ gộp học tập** hợp các bài hoàn thành, dấu lưu và trạng thái. Trước khi gộp, PayAI đặt từng ghi chú khác nhau cạnh nhau, tô vàng chỗ khác và ghi trước kết quả. Hai bên cùng sửa một ghi chú thì giữ cả hai đoạn. Hoạt động từ tệp được ưu tiên để tiếp tục. Giữ đội hình, túi đồ, XP, thiết lập và kết quả tự kiểm trùng trên máy đích. Nhiệm vụ mới có thể nhận thưởng một lần tại máy đích. Gộp không truyền thao tác bỏ dấu hoặc hoàn tác. Ghi chú ghép vượt 4.000 ký tự thì ứng dụng dừng gộp và nêu tên bài.
+- **Phiên bản cũ** giữ trên từng máy tối đa 10 bản, tổng không quá 1 triệu ký tự: một bản trước thay đổi đầu tiên mỗi ngày và bản bị thay khi gộp, nhập hoặc chọn một phía. Mở ở **Sao lưu → Phiên bản cũ**.
 - **JSON v2 của lịch cũ** chỉ gộp các mã nhiệm vụ PayAI và minh chứng tương ứng. Lần đầu trên web cũng đọc dữ liệu cũ cùng nguồn mà không ghi ngược. Không tạo minh chứng cho bài thiếu ghi chú.
 - **Hai tab cùng nguồn** dùng Web Locks khi có và kiểm tra bản lưu trước khi ghi. Khi có thay đổi trong lúc xem trước JSON, chọn lại tệp. Trình duyệt không hỗ trợ Web Locks chỉ có bước kiểm tra phiên bản, nên dùng một tab khi chỉnh sửa.
 
-Bộ kết nối `PayStudy.transfer` dành cho kho PayAI riêng đã xác thực. Nhà cung cấp cần triển khai `get()` trả về `{revision, backup}` hoặc `null` và `put(revision, backup)` chỉ ghi khi phiên bản còn khớp. Ứng dụng không dùng bảng lịch cũ hoặc tải thư viện từ xa trong tiện ích.
+Bộ kết nối `PayStudy.transfer` dành cho kho PayAI riêng đã xác thực. Nhà cung cấp cần triển khai `get()` trả về `{revision, backup}` hoặc `null` và `put(revision, backup)` chỉ ghi khi phiên bản còn khớp, rồi trả về số phiên bản mới. Ứng dụng không dùng bảng lịch cũ hoặc tải thư viện từ xa trong tiện ích.
 
 ## 🧭 Lộ trình thực hành
 
@@ -108,7 +121,7 @@ Bộ kết nối `PayStudy.transfer` dành cho kho PayAI riêng đã xác thực
 
 Thư viện có chế độ toàn bộ và PayAI Essentials. [CS50P](https://cs50.harvard.edu/python/) và [CS50 AI](https://cs50.harvard.edu/ai/) theo danh sách bài giảng chính thức. Các nhánh còn lại là lộ trình đọc và thử nghiệm do PayAI biên soạn, liên kết tới tài liệu gốc. Phần mở rộng tính ngoài 270 giờ. Gợi ý dùng quy tắc cục bộ theo thiết bị, thời gian, năng lượng, mục tiêu, bài gần đây và khoảng trống kiến thức.
 
-### 1. Payment Core### 1. Payment Core · C1–C6
+### 1. Payment Core · C1–C6
 
 Nếu đi theo thứ tự gợi ý, 90 giờ đầu gồm Java, Spring Boot và PostgreSQL (45 giờ), kiểm chứng hệ thống (27 giờ) và các buổi thử nghiệm PayAI (18 giờ). Ba bài sau giúp tự kiểm phần ghi sổ.
 

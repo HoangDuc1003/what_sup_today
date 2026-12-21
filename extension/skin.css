@@ -10,7 +10,7 @@ button:not(:disabled):active{translate:0 2px}
 button svg{width:21px;height:21px;flex-shrink:0}
 canvas{image-rendering:pixelated;display:block}
 [hidden]{display:none!important}
-#stage{position:relative;isolation:isolate;background:#305893}
+#stage{position:relative;isolation:isolate;background:#305893;-webkit-user-select:none;-webkit-touch-callout:none}
 #land,#hud,#wash,#tags,#loading{position:absolute;inset:0;width:100%;height:100%}
 #land{outline:0;cursor:crosshair;touch-action:none}
 #loading{display:grid;place-content:center;text-align:center;background:#1a2f50;color:white}
@@ -283,12 +283,19 @@ kbd{font:900 .9em Trainer;letter-spacing:.04em;color:var(--ink);padding:1px 5px;
  .ab{right:var(--right);bottom:calc(var(--bottom) + 226px)}
  #mini .mapline{height:24px}
  .tag{font-size:11px}
+ .short #mini,.short #leftBottom{display:none}
+ .short #pad .cross,.short #context{bottom:calc(var(--bottom) + 74px)}
+ .short .ab{bottom:calc(var(--bottom) + 90px)}
 }
 @media(pointer:coarse) and (orientation:landscape){
  .ab{right:calc(var(--right) + 139px);bottom:calc(var(--bottom) + 42px)}
  #pad .cross{bottom:calc(var(--bottom) + 60px)}
  .hint{display:none}
  #tools .tool:nth-child(3){display:none}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:430px){
+ #mini{display:none}
+ #pad .cross{left:calc(var(--left) + 36px)}
 }
 
 

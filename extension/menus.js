@@ -71,7 +71,7 @@ function atlas(){
 function settings(){
  if(!withArt){dataPanel();return;}
  panel("Điều khiển",`<p class="soft">Mỗi tab tiếp tục tiến độ học trên máy. Sao lưu trước khi xóa tiện ích hoặc đổi máy.</p>
- <div class="menu">${button(Daily.label(),"daily")}${button("Đồng bộ","sync")}${button("Xuất tiến độ","export")}${button("Nhập tiến độ","import")}${button(zoom?"Toàn cảnh vùng":"Theo nhân vật","zoom")}${button("Toàn màn hình","full")}${button("Tên nhà "+(S.labels?"✓":"○"),"names")}${button("Âm thanh "+(S.sound?"✓":"○"),"audio")}${button("Giảm chuyển động "+(S.calm?"✓":"○"),"calm")}${button("Chọn Pokémon đầu","prof")}${button("Đến nhà của Hoàng","home")}${button("Ẩn nút","toggle")}</div>
+ <div class="menu">${button(Daily.label(),"daily")}${button("Đồng bộ","sync")}${button("Xuất tiến độ","export")}${button("Nhập tiến độ","import")}${button("Phiên bản cũ","history","wide")}${button(zoom?"Toàn cảnh vùng":"Theo nhân vật","zoom")}${button("Toàn màn hình","full")}${button("Tên nhà "+(S.labels?"✓":"○"),"names")}${button("Âm thanh "+(S.sound?"✓":"○"),"audio")}${button("Giảm chuyển động "+(S.calm?"✓":"○"),"calm")}${button("Chọn Pokémon đầu","prof")}${button("Đến nhà của Hoàng","home")}${button("Ẩn nút","toggle")}</div>
  ${typeof PayWeb!=="undefined"?PayWeb.links():""}
  <h3>Chơi nhanh</h3><p>Chạm vào nhà hoặc đường đi để tự di chuyển. Chạm vào người có dấu ! để nhận việc, dấu ✓ để nghe hồi âm hoặc Pokémon để xem Lò giáp. Dùng WASD hoặc phím mũi tên, giữ Shift để chạy. E hoặc Z để tương tác. Vào bãi cỏ để đấu. Nút A trên điện thoại tương đương phím E.</p>
  <p>B mở bản đồ nhỏ thành bản đồ lớn. Dùng 1–6 chuyển vùng, + và − để đổi góc nhìn. H ẩn hoặc hiện nút, F bật toàn màn hình. M mở bảng này. Esc quay lại.</p>

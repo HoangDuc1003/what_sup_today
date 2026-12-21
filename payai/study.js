@@ -29,18 +29,60 @@ const PayStudy=(()=>{
   if(tasks.has(id))state.focus=id;
   return state.records[id]??={};
  }
- function merge(local,remote){
+ // Every text the learner typed, keyed so that two copies compare field by field.
+ function texts({learning,proof={},reviews={}}){
+  const out={};
+  for(const [id,row] of Object.entries(learning.records))
+   for(const key of ["note","draft"])if(row[key])out[key+":"+id]=row[key];
+  for(const [i,p] of Object.entries(proof))out["proof:"+i]=p.reason;
+  for(const [n,r] of Object.entries(reviews))out["review:"+n]=
+   [r.commit,r.cmd,r.notes,r.peer,r.values.join(" · "),r.checks.map(v=>v?"✓":"–").join(" "),r.blocked?"Còn lỗi chặn phát hành":""].filter(Boolean).join("\n");
+  return out;
+ }
+ // old is the text both devices last shared, undefined when unknown. Merging never erases a text.
+ function resolve(mine,theirs,old){
+  if(mine===theirs||!theirs||theirs===old)return "mine";
+  return !mine||mine===old?"theirs":"both";
+ }
+ // A part that repeats another part, or was only continued by it, is written once.
+ const seam="\n——\n";
+ function join(mine,theirs){
+  const all=[...mine.split(seam),...theirs.split(seam)];
+  return all.filter((a,i)=>!all.some((b,j)=>i!==j&&b.startsWith(a)&&(a!==b||j<i))).join(seam);
+ }
+ function changes(mine,theirs,old){
+  return Object.keys({...mine,...theirs}).filter(k=>mine[k]!==theirs[k]).map(k=>{
+   const [kind,id]=k.split(":"),a=mine[k]||"",b=theirs[k]||"",side=resolve(a,b,old?.[k]);
+   const t=tasks.get(kind==="proof"?PayCourse.tasks[id].id:id);
+   // A technical review has strict fields. Two versions are never joined.
+   const strict=side==="both"&&kind==="review",text=side==="both"&&!strict?join(a,b):"";
+   return {
+    kind,id,mine:a,theirs:b,strict,text,long:text.length>4000,
+    keep:strict||text&&text===a?"mine":text&&text===b?"theirs":side,
+    label:kind==="review"?"Nghiệm thu chương "+id:
+     (t?"C"+t.n+"."+(t.i+1)+" · "+t.name:name(id))+" · "+{note:"Ghi chú",draft:"Nháp minh chứng",proof:"Minh chứng"}[kind]
+   };
+  });
+ }
+ // Whole words between the first and the last difference: [before, different, after] for each side.
+ function difference(mine,theirs){
+  const a=mine.split(/(\s+)/),b=theirs.split(/(\s+)/),max=Math.min(a.length,b.length);
+  let i=0,j=0;
+  while(i<max&&a[i]===b[i])i++;
+  while(j<max-i&&a[a.length-1-j]===b[b.length-1-j])j++;
+  return [a,b].map(v=>[v.slice(0,i),v.slice(i,v.length-j),v.slice(v.length-j)].map(part=>part.join("")));
+ }
+ function merge(local,remote,old){
   const result=restore(local);
   for(const [id,row] of Object.entries(remote.records)){
    const keep=result.records[id]??={};
    for(const key of flags)if(row[key])keep[key]=true;
-   for(const key of ["note","draft"])if(row[key]){
-    if(!keep[key])keep[key]=row[key];
-    else if(!keep[key].split("\n——\n").includes(row[key])&&keep[key]!==row[key]){
-     const joined=keep[key]+"\n——\n"+row[key];
-     if(joined.length>4000)throw Error("Ghi chú gộp vượt 4.000 ký tự. Giữ hai bản riêng.");
-     keep[key]=joined;
-    }
+   for(const key of ["note","draft"]){
+    const side=resolve(keep[key],row[key],old?.[key+":"+id]);
+    if(side==="mine")continue;
+    const text=side==="both"?join(keep[key],row[key]):row[key];
+    if(text.length>4000)throw Error("Ghi chú “"+name(id)+"” gộp vượt 4.000 ký tự. Rút gọn một bản rồi gộp lại.");
+    keep[key]=text;
    }
   }
   result.recent=[...new Set([...remote.recent,...local.recent])];
@@ -86,9 +128,11 @@ const PayStudy=(()=>{
    },
    async push(revision,snapshot){
     if(!snapshot?.newtab||snapshot.version!==2)throw Error("Thiếu bản lưu PayAI.");
-    if(!await provider.put(revision,snapshot))throw Error("Bản từ xa đã đổi. Tải lại và so sánh trước khi ghi.");
+    const stored=await provider.put(revision,snapshot);
+    if(!stored)throw Error("Bản từ xa đã đổi. Tải lại và so sánh trước khi ghi.");
+    return stored;
    }
   };
  }
- return {tasks,options,restore,merge,visit,name,gaps,suggest,transfer};
+ return {tasks,options,restore,merge,texts,resolve,join,changes,difference,visit,name,gaps,suggest,transfer};
 })();

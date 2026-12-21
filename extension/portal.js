@@ -122,6 +122,8 @@ function portalCommand(key,val){
  case "merge":finishImport(true);return true;
  case "restore-ok":finishImport();return true;
  case "data":dataPanel();return true;
+ case "history":historyPanel();return true;
+ case "version":openVersion(+val);return true;
  }
  return false;
 }

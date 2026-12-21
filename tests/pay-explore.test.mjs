@@ -62,6 +62,39 @@ test("Merging notes is idempotent, retains local marks, and rejects truncation",
  assert.equal(local.records.csv.note,"PC");
 });
 
+test("A three-way merge takes the edited side, joins two edits once and never erases a text",()=>{
+ assert.equal(S.resolve("cũ","mới","cũ"),"theirs");
+ assert.equal(S.resolve("mới","cũ","cũ"),"mine");
+ assert.equal(S.resolve("a","b","cũ"),"both");
+ assert.equal(S.resolve("a","b"),"both");
+ assert.equal(S.resolve("cũ",undefined,"cũ"),"mine");
+ assert.equal(S.resolve("",undefined),"mine");
+ assert.equal(S.resolve(undefined,"mới"),"theirs");
+ // The second round of conflicts repeats neither the shared part nor a text that was only continued.
+ assert.equal(S.join("a\n——\nb pc","a\n——\nb iPhone"),"a\n——\nb pc\n——\nb iPhone");
+ assert.equal(S.join("abc","abc def"),"abc def");
+ const state=(note,extra={})=>{const learning=S.restore();if(note)S.visit(learning,"csv").note=note;return {learning,...extra};};
+ const old=S.texts(state("gốc")),mine=state("gốc"),theirs=state("gốc, sửa trên iPhone");
+ assert.equal(S.merge(mine.learning,theirs.learning,old).records.csv.note,"gốc, sửa trên iPhone");
+ assert.equal(S.merge(theirs.learning,mine.learning,old).records.csv.note,"gốc, sửa trên iPhone");
+ assert.equal(S.merge(state("gốc, PC").learning,theirs.learning,old).records.csv.note,"gốc, PC\n——\ngốc, sửa trên iPhone");
+});
+test("The comparison lists each differing text, what a merge does with it and only the words that differ",()=>{
+ const review=cmd=>({3:{commit:"abcd1234",cmd,notes:"",peer:"",values:["6",""],checks:[true,false,false],blocked:false,at:""}});
+ const side=(note,reason,cmd)=>{const learning=S.restore();if(note)S.visit(learning,"csv").note=note;return S.texts({learning,proof:{25:{reason}},reviews:review(cmd)});};
+ const mine=side("a".repeat(2500),"chung","./mvnw test"),theirs=side("b".repeat(2500),"chung","./mvnw verify");
+ const rows=S.changes(mine,theirs);
+ assert.equal(rows.length,2);
+ assert.equal(rows[0].label,S.name("csv")+" · Ghi chú");assert.ok(rows[0].long);
+ // Review fields are strict: this device's version stays and the panel says so.
+ assert.deepEqual([rows[1].label,rows[1].keep,rows[1].strict],["Nghiệm thu chương 3","mine",true]);
+ const [proof]=S.changes(side("","test xanh"),side("","test xanh và log"));
+ assert.deepEqual([proof.label,proof.keep],["C7.2 · "+C.tasks[25].name+" · Minh chứng","theirs"]);
+ assert.equal(S.changes(mine,mine).length,0);
+ assert.equal(JSON.stringify(S.difference("Đọc tệp 😀 rồi đếm","Đọc tệp 😁 rồi đếm")),JSON.stringify([["Đọc tệp ","😀"," rồi đếm"],["Đọc tệp ","😁"," rồi đếm"]]));
+ assert.equal(JSON.stringify(S.difference("a a","a a a").map(v=>v.join(""))),JSON.stringify(["a a","a a a"]));
+});
+
 test("A remote adapter must surface a stale version instead of replacing another device",async()=>{
  let row=null;
  const adapter=S.transfer({
