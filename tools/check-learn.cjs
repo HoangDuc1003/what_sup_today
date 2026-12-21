@@ -34,7 +34,7 @@ const {chromium}=require("playwright");
     return bad;
    },ids);
    if(bad.length)errors.push([width,bad.length,...bad.slice(0,6)]);
-   if(process.env.PAY_TEST_DIR)for(const id of width===1440?["pay-w01-1","pay-w04-2","pay-w08-1","drill-3","english-10-2"]:["pay-w01-1"]){
+   if(process.env.PAY_TEST_DIR)for(const id of width===1440?["pay-w01-1","pay-w04-2","pay-w08-1","fault-3","read-10"]:["pay-w01-1"]){
     await page.selectOption("#pick",id);
     await page.locator(`img[src="art/${id}.svg"]`).evaluate(img=>img.decode());
     await page.screenshot({path:path.join(process.env.PAY_TEST_DIR,`book-${width}-${id}.png`),fullPage:true});

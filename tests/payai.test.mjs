@@ -7,16 +7,15 @@ const read=p=>fs.readFileSync(new URL("../"+p,import.meta.url),"utf8");
 for(const file of ["course","questions","world"])vm.runInContext(read("payai/"+file+".js"),context);
 const {tasks,weeks,sites,refs,schedule,focus,phaseFor}=vm.runInContext("PayCourse",context);
 const W=vm.runInContext("PayWorld",context),Q=vm.runInContext("PayQuestions",context);
-const legacy=read("index.html");
+const legacy=read("tests/fixtures/classic.html");
 test("PayAI covers 18 chapters and links to existing IDs, with 72 unique proof requirements",()=>{
  assert.equal(weeks.length,18);
  assert.equal(tasks.length,72);
  assert.equal(new Set(tasks.map(t=>t.id)).size,72);
  for(const w of weeks){
    assert.equal(w.rows.length,4);
-   assert.equal(w.drills.length,2);
-   assert.ok(w.english.endsWith("?"));
-   for(const [,url] of w.drills)assert.ok(url.startsWith("https://leetcode.com/problems/"));
+   assert.equal(w.drills,undefined);
+   assert.equal(w.english,undefined);
    assert(w.out&&w.topic&&w.refs.length>=2);
    for(const r of w.refs)assert.match(refs[r][1],/^https:\/\//);
    for(const t of w.rows)assert(t.verify.length>30&&t.build.length>30&&/^pay-w\d\d-[1-4]$/.test(t.id));
@@ -45,22 +44,22 @@ test("ten calendar weeks retain the full 270 hours and the original task and rev
  assert.deepEqual(Array.from(schedule.calendar,w=>w.hours),[30,30,30,30,30,15,15,30,30,30]);
  assert.deepEqual(days.flatMap(d=>d.jobs),tasks);
  const extras=days.flatMap(d=>d.extras.map(e=>({...e,iso:d.iso})));
- const tests=extras.filter(e=>e.kind==="transfer"),drills=extras.filter(e=>e.kind==="drill");
+ const tests=extras.filter(e=>e.kind==="audit"),drills=extras.filter(e=>e.kind==="fault");
  assert.equal(extras.length,90);
  assert.equal(tests.length,18);assert.equal(drills.length,18);
  for(const [i,w] of weeks.entries()){
-   const speaking=extras.filter(e=>e.kind==="english"&&e.n===w.n);
-   assert.equal(speaking.length,3);
-   assert.equal(new Set(speaking.map(e=>e.iso)).size,3);
-   assert.equal(new Set(speaking.map(e=>e.label)).size,3);
+   const labs=extras.filter(e=>e.minutes===30&&e.n===w.n);
+   assert.equal(labs.length,3);
+   assert.equal(new Set(labs.map(e=>e.iso)).size,3);
+   assert.equal(new Set(labs.map(e=>e.label)).size,3);
    assert.equal(tests[i].n,w.n);assert.equal(drills[i].n,w.n);
-   if(i)assert(Date.parse(tests[i].iso)-Date.parse(drills[i-1].iso)>=7*86400000);
+   assert.equal(tests[i].row,2);assert.equal(drills[i].row,1);
    for(const [j,t] of w.rows.entries())assert.equal(t.id,"pay-w"+String(i+1).padStart(2,"0")+"-"+(j+1));
  }
  for(const [i,d] of days.entries()){
    assert.equal(Date.parse(d.iso),Date.parse(schedule.start)+i*86400000);
    assert.equal(d.week,1+Math.floor(i/7));
-   assert.equal(d.minutes,180*d.jobs.length+d.extras.reduce((n,e)=>n+(e.kind==="english"?30:45),0));
+   assert.equal(d.minutes,180*d.jobs.length+d.extras.reduce((n,e)=>n+(e.minutes===30?30:45),0));
    assert(d.minutes<=435);
    if(d.jobs.length){
      assert.ok(["T2","T4","T5","T7"].includes(d.weekday));
@@ -68,7 +67,7 @@ test("ten calendar weeks retain the full 270 hours and the original task and rev
    }else if(d.minutes){
      assert.equal(d.minutes,75);
      assert.ok(["T3","T6"].includes(d.weekday)||d.iso==="2027-01-03");
-     assert.equal(d.extras.filter(e=>e.kind==="english").length,1);
+     assert.equal(d.extras.filter(e=>e.minutes===30).length,1);
      assert.equal(d.extras.length,2);
    }
    if(d.iso==="2027-01-01"||d.iso>="2027-02-04"&&d.iso<="2027-02-10")assert.equal(d.minutes,0);
@@ -86,10 +85,10 @@ test("rolling schedule preserves past dates and fills only unused sessions on a 
  assert.equal(dates[c],"2026-12-28");assert.equal(dates[d],"2026-12-31");
  assert.equal(Object.keys(dates).length,72);
 });
-test("core budget is 50/30/10/10 every week and all 24 labs precede ML",()=>{
+test("core budget is 50/30/20 every week and all 24 labs precede ML",()=>{
  const questions=new Set();
  for(const w of schedule.calendar.slice(0,3)){
-   const hours={backend:0,systems:0,dsa:0,english:0};
+   const hours={backend:0,systems:0,lab:0};
    for(const d of w.days){
      for(const t of d.jobs){
        const {backend,systems,question}=t.core;
@@ -100,9 +99,9 @@ test("core budget is 50/30/10/10 every week and all 24 labs precede ML",()=>{
        hours.backend+=backend/60;hours.systems+=systems/60;
        assert.doesNotMatch([t.name,t.verify,t.build,...weeks[t.n-1].refs].join(" "),/CS50|Python|torch|xgb|karpathy|cs336/i);
      }
-     for(const e of d.extras)hours[e.kind==="english"?"english":"dsa"]+=e.minutes/60;
+     for(const e of d.extras)hours.lab+=e.minutes/60;
    }
-   assert.deepEqual(hours,{backend:15,systems:9,dsa:3,english:3});
+   assert.deepEqual(hours,{backend:15,systems:9,lab:6});
  }
  assert.equal(questions.size,24);
  for(const [i,r] of [[7,"cs50p"],[8,"cs50ai"],[9,"karpathy"],[14,"cs336"]])
@@ -125,8 +124,8 @@ test("progress, not the calendar, determines the phase even with non-contiguous 
  assert.match(html,/Payment Core · 23\/24/);
  assert.match(html,/<details class="week" data-week="3" open><summary>Tuần 3/);
  const light=schedule.lightDay("2027-01-26",next);
- assert.equal(light.extras.find(e=>e.kind==="english").n,5);
- assert.match(W.lightLinks("2027-01-26",next),/english-5-2/);
+ assert.equal(light.extras.find(e=>e.minutes===30).n,5);
+ assert.match(W.lightLinks("2027-01-26",next),/read-5/);
  assert.equal(schedule.lightDay("2027-02-05",next),null);
  assert.equal(schedule.lightDay("2027-01-25",next),null);
  assert.equal(focus(()=>true).next,null);
@@ -148,7 +147,7 @@ test("daily guide, original content, links and MiniPay crosswalk agree with the 
    for(const e of d.extras)assert(row.includes(e.label+" · C"+e.n+"](#c"+e.n+")"));
  }
  for(const w of weeks){
-   for(const text of [w.out,w.english,w.transfer,...w.drills.map(a=>a[1]),...w.refs.map(k=>refs[k][1])])assert(guide.includes(text),text);
+   for(const text of [w.out,...w.refs.map(k=>refs[k][1])])assert(guide.includes(text),text);
  }
  for(const t of tasks){
    assert.equal(guide.split('<a id="'+t.id+'">').length,2);

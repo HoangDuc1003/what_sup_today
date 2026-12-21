@@ -1,0 +1,11 @@
+Tiếp tục dự án HoangDuc1003/what_sup_today trên nhánh codex/payai-sync hoặc main nếu đã merge. Chỉ tập trung PayAI. Đọc git status, README.md, docs/payai-supabase.md, docs/payai-supabase.sql và docs/payai-supabase-verify.sql trước khi làm.
+
+Đã có bản đồ cũ, nhóm Charcadet, NPC di chuyển và hồi âm theo bài học, điểm danh giờ Việt Nam, đồng bộ qua Supabase Auth và Data API. Đã kiểm thử trên PostgreSQL cục bộ và API giả. Chưa xác nhận triển khai thật. Hãy kiểm tra tình trạng mới nhất trước khi tiếp tục.
+
+1. Kiểm tra bản web và tiện ích có đúng phiên bản. Nếu tôi chưa chạy migration, hướng dẫn tôi chạy thủ công và đọc kết quả truy vấn kiểm tra. Phân biệt quyền quản trị SQL Editor và quyền người dùng đã đăng nhập. Kiểm tra RLS theo auth.uid(), quyền UPDATE theo cột, không cấp quyền cho anon, không cấp DELETE hoặc TRUNCATE.
+2. Sau khi tôi cho phép thử nghiệm và đăng nhập, xác minh PC và điện thoại dùng chung tài khoản. Dùng dữ liệu thử. Kiểm tra điểm danh một lần mỗi ngày, tiến độ, ghi chú, đội hình, tải lại trang, mất mạng, xung đột hai thiết bị, không nhận thưởng trùng và khôi phục JSON. Kiểm tra chuyển riêng bộ 25 ảnh từ máy tính sang điện thoại mà không đưa ảnh vào GitHub. Không thay bản đồ cũ.
+3. Kiểm tra lại NPC, hội thoại, chọn Charcadet và đổi giáp, khả năng thao tác trên Safari iPhone và Chrome. Ghi rõ đâu là kiểm thử giả lập và đâu là thử thiết bị thật.
+4. Ưu tiên cải thiện việc kiểm tra revision trước khi tải bản lưu, hiển thị khác biệt từng ghi chú khi xung đột, khôi phục phiên bản cũ có giới hạn dung lượng và giảm băng thông. Nêu lợi ích, rủi ro, chi phí dự kiến trước khi sửa cơ sở dữ liệu.
+5. Chạy node --test, node tools/check-roadmap-ui.mjs, kiểm thử extension và git diff --check với công cụ đã có. Nếu build extension, giữ bộ ảnh cục bộ và kiểm tra mã băm media.js trước và sau. Không báo pass nếu có TimeoutError hoặc mã thoát khác 0. Báo cụ thể bước còn thiếu và viết prompt tiếp theo nếu chưa hoàn tất.
+
+Không tự push, thay đổi Supabase thật, tạo tài khoản, tạo khóa, cấp quyền hoặc gửi dữ liệu riêng. Không hỏi mật khẩu hay secret trong chat. Không tải hay cài gói bổ sung nếu chưa nêu tên, nguồn và được tôi đồng ý. Nếu phát sinh chi phí hãy báo trước. Giữ nguyên dữ liệu hiện có và mọi thay đổi người dùng chưa commit.

@@ -6,6 +6,7 @@ const PayHandbook=(()=>{
  const base=new URL("learn/",document.currentScript.src).href;
  const scripts=new Map();
  function load(name){
+   if(name==="notes"&&typeof PayNotes!=="undefined")return;
    if(!scripts.has(name))scripts.set(name,new Promise((resolve,reject)=>{
      const script=document.createElement("script");
      script.src=base+name+".js";
@@ -47,7 +48,7 @@ const PayHandbook=(()=>{
    close.onclick=()=>closeReader();
    close.focus({preventScroll:true});
    try{
-     await Promise.all(["notes","practice","cpp","java","lab","book"].map(load));
+     await Promise.all(["notes","practice","lab","book"].map(load));
      if(!side.isConnected)return;
      const root=host.attachShadow({mode:"open"});
      root.innerHTML=`<link rel="stylesheet" href="${base}book.css">

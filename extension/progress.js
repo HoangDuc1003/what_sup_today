@@ -1,55 +1,78 @@
 "use strict";
 // A tab owns its camera. Progress is shared and concurrent actions on stale
 // dialogs are cancelled instead of letting an old tab overwrite another save.
-const STATE_KEY="payai-newtab-v1",PLACE_KEY="payai-position-v1",draftEvidence={};
+const STATE_KEY="payai-newtab-v1",PLACE_KEY="payai-position-v1";
 let revision="",storageBlocked=false;
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 const escapeText=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function countDone(start,length){
+ return PayCourse.tasks.slice(start,start+length).filter(t=>S.done.has(taskIndex(t))).length;
+}
 function advanceProgress(){
- S.zoneStep=locations.map((_,i)=>{
-  for(let n=0;n<12;n++)if(!S.done.has(i*12+n))return n;
-  return 12;
- });
+ S.zoneStep=locations.map((_,i)=>countDone(i*12,12));
+}
+// Serialize read/modify/write across same-origin tabs. Re-read under the lock,
+// including when the storage event is still waiting in the event queue.
+function editState(action){
+ const apply=()=>{
+  try{if((localStorage.getItem(STATE_KEY)||"")!==revision)restoreState();}
+  catch{storageBlocked=true;}
+  return action();
+ };
+ return navigator.locks?navigator.locks.request(STATE_KEY,apply):apply();
 }
 function readPlace(){
  try{
   const pos=JSON.parse(localStorage.getItem(PLACE_KEY));
-  if(pos&&[pos.area,pos.x,pos.y].every(Number.isInteger)&&locations[pos.area])return pos;
+  if(Number.isInteger(pos?.area)&&locations[pos.area])
+   return [pos.x,pos.y].every(Number.isInteger)?pos:{area:pos.area};
  }catch{}
  return {area:0};
 }
 function savePlace(){
- if(!withArt||inLobby||document.hidden)return;
- try{localStorage.setItem(PLACE_KEY,JSON.stringify({area:S.area,x,y}));}catch{}
+ if(inLobby||document.hidden)return;
+ try{localStorage.setItem(PLACE_KEY,JSON.stringify(withArt?{area:S.area,x,y}:{area:S.area}));}catch{}
 }
 function packed(){
  const {area,...rest}=S;
- return {...rest,done:[...S.done],claim:[...S.claim],seen:[...S.seen],taken:[...S.taken]};
+ return {...rest,paid:[...S.paid],done:[...S.done],claim:[...S.claim],seen:[...S.seen],taken:[...S.taken]};
 }
 const numberIn=(v,max=1e7)=>Number.isSafeInteger(v)&&v>=0&&v<=max?v:0;
-const validSpecies=n=>Number.isInteger(n)&&n>=1&&n<=151;
+const validSpecies=n=>Number.isInteger(n)&&(n>=1&&n<=151||n===Companion.id||n===Forge.id);
 const validTask=n=>Number.isInteger(n)&&n>=0&&n<72;
 function checkedState(o){
- if(!o||!Array.isArray(o.done)||!o.proof||!Array.isArray(o.owned)||!o.owned.includes(o.lead)||!o.owned.every(validSpecies))throw Error("Bản lưu không hợp lệ");
+ if(!o||!Array.isArray(o.done)||!Array.isArray(o.owned)||!o.owned.includes(o.lead)||!o.owned.every(validSpecies))throw Error("Bản lưu không hợp lệ");
  const s=playerState();
+ s.days=Daily.restore(o.days);
  s.reviews=PayReviews.restore(o.reviews);
- s.recall={};
+ for(const key of ["recall","audit"]){
+ s[key]={};
  for(const w of PayCourse.weeks){
-  const row=o.recall?.[w.n];
+  const row=o[key]?.[w.n];
   if(row&&Number.isInteger(row.mask)&&row.mask>=0&&row.mask<8&&/^\d{4}-\d\d-\d\d$/.test(row.at))
-   s.recall[w.n]={mask:row.mask,at:row.at};
+   s[key][w.n]={mask:row.mask,at:row.at};
+ }
  }
  s.owned=[...new Set(o.owned)];s.lead=o.lead;s.proof={};
  for(const n of s.owned)s.exp[n]=numberIn(o.exp?.[n]);
- for(const n of o.done.filter(validTask)){
-  const p=o.proof[n];
-  if(typeof p?.reason!=="string"||!p.reason.trim())continue;
-  s.proof[n]={reason:p.reason.slice(0,4000),at:/^\d{4}-\d\d-\d\d$/.test(p.at)?p.at:today(),trainer:validSpecies(p.trainer)?p.trainer:s.lead};
-  s.done.add(n);
+ s.done=new Set(o.done.filter(validTask));
+ const list=k=>Array.isArray(o[k])?o[k]:[];
+ s.claim=new Set(list("claim").filter(n=>s.done.has(n)));
+ // In v1 every completed task without a pending claim had already paid out.
+ s.paid=new Set([...list("paid").filter(validTask),...[...s.done].filter(n=>!s.claim.has(n))]);
+ for(const n of s.paid)s.claim.delete(n);
+ for(let n=0;n<72;n++){
+  const p=o.proof?.[n];
+  if(typeof p?.reason==="string"&&p.reason.trim())s.proof[n]={
+   reason:p.reason.slice(0,4000),at:/^\d{4}-\d\d-\d\d$/.test(p.at)?p.at:"",
+   trainer:validSpecies(p.trainer)?p.trainer:s.lead
+  };
+  const date=o.completedAt?.[n]||p?.at;
+  if(/^\d{4}-\d\d-\d\d$/.test(date))s.completedAt[n]=date;
  }
- s.claim=new Set(o.claim.filter(n=>s.done.has(n)));
- s.seen=new Set(o.seen.filter(n=>Number.isInteger(n)&&n>=0&&n<6));
- s.taken=new Set(o.taken.filter(t=>typeof t==="string"&&/^[0-5]-[0-2]$/.test(t)));
+ s.learning=PayStudy.restore(o.learning);s.buddy=Companion.restore(o.buddy);s.forge=Forge.restore(o.forge);
+ s.seen=new Set(list("seen").filter(n=>Number.isInteger(n)&&n>=0&&n<6));
+ s.taken=new Set(list("taken").filter(t=>typeof t==="string"&&/^[0-5]-[0-2]$/.test(t)));
  s.coins=numberIn(o.coins);s.xp=numberIn(o.xp);s.hp=numberIn(o.hp,s.max);
  for(const k of Object.keys(s.bag))s.bag[k]=numberIn(o.bag?.[k]);
  for(const k of ["labels","calm","sound","gift","intro","chosen"])s[k]=!!o[k];
@@ -66,58 +89,87 @@ function restoreState(){
  }catch{storageBlocked=true;notify("Bản lưu lỗi. Hãy kiểm tra hoặc nhập lại JSON.",8000);}
 }
 function saveState(){
- if(storageBlocked)return false;
+ if(storageBlocked){notify("Không thể ghi. Hãy xuất JSON trước khi đóng.",8000);return false;}
  try{
   const raw=JSON.stringify(packed());
   if(raw===revision)return;
   if((localStorage.getItem(STATE_KEY)||"")!==revision){
    restoreState();closePanel();notify("Tiến độ đã đổi ở tab khác. Hãy mở lại bài.");return false;
   }
-  localStorage.setItem(STATE_KEY,raw);revision=raw;
+  localStorage.setItem(STATE_KEY,raw);revision=raw;PayCloud.changed();
  }catch{notify("Chưa lưu được tiến độ. Hãy xuất JSON.");return false;}
 }
 addEventListener("storage",e=>{
  if(!gameReady||e.key!==STATE_KEY||!e.newValue||e.newValue===revision)return;
  restoreState();
- if(modal.open&&!modal.classList.contains("portal"))closePanel();
+ if(modal.open&&modal.classList.contains("claimed"))closePanel();
+ if(modal.open&&modal.querySelector(".studyTools")){
+  // Preserve the current reader and selection. Do not leave stale toggle values.
+  const {id}=modal.querySelector(".studyTools").dataset;
+  const row=S.learning.records[id];
+  if(!row){closePanel();}
+  else{
+   for(const b of modal.querySelectorAll('[data-action^="mark:"]'))
+    b.setAttribute("aria-pressed",!!row[b.dataset.action.split(":")[1]]);
+   for(const box of modal.querySelectorAll("[data-note],[data-proof]")){
+    if(document.activeElement===box)continue;
+    box.value=box.hasAttribute("data-note")?row.note||"":row.draft??S.proof[box.dataset.proof]?.reason??"";
+    box.dataset.previous=box.value;
+   }
+  }
+ }
  hud();notify("Đã đồng bộ tiến độ từ tab khác.");
 });
-function proofBox(i,ok,inOrder){
- if(ok)return `<div class="paper"><b>Minh chứng · ${escapeText(S.proof[i]?.at)}</b><p class="evidence">${escapeText(S.proof[i]?.reason)}</p></div>`;
- if(!inOrder)return `<p>Đọc trước bài này hoặc hoàn tất bài hiện tại để mở phần nộp.</p>`;
- const w=PayCourse.weeks[PayCourse.tasks[i].n-1];
- return `<details><summary>Tài liệu, thuật toán và tiếng Anh</summary>${w.refs.map(k=>`<p><a target="_blank" rel="noreferrer" href="${PayCourse.refs[k][1]}">${PayCourse.refs[k][0]} ↗</a></p>`).join("")}<p>DSA C++17 · 45 phút giải bài chính, 45 phút ôn biến thể trong mục Bốn bài trong chương.</p>${w.drills.map(([title,url],j)=>`<p>${j?"Dự phòng":"Bài chính"} · <a target="_blank" rel="noreferrer" href="${url}">${title} ↗</a></p>`).join("")}<p>Tiếng Anh · 3 × 30 phút. Hỏi rõ ticket, viết PR dưới 120 từ, demo 90 giây và trả lời câu hỏi mới.</p><p>${w.english}</p></details>
- <label class="evidence">Minh chứng thực hành<textarea id="proof" rows="3" maxlength="4000" placeholder="Commit, lệnh test, kết quả thực tế và một giới hạn…">${escapeText(draftEvidence[i])}</textarea></label>
- <label><input type="checkbox" id="verified"> Tôi đã chạy và kiểm tra kết quả.</label><small id="validation" role="status"></small>`;
+function proofBox(i){
+ const p=S.proof[i];
+ return `<details class="evidence"><summary>Minh chứng tùy chọn${p?" · "+escapeText(p.at):""}</summary><label>Lệnh chạy, kết quả và giới hạn<textarea id="proof" rows="3" maxlength="4000" data-proof="${i}">${escapeText(S.learning.records[PayCourse.tasks[i].id]?.draft??p?.reason)}</textarea></label>${button("Lưu minh chứng","evidence:"+i)}</details>`;
 }
 function readEvidence(i){
- const box=$("proof");if(!box)return !!draftEvidence[i];
- if(box.value.trim().length<16||!$("verified").checked){$("validation").textContent="Cần ghi minh chứng cụ thể (từ 16 ký tự) và xác nhận đã kiểm tra.";return false;}
- draftEvidence[i]=box.value.trim();return true;
+ const reason=$("proof")?.value.trim();
+ if(!reason)return false;
+ S.proof[i]={reason,at:today(),trainer:S.lead};
+ delete S.learning.records[PayCourse.tasks[i].id].draft;
+ return true;
 }
-function exportData(){
+function completeTask(i,done){
+ if(!validTask(i)||S.done.has(i)===done)return;
+ if(done){
+  S.done.add(i);S.completedAt[i]=today();
+  if(!S.paid.has(i))S.claim.add(i);
+ }else{
+  S.done.delete(i);S.claim.delete(i);delete S.completedAt[i];
+ }
+ advanceProgress();
+}
+function backup(){
  const data={schemaVersion:2,done:{},at:{},proof:{}};
  for(const i of S.done){
-  const id=PayCourse.tasks[i].id,p=S.proof[i];data.done[id]=1;data.at[id]=p.at;
-  data.proof[id]={...p,updated:new Date().toISOString(),exp:S.claim.has(i)?0:90};
+  const id=PayCourse.tasks[i].id,p=S.proof[i];data.done[id]=1;if(S.completedAt[i])data.at[id]=S.completedAt[i];
+  if(p)data.proof[id]={...p,updated:new Date().toISOString(),exp:S.claim.has(i)?0:90};
  }
- const json={version:2,app:"hoang-backend-tracker",data,newtab:packed(),place:readPlace()};
+ return {version:2,app:"hoang-backend-tracker",data,newtab:packed(),place:readPlace()};
+}
+function exportData(){
+ const json=backup();
  const url=URL.createObjectURL(new Blob([JSON.stringify(json,null,2)],{type:"application/json"}));
  const a=document.createElement("a");a.href=url;a.download=`PayAI-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 function dataPanel(){
- panel("Tiến độ trên máy",`<p>${S.done.size}/72 nhiệm vụ. Bản sao chỉ chứa dữ liệu học và trò chơi, không chứa thư hay quyền truy cập.</p><div class="menu">${button("Xuất JSON","export","primary")}${button("Nhập JSON","import")}</div>`);
+ panel("Tiến độ trên máy",`<p>${S.done.size}/72 nhiệm vụ. Dữ liệu lưu trên từng máy. Dùng Đồng bộ để kết nối Supabase hoặc chuyển tệp JSON qua kênh riêng. Bản sao chỉ chứa dữ liệu học và trò chơi, không chứa thư hay quyền truy cập.</p><div class="menu">${button("Xuất JSON","export","primary")}${button("Nhập JSON","import")}${button("Điểm danh","daily")}${button("Đồng bộ","sync")}</div>`);
 }
 // Reuse the v2 import rules on the website's first visit. Existing game records win.
-function mergeLearning(next,data,keepUnverified=false){
+function mergeLearning(next,data){
  for(const [i,{id}] of PayCourse.tasks.entries()){
-  if(!data.done?.[id]||next.done.has(i))continue;
+  if(!data.done?.[id])continue;
   const old=data.proof?.[id],at=old?.at||data.at?.[id];
-  const reason=[old?.reason,old?.url].find(s=>typeof s==="string"&&s.trim());
-  if(!reason&&!keepUnverified)continue;
-  next.proof[i]={reason:reason?.slice(0,4000)||"Đã hoàn thành trên lịch cũ · chưa có minh chứng",
-   at:/^\d{4}-\d\d-\d\d$/.test(at)?at:today(),trainer:next.lead};
+  const reason=[old?.reason,old?.url].filter(v=>typeof v==="string"&&v.trim()).join("\n");
+  if(reason&&!next.proof[i])next.proof[i]={reason:reason.slice(0,4000),
+   at:/^\d{4}-\d\d-\d\d$/.test(at)?at:"",trainer:next.lead};
+  if(next.done.has(i))continue;
   next.done.add(i);
+  if(/^\d{4}-\d\d-\d\d$/.test(at))next.completedAt[i]=at;
+  if(next.paid.has(i))continue;
+  next.paid.add(i);
   const r=rewardsFor(i);
   next.xp+=r.xp;next.exp[next.lead]=(next.exp[next.lead]||0)+r.exp;
  }
@@ -128,16 +180,40 @@ $("restore").addEventListener("change",async e=>{
  try{
   if(file.size>12*1024*1024)throw Error();
   const raw=JSON.parse(await file.text());
-  if(raw.version!==2||!raw.data?.done||!raw.data?.proof)throw Error();
+  if(raw.version!==2||!raw.data?.done)throw Error();
   const next=raw.newtab?checkedState(raw.newtab):checkedState(packed());
   if(!raw.newtab)mergeLearning(next,raw.data);
-  pendingImport={next,place:raw.newtab?raw.place:null};
-  panel("Xác nhận nhập",`<p>${raw.newtab?"Thay tiến độ trò chơi hiện tại bằng bản lưu đã chọn.":"Gộp minh chứng học từ PayAI v2. Đội hình hiện tại được giữ nguyên."}</p><p>Sau khi nhập sẽ có ${next.done.size}/72 bài. Hiện có ${S.done.size}/72 bài.</p><div class="menu">${button("Xuất bản hiện tại","export")}${button("Xác nhận nhập","restore-ok","primary")}</div>`);
+  pendingImport={next,revision,place:raw.newtab?raw.place:null};
+  panel("Xác nhận nhập",`<p>${raw.newtab?"Thay toàn bộ bằng tệp, hoặc chỉ gộp bài học, ghi chú và dấu lưu. Gộp giữ đội hình, vật phẩm và kết quả trùng trên máy. Hãy xuất trước khi thay.":"Gộp bài học từ PayAI v2. Đội hình hiện tại được giữ nguyên."}</p><p>Hiện có ${S.done.size}/72 bài. Gộp được ${new Set([...next.done,...S.done]).size}/72 bài. ${raw.newtab?"Thay bằng tệp được "+next.done.size+"/72 bài.":""}</p><div class="menu">${button("Xuất bản hiện tại","export")}${raw.newtab?button("Chỉ gộp học tập","merge","primary"):""}${button(raw.newtab?"Thay bằng tệp":"Xác nhận nhập","restore-ok")}</div>`);
  }catch{pendingImport=null;panel("Không nhập được",`<p>Chọn bản sao JSON phiên bản 2 từ PayAI. Tiến độ hiện tại chưa thay đổi.</p>`);}
 });
-function finishImport(){
+function mergeStudyState(next){
+  S.learning=PayStudy.merge(S.learning,next.learning);
+  S.days=Daily.restore([...S.days,...next.days]);
+  for(const key of ["built","read","quiz"])S.forge[key]=[...new Set([...S.forge[key],...next.forge[key]])];
+  for(const key of ["built","read"])S.buddy[key]=[...new Set([...S.buddy[key],...next.buddy[key]])];
+  for(const n of next.done){
+   if(!S.done.has(n))completeTask(n,true);
+   if(next.completedAt[n])S.completedAt[n]??=next.completedAt[n];
+  }
+  S.proof={...next.proof,...S.proof};S.reviews={...next.reviews,...S.reviews};
+  S.recall={...next.recall,...S.recall};S.audit={...next.audit,...S.audit};
+}
+function finishImport(merge=false){
  if(!pendingImport)return;
- const {next,place}=pendingImport;pendingImport=null;S=next;S.intro=true;advanceProgress();saveState();
+ if(storageBlocked){
+  if(merge||!pendingImport.place){panel("Cần bản sao đầy đủ","Bản hiện tại bị lỗi. Dùng JSON có tiến độ trò chơi để khôi phục.");return;}
+  try{revision=localStorage.getItem(STATE_KEY)||"";storageBlocked=false;pendingImport.revision=revision;}
+  catch{panel("Không thể ghi","Hãy cấp quyền lưu dữ liệu cho trang.");return;}
+ }
+ if(pendingImport.revision!==revision){pendingImport=null;panel("Tiến độ đã đổi","Hãy chọn lại tệp để xem trước trên dữ liệu mới.");return;}
+ const {next,place}=pendingImport;pendingImport=null;
+ if(merge){
+  try{mergeStudyState(next);}catch(error){panel("Chưa gộp",escapeText(error.message));return;}
+ }else S=next;
+ advanceProgress();
+ if(saveState()===false)return;
+ if(merge){closePanel();hud();notify("Đã gộp học tập.");return;}
  const region=Number.isInteger(place?.area)&&locations[place.area]?place.area:0;
  changeRegion(region);
  if(withArt&&[place?.x,place?.y].every(Number.isInteger)&&checkFloor(region,place.x,place.y)){x=place.x;y=place.y;prev=trail=[x,y];syncPos();savePlace();}
@@ -147,14 +223,10 @@ function finishImport(){
 function recallPanel(n){
  const w=PayCourse.weeks[n-1];
  if(!w)return;
- const mark=S.recall?.[n],recent=PayCourse.weeks.slice(Math.max(0,n-4),n);
- const pass=recent.filter(t=>S.recall?.[t.n]?.mask===7).length;
- const retry=recent.filter(t=>S.recall?.[t.n]&&S.recall[t.n].mask!==7);
- panel("Ôn biến thể · Chương "+n,`
- <div class="paper"><b>${n===1?"Đo đầu vào":"Vận dụng kiến thức của bài DSA trước"} · 45 phút</b><p>${w.transfer}</p></div>
- <p>5 phút dự đoán, 25 phút viết C++17, 10 phút kiểm thử và 5 phút giải thích. Nếu cần, xin một gợi ý sau lần thử đầu.</p>
- ${["Tự giải trong 45 phút, không dùng gợi ý","Đã thử ca biên và thấy test phát hiện lỗi trước khi sửa","Giải thích được kết quả, thời gian và bộ nhớ"].map((v,i)=>`<p><label><input id="skill${i}" type="checkbox" ${mark?.mask&(1<<i)?"checked":""}> ${v}</label></p>`).join("")}
- <small>${mark?"Đã lưu "+mark.at+" · ":""}Tự đánh giá đến chương ${n} · đạt ${pass}/${recent.length}. Mục tiêu 3/4 chương gần nhất. Không cộng XP.</small>
- ${retry.length?`<p>Thử lại sau 7 ngày · Chương ${retry.map(t=>t.n).join(", ")}</p>`:""}
+ const mark=S.audit?.[n];
+ panel("Tự kiểm · Chương "+n,`<div class="paper"><b>${w.title}</b><p>${w.out}</p></div>
+ <p>${w.rows[2].verify}</p>
+ ${["Đã dự đoán trước khi chạy","Đã thử ca biên","Giải thích được sai lệch và giới hạn"].map((v,i)=>`<p><label><input id="skill${i}" type="checkbox" ${mark?.mask&(1<<i)?"checked":""}> ${v}</label></p>`).join("")}
+ <small>${mark?"Đã lưu "+mark.at:"Tùy chọn · không cộng XP"}</small>
  <div class="menu">${button("Về chương "+n,"source:"+n)}${button("Lưu tự đánh giá","mark-recall:"+n,"primary")}</div>`);
 }

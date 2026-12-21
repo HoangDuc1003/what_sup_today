@@ -20,7 +20,7 @@ export async function checkQuickLog(browser,origin){
       page.setDefaultTimeout(12000);
       page.on("pageerror",e=>errors.push(String(e)));
       await page.clock.setFixedTime(new Date(start+30*60000));
-      await page.goto(origin+"/#nvidia");
+      await page.goto(origin+"/classic.html#nvidia");
       await page.locator('#timeline [data-hr=open]').first().click();
       const form=page.locator("#hrLog form[data-hr-quick]");
       await form.waitFor();

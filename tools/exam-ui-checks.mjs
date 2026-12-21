@@ -27,7 +27,7 @@ export async function checkExamUI(browser,origin){
     page.setDefaultTimeout(10000);
     page.on("pageerror",e=>errors.push(String(e)));
     await page.clock.setFixedTime(new Date(start));
-    await page.goto(origin+"/#nvidia");
+    await page.goto(origin+"/classic.html#nvidia");
     await page.waitForSelector("[data-roadmap=open]");
     assert.equal(await page.evaluate(()=>isoOf(todayUTC())),"2026-12-15");
     async function importReceipt(e){

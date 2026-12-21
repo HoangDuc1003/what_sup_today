@@ -56,7 +56,7 @@ async function check(images){
   await p.goto("chrome://newtab/");
   await p.waitForSelector("#loading",{state:"hidden"});
   assert.equal(await p.evaluate(()=>chrome.runtime?.id),id);
-  const click=async key=>p.locator((await p.locator("#window[open]").count()?"#window ":"#stage ")+`[data-action="${key}"]:visible`).first().click();
+  const click=async key=>{await p.locator((await p.locator("#window[open]").count()?"#window ":"#stage ")+`[data-action="${key}"]:visible`).first().click();await p.evaluate(()=>navigator.locks.request(STATE_KEY,()=>{}));};
   const close=()=>click("close");
   const see=s=>p.waitForSelector(s);
   const check=async()=>{assert.deepEqual(errors,[]);};
@@ -105,16 +105,19 @@ async function check(images){
   }else{
    await click("region:2");await snap("ai");await click("region:0");
   }
-  await click("current");await see("#proof");await click("test:0");await see("#validation:not(:empty)");
+  if(images)await click("explore");
+  await click("current");await click("test:0");await see(".answers");
+  await click("pick:0");await click("study:0");assert.equal(await p.evaluate(()=>S.done.size),0);
   await click("chapter:0");await click("recall:1");
   for(const k of [0,1,2])await p.locator("#skill"+k).check();
   await click("mark-recall:1");await click("source:1");await click("task:0");
-  await p.locator("#proof").fill("QA only · MockMvc test GET /api/status = 200");await p.locator("#verified").check();
+  await p.locator(".evidence summary").click();
+  await p.locator("#proof").fill("QA only · MockMvc test GET /api/status = 200");
   const tabs=ctx.pages().length,url=p.url(),book=p.locator(".study-side");
   const preview=p.locator("#window a.learn-preview");
   await preview.scrollIntoViewIfNeeded();
   const scroll=()=>p.locator("#window .inside").evaluate(el=>el.scrollTop);
-  await p.locator("#window .inside").evaluate(el=>el.scrollTop=32);
+  await preview.evaluate(el=>el.scrollIntoView({block:"center"}));
   const startScroll=await scroll();
   await preview.click();
   await book.locator('figure img[src$="/art/pay-w01-1.svg"]').evaluate(img=>img.decode());
@@ -164,7 +167,7 @@ async function check(images){
   }
   await p.keyboard.press("Escape");
   await book.waitFor({state:"detached"});
-  assert.ok(await p.locator("#verified").isChecked());
+  assert.equal(await p.locator(".evidence").evaluate(e=>e.open),true);
   assert.equal(p.url(),url);assert.equal(ctx.pages().length,tabs);
   await preview.click();await book.locator("#pick").waitFor();
   const top=await scroll();
@@ -175,7 +178,7 @@ async function check(images){
   assert.equal(await preview.getAttribute("aria-expanded"),"false");
   assert.equal(await p.locator("#proof").inputValue(),"QA only · MockMvc test GET /api/status = 200");
   await snap("evidence");await click("test:0");await see(".answers");
-  const i=await p.evaluate(()=>quiz.options.indexOf(quiz.q.answer));await click("pick:"+i);await click("claim:0");await see(".collect");await close();
+  const i=await p.evaluate(()=>quiz.options.indexOf(quiz.q.answer));await click("pick:"+i);assert.equal(await p.evaluate(()=>S.done.size),0);await click("study:0");await p.locator(".evidence summary").click();await click("evidence:0");await click("done:0");await click("claim:0");await see(".collect");await close();
   await p.reload();await p.waitForSelector("#loading",{state:"hidden"});
   await p.waitForFunction(()=>gameReady);
   assert.deepEqual(await p.evaluate(()=>[S.xp,S.zoneStep[0],S.done.size,S.claim.size,S.coins]),[100,1,1,0,230]);
@@ -199,11 +202,11 @@ async function check(images){
   await weeks.last().evaluate(el=>el.open=true);
   await snap("calendar");await click("study:71");
   await see('[data-action="chapter:2"]');
-  assert.match(await p.locator("#window").innerText(),/10 · 06\/03 · Chương 18/);
+  assert.match(await p.locator("#window").innerText(),/C18\.4/);
   await close();await click("quests");await click("schedule");
   await weeks.first().evaluate(el=>el.open=true);await click("recall:1");await click("source:1");
   await see('[data-action="task:0"]');await close();
-  assert.deepEqual(await p.evaluate(()=>[S.area,S.xp,S.done.size,S.recall[1].mask]),[0,100,1,7]);
+  assert.deepEqual(await p.evaluate(()=>[S.area,S.xp,S.done.size,S.audit[1].mask]),[0,100,1,7]);
   await click("quests");await click("reviews");await click("review:3");
   for(const k of [0,1,2])await p.locator("#check-"+k).check();
   await p.locator("#measure-0").fill("6");await p.locator("#measure-1").fill("1");
@@ -220,18 +223,64 @@ async function check(images){
   assert(note.includes("abcd1234")&&!note.includes("mail.google.com"));
   await close();await click(images?"settings":"data");
   const down=p.waitForEvent("download");await click("export");const file=await (await down).path();
-  const snapshot=fs.readFileSync(file,"utf8");assert(!snapshot.includes("mail.google.com"));assert.equal(JSON.parse(snapshot).newtab.recall[1].mask,7);assert.equal(JSON.parse(snapshot).newtab.reviews[3].commit,"abcd1234");assert.equal(JSON.parse(snapshot).data.done["pay-w01-1"],1);
-  await p.locator("#restore").setInputFiles(file);await click("restore-ok");
+  const snapshot=fs.readFileSync(file,"utf8");assert(!snapshot.includes("mail.google.com"));assert.equal(JSON.parse(snapshot).newtab.audit[1].mask,7);assert.equal(JSON.parse(snapshot).newtab.reviews[3].commit,"abcd1234");assert.equal(JSON.parse(snapshot).data.done["pay-w01-1"],1);
+  await p.locator("#restore").setInputFiles(file);await see('#window[open] [data-action="restore-ok"]');await click("restore-ok");
   await p.waitForTimeout(400);
   assert.equal(await p.evaluate(()=>S.reviews[3].values[1]),"0");
   await click("events");await snap("events");await close();
+  if(images){
+   await click("team");await click("companion");await click("evolve:0");await close();
+   await p.reload();await p.waitForFunction(()=>gameReady);
+   assert.equal(await p.evaluate(()=>S.lead===Companion.id),true);
+   await click("explore");await click("study:1");await click("done:1");
+   await click("companion");await click("evolve:1");await click("fight");await see(".match .ally");
+   assert.equal(await p.evaluate(()=>fight.shield),true);
+   await snap("companion");await close();
+   await p.evaluate(()=>enterLobby());
+   const position=()=>p.evaluate(()=>Residents.list().map(a=>[a.x,a.y]));
+   const start=await position();
+   await p.waitForFunction(first=>Residents.list()[0].offset>0&&Residents.list()[0].x+Residents.list()[0].y!==first[0]+first[1],start[0]);
+   async function meet(name){
+    const coords=await p.evaluate(name=>{
+     const a=Residents.list().find(a=>a.name===name);
+     return overhead(a.x+.5,a.y);
+    },name);
+    await p.mouse.click(...coords);await see("#window[open]");
+   }
+   await meet("Linh giữ đèn");
+   await see(".village");assert.match(await p.locator("#window").innerText(),/Ba tiếng chuông/);
+   const paused=await position();await p.waitForTimeout(350);assert.deepEqual(await position(),paused);
+   await close();await p.keyboard.press("e");await see(".village");await close();
+   await meet("Charcadet");await see(".buddyPanel");
+   if(process.env.PAYAI_TEST_FORGE){
+    await p.setInputFiles("#forgeFiles",[0,1,2,3,4].map(i=>path.join(process.env.PAYAI_TEST_FORGE,"forge"+i+".local.png")));
+    await p.waitForFunction(()=>Forge.names.every((_,i)=>ForgeArt.has(i)));
+    assert.ok(await p.evaluate(()=>[0,1,2].every(i=>{
+     const render=(dir,phase)=>ForgeArt.frame(i,false,true,phase,dir).toDataURL();
+     return new Set([0,1,2,3].map(dir=>render(dir,0))).size===4&&render(0,0)!==render(0,1);
+    })));
+   }
+   await click("armor:0");await close();await p.evaluate(()=>enterLobby());
+   await p.waitForFunction(()=>Residents.list().find(a=>a.name==="Charcadet").offset>0);
+   await snap("roaming");
+   await p.evaluate(()=>{S.calm=true;});
+   const still=await position();await p.waitForTimeout(450);assert.deepEqual(await position(),still);
+   await p.evaluate(()=>{S.calm=false;Residents.story(0);});
+   await click("study:0");await click("story:0");await see(".village");
+   assert.match(await p.locator("#title").innerText(),/Linh giữ đèn/);await close();
+   await p.evaluate(()=>control("study:2"));await click("done:2");await click("forge");await click("armor:1");
+   await snap("forge");await close();
+   await p.reload();await p.waitForFunction(()=>gameReady);
+   assert.deepEqual(await p.evaluate(()=>[S.lead, S.forge.form,S.buddy.form,checkedState(backup().newtab).forge.form]),[10004,1,1,1]);
+   if(process.env.PAYAI_TEST_FORGE)assert.ok(await p.evaluate(()=>Forge.names.every((_,i)=>ForgeArt.has(i))));
+  }
   const eventCache=await worker.evaluate(async()=>{const {payEvents}=await chrome.storage.local.get("payEvents");return {count:payEvents?.items?.length,errors:payEvents?.errors};});
   await p.clock.setFixedTime(new Date("2027-01-26T19:00:00+07:00"));
   await p.reload();await p.waitForFunction(()=>gameReady);
-  if(images)await p.locator("#objective").click();
-  await p.locator(images?"#window .pay-light a":"#desk .pay-light a").first().click();
+  await click("quests");await click("schedule");
+  await p.locator("#window .pay-light a").first().click();
   await see(".study-side #pick");
-  assert.equal(await p.locator(".study-side #pick").inputValue(),"english-1-2");
+  assert.equal(await p.locator(".study-side #pick").inputValue(),"read-1");
   await p.locator(".study-cap button").click();await close();
   // Intercept the navigation before it leaves the test profile.
   const term="Java + kiểm thử & SQL";

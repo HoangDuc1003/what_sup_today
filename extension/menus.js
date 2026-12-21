@@ -38,8 +38,7 @@ function minimap(){
 }
 function hud(){
  saveState();if(!withArt){desk();return;}
- const a=S.area,t=current(),pending=S.claim.size,clear=step()>=12;
- const {next,phase}=studyFocus(),preview=phase&&t.n>phase.last;
+ const a=S.area,t=current(),pending=S.claim.size;
  $("hero").innerHTML=`<span class="face">${icon("avatar")}</span><span class="info"><span class="pair"><b>Hoàng</b><em>Lv. ${1+Math.floor(S.xp/400)}</em></span><span class="line">XP ${bar(S.xp%400,400)}</span><small>${S.xp%400} / 400 XP</small></span>`;
  $("funds").innerHTML=button(`${icon("coin")} <b>${S.coins.toLocaleString("vi-VN")}</b>`,"shop","cash")+button(`${icon("badge"+a)} <b>${S.done.size}/72</b>`,"profile","cash");
  $("centerTop").innerHTML=tool("back","prev","Vùng trước [")+button(`<small>VÙNG ${zoneNum(a)} / 06</small><b>${stageName()}</b>`,"atlas","place")+tool("forward","next","Vùng tiếp theo ]");
@@ -48,14 +47,10 @@ function hud(){
  }else{
   $("centerTop").insertAdjacentHTML("beforeend",button("⌂ Sảnh","lobby","backLobby"));
  }
- const light=!pending&&PayCourse.schedule.lightDay(today(),next);
- $("objective").dataset.action=light?"schedule":"current";
- $("objective").innerHTML=light?
-  `${rank(a)}<span><small>ÔN NHẸ · 75 PHÚT</small><b>DSA C++ và tiếng Anh</b></span>${svg("forward")}`:
-  `${rank(a)}<span><small>${pending?"CÓ THỂ NHẬN THƯỞNG":preview?"ĐANG HỌC · "+phase.title:clear?"ĐÃ XONG KHU VỰC":"NHIỆM VỤ • TUẦN "+String(PayCourse.schedule.byId[t.id].week).padStart(2,"0")}</small><b>${pending?"Nhận thưởng × "+pending:preview?next.name:clear?"Sang vùng tiếp":t.name}</b></span>${svg("forward")}`;
- $("objective").classList.toggle("claim",pending>0);
+ $("objective").dataset.action="explore";
+ $("objective").innerHTML=`${rank(a)}<span><small>HÔM NAY MUỐN KHÁM PHÁ GÌ?</small><b>${PayStudy.name(S.learning.recent[0])||t.name}</b></span>${svg("forward")}`;
  $("partner").innerHTML=leadInfo();
- $("hint").innerHTML=`<kbd>WASD</kbd> Đi &nbsp; <kbd>E</kbd> ${inLobby?"Vào khu":"Tương tác"} &nbsp; <kbd>G</kbd> Sảnh`;
+ $("hint").innerHTML=`<kbd>WASD</kbd> Đi &nbsp; <kbd>E</kbd> Tương tác &nbsp; <kbd>G</kbd> Sảnh`;
  $("dock").innerHTML=[["book","Nhiệm vụ","quests"],["ball","Đội hình","team"],["bag","Túi đồ","bag"],["fight","Đấu luyện","grass"],["ribbon","Nhận quà","rewards"]].map(([im,text,key])=>button(`${icon(im)}<span>${text}</span>${key==="rewards"&&(pending||S.gift)?`<i>${pending+Number(S.gift)}</i>`:""}`,key,"shortcut")).join("");
  $("pad").innerHTML=`<div class="cross">${[["u","▲"],["l","◀"],["r","▶"],["d","▼"]].map(([k,label])=>`<button class="${k}" data-walk="${k}" aria-label="${{u:"Lên",d:"Xuống",l:"Trái",r:"Phải"}[k]}">${label}</button>`).join("")}</div><div class="ab">${button("B","atlas")}${button("A","interact")}</div>`;
  updateTools();minimap();paintImages($("hud"));setTags();
@@ -76,11 +71,11 @@ function atlas(){
 function settings(){
  if(!withArt){dataPanel();return;}
  panel("Điều khiển",`<p class="soft">Mỗi tab tiếp tục tiến độ học trên máy. Sao lưu trước khi xóa tiện ích hoặc đổi máy.</p>
- <div class="menu">${button("Xuất tiến độ","export")}${button("Nhập tiến độ","import")}${button(zoom?"Toàn cảnh vùng":"Theo nhân vật","zoom")}${button("Toàn màn hình","full")}${button("Tên nhà "+(S.labels?"✓":"○"),"names")}${button("Âm thanh "+(S.sound?"✓":"○"),"audio")}${button("Giảm chuyển động "+(S.calm?"✓":"○"),"calm")}${button("Chọn Pokémon đầu","prof")}${button("Đến nhà của Hoàng","home")}${button("Ẩn nút","toggle")}</div>
+ <div class="menu">${button(Daily.label(),"daily")}${button("Đồng bộ","sync")}${button("Xuất tiến độ","export")}${button("Nhập tiến độ","import")}${button(zoom?"Toàn cảnh vùng":"Theo nhân vật","zoom")}${button("Toàn màn hình","full")}${button("Tên nhà "+(S.labels?"✓":"○"),"names")}${button("Âm thanh "+(S.sound?"✓":"○"),"audio")}${button("Giảm chuyển động "+(S.calm?"✓":"○"),"calm")}${button("Chọn Pokémon đầu","prof")}${button("Đến nhà của Hoàng","home")}${button("Ẩn nút","toggle")}</div>
  ${typeof PayWeb!=="undefined"?PayWeb.links():""}
- <h3>Chơi nhanh</h3><p>Chạm vào nhà hoặc đường đi để tự di chuyển. Dùng WASD hoặc phím mũi tên, giữ Shift để chạy. E hoặc Z để tương tác. Vào bãi cỏ để đấu. Nút A trên điện thoại tương đương phím E.</p>
+ <h3>Chơi nhanh</h3><p>Chạm vào nhà hoặc đường đi để tự di chuyển. Chạm vào người có dấu ! để nhận việc, dấu ✓ để nghe hồi âm hoặc Pokémon để xem Lò giáp. Dùng WASD hoặc phím mũi tên, giữ Shift để chạy. E hoặc Z để tương tác. Vào bãi cỏ để đấu. Nút A trên điện thoại tương đương phím E.</p>
  <p>B mở bản đồ nhỏ thành bản đồ lớn. Dùng 1–6 chuyển vùng, + và − để đổi góc nhìn. H ẩn hoặc hiện nút, F bật toàn màn hình. M mở bảng này. Esc quay lại.</p>
- <details><summary>Nguồn hình ảnh và âm thanh</summary><p>PayAI dùng ảnh gốc FireRed / LeafGreen từ bộ tệp bạn cung cấp. Tên người trích xuất được lưu trong bảng ảnh. Hiệu ứng đòn đánh của wormintheworks. Âm thanh CC0 từ Ninja Adventure. Mỗi khu, bài tập và quy tắc thưởng được thiết kế cho PayAI.</p></details>`,"settings");
+ <details><summary>Nguồn hình ảnh và âm thanh</summary><p>PayAI dùng ảnh gốc FireRed / LeafGreen từ bộ tệp bạn cung cấp. Sprite đi bộ của DarkusShadow. Xem nguồn trong Lò giáp. Tên người trích xuất được lưu trong bảng ảnh. Hiệu ứng đòn đánh của wormintheworks. Âm thanh CC0 từ Ninja Adventure. Mỗi khu, bài tập và quy tắc thưởng được thiết kế cho PayAI.</p></details>`,"settings");
 }
 
 
@@ -88,9 +83,15 @@ const rewardsFor=index=>({coins:50+25*Math.floor(index/12),xp:100,exp:90,item:["
 const rewardText=r=>`<div class="loot"><span>${icon("coin")} +${r.coins}</span><span>${icon(r.item)} ${items[r.item].title} × 1</span><span>+${r.xp} XP</span><span>+${r.exp} EXP</span></div>`;
 const taskIndex=t=>(t.n-1)*4+t.i;
 const studyFocus=()=>PayCourse.focus(t=>S.done.has(taskIndex(t)));
-function goalIndex(){return S.area*12+Math.min(11,step());}
+function goalIndex(){
+ const chosen=PayStudy.tasks.get(S.learning.focus);
+ if(chosen?.site===S.area)return taskIndex(chosen);
+ const first=S.area*12;
+ const local=PayCourse.tasks.slice(first,first+12).find(t=>!S.done.has(taskIndex(t)));
+ return local?taskIndex(local):first;
+}
 function schedulePanel(){
- panel("Lịch 10 tuần · 270 giờ",`<p>28/12/2026 – 07/03/2027 · Mỗi ngày dự án có hai buổi 3 giờ vào T2, T4, T5, T7. T3 và T6 chỉ ôn nhẹ. Ngày trên lịch là dự kiến, hãy theo bài còn thiếu.</p>
+ panel("Lịch 10 tuần · 270 giờ",`<p>28/12/2026 – 07/03/2027 · Mỗi ngày dự án có hai buổi 3 giờ vào T2, T4, T5, T7. T3 và T6 chỉ ôn nhẹ. Ngày và thứ tự chỉ để tham khảo.</p>
  ${PayWorld.lightLinks(today(),studyFocus().next,"./learn")}
  ${PayWorld.scheduleHTML(today(),t=>S.done.has(taskIndex(t)),
    (t,ok)=>button(`${ok?"✓ ":""}C${t.n}.${t.i+1} · ${t.name}`,"study:"+taskIndex(t),"list"),
@@ -99,29 +100,32 @@ function schedulePanel(){
 }
 function quests(){
  panel(`Sổ nhiệm vụ · ${stageName()}`,`<div class="card">${rank(S.area)}<div><b>${loc().sub}</b><small>${step()}/12 bài · Hạng ${loc().rank}</small></div></div>${loc().weeks.map((title,w)=>{
-  const index=S.area*3+w,week=PayCourse.weeks[index],done=Math.min(4,Math.max(0,step()-w*4));
+  const index=S.area*3+w,week=PayCourse.weeks[index],done=countDone(index*4,4);
   return button(`${icon(done===4?"badge"+S.area:"book")}<span><small>Chương ${index+1} · ${done}/4 bài</small><b>${title}</b><small>${week.title}</small></span>${svg("forward")}`,"chapter:"+w,"list "+(targetLesson()===w?"selected":""));
- }).join("")}<div class="menu">${button("Lịch 10 tuần","schedule")}${button("Nghiệm thu","reviews")}${button("Bản đồ","atlas")}${button(S.claim.size?"Nhận thưởng":step()===12?"Qua vùng tiếp":"Đến nhiệm vụ","current","primary")}</div>`);
+ }).join("")}<div class="menu">${button("Chuyện trong vùng","stories")}${button("Khám phá","explore")}${button("Thư viện","library")}${button("Lịch 10 tuần","schedule")}${button("Nghiệm thu","reviews")}${button("Bản đồ","atlas")}${button("Đến nhiệm vụ","current","primary")}</div>`);
 }
 function chapter(w){
  const start=S.area*12+w*4,week=PayCourse.weeks[S.area*3+w];
  panel(loc().weeks[w],`<div class="kicker">Chương ${week.n} · Hạng ${loc().rank}</div><h3>${week.title}</h3><p>${week.out}</p>${week.gate?`<div class="paper"><b>Nghiệm thu chương ${week.n}</b><p>${week.gate}</p>${button("Ghi minh chứng chương "+week.n,"review:"+week.n)}</div>`:""}${week.rows.map((t,j)=>{
   const index=start+j;
-  return button(`<i class="num">${zoneNum(j)}</i><span><b>${t.name}</b><small>${PayCourse.schedule.byId[t.id].date} · ${S.done.has(index)?S.claim.has(index)?"Chờ nhận thưởng":"Đã xong":index===goalIndex()?"Nhiệm vụ hiện tại":"Xem trước"} · 100 XP</small></span>${svg("forward")}`,"task:"+index,"list "+(index===goalIndex()&&!S.done.has(index)?"selected":""));
- }).join("")}<div class="menu">${button("Ôn biến thể · 45 phút","recall:"+week.n)}${button("Sổ nhiệm vụ","quests")}${button("Đi tới cửa","door:"+w,"primary")}</div>`);
+  return button(`<i class="num">${zoneNum(j)}</i><span><b>${t.name}</b><small>${PayCourse.schedule.byId[t.id].date} · ${S.done.has(index)?S.claim.has(index)?"Chờ nhận thưởng":"Đã xong":index===goalIndex()?"Nhiệm vụ hiện tại":"Mở tự do"} · 100 XP</small></span>${svg("forward")}`,"task:"+index,"list "+(index===goalIndex()&&!S.done.has(index)?"selected":""));
+ }).join("")}<div class="menu">${button("Tự kiểm · 45 phút","recall:"+week.n)}${button("Sổ nhiệm vụ","quests")}${button("Đi tới cửa","door:"+w,"primary")}</div>`);
 }
 function taskPanel(index){
- const task=PayCourse.tasks[index],a=task.site,week=Math.floor(index%12/4),r=rewardsFor(index);
- const {phase,next}=studyFocus(),ok=S.done.has(index);
- const preview=!ok&&phase&&task.n>phase.last;
- const inOrder=!preview&&S.zoneStep[a]===index%12;
- panel(locations[a].weeks[week],`<div class="spread"><span class="kicker">Tuần ${PayCourse.schedule.byId[task.id].week} · ${PayCourse.schedule.byId[task.id].date} · Chương ${task.n} · Buổi ${task.i+1}/4 · Hạng ${locations[a].rank}</span>${rank(a)}</div><h3>${task.name}</h3>
- ${preview?`<p>Xem trước · Hoàn thành ${phase.title} trước khi chuyển giai đoạn.</p>`:""}
- ${PayWorld.studyCard(task,"./learn")}
- <div class="paper"><b>Thực hành · 90 phút</b><p>${task.build}</p><b>Tự kiểm · 90 phút</b><p>${task.verify}</p></div>
- ${rewardText(r)}
- ${proofBox(index,ok,inOrder)}
- <div class="menu">${button("Bốn bài trong chương","chapter:"+week)}${S.claim.has(index)?button("Nhận thưởng","claim:"+index,"primary"):ok?button("Về bản đồ","close","primary"):inOrder?button("Nộp và trả lời","test:"+index,"primary"):preview?button("Về C"+next.n+"."+(next.i+1),"study:"+taskIndex(next),"primary"):button("Bài hiện tại","task:"+goalIndex(),"primary")}</div>`,"task");
+ const t=PayCourse.tasks[index],week=Math.floor(index%12/4),ok=S.done.has(index);
+ PayStudy.visit(S.learning,t.id);hud();
+ const next=PayCourse.tasks[index+1];
+ panel(`C${t.n}.${t.i+1} · ${t.name}`,`
+ <div class="spread"><span class="kicker">${locations[t.site].name} · ${ok?"Đã hoàn thành":"Đang học"}</span>${button("Tập trung","focus")}</div>
+ <div class="menu">${button(ok?"Hoàn tác":"Đã xong",(ok?"undo:":"done:")+index,"primary")}
+ ${S.claim.has(index)?button("Nhận thưởng","claim:"+index):""}
+ ${button("Quiz tự chọn","test:"+index)}${next?button("Tiếp · C"+next.n+"."+(next.i+1),"study:"+(index+1)):""}</div>
+ ${Companion.badge()}${Residents.postcard(index)}${principles(t)}
+ ${PayWorld.studyCard(t,"./learn")}
+ ${studyTools(t.id)}
+ ${proofBox(index)}
+ ${S.paid.has(index)?"<small>Đã nhận thưởng một lần</small>":rewardText(rewardsFor(index))}
+ <div class="menu">${button("Bốn bài trong chương","chapter:"+week)}${button("Thư viện","library")}${button("Khám phá","explore")}</div>`,"task study");
 }
 let quiz=null;
 function ask(index){
@@ -132,17 +136,14 @@ function ask(index){
 function pick(i){
  if(!quiz)return;
  const {index,q,options}=quiz;quiz=null;
- const ok=q.answer===options[i],t=PayCourse.tasks[index],a=t.site;
- if(ok&&!S.done.has(index)&&t.n<=studyFocus().phase?.last&&S.zoneStep[a]===index%12&&draftEvidence[index]){
-  S.proof[index]={reason:draftEvidence[index],at:today(),trainer:S.lead};delete draftEvidence[index];
-  S.done.add(index);S.claim.add(index);advanceProgress();hud();sound("power-up");
- }
- panel(ok?"Nhiệm vụ hoàn thành":"Thử lại nhé",`<h3>${q.answer}</h3><p>${q.why}</p>${ok?rewardText(rewardsFor(index)):""}<div class="menu">${button(ok?"Nhận sau":"Đọc lại bài",ok?"close":"task:"+index)}${button(ok?"Nhận thưởng":"Thử lại",ok?"claim:"+index:"test:"+index,"primary")}</div>`,"result");
+ const ok=q.answer===options[i];
+ if(ok&&S.lead===Forge.id){Forge.record(PayCourse.tasks[index].id,true);hud();}
+ panel(ok?"Chính xác":"Thử lại nhé",`${S.lead===Forge.id?Forge.badge():""}<h3>${q.answer}</h3><p>${q.why}</p><div class="menu">${button("Về bài học","study:"+index,"primary")}${button("Thử lại","test:"+index)}</div>`,"result");
 }
 function claim(index){
  const gift=index===-1;
- if(gift?!S.gift:!S.claim.has(index)){rewards();return;}
- if(gift)S.gift=false;else {S.claim.delete(index);S.proof[index].trainer=S.lead;}
+ if(gift?!S.gift:!S.claim.has(index)||S.paid.has(index)){rewards();return;}
+ if(gift)S.gift=false;else {S.claim.delete(index);S.paid.add(index);if(S.proof[index])S.proof[index].trainer=S.lead;}
  const r=gift?{coins:50,xp:0,exp:0,item:"candy"}:rewardsFor(index),before=evolved();
  S.coins+=r.coins;S.xp+=r.xp;S.exp[S.lead]=(S.exp[S.lead]||0)+r.exp;S.bag[r.item]++;
  sound("power-up");hud();
@@ -180,15 +181,16 @@ function itemAction(k,buy){
  bag(false,k==="potion"?"Đã hồi sức.":`${species[evolved()]} +30 EXP.${last<palLevel()?" Lên cấp "+palLevel()+"!":""}${before!==evolved()?" Đã tiến hóa!":""}`);
 }
 function team(prof=false){
- const list=prof?[1,4,7]:S.owned;
+ const list=prof?[1,4,7,Companion.id,Forge.id]:[...new Set([...S.owned,Companion.id,Forge.id])];
  panel(prof?"Giáo sư An":"Đội hình",`${prof?`<div class="card">${icon("portrait","portrait")}<div><b>Chọn bạn đồng hành</b><p>Hoàng, con hãy chọn một Pokémon rồi đến Xưởng Java. Con có thể quay lại để thử bạn khác.</p></div></div>`:`<div class="card">${leadInfo()}</div>`}
  <div class="teamgrid">${list.map(n=>button(`${icon("mon"+evolved(n))}<b>${species[evolved(n)]}</b><small>${n===S.lead?"Đang đi cùng":`Lv. ${palLevel(n)}`}</small>`,"lead:"+n,n===S.lead?"selected":"")).join("")}</div>
+ ${button("Charcadet · Lò giáp","forge","list")}${button("Đốm · Tiến hóa và ảnh riêng","companion","list")}
  <p class="muted">Cứ 60 EXP lên một cấp. Ba Pokémon đầu tiên tiến hóa lần đầu ở cấp 16.</p>
  <div class="menu">${button(prof?"Về bản đồ":"Giáo sư An",prof?"close":"prof")}${button(prof?"Đến Xưởng Java":"Túi đồ",prof?"first":"bag","primary")}</div>`);
 }
 function profile(){
  panel("Hồ sơ của Hoàng",`<div class="card">${icon("trainer","portrait")}<div><h3>Hoàng · Lv. ${1+Math.floor(S.xp/400)}</h3><p>${S.xp} XP · ${S.done.size} / 72 bài</p>${bar(S.done.size,72)}<p>${S.seen.size}/6 vùng đã đi qua · ${S.owned.length} Pokémon</p></div></div>
- <p>10 tuần, mỗi vùng ba chương, mỗi chương bốn bài. Hạng tăng từ E đến S. Các trận đấu về sau đòi hỏi nhiều câu đúng hơn.</p>
+ <div class="menu">${button(Daily.label(),"daily","primary")}${button("Đồng bộ","sync")}</div>${studyStats()}<p>10 tuần, mỗi vùng ba chương, mỗi chương bốn bài. Hạng tăng từ E đến S. Các trận đấu về sau đòi hỏi nhiều câu đúng hơn.</p>
  ${locations.map((r,i)=>button(`${rank(i)}<span>${r.name}<small>${r.sub}</small></span>${S.zoneStep[i]}/12`,"region:"+i,"list")).join("")}`);
 }
 
@@ -201,13 +203,13 @@ function startFight(){
  if(!S.hp){heal();return;}
  const pool=loc().wild.filter(n=>!S.owned.includes(n)),max=3+Math.floor(S.area/2);
  const enemy=shuffle(pool.length?pool:loc().wild)[0];
- fight={n:enemy,max,hp:max,idx:0,bank:shuffle(PayQuestions.filter(q=>q.site===S.area)),gain:0};
+ fight={...Forge.powers(evolved()),n:enemy,max,hp:max,idx:0,bank:shuffle(PayQuestions.filter(q=>q.site===S.area)),gain:0};
  sound("alert");battleMenu();
 }
 function combat(content){
  const f=fight;
  const health=(n,now,max,us)=>`<div class="lifeBox ${us?"us":""}"><b>${species[n]} · Lv. ${us?palLevel():5+S.area*4}</b><span class="line">HP ${bar(now,max,"life")} ${now}/${max}</span></div>`;
- panel(`Đấu luyện · Hạng ${loc().rank}`,`<div class="match">${icon(loc().bg,"bg")}${icon("mon"+f.n,"foe")}${icon("back"+evolved(),"ally")}${health(f.n,f.hp,f.max,false)}${health(evolved(),S.hp,S.max,true)}</div>${content}`,"battle");
+ panel(`Đấu luyện · Hạng ${loc().rank}`,`${!withArt&&S.lead>=Companion.id?`<div class="buddyBattle">${icon("mon"+evolved())}${species[evolved()]} · ${S.hp} HP</div>`:""}<div class="match">${icon(loc().bg,"bg")}${icon("mon"+f.n,"foe")}${icon("back"+evolved(),"ally")}${health(f.n,f.hp,f.max,false)}${health(evolved(),S.hp,S.max,true)}</div>${content}`,"battle");
 }
 function battleMenu(){
  const f=fight,canCatch=f.hp===1&&!S.owned.includes(f.n);
@@ -215,15 +217,17 @@ function battleMenu(){
 }
 function strike(){
  const f=fight,q=f.bank[f.idx%f.bank.length];f.question=q;f.options=shuffle(q.options);
- combat(`<span class="kicker">Chương ${q.week} · Lượt ${f.idx+1}</span><h3>${q.q}</h3>${answers(f.options,"hit")}`);
+ combat(`<span class="kicker">Chương ${q.week} · Lượt ${f.idx+1}</span><h3>${q.q}</h3>${answers(f.options,"hit")}${f.light?button("Soi sáng · Ẩn hai đáp án sai","illuminate"):""}`);
 }
 function hit(i){
  const f=fight,q=f.question;if(!q)return;f.question=null;
- const ok=f.options[i]===q.answer;f.idx++;if(ok)f.hp--;else S.hp--;
+ const ok=f.options[i]===q.answer;
+ f.idx++;
+ const effect=Forge.turn(f,ok,S);
  const end=!S.hp||!f.hp,catchable=f.hp===1&&S.hp>0&&!S.owned.includes(f.n);
  if(!f.hp){S.exp[S.lead]+=15;S.coins+=5+S.area*5;}
  sound(!f.hp?"power-up":!S.hp?"game-over":ok?"gold-1":"sword");hud();
- combat(`<h3>${!S.hp?"Cần hồi sức":!f.hp?"Thắng trận! +15 EXP":ok?"Chính xác!":"Chưa đúng · Mất 1 HP"}</h3><p><b>${q.answer}.</b> ${q.why}</p>
+ combat(`<h3>${!S.hp?"Cần hồi sức":!f.hp?"Thắng trận! +15 EXP":effect}</h3><p><b>${q.answer}.</b> ${q.why}</p>
  <div class="menu">${button(end?"Về bản đồ":"Tiếp lượt",end?"close":"combat",!catchable?"primary":"")}${!S.hp?button("Hồi sức","heal","primary"):!f.hp?button("Đấu nữa","fight"):catchable?button("Thu phục","catch","primary",!S.bag.ball):button("Rút lui","close")}</div>`);
  if(withArt&&!S.calm){
   const c=document.createElement("canvas"),im=art(ok?S.lead===7?"bubble":S.lead===1?"leaf":"flame":"spark");
@@ -243,10 +247,6 @@ function capture(){
  }
 }
 function heal(){S.hp=S.max;hud();sound("power-up");panel("Trạm hồi sức",`<div class="card">${leadInfo()}</div><p>${species[evolved()]} đã hồi phục toàn bộ HP và có thể tiếp tục hành trình.</p><div class="menu">${button("Về bản đồ","close")}${button("Đến bãi đấu","grass","primary")}</div>`);}
-function npc(j){
- const msgs=[inLobby?"Chọn biển tên màu vàng để tiếp tục khu đang học.":"Bấm vào nhà có dấu chấm than để đến nơi nhận nhiệm vụ.","Mỗi khu có ba nhà học. Cứ bốn bài, bạn sẽ chuyển sang nhà tiếp theo.","Vào bãi cỏ để thử một câu hỏi. Đối thủ còn 1 HP thì dùng Poké Ball.","Bấm vào bản đồ nhỏ dưới góc phải để thăm một vùng khác.","Kẹo trong túi giúp bạn đồng hành tăng 30 EXP. Bạn có thể nhặt thêm trên đường."];
- panel("Người dân · "+loc().name,`<div class="card">${icon("guide","portrait")}<p>${msgs[j%msgs.length]}</p></div><div class="menu">${button("Đã hiểu","close")}${button("Xem các vùng","atlas","primary")}</div>`);
-}
 function homeRoom(hall=false){
  if(!withArt){quests();return;}
  panel(hall?"Nhà của Hoàng":"Phòng của Hoàng",`<canvas id="homepic" class="pic"></canvas><p>${hall?"Mẹ dặn Hoàng tìm giáo sư An ở dãy nhà mái cam phía bắc cảng.":"Một ngày mới ở cảng Java. Xuống tầng trệt để lên đường gặp giáo sư An."}</p><div class="menu">${button("Ra cảng","outside")}${button(hall?"Đi gặp giáo sư":"Xuống tầng",hall?"toProf":"stairs","primary")}</div>`);
@@ -267,15 +267,15 @@ function visit(j){
 }
 function actions(key,value,n){
  switch(key){
+ case "daily":Daily.show();return;
+ case "stamp":Daily.stamp();return;
+ case "forge":Forge.show(n);return;
+ case "armor":Forge.change(n);return;
+ case "stories":Residents.journal(n);return;
+ case "story":Residents.story(n);return;
  case "lobby":enterLobby(!inLobby);return;
  case "campus":goCampus(n);return;
- case "current":{
-  if(S.claim.size){rewards();return;}
-  const {phase,next}=studyFocus();
-  if(!next){atlas();return;}
-  if(step()>=12||current().n>phase.last)changeRegion(next.site);
-  goDoor(targetLesson());return;
- }
+ case "current":taskPanel(goalIndex());return;
  case "quests":quests();return;
  case "schedule":schedulePanel();return;
  case "study":{
@@ -299,10 +299,14 @@ function actions(key,value,n){
  case "mark-recall":{
   if(!PayCourse.weeks[n-1])return;
   const mask=[0,1,2].reduce((m,i)=>m+($("skill"+i).checked?1<<i:0),0);
-  S.recall??={};S.recall[n]={mask,at:today()};saveState();recallPanel(n);return;
+  S.audit??={};S.audit[n]={mask,at:today()};saveState();recallPanel(n);return;
  }
  case "task":taskPanel(n);return;
- case "test":if(PayCourse.tasks[n].n<=studyFocus().phase?.last&&readEvidence(n))ask(n);return;
+ case "test":ask(n);return;
+ case "evidence":if(readEvidence(n))taskPanel(n);else $("proof").focus();return;
+ case "done":case "undo":
+  if(key==="done"&&!S.done.has(n))Companion.record(PayCourse.tasks[n].id);
+  completeTask(n,key==="done");taskPanel(n);return;
  case "pick":pick(n);return;
  case "claim":claim(n);return;
  case "rewards":rewards();return;
@@ -312,8 +316,8 @@ function actions(key,value,n){
  case "first":if(S.area!==0)changeRegion(0);goDoor(0);return;
  case "lead":{
   const firstPick=!S.chosen;
-  if(![1,4,7,...S.owned].includes(n))return;
-  if(!S.chosen&&!S.done.size&&S.owned.length===1)S.owned=[n];
+  if(![1,4,7,Companion.id,Forge.id,...S.owned].includes(n))return;
+  if(n<Companion.id&&!S.chosen&&!S.done.size&&S.owned.length===1)S.owned=[n];
   if(!S.owned.includes(n))S.owned.push(n);S.exp[n]??=0;S.lead=n;S.chosen=true;hud();sound("power-up");closePanel();if(firstPick&&withArt)enterLobby();notify(`${species[evolved()]} đi cùng Hoàng!`);return;
  }
  case "bag":bag();return;

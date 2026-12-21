@@ -52,7 +52,7 @@ const PayReviews=(()=>{
 function reviewsPanel(){
  const rows=PayReviews.stages.map(stage=>({...stage,...PayReviews.inspect(stage,S.reviews?.[stage.week])}));
  const issue=rows.find(r=>r.errors.length)||rows.find(r=>!r.ok);
- panel("Nghiệm thu kỹ thuật",`
+ panel("Boss · Nghiệm thu kỹ thuật",`
   <div class="paper"><b>${rows.filter(r=>r.ok).length}/6 tự kiểm · ${rows.filter(r=>r.peer).length}/6 kèm link review</b>
   <p>${issue?`Ưu tiên chương ${issue.week} · ${issue.errors[0]||issue.missing[0]}`:"Nhờ người khác chạy lại trên bản sao sạch và đối chiếu báo cáo."}</p></div>
   ${rows.map(r=>button(`<i class="num">${String(r.week).padStart(2,"0")}</i><span><b>${r.title}</b><small>${r.label}</small></span>${svg("forward")}`,"review:"+r.week,"list"+(issue===r?" selected":""))).join("")}
@@ -65,7 +65,7 @@ function reviewForm(n,saved=false){
  const msgs=[...state.errors,...state.missing];
  const field=(key,label,limit,example)=>`<label>${label}<textarea id="review-${key}" rows="${key==="notes"?3:1}" maxlength="${limit}" placeholder="${example}">${escapeText(r[key])}</textarea></label>`;
  panel("Chương "+n+" · Nghiệm thu",`
-  <h3>${g.title}</h3><div class="paper" role="status"><b>${saved?"Đã lưu · ":""}${state.label}</b>
+  <h3>Boss · ${g.title}</h3><p>${bossPrompts[n/3-1]}</p>${button("Mở thử nghiệm C"+n+".4","study:"+(n*4-1))}<div class="paper" role="status"><b>${saved?"Đã lưu · ":""}${state.label}</b>
   <p>${msgs.length?"Còn thiếu hoặc cần sửa · "+msgs.join(" · "):"Đối chiếu lại bằng chứng với người duyệt trước khi dùng trên CV."}</p></div>
   <p>${PayCourse.weeks[n-1].gate}</p>
   ${g.checks.map((s,i)=>`<label><input id="check-${i}" type="checkbox" ${r.checks[i]?"checked":""}> ${s}</label>`).join("")}

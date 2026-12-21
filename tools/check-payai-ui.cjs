@@ -1,6 +1,6 @@
 
 const {chromium}=require('playwright'),assert=require("node:assert/strict"),fs=require("fs"),path=require("path"),{pathToFileURL}=require('url');
-const entry=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,"../index.html"))).href;
+const entry=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,"../tests/fixtures/classic.html"))).href;
 const dir=process.env.PAY_TEST_DIR||fs.mkdtempSync(path.join(require("node:os").tmpdir(),"payai-"));
 fs.mkdirSync(dir,{recursive:true});
 const key='hoang-backend-tracker-v2';
@@ -12,6 +12,11 @@ const key='hoang-backend-tracker-v2';
  const errors=[];
  p.on("pageerror",e=>{errors.push(e.message);console.error(e);});
  p.setDefaultTimeout(process.env.PAY_MOTION?16000:7000);
+ if(!process.argv[2])await p.route(entry,route=>route.fulfill({
+  contentType:"text/html",
+  body:fs.readFileSync(new URL(entry),"utf8").replace("<head>",'<head><base href="../../">')
+   .replaceAll('href="#payai"','href="'+entry+'#payai"')
+ }));
  await p.route(/^https?:/,route=>route.abort());
  const click=async s=>p.locator(s).first().click(), cmd=async s=>click((await p.locator("#payDialog[open]").count()?"#payDialog ":"#pay ")+`[data-cmd="${s}"]:visible`),esc=async()=>{await p.keyboard.press('Escape');await p.waitForSelector("#payDialog",{state:"hidden"});};
  const snap=async name=>p.screenshot({path:`${dir}/${name}-${width}.png`,fullPage:true});

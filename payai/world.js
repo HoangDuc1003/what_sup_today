@@ -174,16 +174,16 @@ function lightLinks(today,next,base="./payai/learn"){
  const day=PayCourse.schedule.lightDay(today,next);
  if(!day)return "";
  return `<div class="pay-light"><b>Hôm nay · Ôn nhẹ 75 phút</b>${day.extras.map(e=>
-   `<a href="${base}/index.html#${e.id}" aria-expanded="false">${e.kind==="english"?"Tiếng Anh":"DSA C++"} ${e.minutes}′ · ${e.label} ›</a>`).join("")}</div>`;
+   `<a href="${base}/index.html#${e.id}" aria-expanded="false">${e.minutes}′ · ${e.label} ›</a>`).join("")}</div>`;
 }
 function scheduleHTML(today,done,taskLink,recallLink,base="./payai/learn"){
  const {calendar,byId}=PayCourse.schedule;
  const {phase,next,completed,total}=PayCourse.focus(done);
  const focus=byId[next?.id]?.week||calendar.find(w=>w.days.some(d=>d.iso===today))?.n||10;
  const intro=next?`<section class="pay-focus"><b>${phase.title} · ${completed}/${total} bài</b>
- <p>Tiếp theo · C${next.n}.${next.i+1} · ${next.name}</p>
- ${phase.id==="core"?"<p>90 giờ · Backend 50% · Systems 30% · DSA C++ 10% · Tiếng Anh 10%</p>":""}
- <details><summary>Khi nào chuyển giai đoạn?</summary><p>${phase.finish}</p></details></section>`:"";
+ <p>Gợi ý · C${next.n}.${next.i+1} · ${next.name}</p>
+ ${phase.id==="core"?"<p>90 giờ · 45 giờ backend · 27 giờ hệ thống · 18 giờ thử nghiệm</p>":""}
+ <details><summary>Đích kỹ thuật gợi ý</summary><p>${phase.finish}</p></details></section>`:"";
  return intro+calendar.map(({n,days,hours})=>{
    const jobs=days.flatMap(d=>d.jobs);
    return `<details class="week" data-week="${n}"${focus===n?" open":""}><summary>Tuần ${n} · ${days[0].date}–${days[6].date} · ${hours} giờ · ${jobs.filter(done).length}/${jobs.length} bài</summary>${days.map(d=>{
@@ -192,10 +192,8 @@ function scheduleHTML(today,done,taskLink,recallLink,base="./payai/learn"){
        const gate=t.i===3&&PayCourse.weeks[t.n-1].gate;
        return taskLink(t,done(t))+(gate?`<p><b>Nghiệm thu C${t.n}</b> · ${gate}</p>`:"");
      }).join("")}${d.extras.map(e=>{
-       const w=PayCourse.weeks[e.n-1];
-       const info=e.kind==="drill"?w.drills.map(([name,url],i)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${i?"Dự phòng · ":""}${name} ↗</a>`).join(" / "):
-         e.kind==="english"?e.label+" · "+w.english:(recallLink?recallLink(e):e.label+" · "+w.transfer);
-       return `<p><b>C${e.n} · ${e.kind==="english"?"Anh":e.kind==="drill"?"DSA C++":"Ôn C++"} · ${e.minutes}′</b> ${info} · <a class="learn-extra" href="${base}/index.html#${e.id}" aria-expanded="false">Học qua hình ›</a></p>`;
+       const info=e.kind==="audit"&&recallLink?recallLink(e):e.label;
+       return `<p><b>C${e.n} · ${e.minutes}′</b> ${info} · <a class="learn-extra" href="${base}/index.html#${e.id}" aria-expanded="false">Học qua hình ›</a></p>`;
      }).join("")}</section>`;
    }).join("")}</details>`;
  }).join("");

@@ -1,6 +1,8 @@
 // Optional browser verification; no runtime dependency is added to the static app.
 // Install Playwright separately, then: node tools/check-roadmap-ui.mjs
 import assert from "node:assert/strict";
+import {checkCloud} from "./cloud-ui.mjs";
+import {checkExplore} from "./explore-ui.mjs";
 import {checkPayFocus} from "./pay-focus-ui.mjs";
 import {checkDevices} from "./device-checks.mjs";
 import {checkExamUI} from "./exam-ui-checks.mjs";
@@ -26,7 +28,7 @@ const artifacts=process.env.HR_UI_ARTIFACT_DIR||fs.mkdtempSync(path.join(os.tmpd
 fs.mkdirSync(artifacts,{recursive:true});
 const server=http.createServer((req,res)=>{
   const relative=decodeURIComponent(new URL(req.url,"http://localhost").pathname).replace(/^\/+/,"")||"index.html";
-  const file=path.resolve(root,relative);
+  const file=path.resolve(root,relative==="classic.html"?"tests/fixtures/classic.html":relative);
   if(!file.startsWith(root)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return;}
   const type={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml",".json":"application/json"}[path.extname(file)];
   res.writeHead(200,{"Content-Type":type||"application/octet-stream","Cache-Control":"no-store"});
@@ -57,7 +59,7 @@ try{
     const page=await context.newPage();
     const errors=[];
     page.on("pageerror",error=>errors.push(error.message));
-    await page.goto(origin+"/#nvidia",{waitUntil:"networkidle"});
+    await page.goto(origin+"/classic.html#nvidia",{waitUntil:"networkidle"});
     await page.waitForSelector("[data-roadmap=open]");
     const before=await page.evaluate(key=>localStorage.getItem(key),key);
     const geometry=await page.evaluate(()=>({
@@ -108,6 +110,8 @@ try{
     console.log("PASS",viewport.width+"x"+viewport.height,"roadmap, recall, timer gating, reload, read-only progress",JSON.stringify(geometry));
     await context.close();
   }
+  await checkCloud(browser,origin,artifacts);
+  await checkExplore(browser,origin,artifacts);
   await checkPayFocus(browser,origin,artifacts);
   await checkDevices(browser,origin,artifacts);
   await checkExamUI(browser,origin);

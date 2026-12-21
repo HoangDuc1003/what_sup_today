@@ -1,105 +1,90 @@
 # PayAI · Từ Payment Core đến AI Systems
 
-**Mục tiêu trước OJT** · Xây dịch vụ chuyển tiền giả lập. Kiểm tra tính đúng khi nhiều người cùng chuyển tiền, đo hiệu năng và chỉ bắt đầu học mô hình khi lõi giao dịch đã ổn định.
+**PayAI** · Xây dịch vụ chuyển tiền giả lập, kiểm tính đúng, đưa mô hình vào Java và đo chi phí vận hành. [Vào ứng dụng](../payai/play.html) · [Nghiệm thu](payai-production.md)
 
-[Cài tab mới](../README.md) · [Tiêu chí tự kiểm](payai-production.md) · [Đối soát giao dịch](payai-ledger.md)
+## Tự chọn hành trình
 
-## Học theo tiến độ
+Mở vùng, chương hoặc khóa học bất kỳ. Mốc kỹ thuật giúp biết cần gì để thử. Chọn **Đã xong** theo đánh giá cá nhân. Quiz, ghi chú, minh chứng và sáu Boss độc lập với thao tác này.
 
-Mở **Sổ nhiệm vụ → Lịch 10 tuần** trong tiện ích hoặc **Nhiệm vụ** trên web. Ngày trên bảng là lịch mẫu. Bài đầu tiên còn thiếu quyết định giai đoạn hiện tại. Có thể xem trước giai đoạn sau. Hãy hoàn thành các bài trong giai đoạn hiện tại trước khi nộp bài ở giai đoạn tiếp theo.
-
-| Chương | Trọng tâm | Việc cần làm | Điều kiện chuyển tiếp |
+| Chương | Trọng tâm | Việc cần làm | Kết quả kỹ thuật mong muốn |
 |---|---|---|---|
 | 1–6 | Payment Core | Xây API chuyển tiền bằng Spring Boot và PostgreSQL. Mỗi bài kiểm chứng một câu hỏi về hệ thống. | Kiểm tra chuyển tiền đồng thời, gửi lại, rollback và đối soát. So sánh thông lượng và p99 của hai cách khóa ở C5.4 rồi chốt v0.1 tại C6.4. |
 | 7–8 | Phát hiện giao dịch đáng ngờ | Học Python khi cần đọc dữ liệu. Dùng CS50 AI để xây mô hình đối chứng trên dữ liệu mô phỏng. | Chia dữ liệu theo thời gian, kiểm rò rỉ và so các mô hình trên validation với cùng ngân sách cảnh báo. Giữ kín tập test. |
 | 9–18 | Deep Learning và AI Systems | Học lan truyền ngược, thử MLP rồi đưa mô hình vào Java. Đo riêng thời gian chuyển tiền và thời gian chấm điểm. | Tái lập kết quả từ bản sạch, kiểm sai số, độ trễ và phục hồi. Chỉ thử GPU khi phép đo cho thấy cần thiết. |
 
-**90 giờ đầu** · 45 giờ Java, Spring Boot và PostgreSQL (50%), 27 giờ kiểm chứng hệ thống (30%), 9 giờ DSA C++17 (10%) và 9 giờ tiếng Anh (10%). Chưa xếp bài Python hay AI. Mỗi bài dự án có một câu hỏi nghiên cứu. Viết dự đoán, chạy thử rồi giải thích kết quả hoặc điều chưa đo được.
+## Lịch tham khảo 10 tuần
 
-- Ở hai bài đầu mỗi chương C1–C6, dành 90 phút triển khai, 45 phút hoàn thiện test backend và 45 phút kiểm chứng câu hỏi hệ thống.
-- Ở hai bài sau, dành 90 phút triển khai và 90 phút kiểm chứng. Các phần [tự kiểm A–G](../docs/payai-80-20.md) đã nằm trong quỹ giờ hiện có.
-- Nếu dùng bản lưu cũ đã qua C6, tự đối chiếu lại [hai lần chuyển 80.000 VND](#pay-w05-3) và [phép đo A/B](#pay-w05-4) trước khi dùng kết quả. Tiến độ cũ được giữ nguyên. Ứng dụng không tự xác nhận test của dự án thực hành.
+28/12/2026 – 07/03/2027 · **270 giờ**. 72 nhiệm vụ × 3 giờ và 54 giờ thử nghiệm PayAI. Mỗi chương có ba buổi 30 phút để lần theo luồng, dự đoán kết quả và bảo vệ quyết định, cùng hai buổi 45 phút để thử lỗi và đối chiếu. Giữ ngày nghỉ 01/01 và 04–10/02. Học mở rộng tính riêng.
 
-**Khi cần đến AI** · C7 dùng CS50P để đọc và kiểm CSV. C8 dùng phần Learning của CS50 AI để so mô hình. C9 học micrograd của Karpathy trước PyTorch. C14 đọc chọn lọc phần Systems của CS336 nếu phép đo cho thấy cần tối ưu tính toán. Quỹ giờ dành cho các nội dung trực tiếp áp dụng vào PayAI.
-
-## Lịch 10 tuần
-
-**28/12/2026 – 07/03/2027 · 270 giờ**. Tám tuần 30 giờ và hai tuần 15 giờ quanh Tết. T2 và T5 học 7 giờ 15 phút. T4 và T7 học 6 giờ 30 phút. T3 và T6 chỉ ôn 75 phút. Nghỉ 01/01, chuyển phần ôn nhẹ sang Chủ nhật 03/01. Nghỉ Tết từ 04 đến hết 10/02. Bài cuối ngày 06/03, nghỉ 07/03.
-
-- **216 giờ dự án**. Hai bài mỗi ngày dự án, mỗi bài 3 giờ, chia thành hai phiên 90 phút. Nghỉ giữa các phiên. Trên web, bài trễ tự dời sang ngày dự án còn chỗ, kể cả sau tuần 10.
-- **27 giờ DSA C++17**. 18 bài chính và 18 buổi tự kiểm, mỗi buổi 45 phút. Có ví dụ C++17 và Java để đối chiếu. Đo đầu vào trước bài đầu tiên. Từ C2, mỗi biến thể ôn kỹ thuật của chương trước. Khi dời lịch, giữ tối thiểu 7 ngày giữa đề gốc và biến thể.
-- **27 giờ tiếng Anh**. Mỗi chương có 3 lần 30 phút. Hỏi rõ yêu cầu, viết PR dưới 120 từ, sau đó demo 90 giây và trả lời câu hỏi kỹ thuật.
-- **Một sản phẩm**. Spring Boot, PostgreSQL, worker và mô hình chạy trên CPU. [Đối chiếu từng mục PayAI cũ](../docs/minipay-payai.md) và [lịch NVIDIA](legacy-planner.md) nằm ngoài 270 giờ.
-
-**Cách tra** · C5.2 là bài 2 của chương 5. Bấm tên bài để xem ngày học, nội dung và cách tự kiểm. Chọn **Học qua hình** để mở sổ tay. DSA có lịch ôn riêng, mã chương trên bài DSA xác định chủ đề thuật toán.
+Nếu đi theo thứ tự gợi ý, 90 giờ đầu gồm 45 giờ backend, 27 giờ kiểm chứng hệ thống và 18 giờ thử nghiệm. Các phần [tự kiểm A–G](../docs/payai-80-20.md) đã nằm trong ngân sách. Bạn có thể vào CS50P ngay và quay lại C7.1 để thực hành sau.
 
 ### Tuần 1 · 28/12–03/01 · 30 giờ
 
-| Ngày | Dự án theo thứ tự | Bổ trợ | Tổng |
+| Ngày | Gợi ý dự án | Bổ trợ | Tổng |
 |---|---|---|---|
-| T2 28/12 | [C1.1 Khởi tạo PayAI](#pay-w01-1)<br>[C1.2 Định nghĩa lệnh chuyển tiền](#pay-w01-2) | [Anh · Hỏi rõ yêu cầu · C1](#c1) · [Học qua hình](../payai/learn/index.html#english-1-1)<br>[Đo đầu vào · C1](#c1) · [Học qua hình](../payai/learn/index.html#transfer-1) | 7h15 |
-| T3 29/12 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C1](#c1) · [Học qua hình](../payai/learn/index.html#english-1-2)<br>[DSA #1 Two Sum · C1](#c1) · [Học qua hình](../payai/learn/index.html#drill-1) | 1h15 |
-| T4 30/12 | [C1.3 Từ ticket mơ hồ đến hợp đồng HTTP](#pay-w01-3)<br>[C1.4 Thiết lập kiểm tra cho mỗi PR](#pay-w01-4) | [Anh · Demo 90 giây và trả lời câu hỏi · C1](#c1) · [Học qua hình](../payai/learn/index.html#english-1-3) | 6h30 |
-| T5 31/12 | [C2.1 Khởi động PostgreSQL](#pay-w02-1)<br>[C2.2 Lưu lệnh chờ xử lý](#pay-w02-2) | [Anh · Hỏi rõ yêu cầu · C2](#c2) · [Học qua hình](../payai/learn/index.html#english-2-1)<br>[DSA #125 Valid Palindrome · C2](#c2) · [Học qua hình](../payai/learn/index.html#drill-2) | 7h15 |
+| T2 28/12 | [C1.1 Khởi tạo PayAI](#pay-w01-1)<br>[C1.2 Định nghĩa lệnh chuyển tiền](#pay-w01-2) | [Lần theo luồng · C1](#c1) · [Học qua hình](../payai/learn/index.html#trace-1)<br>[Thử tình huống lỗi · C1](#c1) · [Học qua hình](../payai/learn/index.html#fault-1) | 7h15 |
+| T3 29/12 | Ôn nhẹ | [Đọc mã và dự đoán · C1](#c1) · [Học qua hình](../payai/learn/index.html#read-1)<br>[Đối chiếu kết quả · C1](#c1) · [Học qua hình](../payai/learn/index.html#audit-1) | 1h15 |
+| T4 30/12 | [C1.3 Từ ticket mơ hồ đến hợp đồng HTTP](#pay-w01-3)<br>[C1.4 Thiết lập kiểm tra cho mỗi PR](#pay-w01-4) | [Bảo vệ quyết định · C1](#c1) · [Học qua hình](../payai/learn/index.html#explain-1) | 6h30 |
+| T5 31/12 | [C2.1 Khởi động PostgreSQL](#pay-w02-1)<br>[C2.2 Lưu lệnh chờ xử lý](#pay-w02-2) | [Lần theo luồng · C2](#c2) · [Học qua hình](../payai/learn/index.html#trace-2)<br>[Thử tình huống lỗi · C2](#c2) · [Học qua hình](../payai/learn/index.html#fault-2) | 7h15 |
 | T6 01/01 | Nghỉ | — | 0h |
-| T7 02/01 | [C2.3 Đọc mã và giữ tương thích API](#pay-w02-3)<br>[C2.4 Kiểm thử bằng Testcontainers](#pay-w02-4) | [Anh · Viết PR dưới 120 từ · C2](#c2) · [Học qua hình](../payai/learn/index.html#english-2-2) | 6h30 |
-| CN 03/01 | Ôn nhẹ | [Anh · Demo 90 giây và trả lời câu hỏi · C2](#c2) · [Học qua hình](../payai/learn/index.html#english-2-3)<br>[DSA #3 Longest Substring Without Repeating Characters · C3](#c3) · [Học qua hình](../payai/learn/index.html#drill-3) | 1h15 |
+| T7 02/01 | [C2.3 Đọc mã và giữ tương thích API](#pay-w02-3)<br>[C2.4 Kiểm thử bằng Testcontainers](#pay-w02-4) | [Đọc mã và dự đoán · C2](#c2) · [Học qua hình](../payai/learn/index.html#read-2) | 6h30 |
+| CN 03/01 | Ôn nhẹ | [Bảo vệ quyết định · C2](#c2) · [Học qua hình](../payai/learn/index.html#explain-2)<br>[Đối chiếu kết quả · C2](#c2) · [Học qua hình](../payai/learn/index.html#audit-2) | 1h15 |
 
 ### Tuần 2 · 04/01–10/01 · 30 giờ
 
-| Ngày | Dự án theo thứ tự | Bổ trợ | Tổng |
+| Ngày | Gợi ý dự án | Bổ trợ | Tổng |
 |---|---|---|---|
-| T2 04/01 | [C3.1 Vẽ ranh giới tin cậy](#pay-w03-1)<br>[C3.2 Nhận danh tính từ máy chủ](#pay-w03-2) | [Anh · Hỏi rõ yêu cầu · C3](#c3) · [Học qua hình](../payai/learn/index.html#english-3-1)<br>[DSA #20 Valid Parentheses · C4](#c4) · [Học qua hình](../payai/learn/index.html#drill-4) | 7h15 |
-| T3 05/01 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C3](#c3) · [Học qua hình](../payai/learn/index.html#english-3-2)<br>[Biến thể bài DSA 1 · C2](#c2) · [Học qua hình](../payai/learn/index.html#transfer-2) | 1h15 |
-| T4 06/01 | [C3.3 Giới hạn quyền theo ví](#pay-w03-3)<br>[C3.4 Review thay đổi và chốt v0.0](#pay-w03-4) **+ nghiệm thu** | [Anh · Demo 90 giây và trả lời câu hỏi · C3](#c3) · [Học qua hình](../payai/learn/index.html#english-3-3) | 6h30 |
-| T5 07/01 | [C4.1 Mô hình hóa bút toán](#pay-w04-1)<br>[C4.2 Trừ và cộng trong một transaction](#pay-w04-2) | [Anh · Hỏi rõ yêu cầu · C4](#c4) · [Học qua hình](../payai/learn/index.html#english-4-1)<br>[DSA #704 Binary Search · C5](#c5) · [Học qua hình](../payai/learn/index.html#drill-5) | 7h15 |
-| T6 08/01 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C4](#c4) · [Học qua hình](../payai/learn/index.html#english-4-2)<br>[Biến thể bài DSA 2 · C3](#c3) · [Học qua hình](../payai/learn/index.html#transfer-3) | 1h15 |
-| T7 09/01 | [C4.3 Mô phỏng lỗi giữa hai lần ghi](#pay-w04-3)<br>[C4.4 Đối soát dữ liệu](#pay-w04-4) | [Anh · Demo 90 giây và trả lời câu hỏi · C4](#c4) · [Học qua hình](../payai/learn/index.html#english-4-3) | 6h30 |
+| T2 04/01 | [C3.1 Vẽ ranh giới tin cậy](#pay-w03-1)<br>[C3.2 Nhận danh tính từ máy chủ](#pay-w03-2) | [Lần theo luồng · C3](#c3) · [Học qua hình](../payai/learn/index.html#trace-3)<br>[Thử tình huống lỗi · C3](#c3) · [Học qua hình](../payai/learn/index.html#fault-3) | 7h15 |
+| T3 05/01 | Ôn nhẹ | [Đọc mã và dự đoán · C3](#c3) · [Học qua hình](../payai/learn/index.html#read-3)<br>[Đối chiếu kết quả · C3](#c3) · [Học qua hình](../payai/learn/index.html#audit-3) | 1h15 |
+| T4 06/01 | [C3.3 Giới hạn quyền theo ví](#pay-w03-3)<br>[C3.4 Review thay đổi và chốt v0.0](#pay-w03-4) **+ nghiệm thu** | [Bảo vệ quyết định · C3](#c3) · [Học qua hình](../payai/learn/index.html#explain-3) | 6h30 |
+| T5 07/01 | [C4.1 Mô hình hóa bút toán](#pay-w04-1)<br>[C4.2 Trừ và cộng trong một transaction](#pay-w04-2) | [Lần theo luồng · C4](#c4) · [Học qua hình](../payai/learn/index.html#trace-4)<br>[Thử tình huống lỗi · C4](#c4) · [Học qua hình](../payai/learn/index.html#fault-4) | 7h15 |
+| T6 08/01 | Ôn nhẹ | [Đọc mã và dự đoán · C4](#c4) · [Học qua hình](../payai/learn/index.html#read-4)<br>[Đối chiếu kết quả · C4](#c4) · [Học qua hình](../payai/learn/index.html#audit-4) | 1h15 |
+| T7 09/01 | [C4.3 Mô phỏng lỗi giữa hai lần ghi](#pay-w04-3)<br>[C4.4 Đối soát dữ liệu](#pay-w04-4) | [Bảo vệ quyết định · C4](#c4) · [Học qua hình](../payai/learn/index.html#explain-4) | 6h30 |
 | CN 10/01 | Nghỉ | — | 0h |
 
 ### Tuần 3 · 11/01–17/01 · 30 giờ
 
-| Ngày | Dự án theo thứ tự | Bổ trợ | Tổng |
+| Ngày | Gợi ý dự án | Bổ trợ | Tổng |
 |---|---|---|---|
-| T2 11/01 | [C5.1 Định nghĩa khóa chống lặp](#pay-w05-1)<br>[C5.2 Thử mất phản hồi sau commit](#pay-w05-2) | [Anh · Hỏi rõ yêu cầu · C5](#c5) · [Học qua hình](../payai/learn/index.html#english-5-1)<br>[DSA #102 Binary Tree Level Order Traversal · C6](#c6) · [Học qua hình](../payai/learn/index.html#drill-6) | 7h15 |
-| T3 12/01 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C5](#c5) · [Học qua hình](../payai/learn/index.html#english-5-2)<br>[Biến thể bài DSA 3 · C4](#c4) · [Học qua hình](../payai/learn/index.html#transfer-4) | 1h15 |
-| T4 13/01 | [C5.3 Kiểm thử ví nóng](#pay-w05-3)<br>[C5.4 Đo hai cách khóa và chốt retry](#pay-w05-4) | [Anh · Demo 90 giây và trả lời câu hỏi · C5](#c5) · [Học qua hình](../payai/learn/index.html#english-5-3) | 6h30 |
-| T5 14/01 | [C6.1 Lưu sự kiện cùng giao dịch](#pay-w06-1)<br>[C6.2 Xây worker phát sự kiện](#pay-w06-2) | [Anh · Hỏi rõ yêu cầu · C6](#c6) · [Học qua hình](../payai/learn/index.html#english-6-1)<br>[DSA #56 Merge Intervals · C7](#c7) · [Học qua hình](../payai/learn/index.html#drill-7) | 7h15 |
-| T6 15/01 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C6](#c6) · [Học qua hình](../payai/learn/index.html#english-6-2)<br>[Biến thể bài DSA 4 · C5](#c5) · [Học qua hình](../payai/learn/index.html#transfer-5) | 1h15 |
-| T7 16/01 | [C6.3 Khử trùng và cô lập lỗi](#pay-w06-3)<br>[C6.4 Chốt bản giao dịch v0.1](#pay-w06-4) **+ nghiệm thu** | [Anh · Demo 90 giây và trả lời câu hỏi · C6](#c6) · [Học qua hình](../payai/learn/index.html#english-6-3) | 6h30 |
+| T2 11/01 | [C5.1 Định nghĩa khóa chống lặp](#pay-w05-1)<br>[C5.2 Thử mất phản hồi sau commit](#pay-w05-2) | [Lần theo luồng · C5](#c5) · [Học qua hình](../payai/learn/index.html#trace-5)<br>[Thử tình huống lỗi · C5](#c5) · [Học qua hình](../payai/learn/index.html#fault-5) | 7h15 |
+| T3 12/01 | Ôn nhẹ | [Đọc mã và dự đoán · C5](#c5) · [Học qua hình](../payai/learn/index.html#read-5)<br>[Đối chiếu kết quả · C5](#c5) · [Học qua hình](../payai/learn/index.html#audit-5) | 1h15 |
+| T4 13/01 | [C5.3 Kiểm thử ví nóng](#pay-w05-3)<br>[C5.4 Đo hai cách khóa và chốt retry](#pay-w05-4) | [Bảo vệ quyết định · C5](#c5) · [Học qua hình](../payai/learn/index.html#explain-5) | 6h30 |
+| T5 14/01 | [C6.1 Lưu sự kiện cùng giao dịch](#pay-w06-1)<br>[C6.2 Xây worker phát sự kiện](#pay-w06-2) | [Lần theo luồng · C6](#c6) · [Học qua hình](../payai/learn/index.html#trace-6)<br>[Thử tình huống lỗi · C6](#c6) · [Học qua hình](../payai/learn/index.html#fault-6) | 7h15 |
+| T6 15/01 | Ôn nhẹ | [Đọc mã và dự đoán · C6](#c6) · [Học qua hình](../payai/learn/index.html#read-6)<br>[Đối chiếu kết quả · C6](#c6) · [Học qua hình](../payai/learn/index.html#audit-6) | 1h15 |
+| T7 16/01 | [C6.3 Khử trùng và cô lập lỗi](#pay-w06-3)<br>[C6.4 Chốt bản giao dịch v0.1](#pay-w06-4) **+ nghiệm thu** | [Bảo vệ quyết định · C6](#c6) · [Học qua hình](../payai/learn/index.html#explain-6) | 6h30 |
 | CN 17/01 | Nghỉ | — | 0h |
 
 ### Tuần 4 · 18/01–24/01 · 30 giờ
 
-| Ngày | Dự án theo thứ tự | Bổ trợ | Tổng |
+| Ngày | Gợi ý dự án | Bổ trợ | Tổng |
 |---|---|---|---|
-| T2 18/01 | [C7.1 Đọc dữ liệu bằng Python](#pay-w07-1)<br>[C7.2 Hiểu dữ liệu AML tổng hợp](#pay-w07-2) | [Anh · Hỏi rõ yêu cầu · C7](#c7) · [Học qua hình](../payai/learn/index.html#english-7-1)<br>[DSA #347 Top K Frequent Elements · C8](#c8) · [Học qua hình](../payai/learn/index.html#drill-8) | 7h15 |
-| T3 19/01 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C7](#c7) · [Học qua hình](../payai/learn/index.html#english-7-2)<br>[Biến thể bài DSA 5 · C6](#c6) · [Học qua hình](../payai/learn/index.html#transfer-6) | 1h15 |
-| T4 20/01 | [C7.3 Chia tập theo thời gian](#pay-w07-3)<br>[C7.4 Tạo đặc trưng quá khứ](#pay-w07-4) | [Anh · Demo 90 giây và trả lời câu hỏi · C7](#c7) · [Học qua hình](../payai/learn/index.html#english-7-3) | 6h30 |
-| T5 21/01 | [C8.1 Đặt ngân sách kiểm tra](#pay-w08-1)<br>[C8.2 So sánh quy tắc đơn giản](#pay-w08-2) | [Anh · Hỏi rõ yêu cầu · C8](#c8) · [Học qua hình](../payai/learn/index.html#english-8-1)<br>[DSA #54 Spiral Matrix · C9](#c9) · [Học qua hình](../payai/learn/index.html#drill-9) | 7h15 |
-| T6 22/01 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C8](#c8) · [Học qua hình](../payai/learn/index.html#english-8-2)<br>[Biến thể bài DSA 6 · C7](#c7) · [Học qua hình](../payai/learn/index.html#transfer-7) | 1h15 |
-| T7 23/01 | [C8.3 Huấn luyện hồi quy logistic](#pay-w08-3)<br>[C8.4 Phân tích cảnh báo sai và bỏ sót](#pay-w08-4) | [Anh · Demo 90 giây và trả lời câu hỏi · C8](#c8) · [Học qua hình](../payai/learn/index.html#english-8-3) | 6h30 |
+| T2 18/01 | [C7.1 Đọc dữ liệu bằng Python](#pay-w07-1)<br>[C7.2 Hiểu dữ liệu AML tổng hợp](#pay-w07-2) | [Lần theo luồng · C7](#c7) · [Học qua hình](../payai/learn/index.html#trace-7)<br>[Thử tình huống lỗi · C7](#c7) · [Học qua hình](../payai/learn/index.html#fault-7) | 7h15 |
+| T3 19/01 | Ôn nhẹ | [Đọc mã và dự đoán · C7](#c7) · [Học qua hình](../payai/learn/index.html#read-7)<br>[Đối chiếu kết quả · C7](#c7) · [Học qua hình](../payai/learn/index.html#audit-7) | 1h15 |
+| T4 20/01 | [C7.3 Chia tập theo thời gian](#pay-w07-3)<br>[C7.4 Tạo đặc trưng quá khứ](#pay-w07-4) | [Bảo vệ quyết định · C7](#c7) · [Học qua hình](../payai/learn/index.html#explain-7) | 6h30 |
+| T5 21/01 | [C8.1 Đặt ngân sách kiểm tra](#pay-w08-1)<br>[C8.2 So sánh quy tắc đơn giản](#pay-w08-2) | [Lần theo luồng · C8](#c8) · [Học qua hình](../payai/learn/index.html#trace-8)<br>[Thử tình huống lỗi · C8](#c8) · [Học qua hình](../payai/learn/index.html#fault-8) | 7h15 |
+| T6 22/01 | Ôn nhẹ | [Đọc mã và dự đoán · C8](#c8) · [Học qua hình](../payai/learn/index.html#read-8)<br>[Đối chiếu kết quả · C8](#c8) · [Học qua hình](../payai/learn/index.html#audit-8) | 1h15 |
+| T7 23/01 | [C8.3 Huấn luyện hồi quy logistic](#pay-w08-3)<br>[C8.4 Phân tích cảnh báo sai và bỏ sót](#pay-w08-4) | [Bảo vệ quyết định · C8](#c8) · [Học qua hình](../payai/learn/index.html#explain-8) | 6h30 |
 | CN 24/01 | Nghỉ | — | 0h |
 
 ### Tuần 5 · 25/01–31/01 · 30 giờ
 
-| Ngày | Dự án theo thứ tự | Bổ trợ | Tổng |
+| Ngày | Gợi ý dự án | Bổ trợ | Tổng |
 |---|---|---|---|
-| T2 25/01 | [C9.1 Học tensor qua một batch](#pay-w09-1)<br>[C9.2 Viết vòng lặp huấn luyện](#pay-w09-2) | [Anh · Hỏi rõ yêu cầu · C9](#c9) · [Học qua hình](../payai/learn/index.html#english-9-1)<br>[DSA #36 Valid Sudoku · C10](#c10) · [Học qua hình](../payai/learn/index.html#drill-10) | 7h15 |
-| T3 26/01 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C9](#c9) · [Học qua hình](../payai/learn/index.html#english-9-2)<br>[Biến thể bài DSA 7 · C8](#c8) · [Học qua hình](../payai/learn/index.html#transfer-8) | 1h15 |
-| T4 27/01 | [C9.3 Chọn checkpoint](#pay-w09-3)<br>[C9.4 Đánh giá trên tập giữ kín](#pay-w09-4) **+ nghiệm thu** | [Anh · Demo 90 giây và trả lời câu hỏi · C9](#c9) · [Học qua hình](../payai/learn/index.html#english-9-3) | 6h30 |
-| T5 28/01 | [C10.1 Khóa hợp đồng đầu vào](#pay-w10-1)<br>[C10.2 Xuất mô hình ở chế độ đánh giá](#pay-w10-2) | [Anh · Hỏi rõ yêu cầu · C10](#c10) · [Học qua hình](../payai/learn/index.html#english-10-1)<br>[DSA #155 Min Stack · C11](#c11) · [Học qua hình](../payai/learn/index.html#drill-11) | 7h15 |
-| T6 29/01 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C10](#c10) · [Học qua hình](../payai/learn/index.html#english-10-2)<br>[Biến thể bài DSA 8 · C9](#c9) · [Học qua hình](../payai/learn/index.html#transfer-9) | 1h15 |
-| T7 30/01 | [C10.3 Chấm điểm trên JVM](#pay-w10-3)<br>[C10.4 Đối chiếu Java và Python](#pay-w10-4) | [Anh · Demo 90 giây và trả lời câu hỏi · C10](#c10) · [Học qua hình](../payai/learn/index.html#english-10-3) | 6h30 |
+| T2 25/01 | [C9.1 Học tensor qua một batch](#pay-w09-1)<br>[C9.2 Viết vòng lặp huấn luyện](#pay-w09-2) | [Lần theo luồng · C9](#c9) · [Học qua hình](../payai/learn/index.html#trace-9)<br>[Thử tình huống lỗi · C9](#c9) · [Học qua hình](../payai/learn/index.html#fault-9) | 7h15 |
+| T3 26/01 | Ôn nhẹ | [Đọc mã và dự đoán · C9](#c9) · [Học qua hình](../payai/learn/index.html#read-9)<br>[Đối chiếu kết quả · C9](#c9) · [Học qua hình](../payai/learn/index.html#audit-9) | 1h15 |
+| T4 27/01 | [C9.3 Chọn checkpoint](#pay-w09-3)<br>[C9.4 Đánh giá trên tập giữ kín](#pay-w09-4) **+ nghiệm thu** | [Bảo vệ quyết định · C9](#c9) · [Học qua hình](../payai/learn/index.html#explain-9) | 6h30 |
+| T5 28/01 | [C10.1 Khóa hợp đồng đầu vào](#pay-w10-1)<br>[C10.2 Xuất mô hình ở chế độ đánh giá](#pay-w10-2) | [Lần theo luồng · C10](#c10) · [Học qua hình](../payai/learn/index.html#trace-10)<br>[Thử tình huống lỗi · C10](#c10) · [Học qua hình](../payai/learn/index.html#fault-10) | 7h15 |
+| T6 29/01 | Ôn nhẹ | [Đọc mã và dự đoán · C10](#c10) · [Học qua hình](../payai/learn/index.html#read-10)<br>[Đối chiếu kết quả · C10](#c10) · [Học qua hình](../payai/learn/index.html#audit-10) | 1h15 |
+| T7 30/01 | [C10.3 Chấm điểm trên JVM](#pay-w10-3)<br>[C10.4 Đối chiếu Java và Python](#pay-w10-4) | [Bảo vệ quyết định · C10](#c10) · [Học qua hình](../payai/learn/index.html#explain-10) | 6h30 |
 | CN 31/01 | Nghỉ | — | 0h |
 
 ### Tuần 6 · 01/02–07/02 · 15 giờ
 
-| Ngày | Dự án theo thứ tự | Bổ trợ | Tổng |
+| Ngày | Gợi ý dự án | Bổ trợ | Tổng |
 |---|---|---|---|
-| T2 01/02 | [C11.1 Tạo đặc trưng trực tuyến](#pay-w11-1)<br>[C11.2 Nối consumer với ONNX](#pay-w11-2) | [Anh · Hỏi rõ yêu cầu · C11](#c11) · [Học qua hình](../payai/learn/index.html#english-11-1)<br>[DSA #198 House Robber · C12](#c12) · [Học qua hình](../payai/learn/index.html#drill-12) | 7h15 |
-| T3 02/02 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C11](#c11) · [Học qua hình](../payai/learn/index.html#english-11-2)<br>[Biến thể bài DSA 9 · C10](#c10) · [Học qua hình](../payai/learn/index.html#transfer-10) | 1h15 |
-| T4 03/02 | [C11.3 Tạo hàng chờ rà soát](#pay-w11-3)<br>[C11.4 Xử lý khi mô hình hỏng](#pay-w11-4) | [Anh · Demo 90 giây và trả lời câu hỏi · C11](#c11) · [Học qua hình](../payai/learn/index.html#english-11-3) | 6h30 |
+| T2 01/02 | [C11.1 Tạo đặc trưng trực tuyến](#pay-w11-1)<br>[C11.2 Nối consumer với ONNX](#pay-w11-2) | [Lần theo luồng · C11](#c11) · [Học qua hình](../payai/learn/index.html#trace-11)<br>[Thử tình huống lỗi · C11](#c11) · [Học qua hình](../payai/learn/index.html#fault-11) | 7h15 |
+| T3 02/02 | Ôn nhẹ | [Đọc mã và dự đoán · C11](#c11) · [Học qua hình](../payai/learn/index.html#read-11)<br>[Đối chiếu kết quả · C11](#c11) · [Học qua hình](../payai/learn/index.html#audit-11) | 1h15 |
+| T4 03/02 | [C11.3 Tạo hàng chờ rà soát](#pay-w11-3)<br>[C11.4 Xử lý khi mô hình hỏng](#pay-w11-4) | [Bảo vệ quyết định · C11](#c11) · [Học qua hình](../payai/learn/index.html#explain-11) | 6h30 |
 | T5 04/02 | Nghỉ | — | 0h |
 | T6 05/02 | Nghỉ | — | 0h |
 | T7 06/02 | Nghỉ | — | 0h |
@@ -107,50 +92,50 @@ Mở **Sổ nhiệm vụ → Lịch 10 tuần** trong tiện ích hoặc **Nhi�
 
 ### Tuần 7 · 08/02–14/02 · 15 giờ
 
-| Ngày | Dự án theo thứ tự | Bổ trợ | Tổng |
+| Ngày | Gợi ý dự án | Bổ trợ | Tổng |
 |---|---|---|---|
 | T2 08/02 | Nghỉ | — | 0h |
 | T3 09/02 | Nghỉ | — | 0h |
 | T4 10/02 | Nghỉ | — | 0h |
-| T5 11/02 | [C12.1 Đặt chỉ số vận hành](#pay-w12-1)<br>[C12.2 Theo dõi chất lượng đầu vào](#pay-w12-2) | [Anh · Hỏi rõ yêu cầu · C12](#c12) · [Học qua hình](../payai/learn/index.html#english-12-1)<br>[DSA #703 Kth Largest Element in a Stream · C13](#c13) · [Học qua hình](../payai/learn/index.html#drill-13) | 7h15 |
-| T6 12/02 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C12](#c12) · [Học qua hình](../payai/learn/index.html#english-12-2)<br>[Biến thể bài DSA 10 · C11](#c11) · [Học qua hình](../payai/learn/index.html#transfer-11) | 1h15 |
-| T7 13/02 | [C12.3 So sánh hai phiên bản](#pay-w12-3)<br>[C12.4 Diễn tập quay lui](#pay-w12-4) **+ nghiệm thu** | [Anh · Demo 90 giây và trả lời câu hỏi · C12](#c12) · [Học qua hình](../payai/learn/index.html#english-12-3) | 6h30 |
+| T5 11/02 | [C12.1 Đặt chỉ số vận hành](#pay-w12-1)<br>[C12.2 Theo dõi chất lượng đầu vào](#pay-w12-2) | [Lần theo luồng · C12](#c12) · [Học qua hình](../payai/learn/index.html#trace-12)<br>[Thử tình huống lỗi · C12](#c12) · [Học qua hình](../payai/learn/index.html#fault-12) | 7h15 |
+| T6 12/02 | Ôn nhẹ | [Đọc mã và dự đoán · C12](#c12) · [Học qua hình](../payai/learn/index.html#read-12)<br>[Đối chiếu kết quả · C12](#c12) · [Học qua hình](../payai/learn/index.html#audit-12) | 1h15 |
+| T7 13/02 | [C12.3 So sánh hai phiên bản](#pay-w12-3)<br>[C12.4 Diễn tập quay lui](#pay-w12-4) **+ nghiệm thu** | [Bảo vệ quyết định · C12](#c12) · [Học qua hình](../payai/learn/index.html#explain-12) | 6h30 |
 | CN 14/02 | Nghỉ | — | 0h |
 
 ### Tuần 8 · 15/02–21/02 · 30 giờ
 
-| Ngày | Dự án theo thứ tự | Bổ trợ | Tổng |
+| Ngày | Gợi ý dự án | Bổ trợ | Tổng |
 |---|---|---|---|
-| T2 15/02 | [C13.1 Chốt kịch bản đo](#pay-w13-1)<br>[C13.2 Tạo tải có tốc độ đến cố định](#pay-w13-2) | [Anh · Hỏi rõ yêu cầu · C13](#c13) · [Học qua hình](../payai/learn/index.html#english-13-1)<br>[DSA #128 Longest Consecutive Sequence · C14](#c14) · [Học qua hình](../payai/learn/index.html#drill-14) | 7h15 |
-| T3 16/02 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C13](#c13) · [Học qua hình](../payai/learn/index.html#english-13-2)<br>[Biến thể bài DSA 11 · C12](#c12) · [Học qua hình](../payai/learn/index.html#transfer-12) | 1h15 |
-| T4 17/02 | [C13.3 Đo hai đường xử lý](#pay-w13-3)<br>[C13.4 Tái lập kết quả](#pay-w13-4) | [Anh · Demo 90 giây và trả lời câu hỏi · C13](#c13) · [Học qua hình](../payai/learn/index.html#english-13-3) | 6h30 |
-| T5 18/02 | [C14.1 Xác định điểm nghẽn](#pay-w14-1)<br>[C14.2 Thay đổi một biến](#pay-w14-2) | [Anh · Hỏi rõ yêu cầu · C14](#c14) · [Học qua hình](../payai/learn/index.html#english-14-1)<br>[DSA #567 Permutation in String · C15](#c15) · [Học qua hình](../payai/learn/index.html#drill-15) | 7h15 |
-| T6 19/02 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C14](#c14) · [Học qua hình](../payai/learn/index.html#english-14-2)<br>[Biến thể bài DSA 12 · C13](#c13) · [Học qua hình](../payai/learn/index.html#transfer-13) | 1h15 |
-| T7 20/02 | [C14.3 Thử bác bỏ giả thuyết hiệu năng](#pay-w14-3)<br>[C14.4 Quyết định giữ hay bỏ](#pay-w14-4) | [Anh · Demo 90 giây và trả lời câu hỏi · C14](#c14) · [Học qua hình](../payai/learn/index.html#english-14-3) | 6h30 |
+| T2 15/02 | [C13.1 Chốt kịch bản đo](#pay-w13-1)<br>[C13.2 Tạo tải có tốc độ đến cố định](#pay-w13-2) | [Lần theo luồng · C13](#c13) · [Học qua hình](../payai/learn/index.html#trace-13)<br>[Thử tình huống lỗi · C13](#c13) · [Học qua hình](../payai/learn/index.html#fault-13) | 7h15 |
+| T3 16/02 | Ôn nhẹ | [Đọc mã và dự đoán · C13](#c13) · [Học qua hình](../payai/learn/index.html#read-13)<br>[Đối chiếu kết quả · C13](#c13) · [Học qua hình](../payai/learn/index.html#audit-13) | 1h15 |
+| T4 17/02 | [C13.3 Đo hai đường xử lý](#pay-w13-3)<br>[C13.4 Tái lập kết quả](#pay-w13-4) | [Bảo vệ quyết định · C13](#c13) · [Học qua hình](../payai/learn/index.html#explain-13) | 6h30 |
+| T5 18/02 | [C14.1 Xác định điểm nghẽn](#pay-w14-1)<br>[C14.2 Thay đổi một biến](#pay-w14-2) | [Lần theo luồng · C14](#c14) · [Học qua hình](../payai/learn/index.html#trace-14)<br>[Thử tình huống lỗi · C14](#c14) · [Học qua hình](../payai/learn/index.html#fault-14) | 7h15 |
+| T6 19/02 | Ôn nhẹ | [Đọc mã và dự đoán · C14](#c14) · [Học qua hình](../payai/learn/index.html#read-14)<br>[Đối chiếu kết quả · C14](#c14) · [Học qua hình](../payai/learn/index.html#audit-14) | 1h15 |
+| T7 20/02 | [C14.3 Thử bác bỏ giả thuyết hiệu năng](#pay-w14-3)<br>[C14.4 Quyết định giữ hay bỏ](#pay-w14-4) | [Bảo vệ quyết định · C14](#c14) · [Học qua hình](../payai/learn/index.html#explain-14) | 6h30 |
 | CN 21/02 | Nghỉ | — | 0h |
 
 ### Tuần 9 · 22/02–28/02 · 30 giờ
 
-| Ngày | Dự án theo thứ tự | Bổ trợ | Tổng |
+| Ngày | Gợi ý dự án | Bổ trợ | Tổng |
 |---|---|---|---|
-| T2 22/02 | [C15.1 Đọc codebase và chốt yêu cầu](#pay-w15-1)<br>[C15.2 Giao một thay đổi tương thích](#pay-w15-2) | [Anh · Hỏi rõ yêu cầu · C15](#c15) · [Học qua hình](../payai/learn/index.html#english-15-1)<br>[DSA #207 Course Schedule · C16](#c16) · [Học qua hình](../payai/learn/index.html#drill-16) | 7h15 |
-| T3 23/02 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C15](#c15) · [Học qua hình](../payai/learn/index.html#english-15-2)<br>[Biến thể bài DSA 13 · C14](#c14) · [Học qua hình](../payai/learn/index.html#transfer-14) | 1h15 |
-| T4 24/02 | [C15.3 Đọc PR và xử lý phản hồi](#pay-w15-3)<br>[C15.4 Sửa lỗi từ ticket của người khác](#pay-w15-4) **+ nghiệm thu** | [Anh · Demo 90 giây và trả lời câu hỏi · C15](#c15) · [Học qua hình](../payai/learn/index.html#english-15-3) | 6h30 |
-| T5 25/02 | [C16.1 Đóng gói dịch vụ](#pay-w16-1)<br>[C16.2 Rà soát trước phát hành](#pay-w16-2) | [Anh · Hỏi rõ yêu cầu · C16](#c16) · [Học qua hình](../payai/learn/index.html#english-16-1)<br>[DSA #621 Task Scheduler · C17](#c17) · [Học qua hình](../payai/learn/index.html#drill-17) | 7h15 |
-| T6 26/02 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C16](#c16) · [Học qua hình](../payai/learn/index.html#english-16-2)<br>[Biến thể bài DSA 14 · C15](#c15) · [Học qua hình](../payai/learn/index.html#transfer-15) | 1h15 |
-| T7 27/02 | [C16.3 Khôi phục dữ liệu](#pay-w16-3)<br>[C16.4 Diễn tập sự cố](#pay-w16-4) | [Anh · Demo 90 giây và trả lời câu hỏi · C16](#c16) · [Học qua hình](../payai/learn/index.html#english-16-3) | 6h30 |
+| T2 22/02 | [C15.1 Đọc codebase và chốt yêu cầu](#pay-w15-1)<br>[C15.2 Giao một thay đổi tương thích](#pay-w15-2) | [Lần theo luồng · C15](#c15) · [Học qua hình](../payai/learn/index.html#trace-15)<br>[Thử tình huống lỗi · C15](#c15) · [Học qua hình](../payai/learn/index.html#fault-15) | 7h15 |
+| T3 23/02 | Ôn nhẹ | [Đọc mã và dự đoán · C15](#c15) · [Học qua hình](../payai/learn/index.html#read-15)<br>[Đối chiếu kết quả · C15](#c15) · [Học qua hình](../payai/learn/index.html#audit-15) | 1h15 |
+| T4 24/02 | [C15.3 Đọc PR và xử lý phản hồi](#pay-w15-3)<br>[C15.4 Sửa lỗi từ ticket của người khác](#pay-w15-4) **+ nghiệm thu** | [Bảo vệ quyết định · C15](#c15) · [Học qua hình](../payai/learn/index.html#explain-15) | 6h30 |
+| T5 25/02 | [C16.1 Đóng gói dịch vụ](#pay-w16-1)<br>[C16.2 Rà soát trước phát hành](#pay-w16-2) | [Lần theo luồng · C16](#c16) · [Học qua hình](../payai/learn/index.html#trace-16)<br>[Thử tình huống lỗi · C16](#c16) · [Học qua hình](../payai/learn/index.html#fault-16) | 7h15 |
+| T6 26/02 | Ôn nhẹ | [Đọc mã và dự đoán · C16](#c16) · [Học qua hình](../payai/learn/index.html#read-16)<br>[Đối chiếu kết quả · C16](#c16) · [Học qua hình](../payai/learn/index.html#audit-16) | 1h15 |
+| T7 27/02 | [C16.3 Khôi phục dữ liệu](#pay-w16-3)<br>[C16.4 Diễn tập sự cố](#pay-w16-4) | [Bảo vệ quyết định · C16](#c16) · [Học qua hình](../payai/learn/index.html#explain-16) | 6h30 |
 | CN 28/02 | Nghỉ | — | 0h |
 
 ### Tuần 10 · 01/03–07/03 · 30 giờ
 
-| Ngày | Dự án theo thứ tự | Bổ trợ | Tổng |
+| Ngày | Gợi ý dự án | Bổ trợ | Tổng |
 |---|---|---|---|
-| T2 01/03 | [C17.1 Viết README cho người review](#pay-w17-1)<br>[C17.2 Quay demo kỹ thuật](#pay-w17-2) | [Anh · Hỏi rõ yêu cầu · C17](#c17) · [Học qua hình](../payai/learn/index.html#english-17-1)<br>[DSA #146 LRU Cache · C18](#c18) · [Học qua hình](../payai/learn/index.html#drill-18) | 7h15 |
-| T3 02/03 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C17](#c17) · [Học qua hình](../payai/learn/index.html#english-17-2)<br>[Biến thể bài DSA 15 · C16](#c16) · [Học qua hình](../payai/learn/index.html#transfer-16) | 1h15 |
-| T4 03/03 | [C17.3 Đối chiếu hồ sơ với vị trí](#pay-w17-3)<br>[C17.4 Phỏng vấn thử có câu hỏi bất ngờ](#pay-w17-4) | [Anh · Demo 90 giây và trả lời câu hỏi · C17](#c17) · [Học qua hình](../payai/learn/index.html#english-17-3) | 6h30 |
-| T5 04/03 | [C18.1 Nâng cấp trên dữ liệu phiên bản cũ](#pay-w18-1)<br>[C18.2 Phỏng vấn thiết kế](#pay-w18-2) | [Anh · Hỏi rõ yêu cầu · C18](#c18) · [Học qua hình](../payai/learn/index.html#english-18-1)<br>[Biến thể bài DSA 16 · C17](#c17) · [Học qua hình](../payai/learn/index.html#transfer-17) | 7h15 |
-| T6 05/03 | Ôn nhẹ | [Anh · Viết PR dưới 120 từ · C18](#c18) · [Học qua hình](../payai/learn/index.html#english-18-2)<br>[Biến thể bài DSA 17 · C18](#c18) · [Học qua hình](../payai/learn/index.html#transfer-18) | 1h15 |
-| T7 06/03 | [C18.3 Chạy bộ nghiệm thu cuối](#pay-w18-3)<br>[C18.4 Bảo vệ phiên bản v1.0](#pay-w18-4) **+ nghiệm thu** | [Anh · Demo 90 giây và trả lời câu hỏi · C18](#c18) · [Học qua hình](../payai/learn/index.html#english-18-3) | 6h30 |
+| T2 01/03 | [C17.1 Viết README cho người review](#pay-w17-1)<br>[C17.2 Quay demo kỹ thuật](#pay-w17-2) | [Lần theo luồng · C17](#c17) · [Học qua hình](../payai/learn/index.html#trace-17)<br>[Thử tình huống lỗi · C17](#c17) · [Học qua hình](../payai/learn/index.html#fault-17) | 7h15 |
+| T3 02/03 | Ôn nhẹ | [Đọc mã và dự đoán · C17](#c17) · [Học qua hình](../payai/learn/index.html#read-17)<br>[Đối chiếu kết quả · C17](#c17) · [Học qua hình](../payai/learn/index.html#audit-17) | 1h15 |
+| T4 03/03 | [C17.3 Đối chiếu hồ sơ với vị trí](#pay-w17-3)<br>[C17.4 Phỏng vấn thử có câu hỏi bất ngờ](#pay-w17-4) | [Bảo vệ quyết định · C17](#c17) · [Học qua hình](../payai/learn/index.html#explain-17) | 6h30 |
+| T5 04/03 | [C18.1 Nâng cấp trên dữ liệu phiên bản cũ](#pay-w18-1)<br>[C18.2 Phỏng vấn thiết kế](#pay-w18-2) | [Lần theo luồng · C18](#c18) · [Học qua hình](../payai/learn/index.html#trace-18)<br>[Thử tình huống lỗi · C18](#c18) · [Học qua hình](../payai/learn/index.html#fault-18) | 7h15 |
+| T6 05/03 | Ôn nhẹ | [Đọc mã và dự đoán · C18](#c18) · [Học qua hình](../payai/learn/index.html#read-18)<br>[Đối chiếu kết quả · C18](#c18) · [Học qua hình](../payai/learn/index.html#audit-18) | 1h15 |
+| T7 06/03 | [C18.3 Chạy bộ nghiệm thu cuối](#pay-w18-3)<br>[C18.4 Bảo vệ phiên bản v1.0](#pay-w18-4) **+ nghiệm thu** | [Bảo vệ quyết định · C18](#c18) · [Học qua hình](../payai/learn/index.html#explain-18) | 6h30 |
 | CN 07/03 | Nghỉ | — | 0h |
 
 ## Nghiệm thu trên tab mới
@@ -162,7 +147,7 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
 | Chương | Địa điểm | Thử nghiệm phải giải thích được |
 |---|---|---|
 | 1–3 | Xưởng Java | CI chạy verify trên PostgreSQL, nâng cấp giữ dữ liệu cũ và từ chối truy cập sai quyền. |
-| 4–6 | Ngân hàng | Chốt Payment Core trước khi học Python. Kiểm tra đủ 2/2 ca lỗi, không ghi trùng, không lệch sổ. Lưu kết quả tranh chấp, số giao dịch thành công/giây và p99 của hai cách khóa. Chạy lại v0.1 từ README. |
+| 4–6 | Ngân hàng | Kiểm tra đủ 2/2 ca lỗi, không ghi trùng, không lệch sổ. Lưu kết quả tranh chấp, số giao dịch thành công/giây và p99 của hai cách khóa. Chạy lại v0.1 từ README. |
 | 7–9 | Phòng AI | Chốt lựa chọn trên validation với tối đa 20 cảnh báo/ngày trước khi chấm test. Giải thích ca bỏ sót. |
 | 10–12 | Xưởng ONNX | Điểm Python và Java khớp trong ngưỡng. Đếm cả lệnh quá hạn chưa có điểm. Khôi phục worker và đối soát. |
 | 13–15 | Trạm hiệu năng | Tái lập phép đo A/B. Phân trang không mất hoặc lặp ID. Sửa một lỗi mới qua PR và phản hồi review. |
@@ -201,9 +186,6 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   **Backend 90′ · Systems 90′** · Nếu CI bỏ sót test tích hợp thì làm sao phát hiện?<br>
   **Tự kiểm** · Lưu hai lượt CI trước và sau sửa một test đỏ. Từ chương 2 kiểm tra cả báo cáo tích hợp, tránh bỏ sót test.
 
-**Bài chính · 45 phút** · [#1 Two Sum](https://leetcode.com/problems/two-sum/) · Dự phòng nếu đã biết bài chính [#49 Group Anagrams](https://leetcode.com/problems/group-anagrams/)<br>
-**Biến thể · 45 phút** · Đo đầu vào. Tìm cặp khoản thu có tổng cho trước. Cấm dùng một dòng hai lần, kể cả khi số tiền bằng nhau.<br>
-**Phỏng vấn** · How does a teammate run your service on a clean machine?<br>
 **Tài liệu** · [Spring • Dịch vụ REST](https://spring.io/guides/gs/rest-service/) · [Spring Boot • Testcontainers](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html) · [Google • Review mã nguồn](https://google.github.io/eng-practices/review/reviewer/looking-for.html)
 
 <a id="c2"></a>
@@ -237,9 +219,6 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   **Backend 90′ · Systems 90′** · Test nào chỉ phát hiện lỗi khi chạy với PostgreSQL thật?<br>
   **Tự kiểm** · Xem target/failsafe-reports có test thật. Cố ý làm sai kỳ vọng để verify thất bại rồi sửa và chạy lại.
 
-**Bài chính · 45 phút** · [#125 Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) · Dự phòng nếu đã biết bài chính [#167 Two Sum II - Input Array Is Sorted](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/)<br>
-**Biến thể · 45 phút** · Phát hiện ID trùng nhưng payload khác trong một lần quét. Thử đầu vào rỗng và hai ID giống nhau ở cuối.<br>
-**Phỏng vấn** · Which constraint belongs in PostgreSQL and why?<br>
 **Tài liệu** · [Spring Boot • Testcontainers](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html) · [PostgreSQL • Khóa và deadlock](https://www.postgresql.org/docs/current/explicit-locking.html)
 
 <a id="c3"></a>
@@ -273,9 +252,6 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   **Backend 90′ · Systems 90′** · Test nào sẽ đỏ nếu bỏ kiểm tra chủ ví?<br>
   **Tự kiểm** · Đối chiếu nhận xét thật. Áp dụng một phát hiện vào test quyền hoặc log của mình. Lưu link diff, điều mình đoán sai, mã truy vết và demo từ máy sạch.
 
-**Bài chính · 45 phút** · [#3 Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) · Dự phòng nếu đã biết bài chính [#424 Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/)<br>
-**Biến thể · 45 phút** · Đối chiếu hai danh sách ID đã sắp xếp, trả ID thiếu ở mỗi bên. Xử lý cả danh sách rỗng.<br>
-**Phỏng vấn** · Why is authentication insufficient to access an account?<br>
 **Tài liệu** · [OWASP • Quyền truy cập từng đối tượng](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) · [Spring Boot • Testcontainers](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html) · [Google • Review mã nguồn](https://google.github.io/eng-practices/review/reviewer/looking-for.html)
 
 **Nghiệm thu** · CI chạy verify trên PostgreSQL, nâng cấp giữ dữ liệu cũ và từ chối truy cập sai quyền.
@@ -311,9 +287,6 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   **Backend 90′ · Systems 90′** · Có thể lần từ số dư lệch về đúng ví và bút toán nào?<br>
   **Tự kiểm** · Chạy với dữ liệu sạch rồi fixture lệch một đơn vị. Phải định vị được đúng ví và không tự sửa sổ. Tự kiểm D · 15 phút trong buổi này. Nhóm ba bút toán theo ví bằng Stream và so với GROUP BY trong SQL. Giải thích vai trò của List và Map.
 
-**Bài chính · 45 phút** · [#20 Valid Parentheses](https://leetcode.com/problems/valid-parentheses/) · Dự phòng nếu đã biết bài chính [#739 Daily Temperatures](https://leetcode.com/problems/daily-temperatures/)<br>
-**Biến thể · 45 phút** · Tìm đoạn yêu cầu liên tiếp dài nhất không lặp khóa. Thử hai khóa giống nhau liền nhau.<br>
-**Phỏng vấn** · What happens if the process stops after the debit?<br>
 **Tài liệu** · [PostgreSQL • Khóa và deadlock](https://www.postgresql.org/docs/current/explicit-locking.html) · [PostgreSQL • Mức cô lập giao dịch](https://www.postgresql.org/docs/current/transaction-iso.html) · [Spring Boot • Testcontainers](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html)
 
 <a id="c5"></a>
@@ -347,9 +320,6 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   **Backend 90′ · Systems 90′** · Khóa theo thứ tự ID hay kiểm tra phiên bản có p99 thấp hơn trên cùng tải?<br>
   **Tự kiểm** · Chạy lại C5.3 ít nhất 10 vòng. Đo riêng ba cặp A/B sau làm nóng với cùng seed, tải, pool và số dư đủ. Ghi số commit duy nhất/giây, p95, p99, retry, timeout, lỗi và sai lệch. Chỉ so tốc độ khi cả hai đối soát đúng.
 
-**Bài chính · 45 phút** · [#704 Binary Search](https://leetcode.com/problems/binary-search/) · Dự phòng nếu đã biết bài chính [#33 Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/)<br>
-**Biến thể · 45 phút** · Từ chuỗi BEGIN, WRITE và ROLLBACK lồng nhau, liệt kê lệnh còn hiệu lực. Từ chối đóng khối thừa.<br>
-**Phỏng vấn** · How do you distinguish a retry from a second payment?<br>
 **Tài liệu** · [Stripe • Idempotency](https://docs.stripe.com/api/idempotent_requests) · [AWS • Thử lại an toàn](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) · [PostgreSQL • Khóa và deadlock](https://www.postgresql.org/docs/current/explicit-locking.html) · [PostgreSQL • Mức cô lập giao dịch](https://www.postgresql.org/docs/current/transaction-iso.html) · [Grafana k6 • Ngưỡng kiểm thử](https://grafana.com/docs/k6/latest/using-k6/thresholds/)
 
 <a id="c6"></a>
@@ -381,14 +351,11 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
 - [ ] **16/01 · Chốt bản giao dịch v0.1** · `pay-w06-4` · 11/02 cũ → tuần 3 · T7 16/01 · [Học qua hình](../payai/learn/index.html#pay-w06-4)<br>
   Từ hai DB riêng có A=100, B=20, chuyển 30. Lỗi trước commit hoặc mất phản hồi sau commit. Dự đoán rồi retry cùng khóa. Xuất báo cáo bằng test hoặc SQL cho hai ca.<br>
   **Backend 90′ · Systems 90′** · Người khác chạy lại được cả hai ca lỗi và phép đo tải trên DB sạch chưa?<br>
-  **Tự kiểm** · Đối chiếu bằng tools/check-payai-ledger.cjs của bộ học. Mỗi ca kết thúc 70/50, hai bút toán, một outbox. Đính kèm kết quả C5.3 và bảng đo C5.4. Dành 30 phút chạy lại v0.1 từ README, ghi rõ ai chạy. Chỉ xác nhận hoàn thành sau khi test đồng thời đạt, sai lệch bằng 0 và đã có số đo.
+  **Tự kiểm** · Đối chiếu bằng tools/check-payai-ledger.cjs của bộ học. Mỗi ca kết thúc 70/50, hai bút toán, một outbox. Đính kèm kết quả C5.3 và bảng đo C5.4. Dành 30 phút chạy lại v0.1 từ README, ghi rõ ai chạy. Chỉ nghiệm thu v0.1 khi test đồng thời đạt, sai lệch bằng 0 và đã có số đo.
 
-**Bài chính · 45 phút** · [#102 Binary Tree Level Order Traversal](https://leetcode.com/problems/binary-tree-level-order-traversal/) · Dự phòng nếu đã biết bài chính [#994 Rotting Oranges](https://leetcode.com/problems/rotting-oranges/)<br>
-**Biến thể · 45 phút** · Tìm sự kiện đầu tiên tại hoặc sau mốc t trong log đã sắp xếp. Thử ba mốc trùng và trường hợp hết log.<br>
-**Phỏng vấn** · What happens when the worker sees the same event twice?<br>
 **Tài liệu** · [AWS • Transactional outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html) · [AWS • Thử lại an toàn](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) · [Grafana k6 • Ngưỡng kiểm thử](https://grafana.com/docs/k6/latest/using-k6/thresholds/)
 
-**Nghiệm thu** · Chốt Payment Core trước khi học Python. Kiểm tra đủ 2/2 ca lỗi, không ghi trùng, không lệch sổ. Lưu kết quả tranh chấp, số giao dịch thành công/giây và p99 của hai cách khóa. Chạy lại v0.1 từ README.
+**Nghiệm thu** · Kiểm tra đủ 2/2 ca lỗi, không ghi trùng, không lệch sổ. Lưu kết quả tranh chấp, số giao dịch thành công/giây và p99 của hai cách khóa. Chạy lại v0.1 từ README.
 
 <a id="c7"></a>
 
@@ -399,7 +366,7 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
 <a id="pay-w07-1"></a>
 
 - [ ] **18/01 · Đọc dữ liệu bằng Python** · `pay-w07-1` · 15/02 cũ → tuần 4 · T2 18/01 · [Học qua hình](../payai/learn/index.html#pay-w07-1)<br>
-  Sau khi chốt Payment Core, học chọn lọc CS50P về hàm, vòng lặp, ngoại lệ, kiểm thử và tệp. Tạo venv, đọc 20 dòng CSV mô phỏng bằng csv.DictReader, nhóm theo ví với dict và viết pytest.<br>
+  Học chọn lọc CS50P về hàm, vòng lặp, ngoại lệ, kiểm thử và tệp. Tạo venv, đọc 20 dòng CSV mô phỏng bằng csv.DictReader, nhóm theo ví với dict và viết pytest.<br>
   **Tự kiểm** · Tính tổng theo tài khoản và đối chiếu bằng SQL. Test dòng thiếu trường và trường số sai kiểu.
 <a id="pay-w07-2"></a>
 
@@ -417,9 +384,6 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   Tính số giao dịch đi và tổng tiền cùng loại trong 1 giờ trước t, cùng log số tiền hiện tại. Xử lý cả nhóm cùng timestamp rồi mới cập nhật lịch sử.<br>
   **Tự kiểm** · Thêm giao dịch tương lai và thay nhãn. Vector quá khứ phải bất biến. Kiểm tra tay cửa sổ [t−1h, t) bằng 5 dòng.
 
-**Bài chính · 45 phút** · [#56 Merge Intervals](https://leetcode.com/problems/merge-intervals/) · Dự phòng nếu đã biết bài chính [#57 Insert Interval](https://leetcode.com/problems/insert-interval/)<br>
-**Biến thể · 45 phút** · Xử lý hàng đợi có giao dịch trùng và một lần thất bại tạm thời. Thử lại hữu hạn, giữ thứ tự lệnh độc lập.<br>
-**Phỏng vấn** · Which features were actually available at decision time?<br>
 **Tài liệu** · [Harvard CS50P • Hàm, vòng lặp, ngoại lệ, kiểm thử và tệp](https://cs50.harvard.edu/python/) · [Python • Cú pháp và mô-đun](https://docs.python.org/3/tutorial/) · [IBM • Dữ liệu AML tổng hợp](https://github.com/IBM/AML-Data) · [scikit-learn • Tránh rò rỉ dữ liệu](https://scikit-learn.org/stable/common_pitfalls.html)
 
 <a id="c8"></a>
@@ -449,9 +413,6 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   Trên validation, lấy tối đa 10 cảnh báo sai và 10 ca bỏ sót. Ghi số thực có, nhóm nguyên nhân và phân biệt lỗi dữ liệu với giới hạn mô hình.<br>
   **Tự kiểm** · Chọn hai ca để viết test cho dữ liệu đầu vào hoặc xếp hạng. Giữ kín tập test. Đề xuất thay đổi kèm điều kiện bác bỏ.
 
-**Bài chính · 45 phút** · [#347 Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) · Dự phòng nếu đã biết bài chính [#215 Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/)<br>
-**Biến thể · 45 phút** · Gộp các khoảng worker ngừng hoạt động để tránh đếm hai lần. Nêu quy ước khi hai khoảng chạm nhau.<br>
-**Phỏng vấn** · How would you rank alerts if analysts can review only twenty per day?<br>
 **Tài liệu** · [Harvard CS50 AI • Learning](https://cs50.harvard.edu/ai/) · [scikit-learn • Average precision](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html) · [scikit-learn • Đường precision–recall](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_curve.html) · [scikit-learn • Tránh rò rỉ dữ liệu](https://scikit-learn.org/stable/common_pitfalls.html) · [XGBoost • Bộ phân loại cho scikit-learn](https://xgboost.readthedocs.io/en/stable/python/sklearn_estimator.html)
 
 <a id="c9"></a>
@@ -481,9 +442,6 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   Chốt trước múi giờ, xử lý hòa theo ID, tối đa 20 cảnh báo/ngày. So quy tắc, logistic, XGBoost và MLP theo recall@20 trên validation. Nếu hòa ưu tiên đơn giản. Khóa commit và danh sách ID trước khi chấm test một lượt.<br>
   **Tự kiểm** · Lưu AP, recall@20, số ngày không có ca dương, số mẫu theo ngày, sai dương và sai âm. Đối chiếu baseline và giới hạn nhãn AML mô phỏng. MLP ở bài ONNX là mẫu học tích hợp.
 
-**Bài chính · 45 phút** · [#54 Spiral Matrix](https://leetcode.com/problems/spiral-matrix/) · Dự phòng nếu đã biết bài chính [#73 Set Matrix Zeroes](https://leetcode.com/problems/set-matrix-zeroes/)<br>
-**Biến thể · 45 phút** · Chọn tối đa 20 cảnh báo khác ID mỗi ngày. Xử lý đồng điểm theo ID và thử ngày chỉ có 3 cảnh báo.<br>
-**Phỏng vấn** · When would you choose logistic regression over an MLP?<br>
 **Tài liệu** · [Karpathy • Zero to Hero, micrograd và MLP](https://karpathy.ai/zero-to-hero.html) · [PyTorch • Huấn luyện và đánh giá](https://docs.pytorch.org/tutorials/beginner/basics/quickstart_tutorial.html) · [scikit-learn • Average precision](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html) · [PyTorch • Đọc profiler](https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html)
 
 **Nghiệm thu** · Chốt lựa chọn trên validation với tối đa 20 cảnh báo/ngày trước khi chấm test. Giải thích ca bỏ sót.
@@ -515,9 +473,6 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   Cho Java đọc cùng fixture và so với Python trong CI. Đặt mục tiêu ban đầu max |Δscore| ≤ 10⁻⁵ cho float32.<br>
   **Tự kiểm** · Lưu giá trị thực, kiểm tra cả quyết định đổi phía tại ngưỡng. Nếu sai, định vị ở tiền xử lý, mô hình hay hậu xử lý.
 
-**Bài chính · 45 phút** · [#36 Valid Sudoku](https://leetcode.com/problems/valid-sudoku/) · Dự phòng nếu đã biết bài chính [#238 Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/)<br>
-**Biến thể · 45 phút** · Tìm dòng và cột sai đầu tiên giữa hai ma trận đặc trưng trong ngưỡng sai số. Thử lệch kích thước.<br>
-**Phỏng vấn** · How would you locate a difference between Python and Java scores?<br>
 **Tài liệu** · [PyTorch • Xuất ONNX](https://docs.pytorch.org/docs/stable/onnx.html) · [ONNX Runtime • Suy luận trong Java](https://onnxruntime.ai/docs/get-started/with-java.html) · [PyTorch • Huấn luyện và đánh giá](https://docs.pytorch.org/tutorials/beginner/basics/quickstart_tutorial.html)
 
 <a id="c11"></a>
@@ -547,9 +502,6 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   Thử thiếu tệp, sai schema và quá hạn xử lý. Đưa vào trạng thái chờ chấm lại, có giới hạn hàng đợi và cảnh báo.<br>
   **Tự kiểm** · Tắt mô hình trong lúc chuyển tiền. Khôi phục, xử lý backlog và đối soát. Không gán điểm 0 khi chưa có kết quả.
 
-**Bài chính · 45 phút** · [#155 Min Stack](https://leetcode.com/problems/min-stack/) · Dự phòng nếu đã biết bài chính [#150 Evaluate Reverse Polish Notation](https://leetcode.com/problems/evaluate-reverse-polish-notation/)<br>
-**Biến thể · 45 phút** · Đổi thứ tự cột theo schema bằng bảng chỉ số. Từ chối cột thiếu và cột trùng trước khi suy luận.<br>
-**Phỏng vấn** · Can a model outage affect balances in your design?<br>
 **Tài liệu** · [ONNX Runtime • Suy luận trong Java](https://onnxruntime.ai/docs/get-started/with-java.html) · [AWS • Transactional outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html) · [Google SRE • Giám sát dịch vụ](https://sre.google/sre-book/monitoring-distributed-systems/)
 
 <a id="c12"></a>
@@ -579,9 +531,6 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   Viết hướng dẫn phát hiện, tắt B, trở lại A và xử lý lại backlog. Chốt điều kiện rollback trước khi chạy.<br>
   **Tự kiểm** · Đo thời gian khôi phục và số sự kiện còn thiếu. Lưu log xác nhận không ghi lại tiền khi chạy lại mô hình.
 
-**Bài chính · 45 phút** · [#198 House Robber](https://leetcode.com/problems/house-robber/) · Dự phòng nếu đã biết bài chính [#309 Best Time to Buy and Sell Stock with Cooldown](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/)<br>
-**Biến thể · 45 phút** · Tính tuổi lớn nhất của hàng đợi tại mỗi lần thêm hoặc lấy sự kiện ra. Kiểm tra hàng đợi rỗng.<br>
-**Phỏng vấn** · How do you roll back one model without losing audit history?<br>
 **Tài liệu** · [Google SRE • Giám sát dịch vụ](https://sre.google/sre-book/monitoring-distributed-systems/) · [Google SRE • Phân tích sự cố](https://sre.google/sre-book/postmortem-culture/) · [Google • Review mã nguồn](https://google.github.io/eng-practices/review/reviewer/looking-for.html)
 
 **Nghiệm thu** · Điểm Python và Java khớp trong ngưỡng. Đếm cả lệnh quá hạn chưa có điểm. Khôi phục worker và đối soát.
@@ -613,9 +562,6 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   Chạy ít nhất ba lượt đo mỗi cấu hình, ghi thời lượng và số mẫu. Báo median p99 từng lượt cùng khoảng dao động.<br>
   **Tự kiểm** · Giữ log thô và cờ cấu hình. Kiểm tra đối soát và đặt k6 thresholds khiến CI báo lỗi khi vi phạm.
 
-**Bài chính · 45 phút** · [#703 Kth Largest Element in a Stream](https://leetcode.com/problems/kth-largest-element-in-a-stream/) · Dự phòng nếu đã biết bài chính [#973 K Closest Points to Origin](https://leetcode.com/problems/k-closest-points-to-origin/)<br>
-**Biến thể · 45 phút** · Cho log trạng thái chấm điểm, đếm đúng hạn, trễ và thiếu sau khi loại trùng. Kiểm tra sự kiện đúng hạn sát biên.<br>
-**Phỏng vấn** · What does p99 hide when clients time out?<br>
 **Tài liệu** · [Grafana k6 • Ngưỡng kiểm thử](https://grafana.com/docs/k6/latest/using-k6/thresholds/) · [Google SRE • Giám sát dịch vụ](https://sre.google/sre-book/monitoring-distributed-systems/)
 
 <a id="c14"></a>
@@ -645,9 +591,6 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   Tổng hợp bảng kết quả, đối soát số dư và parity. Nếu không vượt dao động tự nhiên hoặc tăng lỗi, quay lại bản cũ.<br>
   **Tự kiểm** · Viết ADR một trang với lệnh chạy lại. Nếu tính toán là điểm nghẽn, đọc chọn lọc phần Systems của Stanford CS336 rồi so CPU/GPU cùng batch, tính cả thời gian truyền dữ liệu. Nếu không, dừng ở tối ưu CPU hoặc DB.
 
-**Bài chính · 45 phút** · [#128 Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/) · Dự phòng nếu đã biết bài chính [#11 Container With Most Water](https://leetcode.com/problems/container-with-most-water/)<br>
-**Biến thể · 45 phút** · Giữ k mẫu chậm nhất khi đọc log theo luồng. Trả kết quả ổn định khi bằng nhau và khi ít hơn k dòng.<br>
-**Phỏng vấn** · What evidence would make you revert this optimization?<br>
 **Tài liệu** · [PyTorch • Đọc profiler](https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html) · [PostgreSQL • Khóa và deadlock](https://www.postgresql.org/docs/current/explicit-locking.html) · [Grafana k6 • Ngưỡng kiểm thử](https://grafana.com/docs/k6/latest/using-k6/thresholds/) · [Stanford CS336 • Systems, đọc chọn lọc](https://cs336.stanford.edu/spring2025/)
 
 <a id="c15"></a>
@@ -677,9 +620,6 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   Nhờ bạn giao một lỗi mới chỉ có triệu chứng và tiêu chí chấp nhận. Tái hiện trên nhánh riêng, viết test đỏ, sửa nhỏ nhất, mở PR. Giới hạn ba giờ.<br>
   **Tự kiểm** · Đính kèm lệnh, log đỏ và xanh, rủi ro và phản hồi review. Nếu tự tạo lỗi, ghi rõ chưa được đánh giá độc lập.
 
-**Bài chính · 45 phút** · [#567 Permutation in String](https://leetcode.com/problems/permutation-in-string/) · Dự phòng nếu đã biết bài chính [#121 Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/)<br>
-**Biến thể · 45 phút** · Tìm chuỗi phút vi phạm SLO liên tiếp dài nhất từ log lộn xộn. Xử lý phút bị trùng.<br>
-**Phỏng vấn** · What happens to page two if a higher score arrives after page one?<br>
 **Tài liệu** · [Google • Review mã nguồn](https://google.github.io/eng-practices/review/reviewer/looking-for.html) · [PostgreSQL • Khóa và deadlock](https://www.postgresql.org/docs/current/explicit-locking.html) · [Grafana k6 • Ngưỡng kiểm thử](https://grafana.com/docs/k6/latest/using-k6/thresholds/)
 
 **Nghiệm thu** · Tái lập phép đo A/B. Phân trang không mất hoặc lặp ID. Sửa một lỗi mới qua PR và phản hồi review.
@@ -711,9 +651,6 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   Nhờ bạn chọn kín một lỗi trên máy thử, như dừng worker hoặc sai cấu hình mô hình. Trong 45 phút phát hiện, báo tác động, phục hồi và đối soát.<br>
   **Tự kiểm** · Ghi mốc thời gian, số sự kiện còn thiếu và số dư. Viết test hồi quy và nhờ người khác chạy lại hướng dẫn. Ghi rõ phần cần trợ giúp.
 
-**Bài chính · 45 phút** · [#207 Course Schedule](https://leetcode.com/problems/course-schedule/) · Dự phòng nếu đã biết bài chính [#210 Course Schedule II](https://leetcode.com/problems/course-schedule-ii/)<br>
-**Biến thể · 45 phút** · Đếm lệnh trong cửa sổ một giờ với nhiều dòng cùng thời điểm. Không tính dòng hiện tại hoặc dòng tương lai.<br>
-**Phỏng vấn** · What did the recovery drill prove and what did it miss?<br>
 **Tài liệu** · [Google SRE • Phân tích sự cố](https://sre.google/sre-book/postmortem-culture/) · [OWASP • Quyền truy cập từng đối tượng](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) · [Spring Boot • Testcontainers](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html)
 
 <a id="c17"></a>
@@ -740,13 +677,10 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
 <a id="pay-w17-4"></a>
 
 - [ ] **03/03 · Phỏng vấn thử có câu hỏi bất ngờ** · `pay-w17-4` · 29/04 cũ → tuần 10 · T4 03/03 · [Học qua hình](../payai/learn/index.html#pay-w17-4)<br>
-  Dùng một phiên để giải bài chưa thấy do người khác chọn. Trong 45 phút, làm rõ đề, nêu cách đơn giản, lập trình, kiểm thử và giải thích chi phí. Dùng thời gian còn lại cho demo tiếng Anh.<br>
+  Dùng một phiên để sửa một lỗi PayAI chưa thấy do người khác chọn. Trong 45 phút, làm rõ đề, nêu cách đơn giản, lập trình, kiểm thử và giải thích chi phí. Dùng thời gian còn lại cho demo PayAI.<br>
   **Tự kiểm** · Ghi thời gian, ca biên bị bỏ sót, mức gợi ý. Trả lời 90 giây về một quyết định thật rồi xử lý một yêu cầu thay đổi bất ngờ. Lưu rubric của người nghe hoặc ghi tự kiểm.
 
-**Bài chính · 45 phút** · [#621 Task Scheduler](https://leetcode.com/problems/task-scheduler/) · Dự phòng nếu đã biết bài chính [#981 Time Based Key-Value Store](https://leetcode.com/problems/time-based-key-value-store/)<br>
-**Biến thể · 45 phút** · Lập thứ tự khởi động dịch vụ từ danh sách phụ thuộc. Báo vòng lặp và hỗ trợ dịch vụ độc lập.<br>
-**Phỏng vấn** · What did you build yourself and which test supports that claim?<br>
-**Tài liệu** · [Google • Review mã nguồn](https://google.github.io/eng-practices/review/reviewer/looking-for.html) · [NVIDIA • Yêu cầu JR2031426](https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/Vietnam-Hanoi/AI-Acceleration-and-Optimization-Intern---2027_JR2031426) · [Google SRE • Giám sát dịch vụ](https://sre.google/sre-book/monitoring-distributed-systems/)
+**Tài liệu** · [Google • Review mã nguồn](https://google.github.io/eng-practices/review/reviewer/looking-for.html) · [Google SRE • Giám sát dịch vụ](https://sre.google/sre-book/monitoring-distributed-systems/)
 
 <a id="c18"></a>
 
@@ -775,10 +709,7 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
   Nhờ người khác chọn lỗi trên bản clone sạch, dùng 45 phút để phát hiện, báo tác động, phục hồi và đối soát. Tận dụng kịch bản chương 16 nhưng đổi nguyên nhân. Dành thời gian còn lại cho demo và phản biện.<br>
   **Tự kiểm** · Xuất sáu mốc minh chứng, nêu phần chưa tái lập và mức gợi ý. Chỉ gắn tag khi đạt điều kiện. Nếu còn lỗi chặn, lưu kế hoạch sửa và ngày thử lại. XP không xác nhận thứ hạng.
 
-**Bài chính · 45 phút** · [#146 LRU Cache](https://leetcode.com/problems/lru-cache/) · Dự phòng nếu đã biết bài chính [#200 Number of Islands](https://leetcode.com/problems/number-of-islands/)<br>
-**Biến thể · 45 phút** · Lập lịch retry có thời gian chờ và giới hạn số lần. Nêu vì sao xóa khóa khỏi cache chưa đủ bảo vệ số dư.<br>
-**Phỏng vấn** · How would you handle ten times the load while preserving correctness?<br>
-**Tài liệu** · [Google • Review mã nguồn](https://google.github.io/eng-practices/review/reviewer/looking-for.html) · [Google SRE • Phân tích sự cố](https://sre.google/sre-book/postmortem-culture/) · [NVIDIA • Yêu cầu JR2031426](https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/Vietnam-Hanoi/AI-Acceleration-and-Optimization-Intern---2027_JR2031426)
+**Tài liệu** · [Google • Review mã nguồn](https://google.github.io/eng-practices/review/reviewer/looking-for.html) · [Google SRE • Phân tích sự cố](https://sre.google/sre-book/postmortem-culture/)
 
 **Nghiệm thu** · Xử lý sự cố do người khác chọn trong 45 phút, báo tác động, phục hồi và đối soát. Bảo vệ số đo từ bản sạch.
 
@@ -790,4 +721,4 @@ Bài mở rộng tùy chọn sau kỳ học là khi dữ liệu lịch sử đ�
 
 **Câu lệnh tự phản biện cuối tuần**
 
-> Hãy đóng vai người duyệt mã của nhóm thanh toán. Chỉ dựa trên phần thay đổi, lệnh chạy và kết quả mình cung cấp. Kiểm tra một bất biến nghiệp vụ và một tình huống lỗi, rồi nêu phép thử nhỏ nhất có thể bác bỏ kết luận của mình. Phân biệt điều đã chứng minh, giả định và điều chưa đo. Đặt một câu hỏi bằng tiếng Anh để mình tự trả lời. Chưa đưa đáp án trước lần thử đầu.
+> Hãy đóng vai người duyệt mã của nhóm thanh toán. Chỉ dựa trên phần thay đổi, lệnh chạy và kết quả mình cung cấp. Kiểm tra một bất biến nghiệp vụ và một tình huống lỗi, rồi nêu phép thử nhỏ nhất có thể bác bỏ kết luận của mình. Phân biệt điều đã chứng minh, giả định và điều chưa đo. Đặt một câu hỏi phản biện để mình tự trả lời. Chưa đưa đáp án trước lần thử đầu.

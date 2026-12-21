@@ -2,7 +2,7 @@ const PayCourse=(()=>{
 "use strict";
 const sites=[
 ["Xưởng Java","Xây API chuyển tiền","Nhận lệnh chuyển tiền hợp lệ, kiểm soát quyền truy cập và kiểm thử với PostgreSQL.","CI chạy verify trên PostgreSQL, nâng cấp giữ dữ liệu cũ và từ chối truy cập sai quyền.","w00-setup w01-immutable-record w04-errors-money w06-m0-init w06-m0-db w06-m0-tests w08-m2-bola"],
-["Ngân hàng","Bảo toàn số dư","Ghi sổ kép, gửi lại lệnh an toàn và đối soát khi có lỗi.","Chốt Payment Core trước khi học Python. Kiểm tra đủ 2/2 ca lỗi, không ghi trùng, không lệch sổ. Lưu kết quả tranh chấp, số giao dịch thành công/giây và p99 của hai cách khóa. Chạy lại v0.1 từ README.","w05-deadlock-lab w07-m1-ledger w07-m1-transfer w10-m4-idempotency w11-m5-outbox w13-m7-reconciliation"],
+["Ngân hàng","Bảo toàn số dư","Ghi sổ kép, gửi lại lệnh an toàn và đối soát khi có lỗi.","Kiểm tra đủ 2/2 ca lỗi, không ghi trùng, không lệch sổ. Lưu kết quả tranh chấp, số giao dịch thành công/giây và p99 của hai cách khóa. Chạy lại v0.1 từ README.","w05-deadlock-lab w07-m1-ledger w07-m1-transfer w10-m4-idempotency w11-m5-outbox w13-m7-reconciliation"],
 ["Phòng AI","Huấn luyện mô hình","Học Python, xây mốc so sánh và huấn luyện mạng nơ-ron chấm điểm giao dịch.","Chốt lựa chọn trên validation với tối đa 20 cảnh báo/ngày trước khi chấm test. Giải thích ca bỏ sót.","w10-m4-risk-tdd nv-py-semantics nv-ml-basics nv-ml-pipeline"],
 ["Xưởng ONNX","Đưa AI vào Java","Chạy mô hình trong Java và theo dõi cảnh báo mà không tác động đến số dư.","Điểm Python và Java khớp trong ngưỡng. Đếm cả lệnh quá hạn chưa có điểm. Khôi phục worker và đối soát.","w10-m4-state-machine w11-m5-idempotent-consumer w13-m7-logging"],
 ["Trạm hiệu năng","Đo và tối ưu hệ thống","Đo p99 dưới tải, tìm điểm nghẽn và kiểm chứng một thay đổi.","Tái lập phép đo A/B. Phân trang không mất hoặc lặp ID. Sửa một lỗi mới qua PR và phản hồi review.","w16-m8-k6 w16-m8-flamegraph w16-perf-report nv-bench-harness nv-nsight"],
@@ -37,7 +37,6 @@ sre:["Google SRE • Giám sát dịch vụ","https://sre.google/sre-book/monito
 incident:["Google SRE • Phân tích sự cố","https://sre.google/sre-book/postmortem-culture/"],
 paper:["GFP • Đặc trưng đồ thị thời gian thực","https://arxiv.org/abs/2402.08593"],
 lab:["AiTA Lab • Hướng nghiên cứu","https://aita-lab.github.io/contact/"],
-nv:["NVIDIA • Yêu cầu JR2031426","https://nvidia.wd5.myworkdayjobs.com/en-US/NVIDIAExternalCareerSite/job/Vietnam-Hanoi/AI-Acceleration-and-Optimization-Intern---2027_JR2031426"]
 };
 // These checks reuse part of each 90-minute verification session.
 const checks={
@@ -177,9 +176,9 @@ week("Outbox và nghiệm thu Payment Core","Bản v0.1 có thể phát lại s�
 ["Lưu sự kiện cùng giao dịch","Viết bản ghi TransferPosted trong outbox ngay khi ghi sổ. Dùng event_id và schema_version, chỉ giữ dữ liệu giả cần để đối soát.","Kiểm tra rollback không sinh sự kiện và mỗi giao dịch đã commit có đúng một sự kiện nguồn."],
 ["Xây worker phát sự kiện","Đọc theo lô nhỏ từ PostgreSQL, đánh dấu sau khi xử lý. Lưu attempt_count và thời điểm thử lại. Tạm dùng consumer nội bộ.","Dừng worker sau xử lý trước khi xác nhận. Khởi động lại và chứng minh có thể nhận trùng."],
 ["Khử trùng và cô lập lỗi","Ghi dấu event_id cùng kết quả consumer trong một transaction. Cách ly sự kiện sai schema sau số lần thử giới hạn.","Phát lại 100 sự kiện hai lần. Chỉ có 100 kết quả. Một sự kiện sai không cản sự kiện tốt và có thể xử lý lại."],
-["Chốt bản giao dịch v0.1","Từ hai DB riêng có A=100, B=20, chuyển 30. Lỗi trước commit hoặc mất phản hồi sau commit. Dự đoán rồi retry cùng khóa. Xuất báo cáo bằng test hoặc SQL cho hai ca.","Đối chiếu bằng tools/check-payai-ledger.cjs của bộ học. Mỗi ca kết thúc 70/50, hai bút toán, một outbox. Đính kèm kết quả C5.3 và bảng đo C5.4. Dành 30 phút chạy lại v0.1 từ README, ghi rõ ai chạy. Chỉ xác nhận hoàn thành sau khi test đồng thời đạt, sai lệch bằng 0 và đã có số đo."]);
+["Chốt bản giao dịch v0.1","Từ hai DB riêng có A=100, B=20, chuyển 30. Lỗi trước commit hoặc mất phản hồi sau commit. Dự đoán rồi retry cùng khóa. Xuất báo cáo bằng test hoặc SQL cho hai ca.","Đối chiếu bằng tools/check-payai-ledger.cjs của bộ học. Mỗi ca kết thúc 70/50, hai bút toán, một outbox. Đính kèm kết quả C5.3 và bảng đo C5.4. Dành 30 phút chạy lại v0.1 từ README, ghi rõ ai chạy. Chỉ nghiệm thu v0.1 khi test đồng thời đạt, sai lệch bằng 0 và đã có số đo."]);
 week("Python và dữ liệu giao dịch","Bộ dữ liệu theo thời gian và test chống nhìn trước","cs50p py ibm leak","Sắp xếp",
-["Đọc dữ liệu bằng Python","Sau khi chốt Payment Core, học chọn lọc CS50P về hàm, vòng lặp, ngoại lệ, kiểm thử và tệp. Tạo venv, đọc 20 dòng CSV mô phỏng bằng csv.DictReader, nhóm theo ví với dict và viết pytest.","Tính tổng theo tài khoản và đối chiếu bằng SQL. Test dòng thiếu trường và trường số sai kiểu."],
+["Đọc dữ liệu bằng Python","Học chọn lọc CS50P về hàm, vòng lặp, ngoại lệ, kiểm thử và tệp. Tạo venv, đọc 20 dòng CSV mô phỏng bằng csv.DictReader, nhóm theo ví với dict và viết pytest.","Tính tổng theo tài khoản và đối chiếu bằng SQL. Test dòng thiếu trường và trường số sai kiểu."],
 ["Hiểu dữ liệu AML tổng hợp","Lấy mẫu IBM AML-Data theo điều kiện sử dụng. Ghi nguồn, giấy phép, cột, thời gian, tỷ lệ nhãn và đơn vị tiền.","Tạo data card, đếm số nhãn dương theo ngày và kiểm tra trùng dòng. Ghi rõ nhãn rửa tiền mô phỏng. Không suy rộng sang mọi loại gian lận thanh toán."],
 ["Chia tập theo thời gian","Cắt train, validation và test theo mốc ngày tăng dần. Giữ nguyên thứ tự thời gian, tách timestamp trùng cùng phía. Khóa tập test.","Lưu mốc cắt và checksum. Kiểm tra không chồng thời gian, đủ hai lớp ở mỗi tập, chỉ fit bộ chuẩn hóa trên train."],
 ["Tạo đặc trưng quá khứ","Tính số giao dịch đi và tổng tiền cùng loại trong 1 giờ trước t, cùng log số tiền hiện tại. Xử lý cả nhóm cùng timestamp rồi mới cập nhật lịch sử.","Thêm giao dịch tương lai và thay nhãn. Vector quá khứ phải bất biến. Kiểm tra tay cửa sổ [t−1h, t) bằng 5 dòng."]);
@@ -228,41 +227,18 @@ week("Phát hành an toàn","Gói chạy local có hướng dẫn khôi phục",
 ["Rà soát trước phát hành","Kiểm tra quyền, log, giới hạn tài nguyên, dependency và dữ liệu trong image. Đảm bảo bộ mẫu có quyền phân phối.","Lưu checklist và xử lý lỗi nghiêm trọng. Kiểm tra không có bí mật hoặc giao dịch thật trong lịch sử công khai."],
 ["Khôi phục dữ liệu","Sao lưu DB mô phỏng, phục hồi vào DB mới, kiểm tra schema, sổ cái, outbox và risk_scores trước khi mở dịch vụ.","Đo thời gian phục hồi, số bản ghi mất theo mốc sao lưu và kết quả đối soát. Không thử trên dữ liệu thật."],
 ["Diễn tập sự cố","Nhờ bạn chọn kín một lỗi trên máy thử, như dừng worker hoặc sai cấu hình mô hình. Trong 45 phút phát hiện, báo tác động, phục hồi và đối soát.","Ghi mốc thời gian, số sự kiện còn thiếu và số dư. Viết test hồi quy và nhờ người khác chạy lại hướng dẫn. Ghi rõ phần cần trợ giúp."]);
-week("Hồ sơ kỹ sư","Repo, demo và CV dựa trên số đo","review nv sre","Hệ thống hàng đợi",
+week("Hồ sơ kỹ sư","Repo, demo và CV dựa trên số đo","review sre","Hệ thống hàng đợi",
 ["Viết README cho người review","Đưa vấn đề, sơ đồ luồng, lệnh chạy, giới hạn và bảng kết quả có nguồn lên đầu. Tách tài liệu dài thành ADR.","Nhờ người khác hoặc tự thử từ thư mục sạch. Ghi thời gian đến giao dịch đầu và sửa chỗ bị kẹt."],
 ["Quay demo kỹ thuật","Trong 3 phút, cho thấy chuyển tiền, mất phản hồi, retry, điểm AI và rollback. Dùng dữ liệu giả, ẩn thông tin cá nhân.","Gắn mốc thời gian và link đến test cho từng khẳng định. Kiểm tra video có thể xem mà không cần môi trường dev."],
 ["Đối chiếu hồ sơ với vị trí","Viết ba dòng CV có số đo từ repo. Đối chiếu Java backend và AI systems với yêu cầu thực tế. Dẫn một PR, một lần đo tải và một biên bản phục hồi của PayAI.","Đánh dấu kỹ năng còn thiếu so với tin tuyển dụng đã chọn. Không tự nhận kinh nghiệm triển khai ngân hàng thực."],
-["Phỏng vấn thử có câu hỏi bất ngờ","Dùng một phiên để giải bài chưa thấy do người khác chọn. Trong 45 phút, làm rõ đề, nêu cách đơn giản, lập trình, kiểm thử và giải thích chi phí. Dùng thời gian còn lại cho demo tiếng Anh.","Ghi thời gian, ca biên bị bỏ sót, mức gợi ý. Trả lời 90 giây về một quyết định thật rồi xử lý một yêu cầu thay đổi bất ngờ. Lưu rubric của người nghe hoặc ghi tự kiểm."]);
-week("Bảo vệ dự án","Bản v1.0 và biên bản tự đánh giá","review incident nv","Phỏng vấn tổng hợp",
+["Phỏng vấn thử có câu hỏi bất ngờ","Dùng một phiên để sửa một lỗi PayAI chưa thấy do người khác chọn. Trong 45 phút, làm rõ đề, nêu cách đơn giản, lập trình, kiểm thử và giải thích chi phí. Dùng thời gian còn lại cho demo PayAI.","Ghi thời gian, ca biên bị bỏ sót, mức gợi ý. Trả lời 90 giây về một quyết định thật rồi xử lý một yêu cầu thay đổi bất ngờ. Lưu rubric của người nghe hoặc ghi tự kiểm."]);
+week("Bảo vệ dự án","Bản v1.0 và biên bản tự đánh giá","review incident","Phỏng vấn tổng hợp",
 ["Nâng cấp trên dữ liệu phiên bản cũ","Nhận một thay đổi schema mới. Nâng cấp bản có dữ liệu mô phỏng từ phiên bản cũ, kiểm tra rollout và đường phục hồi khi nâng cấp lỗi.","So ID, số dư, bút toán, outbox trước và sau. Gửi lại cùng khóa cũ không được ghi nợ thêm. Lưu log, thời gian và mọi gợi ý đã dùng."],
 ["Phỏng vấn thiết kế","Trong 45 phút, vẽ lại luồng khi tải tăng 10 lần. Thảo luận pool, backpressure, ordering, ngưỡng cảnh báo và lỗi mô hình.","Nêu giới hạn từng lớp bằng số đo. Giải thích điều kiện cần để tách worker hay thêm broker."],
 ["Chạy bộ nghiệm thu cuối","Từ clone sạch, chạy test quyền, trùng lệnh, đối soát, leakage, parity, tải và rollback. Ghi kết quả từng nhóm cùng commit.","Nếu sai số dư, sai quyền hoặc dùng dữ liệu tương lai, hoãn phát hành và sửa trước. Tách các chỉ số chưa đo."],
 ["Bảo vệ phiên bản v1.0","Nhờ người khác chọn lỗi trên bản clone sạch, dùng 45 phút để phát hiện, báo tác động, phục hồi và đối soát. Tận dụng kịch bản chương 16 nhưng đổi nguyên nhân. Dành thời gian còn lại cho demo và phản biện.","Xuất sáu mốc minh chứng, nêu phần chưa tái lập và mức gợi ý. Chỉ gắn tag khi đạt điều kiện. Nếu còn lỗi chặn, lưu kế hoạch sửa và ngày thử lại. XP không xác nhận thứ hạng."]);
-const practice=[[["#1 Two Sum","https://leetcode.com/problems/two-sum/"],["#49 Group Anagrams","https://leetcode.com/problems/group-anagrams/"],"How does a teammate run your service on a clean machine?"],[["#125 Valid Palindrome","https://leetcode.com/problems/valid-palindrome/"],["#167 Two Sum II - Input Array Is Sorted","https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"],"Which constraint belongs in PostgreSQL and why?"],[["#3 Longest Substring Without Repeating Characters","https://leetcode.com/problems/longest-substring-without-repeating-characters/"],["#424 Longest Repeating Character Replacement","https://leetcode.com/problems/longest-repeating-character-replacement/"],"Why is authentication insufficient to access an account?"],[["#20 Valid Parentheses","https://leetcode.com/problems/valid-parentheses/"],["#739 Daily Temperatures","https://leetcode.com/problems/daily-temperatures/"],"What happens if the process stops after the debit?"],[["#704 Binary Search","https://leetcode.com/problems/binary-search/"],["#33 Search in Rotated Sorted Array","https://leetcode.com/problems/search-in-rotated-sorted-array/"],"How do you distinguish a retry from a second payment?"],[["#102 Binary Tree Level Order Traversal","https://leetcode.com/problems/binary-tree-level-order-traversal/"],["#994 Rotting Oranges","https://leetcode.com/problems/rotting-oranges/"],"What happens when the worker sees the same event twice?"],[["#56 Merge Intervals","https://leetcode.com/problems/merge-intervals/"],["#57 Insert Interval","https://leetcode.com/problems/insert-interval/"],"Which features were actually available at decision time?"],[["#347 Top K Frequent Elements","https://leetcode.com/problems/top-k-frequent-elements/"],["#215 Kth Largest Element in an Array","https://leetcode.com/problems/kth-largest-element-in-an-array/"],"How would you rank alerts if analysts can review only twenty per day?"],[["#54 Spiral Matrix","https://leetcode.com/problems/spiral-matrix/"],["#73 Set Matrix Zeroes","https://leetcode.com/problems/set-matrix-zeroes/"],"When would you choose logistic regression over an MLP?"],[["#36 Valid Sudoku","https://leetcode.com/problems/valid-sudoku/"],["#238 Product of Array Except Self","https://leetcode.com/problems/product-of-array-except-self/"],"How would you locate a difference between Python and Java scores?"],[["#155 Min Stack","https://leetcode.com/problems/min-stack/"],["#150 Evaluate Reverse Polish Notation","https://leetcode.com/problems/evaluate-reverse-polish-notation/"],"Can a model outage affect balances in your design?"],[["#198 House Robber","https://leetcode.com/problems/house-robber/"],["#309 Best Time to Buy and Sell Stock with Cooldown","https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/"],"How do you roll back one model without losing audit history?"],[["#703 Kth Largest Element in a Stream","https://leetcode.com/problems/kth-largest-element-in-a-stream/"],["#973 K Closest Points to Origin","https://leetcode.com/problems/k-closest-points-to-origin/"],"What does p99 hide when clients time out?"],[["#128 Longest Consecutive Sequence","https://leetcode.com/problems/longest-consecutive-sequence/"],["#11 Container With Most Water","https://leetcode.com/problems/container-with-most-water/"],"What evidence would make you revert this optimization?"],[["#567 Permutation in String","https://leetcode.com/problems/permutation-in-string/"],["#121 Best Time to Buy and Sell Stock","https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"],"What happens to page two if a higher score arrives after page one?"],[["#207 Course Schedule","https://leetcode.com/problems/course-schedule/"],["#210 Course Schedule II","https://leetcode.com/problems/course-schedule-ii/"],"What did the recovery drill prove and what did it miss?"],[["#621 Task Scheduler","https://leetcode.com/problems/task-scheduler/"],["#981 Time Based Key-Value Store","https://leetcode.com/problems/time-based-key-value-store/"],"What did you build yourself and which test supports that claim?"],[["#146 LRU Cache","https://leetcode.com/problems/lru-cache/"],["#200 Number of Islands","https://leetcode.com/problems/number-of-islands/"],"How would you handle ten times the load while preserving correctness?"]];
-const variants=[
- "Đo đầu vào. Tìm cặp khoản thu có tổng cho trước. Cấm dùng một dòng hai lần, kể cả khi số tiền bằng nhau.",
- "Phát hiện ID trùng nhưng payload khác trong một lần quét. Thử đầu vào rỗng và hai ID giống nhau ở cuối.",
- "Đối chiếu hai danh sách ID đã sắp xếp, trả ID thiếu ở mỗi bên. Xử lý cả danh sách rỗng.",
- "Tìm đoạn yêu cầu liên tiếp dài nhất không lặp khóa. Thử hai khóa giống nhau liền nhau.",
- "Từ chuỗi BEGIN, WRITE và ROLLBACK lồng nhau, liệt kê lệnh còn hiệu lực. Từ chối đóng khối thừa.",
- "Tìm sự kiện đầu tiên tại hoặc sau mốc t trong log đã sắp xếp. Thử ba mốc trùng và trường hợp hết log.",
- "Xử lý hàng đợi có giao dịch trùng và một lần thất bại tạm thời. Thử lại hữu hạn, giữ thứ tự lệnh độc lập.",
- "Gộp các khoảng worker ngừng hoạt động để tránh đếm hai lần. Nêu quy ước khi hai khoảng chạm nhau.",
- "Chọn tối đa 20 cảnh báo khác ID mỗi ngày. Xử lý đồng điểm theo ID và thử ngày chỉ có 3 cảnh báo.",
- "Tìm dòng và cột sai đầu tiên giữa hai ma trận đặc trưng trong ngưỡng sai số. Thử lệch kích thước.",
- "Đổi thứ tự cột theo schema bằng bảng chỉ số. Từ chối cột thiếu và cột trùng trước khi suy luận.",
- "Tính tuổi lớn nhất của hàng đợi tại mỗi lần thêm hoặc lấy sự kiện ra. Kiểm tra hàng đợi rỗng.",
- "Cho log trạng thái chấm điểm, đếm đúng hạn, trễ và thiếu sau khi loại trùng. Kiểm tra sự kiện đúng hạn sát biên.",
- "Giữ k mẫu chậm nhất khi đọc log theo luồng. Trả kết quả ổn định khi bằng nhau và khi ít hơn k dòng.",
- "Tìm chuỗi phút vi phạm SLO liên tiếp dài nhất từ log lộn xộn. Xử lý phút bị trùng.",
- "Đếm lệnh trong cửa sổ một giờ với nhiều dòng cùng thời điểm. Không tính dòng hiện tại hoặc dòng tương lai.",
- "Lập thứ tự khởi động dịch vụ từ danh sách phụ thuộc. Báo vòng lặp và hỗ trợ dịch vụ độc lập.",
- "Lập lịch retry có thời gian chờ và giới hạn số lần. Nêu vì sao xóa khóa khỏi cache chưa đủ bảo vệ số dư."
-];
-weeks.forEach((w,i)=>{w.transfer=variants[i];w.gate=w.n%3===0?sites[w.site].exam:"";w.drills=practice[i].slice(0,2);w.english=practice[i][2];});
+weeks.forEach(w=>{w.gate=w.n%3===0?sites[w.site].exam:"";});
 
-// Illustrative CPU exercise. Inputs are available before the current label.
-// The label is generated independently of the classifier's parameters.
 function coach(epochs,k){
  let seed=718;
  const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
@@ -314,10 +290,9 @@ const days=Array.from({length:70},(_,i)=>{
 });
 // Friday 1 Jan stays free. Only its short practice moves to Sunday 3 Jan.
 const active=days.filter(d=>!holiday(d.iso)&&(d.weekday!=="CN"||d.iso==="2027-01-03"));
-const byId={},english=["Hỏi rõ yêu cầu","Viết PR dưới 120 từ","Demo 90 giây và trả lời câu hỏi"];
-function extra(day,kind,n,label,minutes,part){
- const id=kind+"-"+n+(kind==="english"?"-"+part:"");
- day.extras.push({kind,n,label,minutes,id});
+const byId={};
+function extra(day,n,kind,label,minutes,row){
+ day.extras.push({kind,n,label,minutes,row,id:kind+"-"+n});
  day.minutes+=minutes;
 }
 weeks.forEach((w,i)=>{
@@ -328,20 +303,11 @@ weeks.forEach((w,i)=>{
    day.minutes=180*day.jobs.length;
    day.jobs.forEach(t=>byId[t.id]=day);
  });
- trio.forEach((day,j)=>extra(day,"english",w.n,english[j],30,j+1));
-
- // One 45-minute DSA slot on the first project day and one on the
- // light day. Space each transfer at least seven days after its drill.
- const drill=(day,chapter)=>extra(day,"drill",chapter,weeks[chapter-1].drills[0][0],45);
- const review=(day,chapter)=>extra(day,"transfer",chapter,
-   chapter===1?"Đo đầu vào":"Biến thể bài DSA "+(chapter-1),45);
- if(w.n===1){review(project[0],1);drill(light,1);}
- else if(w.n===2){drill(project[0],2);drill(light,3);}
- else{
-   if(w.n<weeks.length)drill(project[0],w.n+1);
-   else review(project[0],w.n-1);
-   review(light,w.n===weeks.length?w.n:w.n-1);
- }
+ extra(trio[0],w.n,"trace","Lần theo luồng",30,0);
+ extra(trio[1],w.n,"read","Đọc mã và dự đoán",30,1);
+ extra(trio[2],w.n,"explain","Bảo vệ quyết định",30,3);
+ extra(project[0],w.n,"fault","Thử tình huống lỗi",45,1);
+ extra(light,w.n,"audit","Đối chiếu kết quả",45,2);
 });
 const calendar=Array.from({length:10},(_,i)=>{
  const rows=days.slice(i*7,i*7+7);
@@ -352,9 +318,9 @@ const calendar=Array.from({length:10},(_,i)=>{
 function lightDay(iso,next){
  const day=days.find(d=>d.iso===iso);
  if(!day||day.jobs.length||!day.extras.length)return null;
- const chapter=day.extras.find(e=>e.kind==="english").n;
+ const chapter=day.extras.find(e=>e.minutes===30).n;
  if(!next||chapter<=next.n)return day;
- return days.find(d=>!d.jobs.length&&d.extras.some(e=>e.kind==="english"&&e.n===next.n));
+ return days.find(d=>!d.jobs.length&&d.extras.some(e=>e.minutes===30&&e.n===next.n));
 }
 const schedule={start,end:days.at(-1).iso,calendar,byId,capacity,lightDay};
 return {weeks,tasks,sites,refs,coach,schedule,phases,phaseFor,focus,timeSplit};

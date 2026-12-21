@@ -10,11 +10,11 @@ const read=f=>fs.readFileSync(new URL("../"+f,import.meta.url),"utf8");
 test("PayAI course, public roadmap and transfer exercises stay in sync",()=>{
  const {weeks,tasks}=vm.runInNewContext(read("payai/course.js")+";PayCourse");
  const guide=read("reports/payai-roadmap.md");
- assert.equal(new Set(weeks.map(w=>w.transfer)).size,18);
+ assert.equal(new Set(weeks.map(w=>w.out)).size,18);
  assert.equal((guide.match(/^- \[ \] /gm)||[]).length,72);
  for(const w of weeks){
   assert.equal(Boolean(w.gate),w.n%3===0);
-  assert.ok(guide.includes(w.transfer)&&guide.includes(w.title)&&guide.includes(w.gate));
+  assert.ok(guide.includes(w.out)&&guide.includes(w.title)&&guide.includes(w.gate));
  }
  for(const t of tasks)for(const key of ["name","build","verify"])assert.ok(guide.includes(t[key]),t.id+" "+key);
 });

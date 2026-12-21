@@ -17,7 +17,7 @@ function mountPayBook(root,base="",initial=""){
  }
  for(const {days} of PayCourse.schedule.calendar)for(const d of days){
    for(const t of d.jobs)add(d,t.id,`C${t.n}.${t.i+1} · ${t.name}`,t);
-   for(const e of d.extras)add(d,practiceId(e),`C${e.n} · ${e.kind==="drill"?"DSA · ":e.kind==="english"?"Anh · ":""}${e.label}`,null,e);
+   for(const e of d.extras)add(d,practiceId(e),`C${e.n} · ${e.label}`,null,e);
  }
  pick.innerHTML=PayCourse.schedule.calendar.map(w=>`<optgroup label="Tuần ${w.n}">${all.filter(a=>a.d.week===w.n).map(a=>`<option value="${a.id}">${a.d.date} · ${esc(a.name)}</option>`).join("")}</optgroup>`).join("");
  function lesson(t){
@@ -25,7 +25,7 @@ function mountPayBook(root,base="",initial=""){
    return panel(1,"Cơ chế",p(a.why))+
      panel(2,"Đọc kết quả mẫu",table(a.rows))+
      panel(3,"Thực hành",p(PayCourse.timeSplit(t))+p(t.build)+(t.core?`<div class="callout"><b>Câu hỏi nghiên cứu</b>${p(t.core.question)}</div>`:""))+
-     panel(4,"Ví dụ từng bước",code(a.code),"wide")+
+     panel(4,"Ví dụ từng bước","<details><summary>Mở mã tham khảo</summary>"+code(a.code)+"</details>","wide")+
      panel(5,"Thực hành theo thứ tự",steps(a.steps),"side")+
      panel(6,"Lỗi dễ gặp và cách kiểm",p(a.tip))+
      panel(7,"Tự giải thích",reveal(a.quiz,a.answer))+
@@ -33,27 +33,10 @@ function mountPayBook(root,base="",initial=""){
      panel(9,"Chuẩn bị và chạy thử",labFor(t).map(({title,note,code:s})=>`<details><summary>${esc(title)}</summary>${p(note)}${code(s)}</details>`).join("")+`<details><summary>Tài liệu gốc của chương · đọc thêm</summary>${w.refs.map(k=>`<p><a href="${esc(PayCourse.refs[k][1])}" target="_blank" rel="noopener noreferrer">${esc(PayCourse.refs[k][0])} ↗</a></p>`).join("")}</details>`,"full");
  }
  function practice(e){
-   const w=PayCourse.weeks[e.n-1],a=PayPractice[e.n-1];
-   if(e.kind==="english"){
-     const step=Number(practiceId(e).slice(-1))-1,answer=[a.question,a.pr,a.demo][step];
-     const prompt=["Đọc yêu cầu của chương, chọn một giả định có thể làm đổi kết quả rồi viết một câu hỏi xác nhận bằng tiếng Anh.","Viết mô tả thay đổi dưới 120 từ. Nêu vấn đề, cách sửa, lệnh kiểm tra và một rủi ro còn lại.","Dùng 90 giây để trả lời câu hỏi cuối chương. Mở một bằng chứng, mô tả kết quả và thử trả lời một câu hỏi tiếp theo."][step];
-     const drill=[
-       ["5′ · Gạch chân thuật ngữ chưa rõ trong yêu cầu.","15′ · Hỏi một câu mở, một câu xác nhận và ghi lại hai cách hiểu khác nhau.","10′ · Nhắc lại quyết định thành điều kiện nghiệm thu."],
-       ["5′ · Đọc diff và chọn một thay đổi duy nhất.","15′ · Viết theo bốn mục dưới đây, thay dữ liệu mẫu bằng log của bạn.","10′ · Đọc như reviewer, kiểm người khác có thể chạy lại được không."],
-       ["5′ · Chọn test hoặc phép đo làm ví dụ.","15′ · Ghi âm hai lượt. Chia 90 giây thành 15 giây bối cảnh, 45 giây demo và 30 giây giới hạn.","10′ · Nghe lại, bỏ từ thừa rồi trả lời câu hỏi mới không nhìn giấy."]][step];
-     return panel(1,"Tình huống",p(w.out)+p(prompt))+panel(2,"Câu hỏi kỹ thuật",p(w.english)+p("Bám sát chủ đề "+PayTopics[e.n-1]+". Dùng dữ liệu thật của buổi học."))+
-       panel(3,"Bài tập 30 phút",steps(drill))+
-       panel(4,"Mẫu diễn đạt",code(step===1?`Change · ${answer}\nCheck · ${PayChecks[e.n-1]}\nContext · ${a.demo}\nOpen question · ${a.question}`:answer)+p(["Should we…? dùng để xin quyết định. Nhắc lại bằng So the expected result is…","Chỉ ra rủi ro còn lại từ câu hỏi cuối và thay phép kiểm mẫu bằng kết quả bạn đã tái hiện.","Mở đầu bằng I observed… rồi chỉ phép đo. Khi chưa chắc, dùng I would verify this by… và nêu cách thử."][step]),"wide")+
-       panel(5,"Thử lại không nhìn mẫu",reveal(["Người trả lời chỉ nói “yes”. Bạn cần chốt thêm điều gì?","Nếu người đọc chỉ có PR này, họ tái hiện kết quả thế nào?","What would you check if the result changed tomorrow?"][step],[a.pr,a.demo,a.question][step])+p("Tự chấm ba ý. Nói rõ điều kiện ban đầu, trình bày một hành động cụ thể và xác định kết quả kiểm được."),"side");
-   }
-   const [technique,trace,edge]=PayReview[e.n-1];
-   const main=e.kind==="drill",index=main?e.n-1:Math.max(0,e.n-2),ref=PayJava[index];
-   const cpp=`<details><summary>${main?"So với lời giải C++17":"Xem kỹ thuật của bài gốc bằng C++17"}</summary>${p("Lưu vào main.cpp, biên dịch bằng g++ -std=c++17 -Wall main.cpp -o demo. Chạy ./demo hoặc ./demo.exe trên Windows. Đầu ra của bài gốc là "+PayCpp[index].result+".")}${code(PayCpp[index].code)}</details>`;
-   const java=`<details><summary>${main?"So với lời giải Java 21":"Xem kỹ thuật của bài gốc bằng Java 21"}</summary>${p("Lưu thành Demo.java rồi chạy java Demo.java trong thư mục chứa tệp. Kết quả của ví dụ gốc là "+ref.result+".")}${code(ref.code)}</details>`;
-   return panel(1,"Đề thực hành",p(main?a.problem:w.transfer))+panel(2,"Chạy tay",table([["Đầu vào","Kết quả","Kiểm tiếp"],[main?a.input:a.variant,main?a.result:a.expected,main?a.edge:"Đổi một điều kiện, dự đoán lại trước khi chạy."]]))+
-     panel(3,"Chia 45 phút",steps(["5′ · Viết điều kiện đầu vào và kết quả mong đợi.","25′ · Tự viết hàm bằng C++17, không mở gợi ý.","10′ · Thử mẫu và một trường hợp biên.","5′ · Nêu chi phí và lỗi đầu tiên."]))+
-     panel(4,"Kiểm tra lập luận",reveal("Ghi trạng thái cần giữ sau từng bước. Vì sao không bỏ sót đáp án?",main?a.method:a.hint+" "+trace)+cpp+java,"half")+
-     panel(5,main?"Nếu đã biết đề chính":"Tự chấm",main?reveal(w.drills[1][0]+" · Chỉ dùng thay thế khi đã biết lời giải.",a.backup):p("Ghi riêng ba dấu kiểm. Tự giải không nhìn đáp án, tìm được ca biên và giải thích được thời gian cùng bộ nhớ. Trong tiện ích, quay lại Ôn biến thể để lưu kết quả.")+p(technique+" · "+edge),"half");
+   const t=PayCourse.weeks[e.n-1].rows[e.row],a=PayNotes[t.id];
+   return panel(1,t.name,p(a.ask)+p(t.build))+panel(2,"Thử trong "+e.minutes+" phút",steps(PayPractice[e.kind]))+
+    panel(3,"Đọc mã",code(a.code),"wide")+panel(4,"Đối chiếu",reveal(a.quiz,a.answer)+`<details><summary>Bảng mẫu</summary>${table(a.rows)}</details>`,"side")+
+    panel(5,"Áp dụng",p(t.verify)+link(t.id,"Mở bài dự án"));
  }
  function render(id){
    const a=byId.get(id)||all[0],{t,e,d,n}=a,idx=all.indexOf(a);
@@ -63,10 +46,10 @@ function mountPayBook(root,base="",initial=""){
      const el=root.getElementById(key);
      if(other)el.href=lessonURL(other.id);else el.removeAttribute("href");
    }
-   const title=t?t.name:e.label,hook=t?PayNotes[t.id].ask:e.kind==="english"?PayCourse.weeks[n-1].title:e.kind==="drill"?PayCourse.weeks[n-1].topic:"Ôn lại không nhìn lời giải";
+   const title=t?t.name:e.label,hook=t?PayNotes[t.id].ask:PayCourse.weeks[n-1].title;
    const art=base+"art/"+a.id+".svg",desc=t?PayNotes[t.id].pic:practicePicture(e);
    const alt=desc.replace(/^#/,"").split(">").map(part=>part.replace(/^[a-z]+ /,"")).join(" → ");
-   page.innerHTML=`<div class="hero"><div><div class="meta">${t?PayCourse.phaseFor(n).title:e.kind==="english"?"Tiếng Anh":"DSA C++17"} · Tuần ${d.week} · ${d.weekday} ${d.date} &nbsp; / &nbsp; C${n}${t?"."+(t.i+1):""} &nbsp; / &nbsp; ${t?180:e.minutes} phút</div><h1><span>${esc(title)}</span></h1><span class="hook">${esc(hook)}</span></div><figure><a href="${art}" target="_blank" rel="noopener"><img src="${art}" alt="${esc(alt)}" width="840" height="234"></a><figcaption>${embedded?"Bấm hình để phóng to":"Minh họa · Bấm hình để mở bản lớn"}</figcaption></figure></div>
+   page.innerHTML=`<div class="hero"><div><div class="meta">${t?PayCourse.phaseFor(n).title:"Phòng thử PayAI"} · Tuần ${d.week} · ${d.weekday} ${d.date} &nbsp; / &nbsp; C${n}${t?"."+(t.i+1):""} &nbsp; / &nbsp; ${t?180:e.minutes} phút</div><h1><span>${esc(title)}</span></h1><span class="hook">${esc(hook)}</span></div><figure><a href="${art}" target="_blank" rel="noopener"><img src="${art}" alt="${esc(alt)}" width="840" height="234"></a><figcaption>${embedded?"Bấm hình để phóng to":"Minh họa · Bấm hình để mở bản lớn"}</figcaption></figure></div>
    <div class="grid">${t?lesson(t):practice(e)}</div>
    <aside><strong>Cùng chương ${n}</strong>${all.filter(x=>x.n===n&&x!==a).map(x=>link(x.id,x.name)).join("")}</aside>`;
    if(embedded){

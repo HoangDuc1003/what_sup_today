@@ -10,20 +10,20 @@ import ledger from "../tools/check-payai-ledger.cjs";
 
 const read=f=>fs.readFileSync(new URL("../"+f,import.meta.url),"utf8").replaceAll("\r\n","\n");
 const source=["course","learn/notes","learn/practice","learn/cpp","learn/java","learn/lab","world"].map(f=>read("payai/"+f+".js")).join("\n");
-const {PayCourse:C,PayNotes,PayPractice,PayCpp,PayJava,PayChecks,labFor,PayWorld}=vm.runInNewContext(source+";({PayCourse,PayNotes,PayPractice,PayCpp,PayJava,PayChecks,labFor,PayWorld})");
+const {PayCourse:C,PayNotes,PayPractice,PayCpp,PayJava,labFor,PayWorld}=vm.runInNewContext(source+";({PayCourse,PayNotes,PayPractice,PayCpp,PayJava,labFor,PayWorld})");
 const extras=C.schedule.calendar.flatMap(w=>w.days.flatMap(d=>d.extras));
 const ids=[...C.tasks,...extras].map(t=>t.id);
 test("Study guide maps all 72 tasks and 90 practice sessions to the roadmap",()=>{
  assert.equal(ids.length,162);
  assert.equal(new Set(ids).size,162);
  assert.equal(Object.keys(PayNotes).length,72);
- assert.equal(PayPractice.length,18);
+ assert.equal(Object.keys(PayPractice).length,5);
  assert.equal(PayJava.length,18);
  assert.equal(PayCpp.length,18);
  for(const ref of PayCpp){
    assert.ok(ref.code.includes("int main()")&&ref.result);
  }
- assert.equal(PayChecks.length,18);
+ assert.equal(new Set(extras.map(e=>e.n)).size,18);
  const guide=read("reports/payai-roadmap.md");
  const links=[...guide.matchAll(/\(\.\.\/payai\/learn\/index.html#([\w-]+)\)/g)].map(m=>m[1]);
  assert.deepEqual(links.sort(),ids.slice().sort());
@@ -38,7 +38,7 @@ test("Study guide maps all 72 tasks and 90 practice sessions to the roadmap",()=
  const extraLinks=PayWorld.scheduleHTML("",()=>false,()=>"");
  for(const e of extras){
    assert.ok(extraLinks.includes("index.html#"+e.id+'"'));
-   assert.ok(Object.values(PayPractice[e.n-1]).every(v=>v.trim()));
+   assert.ok(PayPractice[e.kind].every(v=>v.trim()));
  }
  for(const t of C.tasks){
    const a=PayNotes[t.id];

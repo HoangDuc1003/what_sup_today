@@ -8,24 +8,46 @@
 ![Node.js](https://img.shields.io/badge/Node.js-43853D?style=for-the-badge&logo=nodedotjs&logoColor=white)
 [![Tests](https://github.com/HoangDuc1003/what_sup_today/actions/workflows/tests.yml/badge.svg)](https://github.com/HoangDuc1003/what_sup_today/actions/workflows/tests.yml)
 
-**Mở tab mới, nhận một nhiệm vụ kỹ thuật và lưu bằng chứng bạn đã giải được nó.**
+**Mở một vấn đề của PayAI, dự đoán kết quả rồi tự tay kiểm chứng.**
 
-[🎮 Mở PayAI trên web](https://what-sup-today.vercel.app/) · [🚀 Cài đặt](#install) · [📚 72 nhiệm vụ](reports/payai-roadmap.md) · [🧪 Tiêu chí nghiệm thu](reports/payai-production.md) · [📆 Lịch NVIDIA](reports/legacy-planner.md)
+[🎮 Mở PayAI trên web](https://what-sup-today.vercel.app/) · [🚀 Cài đặt](#install) · [📚 72 nhiệm vụ](reports/payai-roadmap.md) · [🧪 Tiêu chí nghiệm thu](reports/payai-production.md)
 
 </div>
 
-## 📸 Giao diện
+## Hôm nay muốn khám phá gì?
 
-| Nhiệm vụ hiện tại | Lịch thi và sự kiện |
-|:---:|:---:|
-| [![Bắt đầu ở Cảng Java](reports/images/payai-start.png)](reports/images/payai-start.png) | [![Lọc sự kiện AI, Systems và thuật toán](reports/images/payai-events.png)](reports/images/payai-events.png) |
+Mở **Xây dựng PayAI** để thực hành tại vùng đang chọn, hoặc **Tiếp tục hành trình** để trở về hoạt động gần nhất. Mọi vùng, chương và nhiệm vụ đều mở. Lộ trình gợi ý là một cách bắt đầu. Bạn có thể dành cả tuần cho Python rồi quay lại Java bất cứ lúc nào.
 
-Ảnh chụp từ bản Chrome New Tab có thể dựng trực tiếp từ repo. Bản đồ nhập vai dùng gói hình riêng trên máy người chơi.
+- **Trên điện thoại**, vào **Xem một khóa học → Harvard CS50P → File I/O**. Mở video, ghi mốc đang xem, bật **Đã xem** và **Để về máy làm**. Thời lượng gần đúng lấy theo mốc cuối phụ đề Harvard. Trình phát ngoài tự quản lý vị trí video.
+- **Trên máy tính**, nhập JSON, mở **Để về máy làm** và chuyển từ File I/O đến C7.1. Thử đọc CSV, đối chiếu với SQL rồi tự đánh dấu thực hành. Xem khóa học không tự hoàn tất bài dự án.
+- **Muốn đào sâu**, mở Ngân hàng → C5.3. Thử dự đoán khi hai lệnh cùng rút 80.000 VND từ 100.000 VND. Đi từ sổ kép tới khóa DB hoặc bộ nhớ CPU, sau đó so hai phương án ở C5.4.
+- **Khám phá kiến thức** cho phép tìm và mở từng nhánh. **Tập trung** mở rộng bài đọc. Khi có bản đồ, bấm mục tiêu trên màn hình để xem các lựa chọn hoặc nhấn L để mở thư viện.
+
+| Máy tính | Điện thoại |
+|---|---|
+| ![Bàn học PayAI](docs/images/payai-journey.png) | ![CS50P trên điện thoại](docs/images/payai-mobile.png) |
+
+## Bạn đồng hành và kỹ năng
+
+Từ bàn học, chọn **Bạn đồng hành → Đốm**. Trên bản đồ, vào **Đội hình → Đốm · Tiến hóa và ảnh riêng** hoặc chọn Đốm ở nhà giáo sư. Đốm là nhân vật pixel nguyên bản đi cùng bạn trên bản đồ và trong các trận ôn tập.
+
+- Khi đang đi cùng Đốm, hoàn thành một nhiệm vụ chính để mở **Lam Tinh**. Lá chắn đỡ lần mất HP đầu tiên trong mỗi trận.
+- Đánh dấu đã xem hoặc hoàn thành hai bài khác nhau trong thư viện để mở **Tử Tinh**. Nút **Soi sáng** loại hai đáp án sai một lần mỗi trận.
+- Chạm thẻ đồng hành trong bài để đổi dạng. Dấu ấn là duy nhất theo mã bài, không tăng khi hoàn tác và làm lại. Các dạng dùng chung EXP. Kỹ năng không thay đổi kết quả nghiệm thu.
+- Chọn **Dùng ảnh PNG riêng** để thay ảnh trước, sau hoặc ảnh nhỏ trên bản đồ cho từng dạng. Dùng ảnh tĩnh có quyền sử dụng, tối đa 512 × 512 px và 128 KB mỗi ảnh. Ảnh lưu cục bộ ở từng trình duyệt, tách khỏi JSON và bộ ảnh bản đồ.
+
+![Ba dạng của Đốm](docs/images/payai-companion.png)
+
+### Lò giáp và câu chuyện trong vùng
+
+Chọn **Đội hình → Charcadet** hoặc nhấn vào Charcadet trong sảnh. Khi đi cùng nhau, xong một nhiệm vụ sẽ mở Armarouge, xem hai bài thư viện khác nhau mở Ceruledge. Xong một nhiệm vụ và xem một bài mở Caverdant. Đúng một quiz nhiệm vụ mở Cung Hồng. Hai dạng fan dùng huy hiệu. [Nguồn sprite đi bộ của DarkusShadow](payai/town/CREDITS.md).
+
+Chạm NPC hoặc đứng cạnh và nhấn **E**. Mỗi lời nhờ liên kết với một bài PayAI. Làm bài xong có thể đọc hồi âm ngay trong bài. Bật **Giảm chuyển động** để NPC đứng yên. Trên web không có bản đồ, vào **Chuyện trong vùng**. **Điểm danh** ở bàn học, hồ sơ và cài đặt ghi nhận mỗi ngày một lần theo giờ Việt Nam.
 
 ## ✨ Tính năng
 
 - **Tab mới của Chrome** · Vào thẳng PayAI. Bảy lối tắt nằm bên trái. Thư, Sự kiện và Google nằm bên phải. Nhấn `/` hoặc bấm Google để tìm kiếm.
-- **Học qua dự án** · Đọc yêu cầu, làm bài trong repo thực hành của bạn, ghi commit và kết quả test, trả lời câu hỏi rồi nhận thưởng. Mỗi chương có một bài vận dụng để tự đánh giá.
+- **Học qua dự án** · Mỗi bài có 12 phần thu gọn. Hãy dự đoán trước khi mở lời giải. Chọn **Đã xong** để hoàn thành ngay, kể cả khi chưa làm bài trước, chưa làm quiz hoặc chưa lưu minh chứng. Nhận thưởng một lần, kể cả khi hoàn tác và làm lại.
 - **Sáu vùng nhập vai** · Với gói hình cục bộ, bắt đầu tại nhà, gặp giáo sư, chọn bạn đồng hành, khám phá bản đồ, đi vào cỏ để ôn tập và nhận vật phẩm. Trong sảnh, bấm biển tên để tự đi đến một trong sáu khu. Dùng WASD hoặc phím mũi tên để di chuyển, E để vào cửa và G để về sảnh.
 - **[Lịch sự kiện](reports/payai-events.md)** · Kiểm tra Devpost, CNCF, Codeforces theo chu kỳ 60 phút khi Chrome hoạt động. Có bộ lọc, thời điểm cập nhật và dữ liệu lưu tạm khi mất kết nối.
 - **[Gmail tùy chọn](reports/payai-mail.md)** · Mặc định mở thư chưa đọc. Sau khi cấu hình OAuth và cấp quyền, tiện ích kiểm tra hằng ngày và hiển thị tối đa 8 thư để mở trực tiếp trong Gmail.
@@ -45,7 +67,7 @@ node tools/build-extension.cjs
 
 1. Mở `chrome://extensions` và bật **Developer mode**.
 2. Chọn **Load unpacked**, trỏ tới thư mục **extension-dist** vừa tạo.
-3. Mở tab mới và chọn **Mở bài thực hành** tại Cảng Java. Khi cập nhật mã, chạy lại lệnh đóng gói và chọn **Reload** trên thẻ tiện ích.
+3. Mở tab mới và chọn **Xây dựng PayAI** hoặc **Xem một khóa học**. Khi cập nhật mã, chạy lại lệnh đóng gói và chọn **Reload** trên thẻ tiện ích.
 
 <details>
 <summary><b>Chạy bản đồ với bộ ảnh cục bộ tương thích</b></summary>
@@ -61,34 +83,34 @@ Công cụ đọc và kiểm tra ảnh gốc khi đóng gói. Các ảnh này v�
 </details>
 
 <details>
-<summary><b>Bản web và lịch NVIDIA</b></summary>
+<summary><b>Bản web và dữ liệu trên máy</b></summary>
 
-[Mở PayAI](https://what-sup-today.vercel.app/) để học bằng cùng giao diện với tab mới. Chưa có bộ ảnh thì dùng bàn học với sáu vùng, lịch 10 tuần, bài thực hành, sổ tay và các mốc nghiệm thu.
+[Mở PayAI](https://what-sup-today.vercel.app/) với cùng giao diện học như tab mới. Không cần ảnh game. Nếu có gói hợp lệ, chọn **Bật bản đồ** và mở `extension-dist/media.js` của bản đã đóng gói đủ 25 ảnh. Web kiểm tra rồi lưu ảnh cục bộ. Chọn **M → Quản lý bản đồ** để gỡ ảnh.
 
-1. Để chơi với hình trên máy, chọn **Bật bản đồ** và mở `extension-dist/media.js` của bản đã đóng gói đủ 25 ảnh. Web kiểm tra từng ảnh rồi lưu vào bộ nhớ đệm trên trình duyệt. Dữ liệu ảnh không được tải lên. Khi đổi trình duyệt hoặc xóa dữ liệu trang, chọn lại tệp. Nhấn **M → Quản lý bản đồ** để gỡ ảnh và giữ tiến độ.
-2. Lần đầu vào giao diện mới, web đọc các bài PayAI đã hoàn thành và minh chứng trong lịch v2 trên cùng trang. Lịch cũ được giữ nguyên. Web và tiện ích lưu riêng. Chọn **Sao lưu** hoặc **M → Xuất tiến độ** rồi nhập JSON ở bản kia. Khi nhập bản lưu game, hãy xuất bản hiện tại trước khi xác nhận thay thế.
-3. Web mở hộp thư qua Gmail và tải lịch công khai khi mở **Sự kiện**. Nếu nguồn hạn chế truy cập từ trình duyệt, dùng liên kết đến ban tổ chức. Tiện ích Chrome có thêm xem trước thư khi được cấp quyền và cập nhật nền.
-
-[Lịch PayAI cũ](https://what-sup-today.vercel.app/#payai) và [lịch NVIDIA](https://what-sup-today.vercel.app/#nvidia) vẫn hoạt động. Để dùng bản đồ cũ cục bộ, chạy `node tools/prepare-payai-assets.cjs "D:\Assets\FireRed"` rồi mở `index.html`. Xem [hướng dẫn lịch, đồng bộ và lịch sử NAB](reports/legacy-planner.md).
+Web mở thư qua Gmail và tải lịch công khai khi mở **Sự kiện**. Tiện ích Chrome có thêm xem trước thư khi được cấp quyền và cập nhật nền.
 
 </details>
 
+## Chuyển tiến độ giữa điện thoại và PC
+
+Dữ liệu lưu cục bộ theo từng trình duyệt. Để đồng bộ qua Internet, xem [thiết lập Supabase](docs/payai-supabase.md). Khi chưa cấu hình, bạn có thể dùng JSON. Chọn **Sao lưu → Xuất JSON**, chuyển tệp qua kênh riêng và chọn **Nhập JSON** ở máy còn lại. Xuất một bản ở máy đích trước khi thay thế. Tệp có ghi chú và minh chứng cá nhân, không nên chia sẻ công khai.
+
+- **Thay bằng tệp** khôi phục toàn bộ trạng thái trò chơi, nhiệm vụ, lịch sử nhận thưởng, đội hình, minh chứng, Boss, sở thích, ghi chú và bài đang học. Mọi thay đổi chỉ có trên máy đích sẽ bị thay thế.
+- **Chỉ gộp học tập** hợp các bài hoàn thành, dấu lưu, trạng thái và nối ghi chú khác nhau. Hoạt động từ tệp được ưu tiên để tiếp tục. Giữ đội hình, túi đồ, XP, thiết lập và kết quả tự kiểm trùng trên máy đích. Nhiệm vụ mới có thể nhận thưởng một lần tại máy đích. Gộp không truyền thao tác bỏ dấu hoặc hoàn tác. Nếu ghi chú ghép vượt giới hạn, ứng dụng dừng gộp.
+- **JSON v2 của lịch cũ** chỉ gộp các mã nhiệm vụ PayAI và minh chứng tương ứng. Lần đầu trên web cũng đọc dữ liệu cũ cùng nguồn mà không ghi ngược. Không tạo minh chứng cho bài thiếu ghi chú.
+- **Hai tab cùng nguồn** dùng Web Locks khi có và kiểm tra bản lưu trước khi ghi. Khi có thay đổi trong lúc xem trước JSON, chọn lại tệp. Trình duyệt không hỗ trợ Web Locks chỉ có bước kiểm tra phiên bản, nên dùng một tab khi chỉnh sửa.
+
+Bộ kết nối `PayStudy.transfer` dành cho kho PayAI riêng đã xác thực. Nhà cung cấp cần triển khai `get()` trả về `{revision, backup}` hoặc `null` và `put(revision, backup)` chỉ ghi khi phiên bản còn khớp. Ứng dụng không dùng bảng lịch cũ hoặc tải thư viện từ xa trong tiện ích.
+
 ## 🧭 Lộ trình thực hành
 
-**[10 tuần · 270 giờ](reports/payai-roadmap.md)** từ 28/12/2026 đến 07/03/2027. Tám tuần 30 giờ và hai tuần 15 giờ quanh Tết. Mở **Sổ nhiệm vụ → Lịch 10 tuần** trong tiện ích hoặc `index.html#payai` trên web. Giữ 18 chương, 72 mã bài, 90 buổi bổ trợ và sáu mốc tự kiểm.
+**[10 tuần · 270 giờ](reports/payai-roadmap.md)** từ 28/12/2026 đến 07/03/2027 là kế hoạch tham khảo. Có 216 giờ cho 72 nhiệm vụ và 54 giờ cho 90 buổi phân tích và thử nghiệm PayAI. T2, T4, T5, T7 có hai bài dự án. T3, T6 có 75 phút đọc mã và đối chiếu. Nghỉ 01/01, chuyển phần ôn sang 03/01, nghỉ 04–10/02. Không trừ điểm khi nghỉ. Xem video không cộng giờ thực hành.
 
-| Ngày | Bài dự án | Ôn tập | Tổng |
-|---|---|---|---|
-| T2, T5 | 2 bài × 3 giờ | DSA C++17 45 phút và tiếng Anh 30 phút | 7 giờ 15 phút |
-| T3, T6 | Nghỉ dự án | DSA C++17 45 phút và tiếng Anh 30 phút | 1 giờ 15 phút |
-| T4, T7 | 2 bài × 3 giờ | Tiếng Anh 30 phút | 6 giờ 30 phút |
-| Chủ nhật | Nghỉ | Riêng 03/01 ôn bù ngày 01/01 | 0 giờ, riêng 03/01 là 75 phút |
+Thư viện có chế độ toàn bộ và PayAI Essentials. [CS50P](https://cs50.harvard.edu/python/) và [CS50 AI](https://cs50.harvard.edu/ai/) theo danh sách bài giảng chính thức. Các nhánh còn lại là lộ trình đọc và thử nghiệm do PayAI biên soạn, liên kết tới tài liệu gốc. Phần mở rộng tính ngoài 270 giờ. Gợi ý dùng quy tắc cục bộ theo thiết bị, thời gian, năng lượng, mục tiêu, bài gần đây và khoảng trống kiến thức.
 
-Nghỉ từ 04 đến hết 10/02. Ngày làm dự án nên tách thành hai buổi. Lịch cuộn trên web chỉ dời bài trễ sang T2, T4, T5 hoặc T7. Có thể xem trước bài sau. Khi ghi tiến độ, hoàn tất giai đoạn hiện tại trước khi sang giai đoạn tiếp theo.
+### 1. Payment Core### 1. Payment Core · C1–C6
 
-### 1. Payment Core · C1–C6
-
-Dành **90 giờ đầu** cho Java, Spring Boot và PostgreSQL (45 giờ), kiểm chứng hệ thống (27 giờ), DSA C++17 (9 giờ) và tiếng Anh (9 giờ). Tập trung một câu hỏi trong mỗi bài. Trước khi sang Python, kiểm tra ba việc sau.
+Nếu đi theo thứ tự gợi ý, 90 giờ đầu gồm Java, Spring Boot và PostgreSQL (45 giờ), kiểm chứng hệ thống (27 giờ) và các buổi thử nghiệm PayAI (18 giờ). Ba bài sau giúp tự kiểm phần ghi sổ.
 
 1. [C5.3 · Kiểm thử ví nóng](reports/payai-roadmap.md#pay-w05-3). Hai lệnh khác khóa cùng chuyển 80.000 VND từ 100.000 VND. Một thành công, một bị từ chối. Lặp lại với cùng khóa để kiểm một ID duy nhất. Cả hai ca phải còn 20.000 VND và một cặp bút toán.
 2. [C5.4 · Đo hai cách khóa](reports/payai-roadmap.md#pay-w05-4). So sánh khóa hàng với kiểm tra phiên bản trên cùng tải. Báo số giao dịch thành công mỗi giây, p95, p99, số lượt thử lại, lỗi và đối soát.
@@ -96,13 +118,13 @@ Dành **90 giờ đầu** cho Java, Spring Boot và PostgreSQL (45 giờ), kiể
 
 ### 2. Machine Learning · C7–C8
 
-Chỉ đọc phần cần dùng của CS50P để xử lý CSV và phần Learning của CS50 AI để phân loại. So sánh quy tắc, logistic và XGBoost trên dữ liệu AML mô phỏng. Kiểm tra lệch lớp, precision, recall, AP, PR-AUC và ngân sách tối đa 20 cảnh báo/ngày. Khóa tập test trước khi chọn mô hình.
+Có thể chọn phần cần dùng của CS50P để xử lý CSV và phần Learning của CS50 AI để phân loại. So sánh quy tắc, logistic và XGBoost trên dữ liệu AML mô phỏng. Kiểm tra lệch lớp, precision, recall, AP, PR-AUC và ngân sách tối đa 20 cảnh báo/ngày. Khóa tập test trước khi chọn mô hình.
 
 ### 3. Deep Learning và AI Systems · C9–C18
 
 Dùng micrograd của Karpathy để hiểu gradient rồi thử PyTorch. So điểm Python và Java qua ONNX, đo chi phí chấm điểm, kiểm tra phục hồi và trình bày kết quả. Tham khảo Stanford CS336 ở C14 khi cần phân tích hiệu năng tính toán. Chỉ thử GPU khi profiler chỉ ra lý do. Các khóa học là tài liệu chọn lọc trong giờ dự án.
 
-[Sổ tay thực hành](payai/learn/index.html) có 162 bài và buổi ôn kèm hình. Các bài thuật toán có mã C++17 và Java để đối chiếu. [Bảy phần tự kiểm](docs/payai-80-20.md) nằm trong 270 giờ. [Bảng đối chiếu cũ](docs/minipay-payai.md) giữ mối liên hệ với tiến độ trước đây.
+[Sổ tay thực hành](payai/learn/index.html) có 162 bài và buổi ôn kèm hình. [Bảy phần tự kiểm](docs/payai-80-20.md) nằm trong 270 giờ. [Bảng đối chiếu cũ](docs/minipay-payai.md) giữ mối liên hệ với tiến độ trước đây.
 
 Bấm **Mở bài học** trên thẻ nhiệm vụ hoặc **Học qua hình** trong lịch để xem sổ tay bên cạnh. Trên màn hình hẹp, bấm × hoặc Esc để quay về nhiệm vụ. Đóng sổ tay vẫn giữ phần minh chứng đang nhập. [Báo cáo đánh giá lộ trình](https://what-sup-today.vercel.app/docs/payai-review) có phân tích từng tuần, tám góc nhìn và sáu mốc nghiệm thu. Có thể mở [tệp HTML cục bộ](docs/payai-review.html) để xem lịch tương tác.
 
@@ -118,7 +140,7 @@ Chương 6 (tuần 3) có [công cụ đối soát bản xuất JSON](reports/pa
 |---|---|
 | [extension/](extension/) | Giao diện tab mới, bản đồ, tiến độ, service worker, lịch và Gmail |
 | [payai/](payai/) | Lộ trình, ngân hàng câu hỏi, bản web, âm thanh và phông chữ |
-| [index.html](index.html) | Điểm vào bản web và lịch NVIDIA |
+| [index.html](index.html) | Điểm vào PayAI, kể cả từ các liên kết lịch cũ |
 | [tools/](tools/) | Đóng gói tài nguyên, dựng tiện ích và kiểm tra trình duyệt |
 | [tests/](tests/) | Kiểm thử hồi quy và dữ liệu mô phỏng |
 | [reports/](reports/) | Lộ trình, tiêu chí nghiệm thu và hướng dẫn vận hành |
@@ -134,14 +156,14 @@ node --test
 Kiểm tra giao diện tùy chọn với Playwright và Chromium. Lệnh kiểm tra tiện ích sử dụng hồ sơ tạm, mở tab mới thật và mô phỏng hộp thư. Số sự kiện trực tuyến phụ thuộc thời điểm chạy.
 
 ```powershell
-npm install --no-save --no-package-lock playwright
+npm install --no-save --no-package-lock playwright@1.66.0
 npx playwright install chromium
 node tools/check-extension.cjs
 node tools/check-learn.cjs
 node tools/check-roadmap-ui.mjs
 ```
 
-Khi có bộ hình, truyền thư mục PNG vào `tools/check-extension.cjs` để kiểm tra cả hai giao diện. Chạy `node tools/check-payai-ui.cjs` sau khi đã tạo gói hình cho bản web.
+Khi có bộ hình, truyền thư mục PNG vào `tools/check-extension.cjs` để kiểm tra cả hai giao diện. Đặt `PAYAI_TEST_MEDIA` trỏ đến tệp `media.js` có đủ ảnh để kiểm tra thêm việc nạp và gỡ bản đồ trên web. Kiểm tra giao diện lịch cũ chạy trên bản lưu riêng trong `tests/fixtures`, tách khỏi trang chính.
 
 ## 🎧 Tài nguyên
 

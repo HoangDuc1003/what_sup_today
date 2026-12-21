@@ -20,7 +20,7 @@ export function curriculum(reading=false){
     (reading?"\n"+read("hr-reading.js"):"")+
     "\nglobalThis.modules={h:HrSprint,l:"+(reading?"HrReading":"HrRecall")+"}",ctx);
   const {h,l}=ctx.modules;
-  const catalogue=new Set([...read("index.html").matchAll(/(?:OA|NV)\("([^"]+)"/g)].map(x=>x[1]));
+  const catalogue=new Set([...read("tests/fixtures/classic.html").matchAll(/(?:OA|NV)\("([^"]+)"/g)].map(x=>x[1]));
   const state={mode:"nvidia",off:{},cut:[],at:{},done:{}};
   const plan=h.plan(h.first,state,id=>catalogue.has(id),null);
   const core=Object.values(plan).flatMap(d=>d.blocks).filter(b=>!h.isExtra(b));

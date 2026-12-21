@@ -23,8 +23,8 @@ const visible=()=>hasMap?location.hash!=="#nvidia":location.hash==="#payai";
 const reduced=()=>matchMedia("(prefers-reduced-motion:reduce)").matches||prefs.calm;
 const available=()=>visible()&&!document.querySelector("dialog[open]");
 const activeTask=()=>{
- const {phase,next}=studyFocus();
- return tasks.filter(t=>past(t.id).started&&!isDone(t.id)&&t.n<=phase?.last)
+ const {next}=studyFocus();
+ return tasks.filter(t=>past(t.id).started&&!isDone(t.id))
    .sort((a,b)=>String(past(b.id).updated).localeCompare(String(past(a.id).updated)))[0]||next;
 };
 let room=null;
@@ -194,7 +194,7 @@ function studyHome(){
  ${active.core?`<strong>Câu hỏi nghiên cứu</strong><p>${active.core.question}</p>`:""}
  ${act((light?"Xem bài dự án":past(active.id).started?"Tiếp tục":"Mở bài")+" · "+fmt(dates[active.id]),"task:"+active.id)}`:
  "<h1>Đã hoàn thành 72 bài</h1><p>Mở từng bài trong lịch để xem lại kết quả.</p>"}
- <p class="study-hint">Hai buổi dự án vào T2, T4, T5 và T7. T3 và T6 dành cho DSA C++ và tiếng Anh.</p>
+ <p class="study-hint">Hai buổi dự án vào T2, T4, T5 và T7. T3 và T6 dành cho đọc mã và đối chiếu kết quả.</p>
  </section>
  <section class="study-weeks"><h2>Lịch 10 tuần · 270 giờ</h2>
  <p class="study-hint">Lịch mẫu từ 28/12/2026 đến 07/03/2027. Ngày dự kiến trên từng bài tự dời nếu bạn học trễ.</p>
@@ -322,20 +322,19 @@ const drafts={};
 function task(t){
  focusTaskId=t.id;
  const w=weeks[t.n-1],p=past(t.id),done=isDone(t.id),a=activeTask();
- const {phase,next}=studyFocus(),preview=!done&&phase&&t.n>phase.last;
  panel(`Chương ${two(t.n)} · Buổi ${t.i+1}/4`,`
  ${hasMap?btn("‹ "+sites[t.site].name,"week:"+t.n,"backlink"):btn("‹ Lịch 10 tuần","close","backlink")}
  <h3>${t.name}</h3>
  <div class="kicker">Tuần ${PayCourse.schedule.byId[t.id].week} · ${fmt(calendar()[t.id])} · 2 × 90 phút · 100 XP</div>
- ${!done&&a!==t?`<p class="warn">Đang ưu tiên ${esc(a.name)}. ${preview?"Xem trước · Hoàn thành "+phase.title+" trước khi chuyển giai đoạn.":"Bạn có thể xem trước hoặc chọn nhận bài này."}</p>`:""}
+ ${!done&&a!==t?`<p class="warn">Đang ưu tiên ${esc(a.name)}. Bạn có thể nhận bài này ngay.</p>`:""}
  ${W.studyCard(t)}
  <div class="qbox"><b>01 &nbsp; Thực hành · 90 phút</b><p>${t.build}</p>
  <b>02 &nbsp; Kiểm chứng · 90 phút</b><p>${t.verify}</p></div>
- <details class="week"><summary>Tài liệu gốc và mục tiêu chương</summary><p>${w.out}</p>${w.refs.map(ref).join("")}<p><b>DSA C++17 · ${w.topic}</b> · 45 phút</p>${w.drills.map(([name,url],j)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${j?"Dự phòng":"Bài chính"} · ${name} ↗</a>`).join("")}<p><b>Biến thể · 45 phút</b> ${w.transfer}</p><p>Tự dự đoán, viết test, sửa và giải thích chi phí. Thử trước khi hỏi AI.</p>${w.gate?`<p><b>Nghiệm thu</b> ${w.gate}</p>`:""}<p><b>Tiếng Anh · 3 × 30 phút</b></p><p lang="en">${w.english}</p><p>Hỏi rõ yêu cầu, viết PR dưới 120 từ, demo 90 giây và trả lời câu hỏi mới bằng một test hoặc số đo.</p></details>
+ <details class="week"><summary>Tài liệu gốc và mục tiêu chương</summary><p>${w.out}</p>${w.refs.map(ref).join("")}${w.gate?`<p><b>Nghiệm thu</b> ${w.gate}</p>`:""}</details>
  ${t.n===1&&t.i===0?`<details class="week"><summary>Bắt đầu trên Windows</summary><p>Tải khung Maven từ <a href="https://start.spring.io/" target="_blank" rel="noopener">Spring Initializr ↗</a> với Java 21, Spring Web và Validation. Sau khi giải nén, mở PowerShell tại thư mục có pom.xml.</p><pre>java -version\n.\\mvnw.cmd test\n.\\mvnw.cmd spring-boot:run</pre><p>Sau khi viết controller, mở cửa sổ thứ hai và chạy</p><pre>Invoke-RestMethod http://localhost:8080/api/status</pre></details>`:""}
  ${done?`<div class="qbox"><b>✓ Đã ghi nhận · ${esc(p.at||"")}</b><p>${esc(p.reason||p.url||"")}</p>${p.url&&/^https?:\/\//i.test(p.url)?`<a href="${esc(p.url)}" rel="noopener noreferrer" target="_blank">Mở minh chứng ↗</a>`:""}</div>
  ${hasMap&&doneIn(t.site)===12&&!wonBadge(t.site)?act("Đấu lấy huy hiệu","exam:"+t.site):""}<div class="rowbtn">${btn("Mở lại bài","undo:"+t.id,"sub")}${left()?btn("Bài tiếp theo ›","task:"+left().id,"sub"):btn(hasMap?"Xem hồ sơ":"Về lịch",hasMap?"journal":"close","sub")}</div>`:
- preview?act("Về C"+next.n+"."+(next.i+1)+" · "+next.name,"task:"+next.id):!p.started?act("Nhận nhiệm vụ","accept:"+t.id):`<form id="proofPay">
+ !p.started?act("Nhận nhiệm vụ","accept:"+t.id):`<form id="proofPay">
  <label>Kết quả tự kiểm hoặc link commit / PR<textarea maxlength="2400" required placeholder="Ghi lệnh đã chạy, kết quả mong đợi và kết quả thực tế…" id="payProof">${esc(drafts[t.id]??p.reason??p.url??"")}</textarea></label>
  <label class="confirm"><input type="checkbox" required> Tôi đã tự kiểm tra các tiêu chí ở bước 02.</label>
  <button class="go" type="submit">Hoàn thành +100 XP <span>▶</span></button></form>`}`);
@@ -361,12 +360,11 @@ function guide(){
  panel("Cách chơi và học",`<div class="qbox"><b>Đi đến nơi học</b><p>Bắt đầu ở phòng ngủ. Đi xuống cầu thang, bước lên thảm đỏ rồi tìm giáo sư An ở phía đông bắc. Chọn một Pokémon và nhận bài đầu tiên. Phím B mở bản đồ toàn vùng. Sau nhiệm vụ đầu tiên, nhấn V hoặc chọn Xe đạp để đi nhanh hơn ngoài trời. Đứng sát biển chỉ đường rồi nhấn E để đọc. Chạm tên điểm đến khi đang ngoài trời để Red tự đi. Dùng WASD, phím mũi tên hoặc chạm đường để di chuyển. Giữ Shift hoặc X để chạy. Vào cửa, đến gần người hướng dẫn và nhấn E hoặc Z để nói chuyện. Phím M mở cài đặt, H mở hướng dẫn, X để quay lại. Sau khi chốt Payment Core ở chương 6, vào Phòng AI để thử điều chỉnh ngân sách cảnh báo. Chọn chương, nhận nhiệm vụ và lưu kết quả sau khi tự kiểm.</p>
  <b>Bước vào cỏ để đấu</b><p>Khi đi trong cỏ, mỗi bước có thể gặp Pokémon. Chọn Trả lời rồi bấm 1–4 hoặc dùng mũi tên và Z. Bạn khởi đầu với 2 HP, đối thủ có 3. Cấp 16 và 32 cho bạn thêm 1 HP mỗi mốc. Giảm còn 1 HP để ném bóng hoặc trả lời thêm để hạ đối thủ. Mỗi trận thường được dùng một bình hồi 1 HP và đổi bạn một lần. Rút lui để dừng trận.</p>
  <b>Thử thách của Minh</b><p>Hoàn thành 12 bài thực hành tại một địa điểm, sau đó trả lời đúng cả 3 câu của Minh để nhận huy hiệu. Trận này không dùng vật phẩm. Hãy mở Hành trình để xem cốt truyện và bảng vàng. Mở Đội hình để xem EXP, cấp tiến hóa và Pokédex. Mỗi lần thắng hoặc thu phục, Pokémon đang chiến đấu nhận thêm 15 EXP. Trong Pokédex, chọn tên một loài để xem cách tìm và số huy hiệu cần có. Mở Hồ sơ để xem huy hiệu và XP học tập.</p></div>
- <h3>Học theo quy tắc 80/20</h3><p>10 tuần, 270 giờ. Mỗi chương có bốn bài 180 phút, một bài DSA và một biến thể 45 phút mỗi bài, ba buổi tiếng Anh 30 phút. Học hai bài vào T2, T4, T5 và T7. T3 và T6 ôn C++17 và tiếng Anh. Xem ngày ôn ở Lộ trình.</p>
+ <h3>Học theo quy tắc 80/20</h3><p>10 tuần, 270 giờ. Mỗi chương có bốn bài 180 phút và năm buổi phân tích, thử lỗi và đối chiếu. Xem ngày ôn ở Lộ trình.</p>
  <p>Giữ một ứng dụng Spring Boot, một PostgreSQL, một worker và một mô hình CPU. Chỉ thêm Kafka, Kubernetes, GPU hoặc cloud sau khi đo được nhu cầu. Chạy local với tiền và dữ liệu giả lập.</p>
  <h3>Chuẩn bị OJT</h3><p>Ưu tiên giao dịch đúng khi có lỗi, huấn luyện không rò rỉ, suy luận có đối chứng và phát hành có thể phục hồi. Ghi lại một quyết định bị bác bỏ ở mỗi chặng.</p>
  <p>Đề xuất cho AiTA là chọn mẫu cảnh báo cần gán nhãn khi ngân sách có hạn. Hướng lab thứ hai cần xác nhận với giảng viên về CPU/GPU và đề tài. Dùng N-Body để đối chiếu kỹ năng profiling. Chưa có cam kết nhận đề tài.</p>
- <p>Đối chiếu yêu cầu NVIDIA về PyTorch và profiling ở giai đoạn cuối. Dự án này chưa bao phủ đầy đủ attention, CUDA hay mô hình sinh.</p>
- ${["lab","nv","paper","review"].map(ref).join("")}
+ ${["lab","paper","review"].map(ref).join("")}
  <details class="week"><summary>Danh mục nguồn kỹ thuật</summary>${Object.keys(refs).map(ref).join("")}</details>
  <p>Hình ảnh lấy từ các PNG FireRed / LeafGreen bạn cung cấp. <a href="https://github.com/pret/pokefirered" target="_blank" rel="noopener noreferrer">Tham khảo cơ chế và diễn tiến câu chuyện ↗</a> Bảng hiệu ứng đòn đánh do wormintheworks trích xuất. Hiệu ứng âm thanh từ Ninja Adventure, CC0. Bản học cá nhân trên máy.</p>`);
 }
@@ -640,8 +638,6 @@ function commands(e){
  case "week":site(weeks[+arg-1].site,+arg);break;
  case "task":task(t);break;
  case "accept":
-   if(t.n>studyFocus().phase?.last){task(t);break;}
-   for(const other of tasks)if(past(other.id).started&&!isDone(other.id))proof(other.id,{started:false});
    proof(t.id,{started:true});commit();task(t);announce("Đã nhận nhiệm vụ");break;
  case "undo":if(wonBadge(t.site))mark("pay-exam-"+t.site,false);mark(t.id,false);proof(t.id,{started:false});commit();task(t);break;
  case "journal":journal();break;
@@ -726,7 +722,6 @@ async function init(){
    if(!url&&txt.length<16){announce("Ghi kết quả cụ thể hơn hoặc dán link minh chứng.");$("payProof").focus();return;}
    if(isDone(taskId)){announce("Nhiệm vụ đã xong trên thiết bị khác.");return;}
    const pending=tasks.find(t=>t.id===taskId);
-   if(pending.n>studyFocus().phase?.last){task(pending);return;}
    if(!hasMap){
      proof(taskId,{started:false,url:url?txt:"",reason:url?"":txt,at:idate()});
      mark(taskId,true,{proof:true});delete drafts[taskId];

@@ -1,12 +1,12 @@
 
 "use strict";
-const {source,load,frame,getCanvas,monster,art,species,form,wild,lineages}=PayWorld;
+const {source,load,frame,getCanvas,art,form,wild,lineages}=PayWorld;
 const SFX=PayAudio;
 let withArt=!!PayMedia.harbor;
 const $=s=>document.getElementById(s);
 const locations=[
  {
- name:"Cảng Java",short:"Java",rank:"E",image:"harbor",type:"port",bg:"field",wild:[16,25,19,10,43],node:[48,105],spawn:[24,17],
+ name:"Xưởng Java",short:"Java",rank:"E",image:"harbor",type:"port",bg:"field",wild:[16,25,19,10,43],node:[48,105],spawn:[24,17],
  sub:"Dựng dịch vụ chuyển tiền",weeks:["Xưởng Java","Kho PostgreSQL","Trạm phân quyền"],
  grass:[[33,9,7,5]],gifts:[[20,9],[30,20],[16,20]],
  npcs:[[23,14,217],[24,10,117],[17,19,192],[36,21,242],[32,18,367]],
@@ -17,7 +17,7 @@ const locations=[
  block:[[22,23,23,23],[8,3,21,6],[25,3,29,6],[11,14,15,17],[18,14,21,17],[27,14,30,17],[11,21,17,25],[27,21,30,24],[31,17,42,17],[8,17,10,17],[18,25,18,25],[43,6,47,16],[24,1,24,5],[20,32,20,34],[26,32,26,34]]
  },
  {
- name:"Phố Ngân Hàng",short:"Ngân hàng",rank:"D",image:"city",type:"canal",bg:"stone",wild:[52,54,27,66,83],node:[50,60],spawn:[23,23],
+ name:"Ngân hàng",short:"Ngân hàng",rank:"D",image:"city",type:"canal",bg:"stone",wild:[52,54,27,66,83],node:[50,60],spawn:[23,23],
  sub:"Giữ số dư luôn chính xác",weeks:["Nhà sổ kép","Trạm giao dịch","Kho sự kiện"],
  grass:[[33,3,4,5],[36,25,2,5]],gifts:[[23,6],[24,31],[8,21]],
  npcs:[[17,13,217],[31,23,117],[25,13,242],[13,31,192],[22,9,542]],
@@ -26,7 +26,7 @@ const locations=[
  block:[[8,8,20,11],[13,14,19,17],[20,15,24,19],[28,8,34,11],[38,7,43,10],[28,17,34,21],[12,24,15,28],[11,25,11,28],[21,25,35,28],[7,32,16,32],[7,5,20,5],[21,6,21,11],[35,8,35,17],[8,20,8,20],[38,21,38,32],[27,21,27,21]]
  },
  {
- name:"Thung lũng Băng AI",short:"AI",rank:"C",image:"ice",type:"ice",bg:"psychic",wild:[86,131,124,63,137],node:[111,48],spawn:[23,20],
+ name:"Phòng AI",short:"AI",rank:"C",image:"ice",type:"ice",bg:"psychic",wild:[86,131,124,63,137],node:[111,48],spawn:[23,20],
  sub:"Huấn luyện mô hình phát hiện rủi ro",weeks:["Trạm dữ liệu","Phòng mô hình","Tháp PyTorch"],
  grass:[[11,15,4,4],[35,21,5,4]],gifts:[[19,11],[12,24],[37,16]],
  npcs:[[21,16,117],[22,23,242],[9,11,192],[34,13,542],[29,20,217]],
@@ -36,7 +36,7 @@ const locations=[
  block:[[4,15,8,17],[16,22,19,27],[27,15,31,18],[30,19,31,22],[9,30,17,34],[39,5,42,11],[5,5,7,9],[14,5,17,8],[40,27,42,32],[28,30,31,34]]
  },
  {
- name:"Đảo ONNX",short:"ONNX",rank:"B",image:"isle",type:"isle",bg:"waves",wild:[116,129,120,133,135],node:[162,69],spawn:[26,21],
+ name:"Xưởng ONNX",short:"ONNX",rank:"B",image:"isle",type:"isle",bg:"waves",wild:[116,129,120,133,135],node:[162,69],spawn:[26,21],
  sub:"Mang mô hình từ Python vào Java",weeks:["Trạm chuyển đổi","Xưởng tích hợp","Đài vận hành"],
  grass:[[12,16,2,4],[26,16,3,3]],gifts:[[17,15],[22,28],[35,25]],
  npcs:[[17,22,217],[29,25,117],[14,14,192],[34,24,542]],
@@ -45,7 +45,7 @@ const locations=[
  block:[[17,9,19,10],[35,18,36,19],[8,28,8,28],[12,28,13,28],[13,29,13,29],[16,32,16,32],[13,33,13,33],[8,7,9,21],[10,6,14,9],[15,6,22,8],[11,10,14,13],[14,17,15,19],[24,11,28,14],[29,11,30,16],[19,12,21,14],[16,16,20,20],[21,17,25,20],[20,23,28,26],[32,20,36,23],[30,15,34,19],[31,9,31,17],[20,29,23,30],[11,21,15,22],[9,13,10,13],[22,13,23,13],[18,9,18,10],[30,23,31,23],[8,18,8,23]]
  },
  {
- name:"Núi Lửa Hiệu Năng",short:"Hiệu năng",rank:"A",image:"ember",type:"ember",bg:"canyon",wild:[37,58,77,126,142],node:[135,105],spawn:[24,21],
+ name:"Trạm hiệu năng",short:"Hiệu năng",rank:"A",image:"ember",type:"ember",bg:"canyon",wild:[37,58,77,126,142],node:[135,105],spawn:[24,21],
  sub:"Đo độ trễ và tìm điểm nghẽn",weeks:["Đài đo tải","Lò tối ưu","Trạm phân tích"],
  grass:[[7,21,5,3],[34,21,5,3]],gifts:[[16,12],[26,31],[39,14]],
  npcs:[[23,14,267],[26,23,117],[12,15,217],[33,16,542]],
@@ -55,7 +55,7 @@ const locations=[
  block:[[13,22,16,25],[29,20,32,23],[18,27,19,32],[28,27,30,32],[17,9,18,13],[29,9,30,12],[37,30,39,31],[7,30,8,32]]
  },
  {
- name:"Học Viện Ánh Sao",short:"Học viện",rank:"S",image:"museum",type:"league",bg:"summit",wild:[147,143,149,150,151],node:[28,32],spawn:[23,19],
+ name:"Học viện",short:"Học viện",rank:"S",image:"museum",type:"league",bg:"summit",wild:[147,143,149,150,151],node:[28,32],spawn:[23,19],
  sub:"Phát hành và bảo vệ PayAI",weeks:["Nhà phát hành","Phòng hồ sơ","Đại sảnh bảo vệ"],
  grass:[[33,22,3,3],[7,22,5,3]],gifts:[[23,9],[25,21],[7,29]],
  npcs:[[18,9,217],[12,17,117],[35,19,242],[22,28,192],[14,30,542]],
@@ -72,7 +72,7 @@ const idOf=(x,y)=>x+48*y;
 const vectors={u:[0,-1,1],d:[0,1,0],l:[-1,0,2],r:[1,0,3]};
 function checkFloor(i,x,y){
  const l=i===-1?plaza:locations[i];
- return x>=0&&y>=0&&x<48&&y<40&&inside(l.open,x,y)&&!inside(l.block,x,y)&&!l.npcs.some(([a,b])=>x===a&&y===b);
+ return x>=0&&y>=0&&x<48&&y<40&&inside(l.open,x,y)&&!inside(l.block,x,y);
 }
 function route(i,x,y,tx,ty,near=false){
  const q=[[x,y]],from=new Map([[idOf(x,y),null]]);

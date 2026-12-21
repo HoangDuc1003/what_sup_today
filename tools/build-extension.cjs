@@ -9,7 +9,7 @@ function build(out=path.join(root,"extension-dist"),images,clientId=process.env.
  clientId=clientId||local.client_id;
  if(clientId&&!/^[\w-]+\.apps\.googleusercontent\.com$/.test(clientId))throw Error("Client ID của tiện ích Chrome không hợp lệ.");
  const manifest={
-  manifest_version:3,name:"PayAI • Hôm nay học gì?",version:"1.3.0",minimum_chrome_version:"120",
+  manifest_version:3,name:"PayAI • Hôm nay học gì?",version:"1.4.0",minimum_chrome_version:"120",
   description:"Tab mới với lộ trình Java và AI Systems, các cuộc thi, hộp thư và lối tắt của bạn.",
   chrome_url_overrides:{newtab:"newtab.html"},background:{service_worker:"worker.js"},
   permissions:["alarms","storage"],host_permissions:JSON.parse(read(src,"events-hosts.json")),
@@ -35,11 +35,11 @@ function build(out=path.join(root,"extension-dist"),images,clientId=process.env.
  fs.mkdirSync(path.join(out,"learn","art"),{recursive:true});
  // The unpacked extension serves /learn/index.html from its own directory.
  write("learn/index.html",read(app,"learn/index.html").replace(/<base [^>]+>\n/,""));
- for(const name of ["book.js","book.css","practice.js","notes.js","cpp.js","java.js","lab.js"]){
+ for(const name of ["book.js","book.css","practice.js","notes.js","lab.js"]){
   write("learn/"+name,read(app,"learn/"+name));
  }
  for(const name of fs.readdirSync(path.join(app,"learn","art"))){
-  if(/^(pay-w\d\d-[1-4]|(drill|transfer)-\d+|english-\d+-[1-3])\.svg$/.test(name))
+  if(/^(pay-w\d\d-[1-4]|(trace|read|explain|fault|audit)-\d+)\.svg$/.test(name))
    write("learn/art/"+name,read(app,"learn/art/"+name));
  }
  // The website and new tab share the same DOM, script order and styles.
@@ -49,11 +49,31 @@ function build(out=path.join(root,"extension-dist"),images,clientId=process.env.
    .replace(/<script src="([^"]+)"><\/script>/g,(tag,file)=>{
      if(file==="media.js")return tag;
      const name=path.basename(file);
-     write(name,read(app,file));
+     let source=read(app,file);
+     if(name==="forge-art.js"&&images&&path.resolve(out)===path.join(root,"extension-dist")){
+      const personal=Array.from({length:5},(_,i)=>{
+       if(i<3)return null;
+       const file=path.join(src,"forge"+i+".local.png");
+       if(!fs.existsSync(file))return null;
+       const bytes=fs.readFileSync(file);
+       const [w,h]=i===3?[576,519]:[554,554];
+       if(bytes.length>360000||bytes.readUInt32BE(0)!==0x89504e47||bytes.readUInt32BE(16)!==w||bytes.readUInt32BE(20)!==h)throw Error("Ảnh đồng hành không khớp "+file);
+       return "data:image/png;base64,"+bytes.toString("base64");
+      });
+      source='"use strict";\nconst ForgePack='+JSON.stringify(personal)+';\n'+source;
+     }
+     write(name,source);
      return '<script src="'+name+'"></script>';
    });
+ write("auth-license.txt",read(app,"vendor/auth-license.txt"));
  for(const name of ["mail.js","worker.js"])write(name,read(src,name));
  for(const k of fs.readdirSync(app).filter(k=>k.endsWith(".woff2")||k.endsWith("-license.txt")))fs.copyFileSync(path.join(app,k),path.join(out,k));
+ fs.mkdirSync(path.join(out,"town"),{recursive:true});
+ for(const [i,name] of ["walk0.png","walk1.png","walk2.png","CREDITS.md"].entries()){
+  const bytes=fs.readFileSync(path.join(app,"town",name));
+  if(i<3&&crypto.createHash("sha256").update(bytes).digest("hex")!==require("../extension/forge-art.js")[i])throw Error("Khác sprite "+name);
+  fs.writeFileSync(path.join(out,"town",name),bytes);
+ }
  fs.mkdirSync(path.join(out,"brand"),{recursive:true});
  for(const size of [32,128,"word"]){
   const file="brand/google-"+size+".png";

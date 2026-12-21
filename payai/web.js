@@ -47,16 +47,20 @@ const PayWeb=(()=>{
     const source=(await file.text()).trim(),prefix="const PayMedia=";
     // Never execute the selected file. Accept only the JSON payload of our build.
     if(!source.startsWith(prefix)||!source.endsWith(";"))throw Error();
-    const clean=await verified(JSON.parse(source.slice(prefix.length,-1)));
+    const pack=JSON.parse(source.slice(prefix.length,-1));
     if(!field.isConnected||!modal.open)return;
-    try{await (await caches.open(cacheName)).put(key,new Response(JSON.stringify(clean)));}
-    catch{throw Error("storage");}
-    location.reload();
+    await install(pack);
    }catch(error){
     status.textContent=error.message==="storage"?"Cần HTTPS hoặc localhost và quyền lưu dữ liệu trên máy.":"Tệp không khớp bộ 25 ảnh. Hãy chọn đúng media.js của bản có bản đồ và kiểm tra kết nối.";
     field.value="";field.disabled=false;
    }
   };
+ }
+ async function install(pack){
+  const clean=await verified(pack);
+  try{await (await caches.open(cacheName)).put(key,new Response(JSON.stringify(clean)));}
+  catch{throw Error("storage");}
+  location.reload();
  }
  async function forget(){
   try{await caches.delete(cacheName);location.reload();}
@@ -68,14 +72,13 @@ const PayWeb=(()=>{
   let data;
   try{data=JSON.parse(localStorage.getItem("hoang-backend-tracker-v2"));}catch{return;}
   if(!data?.done)return;
-  mergeLearning(S,data,true);
+  mergeLearning(S,data);
   advanceProgress();
  }
  function links(){
   return `<nav class="web-links" aria-label="PayAI trên web">
    ${button(withArt?"Quản lý bản đồ":"Bật bản đồ","web-map","go")}
-   <a href="../index.html#payai">Lịch cũ</a><a href="../index.html#nvidia">NVIDIA</a>
-   <a href="../docs/payai-review.html">Báo cáo</a></nav>`;
+</nav>`;
  }
- return {loadMap,mapPanel,forget,restoreProgress,links};
+ return {loadMap,mapPanel,install,forget,restoreProgress,links};
 })();

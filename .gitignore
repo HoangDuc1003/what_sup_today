@@ -1,6 +1,10 @@
 .vercel
 .DS_Store
 node_modules
+/.claude/
+.env
+.env.*
+/PayAI-*.json
 *.log
 payai/media.local.js
 

@@ -14,7 +14,7 @@ export async function checkV4UI(browser,origin){
       const page=await context.newPage();page.setDefaultTimeout(10000);
       page.on("pageerror",e=>errors.push(String(e)));
       await page.clock.setFixedTime(new Date(start));
-      await page.goto(origin+"/#nvidia");
+      await page.goto(origin+"/classic.html#nvidia");
       await page.waitForSelector("#timeline [data-hr=start]");
       await page.locator("#timeline [data-hr=start]").first().click();
       await page.waitForSelector("#hrLog[open]");

@@ -1,17 +1,17 @@
-// Test logic của index.html bằng Node (không cần cài gói): node --test
-// Script trong index.html được chạy trong vm với Date cố định, không có DOM.
+// Test logic của tests/fixtures/classic.html bằng Node (không cần cài gói): node --test
+// Script trong tests/fixtures/classic.html được chạy trong vm với Date cố định, không có DOM.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 
-const HTML = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const HTML = fs.readFileSync(new URL("../tests/fixtures/classic.html", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const SRC = HTML.match(/<script>\n([\s\S]*?)<\/script>\n<\/body>/)[1];
 const FIXTURE = JSON.parse(fs.readFileSync(new URL("./fixtures/tien-do-2026-10-05.json", import.meta.url), "utf8"));
 const SNAPSHOT = JSON.parse(fs.readFileSync(new URL("./fixtures/tien-do-v2-2026-10-14.json", import.meta.url), "utf8"));
 const J = x => JSON.parse(JSON.stringify(x));
 const SKILL_SRC = fs.readFileSync(new URL("../skill-data.js", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-const INDEX_HTML = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const INDEX_HTML = fs.readFileSync(new URL("../tests/fixtures/classic.html", import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
 
 

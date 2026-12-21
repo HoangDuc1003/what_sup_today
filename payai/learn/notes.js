@@ -2457,40 +2457,19 @@ const PayNotes = {
   "answer": "Không. Chỉ dùng thông lượng đã đo, kèm điều kiện máy, khoảng thời gian và tiêu chí thành công."
  },
  "pay-w17-4": {
-  "ask": "Giải bài chưa thấy trong 45 phút",
-  "why": "Nhờ người khác chọn bài mới. Làm rõ dữ liệu vào, quy tắc trùng và giới hạn. Trình bày cách đúng đơn giản trước, tối ưu rồi tự chạy ca biên. Ghi mọi gợi ý.",
+  "ask": "Vì sao một giao dịch xuất hiện ở hai trang cảnh báo?",
+  "why": "Khi nhiều cảnh báo có cùng điểm, thứ tự chỉ theo điểm có thể thay đổi giữa các lần đọc. Cần xác định một lượt xếp hạng và quy tắc phá hòa trước khi đọc trang sau.",
   "pic": "clock 5 phút hỏi>file 10 phút nghĩ>java 20 phút viết>test 10 phút thử",
   "steps": [
-   "Đưa đề mẫu cho bạn học tham khảo rồi yêu cầu một đề khác chưa gặp. Bắt đầu bấm giờ.",
-   "Chốt input, output và độ phức tạp, code không nhận lời giải. Tự chạy ca biên.",
-   "Sau 45 phút ghi lỗi đầu tiên và gợi ý. Nói 90 giây bằng tiếng Anh về quyết định quan trọng nhất."
+   "Nhờ bạn chọn một lỗi PayAI mới, chỉ đưa triệu chứng. Nếu tự học, dùng ví dụ phân trang.",
+   "Chốt đầu vào và kết quả mong đợi, viết test tái hiện rồi sửa thay đổi nhỏ nhất.",
+   "Sau 45 phút ghi lỗi đầu tiên và mức gợi ý. Giải thích quyết định trong 90 giây."
   ],
-  "code": "Bài luyện trước mock\nTìm ID trùng đầu tiên khi đọc từ trái qua phải.\nseen = tập rỗng\nvới mỗi id: nếu đã có thì trả id, nếu chưa thì thêm\nhết dữ liệu thì báo không có",
-  "rows": [
-   [
-    "Input",
-    "Trả về",
-    "Vì sao"
-   ],
-   [
-    "A B B A",
-    "B",
-    "Lặp trước"
-   ],
-   [
-    "A A",
-    "A",
-    "Kề nhau"
-   ],
-   [
-    "Rỗng",
-    "Không có",
-    "Không lặp"
-   ]
-  ],
-  "tip": "Ví dụ dùng tập băm, thời gian kỳ vọng O(n), bộ nhớ O(n). Khi thi dùng đề khác. Sau 45 phút ghi lại câu trả lời tiếng Anh 90 giây về một thay đổi bạn tự làm.",
-  "quiz": "Nếu chỉ có một phần bộ nhớ cần thiết thì hỏi lại điều gì?",
-  "answer": "Có được đọc lại, dùng bộ nhớ ngoài hay chấp nhận xấp xỉ không? Bảo toàn yêu cầu thứ tự nếu đổi thuật toán."
+  "code": "SELECT id, score FROM alerts WHERE run_id = :run AND (score < :score OR (score = :score AND id > :id)) ORDER BY score DESC, id ASC LIMIT 2",
+  "rows": [["Trang","ID","Điểm"],["1","A, B","9, 8"],["2","C, D","8, 7"]],
+  "tip": "Giữ run_id cố định. Kiểm cả trường hợp hai bản ghi đồng điểm ở hai phía con trỏ.",
+  "quiz": "Vì sao chỉ lấy điểm nhỏ hơn điểm cuối sẽ mất C?",
+  "answer": "B và C cùng 8 điểm. Cần xét thêm ID theo cùng thứ tự với truy vấn."
  },
  "pay-w18-1": {
   "ask": "Nâng schema khi dữ liệu cũ còn sống",

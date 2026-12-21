@@ -1,4 +1,7 @@
 tests/
+.env
+.env.*
+PayAI-*.json
 payai/media.local.js
 
 extension/*.local.*
@@ -8,3 +11,16 @@ extension/worker.js
 extension/events-hosts.json
 .claude/
 extension-dist/
+# Only the shared PayAI client is published. Classic remains a migration fixture.
+hr-*
+skill-*
+learning-resources.js
+device-sync.js
+payai/game.js
+payai/game.css
+payai/learn/cpp.js
+payai/learn/java.js
+payai/learn/art/english-*
+payai/learn/art/drill-*
+payai/learn/art/transfer-*
+reports/legacy-planner.md
