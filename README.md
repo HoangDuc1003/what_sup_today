@@ -16,12 +16,20 @@
 
 ## Hôm nay muốn khám phá gì?
 
-Mở **Xây dựng PayAI** để thực hành tại vùng đang chọn, hoặc **Tiếp tục hành trình** để trở về hoạt động gần nhất. Mọi vùng, chương và nhiệm vụ đều mở. Lộ trình gợi ý là một cách bắt đầu. Bạn có thể dành cả tuần cho Python rồi quay lại Java bất cứ lúc nào.
+Bạn tự chọn nhánh muốn học, không học theo ngày. Mọi khu, nhánh và bài đều mở. Bạn có thể dành cả tuần cho Python rồi quay lại Java bất cứ lúc nào.
 
+| Bấm vào | Bung ra |
+|---|---|
+| Một tòa nhà ở sảnh | Khu đó, có ba nhà chương. Mỗi nhà là gốc của một nhánh |
+| Một nhà chương | Bốn bài của nhánh, là bốn đồng xu nằm dọc đường |
+| Một đồng xu | Sáu bước từ dễ đến khó: **Đoán thử, Xem mẫu, Tự làm, Kiểm chứng, Giảng lại, Đào sâu** |
+
+- **Đồng xu cho biết bạn đi tới đâu.** Vòng quanh đồng xu đầy thêm 25% khi ghi dự đoán, 50% khi lưu kết quả chạy, 25% khi nhớ lại được. Đánh dấu xong thì đầy ngay. Quầng vàng là bài được gợi ý. Chọn bài khác vẫn được.
+- **Ôn theo lời mời.** PayAI hẹn nhớ lại sau 1, 3, 7 rồi 21 ngày. Chưa nhớ thì hẹn lại hôm sau. Không có nhãn trễ hay nợ bài.
 - **Trên điện thoại**, vào **Xem một khóa học → Harvard CS50P → File I/O**. Mở video, ghi mốc đang xem, bật **Đã xem** và **Để về máy làm**. Thời lượng gần đúng lấy theo mốc cuối phụ đề Harvard. Trình phát ngoài tự quản lý vị trí video.
 - **Trên máy tính**, nhập JSON, mở **Để về máy làm** và chuyển từ File I/O đến C7.1. Thử đọc CSV, đối chiếu với SQL rồi tự đánh dấu thực hành. Xem khóa học không tự hoàn tất bài dự án.
-- **Muốn đào sâu**, mở Ngân hàng → C5.3. Thử dự đoán khi hai lệnh cùng rút 80.000 VND từ 100.000 VND. Đi từ sổ kép tới khóa DB hoặc bộ nhớ CPU, sau đó so hai phương án ở C5.4.
-- **Khám phá kiến thức** cho phép tìm và mở từng nhánh. **Tập trung** mở rộng bài đọc. Khi có bản đồ, bấm mục tiêu trên màn hình để xem các lựa chọn hoặc nhấn L để mở thư viện.
+- **Muốn đào sâu**, vào Ngân hàng rồi bấm đồng xu C5.3. Đoán trước chuyện gì xảy ra khi hai lệnh cùng rút 80.000 VND từ 100.000 VND. Đi từ sổ kép tới khóa DB hoặc bộ nhớ CPU, sau đó so hai phương án ở C5.4.
+- **Tìm nhanh.** Trong **Bản đồ nhánh**, gõ một từ như `deadlock` để tới thẳng bài liên quan. **Sổ manh mối** giữ điều bạn đã đoán và kết quả bạn thấy. Nhấn L để mở thư viện khóa học.
 
 ![Sảnh trung tâm PayAI](docs/images/payai-lobby.jpg)
 
@@ -33,11 +41,11 @@ Mở **Xây dựng PayAI** để thực hành tại vùng đang chọn, hoặc *
 | **5 · Trạm hiệu năng** | **6 · Học viện** |
 | ![Bản đồ Trạm hiệu năng](docs/images/payai-map-5.jpg) | ![Bản đồ Học viện](docs/images/payai-map-6.jpg) |
 
-Ảnh chụp khi đã bật bản đồ. Repo không kèm bộ ảnh gốc. Khi chưa bật bản đồ, PayAI mở bàn học:
+Ảnh chụp khi đã bật bản đồ, trước khi có đồng xu bài học. Repo không kèm bộ ảnh gốc. Khi chưa bật bản đồ, PayAI vẽ sáu tòa nhà thay thế và mở nhánh dạng cây:
 
-| Máy tính | Điện thoại |
-|---|---|
-| ![Bàn học PayAI](docs/images/payai-journey.png) | ![CS50P trên điện thoại](docs/images/payai-mobile.png) |
+| Màn hình chính | Nhánh bài học | Khóa học trên điện thoại |
+|---|---|---|
+| ![Sáu tòa nhà vẽ thay thế](docs/images/payai-journey.png) | ![Nhánh C5.3 với sáu bước](docs/images/payai-branch.png) | ![CS50P trên điện thoại](docs/images/payai-mobile.png) |
 
 ## Bạn đồng hành và kỹ năng
 
@@ -50,17 +58,30 @@ Từ bàn học, chọn **Bạn đồng hành → Đốm**. Trên bản đồ, v
 
 ![Ba dạng của Đốm](docs/images/payai-companion.png)
 
+### Pokémon trong từng khu
+
+Mỗi khu có một hệ riêng và được rút lại mỗi lần bạn vào. Sảnh trộn cả 151 loài, con đứng cạnh mỗi cửa thuộc khu phía sau cửa đó. Khu hạng càng cao càng dễ gặp con hiếm: mỗi lượt rút ra Huyền thoại với tỷ lệ 2% ở hạng E, tăng dần tới 17% ở hạng S. Vòng sáng xanh là Hiếm, tím là Sử thi, tia sáng vàng là Huyền thoại. Chạm vào Pokémon để đấu luyện.
+
+| Khu | Hạng | Hệ | Huyền thoại |
+|---|---|---|---|
+| Xưởng Java | E | Nước | Gyarados |
+| Ngân hàng | D | Điện | Zapdos |
+| Phòng AI | C | Băng | Articuno |
+| Xưởng ONNX | B | Siêu linh | Mewtwo |
+| Trạm hiệu năng | A | Lửa | Moltres |
+| Học viện | S | Rồng, hóa thạch | Mew |
+
 ### Lò giáp và câu chuyện trong vùng
 
-Chọn **Đội hình → Charcadet** hoặc nhấn vào Charcadet trong sảnh. Khi đi cùng nhau, xong một nhiệm vụ sẽ mở Armarouge, xem hai bài thư viện khác nhau mở Ceruledge. Xong một nhiệm vụ và xem một bài mở Caverdant. Đúng một quiz nhiệm vụ mở Cung Hồng. Hai dạng fan dùng huy hiệu. [Nguồn sprite đi bộ của DarkusShadow](payai/town/CREDITS.md).
+Chọn **Đội hình → Charcadet**. Khi đi cùng nhau, xong một nhiệm vụ sẽ mở Armarouge, xem hai bài thư viện khác nhau mở Ceruledge. Xong một nhiệm vụ và xem một bài mở Caverdant. Đúng một quiz nhiệm vụ mở Cung Hồng. Hai dạng fan dùng huy hiệu. [Nguồn sprite đi bộ của DarkusShadow](payai/town/CREDITS.md).
 
 Chạm NPC hoặc đứng cạnh và nhấn **E**. Mỗi lời nhờ liên kết với một bài PayAI. Làm bài xong có thể đọc hồi âm ngay trong bài. Bật **Giảm chuyển động** để NPC đứng yên. Trên web không có bản đồ, vào **Chuyện trong vùng**. **Điểm danh** ở bàn học, hồ sơ và cài đặt ghi nhận mỗi ngày một lần theo giờ Việt Nam.
 
 ## ✨ Tính năng
 
 - **Tab mới của Chrome** · Vào thẳng PayAI. Bảy lối tắt nằm bên trái. Thư, Sự kiện và Google nằm bên phải. Nhấn `/` hoặc bấm Google để tìm kiếm.
-- **Học qua dự án** · Mỗi bài có 12 phần thu gọn. Hãy dự đoán trước khi mở lời giải. Chọn **Đã xong** để hoàn thành ngay, kể cả khi chưa làm bài trước, chưa làm quiz hoặc chưa lưu minh chứng. Nhận thưởng một lần, kể cả khi hoàn tác và làm lại.
-- **Sáu vùng nhập vai** · Với gói hình cục bộ, bắt đầu tại nhà, gặp giáo sư, chọn bạn đồng hành, khám phá bản đồ, đi vào cỏ để ôn tập và nhận vật phẩm. Trong sảnh, bấm biển tên để tự đi đến một trong sáu khu. Dùng WASD hoặc phím mũi tên để di chuyển, E để vào cửa và G để về sảnh.
+- **Học qua dự án** · Mỗi bài có sáu bước từ dễ đến khó. **Xem đầy đủ** mở trang bài 12 phần. Chọn **Đánh dấu xong** để hoàn thành ngay, kể cả khi chưa làm bài trước, chưa làm quiz hoặc chưa lưu minh chứng. Nhận thưởng một lần, kể cả khi hoàn tác và làm lại.
+- **Sáu vùng nhập vai** · Với gói hình cục bộ, bắt đầu tại nhà, gặp giáo sư, chọn bạn đồng hành, khám phá bản đồ, đi vào cỏ để ôn tập và nhận vật phẩm. Trong sảnh, bấm tòa nhà hoặc biển tên để vào thẳng khu đó. Dùng WASD hoặc phím mũi tên để di chuyển, E để vào cửa và G để về sảnh.
 - **[Lịch sự kiện](reports/payai-events.md)** · Kiểm tra Devpost, CNCF, Codeforces theo chu kỳ 60 phút khi Chrome hoạt động. Có bộ lọc, thời điểm cập nhật và dữ liệu lưu tạm khi mất kết nối.
 - **[Gmail tùy chọn](reports/payai-mail.md)** · Mặc định mở thư chưa đọc. Sau khi cấu hình OAuth và cấp quyền, tiện ích kiểm tra hằng ngày và hiển thị tối đa 8 thư để mở trực tiếp trong Gmail.
 - **Sao lưu** · Xuất và nhập tiến độ JSON. Bản tab mới có thể nhập minh chứng học từ bản web v2. Hãy xuất dữ liệu trước khi gỡ tiện ích, đổi đường dẫn hoặc chuyển máy.
@@ -111,13 +132,14 @@ Dữ liệu lưu cục bộ theo từng trình duyệt. Để đồng bộ qua I
 - **Chỉ gộp học tập** hợp các bài hoàn thành, dấu lưu và trạng thái. Trước khi gộp, PayAI đặt từng ghi chú khác nhau cạnh nhau, tô vàng chỗ khác và ghi trước kết quả. Hai bên cùng sửa một ghi chú thì giữ cả hai đoạn. Hoạt động từ tệp được ưu tiên để tiếp tục. Giữ đội hình, túi đồ, XP, thiết lập và kết quả tự kiểm trùng trên máy đích. Nhiệm vụ mới có thể nhận thưởng một lần tại máy đích. Gộp không truyền thao tác bỏ dấu hoặc hoàn tác. Ghi chú ghép vượt 4.000 ký tự thì ứng dụng dừng gộp và nêu tên bài.
 - **Phiên bản cũ** giữ trên từng máy tối đa 10 bản, tổng không quá 1 triệu ký tự: một bản trước thay đổi đầu tiên mỗi ngày và bản bị thay khi gộp, nhập hoặc chọn một phía. Mở ở **Sao lưu → Phiên bản cũ**.
 - **JSON v2 của lịch cũ** chỉ gộp các mã nhiệm vụ PayAI và minh chứng tương ứng. Lần đầu trên web cũng đọc dữ liệu cũ cùng nguồn mà không ghi ngược. Không tạo minh chứng cho bài thiếu ghi chú.
+- **Cập nhật mọi máy cùng lúc.** Bản trước 1.6.0 chưa biết phần dự đoán, giảng lại và lịch ôn, nên lưu hay đồng bộ từ máy cũ sẽ bỏ mất các phần này. Máy đã cập nhật tự cất bản đầy đủ hơn vào **Phiên bản cũ** trước khi nhận.
 - **Hai tab cùng nguồn** dùng Web Locks khi có và kiểm tra bản lưu trước khi ghi. Khi có thay đổi trong lúc xem trước JSON, chọn lại tệp. Trình duyệt không hỗ trợ Web Locks chỉ có bước kiểm tra phiên bản, nên dùng một tab khi chỉnh sửa.
 
 Bộ kết nối `PayStudy.transfer` dành cho kho PayAI riêng đã xác thực. Nhà cung cấp cần triển khai `get()` trả về `{revision, backup}` hoặc `null` và `put(revision, backup)` chỉ ghi khi phiên bản còn khớp, rồi trả về số phiên bản mới. Ứng dụng không dùng bảng lịch cũ hoặc tải thư viện từ xa trong tiện ích.
 
 ## 🧭 Lộ trình thực hành
 
-**[10 tuần · 270 giờ](reports/payai-roadmap.md)** từ 28/12/2026 đến 07/03/2027 là kế hoạch tham khảo. Có 216 giờ cho 72 nhiệm vụ và 54 giờ cho 90 buổi phân tích và thử nghiệm PayAI. T2, T4, T5, T7 có hai bài dự án. T3, T6 có 75 phút đọc mã và đối chiếu. Nghỉ 01/01, chuyển phần ôn sang 03/01, nghỉ 04–10/02. Không trừ điểm khi nghỉ. Xem video không cộng giờ thực hành.
+**[10 tuần · 270 giờ](reports/payai-roadmap.md)** từ 28/12/2026 đến 07/03/2027 là kế hoạch tham khảo, ứng dụng không nhắc bài theo ngày. Có 216 giờ cho 72 nhiệm vụ và 54 giờ cho 90 buổi phân tích và thử nghiệm PayAI. T2, T4, T5, T7 có hai bài dự án. T3, T6 có 75 phút đọc mã và đối chiếu. Nghỉ 01/01, chuyển phần ôn sang 03/01, nghỉ 04–10/02. Không trừ điểm khi nghỉ. Xem video không cộng giờ thực hành.
 
 Thư viện có chế độ toàn bộ và PayAI Essentials. [CS50P](https://cs50.harvard.edu/python/) và [CS50 AI](https://cs50.harvard.edu/ai/) theo danh sách bài giảng chính thức. Các nhánh còn lại là lộ trình đọc và thử nghiệm do PayAI biên soạn, liên kết tới tài liệu gốc. Phần mở rộng tính ngoài 270 giờ. Gợi ý dùng quy tắc cục bộ theo thiết bị, thời gian, năng lượng, mục tiêu, bài gần đây và khoảng trống kiến thức.
 
@@ -125,8 +147,8 @@ Thư viện có chế độ toàn bộ và PayAI Essentials. [CS50P](https://cs5
 
 Nếu đi theo thứ tự gợi ý, 90 giờ đầu gồm Java, Spring Boot và PostgreSQL (45 giờ), kiểm chứng hệ thống (27 giờ) và các buổi thử nghiệm PayAI (18 giờ). Ba bài sau giúp tự kiểm phần ghi sổ.
 
-1. [C5.3 · Kiểm thử ví nóng](reports/payai-roadmap.md#pay-w05-3). Hai lệnh khác khóa cùng chuyển 80.000 VND từ 100.000 VND. Một thành công, một bị từ chối. Lặp lại với cùng khóa để kiểm một ID duy nhất. Cả hai ca phải còn 20.000 VND và một cặp bút toán.
-2. [C5.4 · Đo hai cách khóa](reports/payai-roadmap.md#pay-w05-4). So sánh khóa hàng với kiểm tra phiên bản trên cùng tải. Báo số giao dịch thành công mỗi giây, p95, p99, số lượt thử lại, lỗi và đối soát.
+1. [C5.3 · Kiểm thử ví nóng](reports/payai-roadmap.md#pay-w05-3). Chạy bản chưa khóa ví trước để thấy test đỏ. Sau khi sửa, cho hai lệnh khác khóa cùng chuyển 80.000 VND từ 100.000 VND. Một thành công, một bị từ chối. Lặp lại với cùng khóa để kiểm một ID duy nhất. Cả hai ca phải còn 20.000 VND và một cặp bút toán.
+2. [C5.4 · Đo hai cách khóa](reports/payai-roadmap.md#pay-w05-4). So sánh khóa hàng với kiểm tra phiên bản trên cùng tải, ít nhất sáu cặp A/B. Báo số giao dịch thành công mỗi giây, p95, p99, số lượt thử lại, lỗi và đối soát.
 3. [C6.4 · Nghiệm thu](reports/payai-roadmap.md#pay-w06-4). Kiểm rollback, mất phản hồi sau commit, gửi lại, outbox và đối soát từ DB sạch. Nếu đã qua C6 theo bản cũ, giữ nguyên minh chứng và tự bổ sung phần đo còn thiếu.
 
 ### 2. Machine Learning · C7–C8

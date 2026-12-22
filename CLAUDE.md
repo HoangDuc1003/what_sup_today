@@ -55,3 +55,13 @@ Quy tắc cho mọi agent làm việc trong repo này. Đọc hết trước khi
 - Các agent trước chỉ thử iPhone ở 390×844, trong khi thanh công cụ Safari chỉ chừa lại khoảng 390×664 nên 9 NPC bị nút che: thử di động bằng `devices["iPhone 14"]` của Playwright, cả dọc lẫn ngang.
 - CTO bấm nút ngay sau phím Escape nên WebKit báo TimeoutError vì hộp thoại chưa đóng xong: chờ `!modal.open` rồi mới thao tác tiếp.
 - WebKit của Playwright trên Windows mất mọi mục Cache API sau khi tải lại trang, kể cả mục 10 byte: không dùng bản này để kết luận Safari có giữ bản đồ hay không, phải thử trên iPhone thật.
+- CTO làm demo nhánh bài học trên bản vẽ mới, người dùng hỏi ngay “map thật đâu rồi”: đổi giao diện PayAI thì dựng thẳng lên sáu map gốc, bản vẽ chỉ để dự phòng khi chưa có bộ ảnh.
+- CTO kiểm kỹ chế độ có bộ ảnh mà quên chế độ không ảnh, nên `.stem i` (số thứ tự) vẽ vòng tròn lên cả chấm độ khó `.lv i`: chọn phần tử con bằng `>`, sửa `branch.css` xong thì chụp cả hai chế độ `withArt`.
+- CTO để khung nhánh `overflow:hidden`, `scrollIntoView` vẫn cuộn khung đó làm lệch nhánh với bản đồ: dùng `overflow:clip`.
+- CTO dựa vào `document.activeElement` sau cú bấm, Safari không đặt focus vào nút khi bấm: đặt focus lại bằng `data-id`.
+- CTO tin `open`/`block` trong `extension/regions.js` vì test đường đi xanh, trong khi nhân vật đi xuyên cây, hàng rào và biển: test chỉ biết các ô có nối nhau, nên sửa xong phải vẽ vùng đi được đè lên ảnh map rồi nhìn từng map.
+- CTO đặt lề cố định cho biển tên tránh nút, biển lại đè chỗ khác: đo `#apps` và `#utilities` lúc chạy, rồi đếm chồng lấn trên cả sáu map ở từng cỡ màn hình.
+- CTO thay `Math.random` bằng một hằng số khi thử, vòng rút Pokémon không trùng chạy mãi không dừng: test rút ngẫu nhiên phải dùng dãy số thay đổi.
+- CTO suýt ghi “2 VU chạy được 400 vòng” theo tính tay, k6 thật chỉ chạy 301: con số trong bài học lấy từ lượt chạy thật.
+- CTO giữ `patience` 3 epoch nên bài C9 lưu nhầm mô hình gần như chưa học: chạy vài seed và in AP từng epoch trước khi chốt số lượt chờ.
+- CTO grep cả thư mục `payai/` và bị `audio.js` (một dòng base64 dài) làm tràn kết quả: loại tệp đó khi tìm.
