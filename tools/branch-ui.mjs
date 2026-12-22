@@ -62,6 +62,7 @@ export async function checkBranches(browser,origin,artifacts){
   const steps=await page.evaluate(()=>[...modal.querySelectorAll(".kid,.stem")].map(e=>e.textContent));
   assert.equal(steps.length,6);["Đoán thử","Xem mẫu","Tự làm","Kiểm chứng","Giảng lại","Đào sâu"].forEach((step,i)=>assert.ok(steps[i].includes(step)));
   const hard=steps.map(text=>text.split("●").length-1);assert.deepEqual(hard,[1,1,2,3,3,4],"from easy to hard");
+  assert.deepEqual(await page.evaluate(()=>[...modal.querySelectorAll(".lv i")].filter(e=>{const dots=e.getBoundingClientRect(),name=e.closest(".lv").parentElement.getBoundingClientRect();return dots.height>20||dots.top<name.top-1||dots.bottom>name.bottom+1;}).map(e=>e.parentElement.textContent)),[],name+" the dots stand beside their step");
   if(art)assert.deepEqual(await page.evaluate(()=>{
    const box=e=>e.getBoundingClientRect(),hit=(p,q)=>Math.min(p.right,q.right)-Math.max(p.left,q.left)>1&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>1;
    const parts=[...modal.querySelectorAll(".kid")].map(k=>[...k.children].map(box)),edge=[...modal.querySelectorAll(".treeBar>*,.cap button,.slate,.node[aria-expanded=true]")].map(box);
