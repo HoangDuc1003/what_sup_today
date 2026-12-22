@@ -70,8 +70,8 @@ async function check(images){
    assert.ok(await p.evaluate(()=>plaza.doors.every(([a,b])=>route(-1,x,y,a,b)?.length>0)));
    await snap("lobby");
    for(const i of [0,1,2,5,4,3]){
-    await click("campus:"+i);await see(`#window.real [data-id="r${i}"][aria-expanded="true"]`);
-    await click("region:"+i);await see(`#land[data-zone="${i}"]`);
+    await click("campus:"+i);await see(`#land[data-zone="${i}"]`);
+    assert.equal(await p.locator("#tags .node").count(),12);
     if(i%2===0)await click("lobby");else await p.keyboard.press("g");
     await see('#land[data-zone="lobby"]');await see("#find");
    }

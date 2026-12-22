@@ -101,7 +101,7 @@ const PayTree=(()=>{
   if(focus)part(`[data-id="${CSS.escape(focus)}"]`)?.focus({preventScroll:true});
   if(!withArt)wire();
  }
- const onward=()=>`<h3>Đi tiếp</h3>`+nextSteps().map((r,i)=>button(`<small>${r.why}</small>${esc(r.label)}`,"suggest:"+i,"btn"+(i?"":" main"))).join("");
+ const onward=main=>`<h3>Đi tiếp</h3>`+nextSteps().map((r,i)=>button(`<small>${r.why}</small>${esc(r.label)}`,"suggest:"+i,"btn"+(main&&!i?" main":""))).join("");
  function tree(depth){
   const g=part(".grove"),scrolls=[...modal.querySelectorAll(".limbs,.twigs,.spray")].map(e=>[e.className.split(" ")[0],e.scrollTop]);
   g.classList.toggle("open",V.r>=0);
@@ -111,42 +111,48 @@ const PayTree=(()=>{
    li.lastElementChild.innerHTML=V.r===i?limbs(i,depth):"";
   });
   for(const [c,y] of scrolls){const e=part("."+c);if(e)e.scrollTop=y;}
-  part(".onward").innerHTML=onward();
+  part(".onward").innerHTML=onward(!V.leaf);
  }
 
  /* The six original maps: a house is the root of a branch, its four lessons stand along the road from its door */
+ // The lesson of this region that comes first in the shared list of next steps.
+ const goal=()=>nextSteps().map(n=>byId.get(n.action.split(":")[1])).find(t=>t?.site===S.area);
+ // What is on record, in percent: a guess, a run and its check, then teaching it back.
+ const share=t=>{const R=S.learning.records[t.id];return B.known(S,t)?100:(R?.guess?25:0)+(S.proof[taskIndex(t)]?50:0)+(R?.rep?.step>0?25:0)||(R?8:0);};
  function nodes(r,j,depth){ // depth is given in the dialog only, where the open lesson unfolds
+  const next=goal();
   return locations[r].nodes.slice(j*4,j*4+4).map(([,,name],i)=>{
-   const at=j*4+i,t=tasks[r*12+at],open=depth!==undefined&&V.t===t.id,[state,cls=""]=lessonState(t);
-   return `<button type="button" class="node b${j}" data-at="${at}" data-id="${t.id}" data-action="branch:${t.id}" title="${esc(t.name)}" aria-expanded="${open}"><b>${t.n}.${i+1}</b>${cls==="pre"?"":`<i class="${cls}" aria-hidden="true">${state[0]}</i>`}<span>${name}<em>, ${state.slice(2)}</em></span></button>${open?fan(t,j,depth):""}`;
+   const at=j*4+i,t=tasks[r*12+at],open=depth!==undefined&&V.t===t.id,[state,late]=lessonState(t),known=B.known(S,t);
+   return `<button type="button" class="node b${j} ${B.proven(S,t)?"gold":known?"done":""} ${late==="due"?"due":""} ${t===next&&!open?"next":""}" style="--p:${share(t)}" data-at="${at}" data-id="${t.id}" data-action="branch:${t.id}" title="${B.code(t)} · ${esc(t.name)}" aria-expanded="${open}"><b>${i+1}</b>${known||late==="due"?`<i aria-hidden="true">${state[0]}</i>`:""}<span>${name}<em>, ${B.code(t)}, ${state.slice(2)}${t===next?", bài gợi ý":""}</em></span></button>${open?fan(t,j,depth):""}`;
   }).join("");
  }
  function fan(t,j,depth){
-  const v=part(".view").getBoundingClientRect(),got=gained(t),dx=Math.min(156,(v.width-8)/3),dy=Math.min(112,v.height/2-52);
-  V.fan=[dx+58,dy+64];
-  const at=leaves.map((l,i)=>[Math.round((i%3-1)*dx),Math.round(i<3?-dy:dy)]);
-  return `<div class="fan b${j} ${depth===3?"new":""}" data-at="${taskIndex(t)%12}" role="group" aria-label="Sáu bước từ dễ đến khó" style="--w:${Math.floor(dx-6)}px"><svg aria-hidden="true" focusable="false">${at.map(([x,y])=>`<path d="M0 0L${x} ${y}"/>`).join("")}</svg>${leaves.map(([k,name,,lv],i)=>
-   `<button type="button" class="kid ${i<3?"up":""}" style="left:${at[i][0]}px;top:${at[i][1]}px;--i:${i}" data-action="leaf:${k}" data-id="l-${k}" aria-expanded="${V.leaf===k}"><b class="d${lv}">${got[k]?"✓":i+1}</b><span><strong>${name}</strong>${level(lv)}</span></button>`).join("")}</div>`;
+  const v=part(".view").getBoundingClientRect(),got=gained(t),k=v.height<330?44:54,dx=Math.min(168,(v.width-8)/3),dy=Math.min(124,v.height/2-k/2-50);
+  const next=leaves.findIndex(([s])=>!got[s]),had=V.had?.[0]===t.id?V.had[1]:got;
+  V.had=[t.id,got];V.fan=[dx+62,dy+k/2+50];
+  const at=leaves.map((l,i)=>[Math.round((i%3-1)*dx),Math.round((i<3?-dy:dy)*(i%3===1?1:.8))]),state=i=>got[leaves[i][0]]?"got":i===next?"next":"";
+  return `<div class="fan b${j} ${depth===3?"new":""}" data-at="${taskIndex(t)%12}" role="group" aria-label="Sáu bước từ dễ đến khó" style="--k:${k}px;--w:${Math.floor(dx-4)}px"><svg aria-hidden="true" focusable="false">${at.map(([x,y],i)=>{const d=`d="M0 0Q${Math.round(x*.3)} ${y} ${x} ${y}"`;return `<g class="${state(i)}" style="--i:${i}"><path pathLength="1" ${d}/><path pathLength="1" ${d}/>${i===next?`<path ${d}/>`:""}</g>`;}).join("")}</svg>${leaves.map(([s,name,,lv],i)=>
+   `<button type="button" class="kid ${i<3?"up":""} ${state(i)} ${got[s]&&!had[s]?"won":""}" style="--x:${at[i][0]}px;--y:${at[i][1]}px;--i:${i}" data-action="leaf:${s}" data-id="l-${s}" aria-expanded="${V.leaf===s}"><b class="d${lv}">${svg(s)}${got[s]?'<i aria-hidden="true">✓</i>':""}</b><span><strong>${i+1}. ${name}</strong>${level(lv)}${got[s]?"<em>, đã làm</em>":""}</span></button>`).join("")}</div>`;
  }
  function chart(depth){
   const t=byId.get(V.t),card=part(".slate"),top=card.scrollTop;
   part(".field").innerHTML=[0,1,2].map(j=>{
    const n=V.r*3+j+1,h=loc().doors[j][3];
-   return `<button type="button" class="tag ${V.c===n?"active":""} ${h<0?"under":""}" data-door="${j}" data-action="branch:c${n}" data-id="c${n}" aria-expanded="${V.c===n}">${loc().weeks[j]}</button>`+nodes(V.r,j,depth);
+   return `<button type="button" class="tag ${V.c===n?"active":""} ${h<0?"under":""}" data-door="${j}" data-action="branch:c${n}" data-id="c${n}" aria-expanded="${V.c===n}"><em class="b${j}">C${n}</em>${loc().weeks[j]}</button>`+nodes(V.r,j,depth);
   }).join("");
-  card.innerHTML=t?lessonCard(t):chapterCard(weeks[V.c-1]);
+  card.innerHTML=t?lessonCard(t,depth):chapterCard(weeks[V.c-1]);
   card.scrollTop=depth?0:top;
   look();place();
  }
- const chapterCard=w=>`<h3>${B.hook[w.n-1]}</h3><small>C${w.n} · ${w.title}</small>${mark(chapterState(w.n))}${twigs(w,0)}<div class="onward">${onward()}</div>`;
- function lessonCard(t){
+ const chapterCard=w=>`<h3>${B.hook[w.n-1]}</h3><small>C${w.n} · ${w.title}</small>${mark(chapterState(w.n))}${twigs(w,0)}<div class="onward">${onward(true)}</div>`;
+ function lessonCard(t,depth){
   const R=row(t),i=taskIndex(t),got=gained(t),n=leaves.findIndex(([k])=>k===V.leaf),[,name,sub,lv]=leaves[n]||[];
   const go=Math.max(0,leaves.findIndex(([k])=>!got[k]));
   return `${key("‹ Nhánh C"+t.n,"branch:c"+t.n,"btn up")}<h3>${esc(t.name)}</h3><small>${B.code(t)} · ${loc().weeks[(t.n-1)%3]}</small>${mark(lessonState(t))}
   ${n<0?`<p class="ask"><b>${esc((B.special[t.id]||PayNotes[t.id]).ask)}</b></p>${before(t)}
-   ${key(`${go?"Học tiếp":"Bắt đầu"} · ${go+1}. ${leaves[go][1]}`,"leaf:"+leaves[go][0],"btn main")}<p><small>Số càng lớn càng khó. Không bước nào bị khóa, bạn vào bước nào trước cũng được.</small></p>`
-  :`<section class="leaf"><h4>${n+1}. ${name} ${level(lv)}</h4><small>${sub}</small><div class="leafBody">${body[V.leaf](t,R,i)}</div></section>`}
-  ${finish(t,i)}${n<0||B.proven(S,t)?`<div class="onward">${onward()}</div>`:""}`;
+   ${key(`${go?"Học tiếp":"Bắt đầu"} · ${go+1}. ${leaves[go][1]}`,"leaf:"+leaves[go][0],"btn main")}<p class="tip"><small>Số càng lớn càng khó. Không bước nào bị khóa, bạn vào bước nào trước cũng được.</small></p>`
+  :`<section class="leaf ${depth===4?"new":""}"><h4>${n+1}. ${name} ${level(lv)}</h4><small>${sub}</small><div class="leafBody">${body[V.leaf](t,R,i)}</div></section>`}
+  ${finish(t,i)}${B.proven(S,t)?`<div class="onward">${onward()}</div>`:""}`;
  }
  // Glides the camera so that the open lesson, or the whole branch, fills the screen beside the card.
  function look(){
@@ -162,6 +168,7 @@ const PayTree=(()=>{
   const l=loc(),open=opened()&&part(".fan"),off=(x,y,top=8)=>x<8||y<top||x>width-8||y>height-8;
   const put=(e,[x,y])=>{e.style.left=x+"px";e.style.top=y+"px";return [x,y];};
   const [fx,fy]=open?put(open,overhead(...l.nodes[open.dataset.at].slice(0,2).map(v=>v+.5))):[];
+  if(opened())part(".grove").style.background=open?`radial-gradient(circle at ${fx}px ${fy}px,#0a193d00 ${Math.round(V.fan[0]*.8)}px,#0a193d99 ${Math.round(V.fan[0]*2)}px)`:"";
   const under=(x,y)=>open&&Math.abs(x-fx)<V.fan[0]+46&&y+46>fy-V.fan[1]&&y-24<fy+V.fan[1];
   for(const e of document.querySelectorAll(".node")){
    const [a,b]=l.nodes[e.dataset.at],at=put(e,overhead(a+.5,b+.5)),mine=e.getAttribute("aria-expanded")==="true";
@@ -173,7 +180,7 @@ const PayTree=(()=>{
    e.hidden=off(...at,92)||under(at[0],at[1]-34);
   }
   document.body.classList.toggle("named",cam.t>=17);
-  document.body.style.setProperty("--n",Math.round(Math.max(26,Math.min(44,cam.t*1.45)))+"px");
+  document.body.style.setProperty("--n",Math.round(Math.max(cam.t<9?24:26,Math.min(46,cam.t*1.62)))+"px");
  }
 
  function limbs(r,depth){
@@ -403,5 +410,5 @@ const PayTree=(()=>{
  const writing=()=>!!part("textarea");
  let wait;
  addEventListener("resize",()=>{clearTimeout(wait);wait=setTimeout(()=>{if(!gameReady)return;paint(document);draw();},120);});
- return {open,opened,draw,refresh,writing,map,paint,command,nodes,place};
+ return {open,opened,draw,refresh,writing,map,paint,command,nodes,place,goal,share};
 })();

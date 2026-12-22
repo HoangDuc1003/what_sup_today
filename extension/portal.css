@@ -59,6 +59,9 @@
  #utilities{top:154px;flex-direction:row;align-items:center}
  #apps{top:153px;transform:none}
  #apps i{width:24px;height:24px;font-size:9px}
+ /* Between the pad and the A, B buttons, so that they do not cover the top of the map. */
+ .short #utilities{top:auto;bottom:calc(var(--bottom) + 76px);left:50%;right:auto;transform:translateX(-50%)}
+ .short #utilities span{display:none}
 }
 @media(max-height:615px) and (orientation:landscape){
  body:not(.simple) #apps{top:51%;transform:translateY(-50%);gap:1px;padding:3px}

@@ -26,7 +26,7 @@ const playerState=()=>({
 });
 let S=playerState(),gameReady=false;
 const loc=()=>locations[S.area],taskFor=(a,k)=>PayCourse.tasks[12*a+k];
-const step=()=>S.zoneStep[S.area],targetLesson=()=>Math.floor(goalIndex()%12/4);
+const step=()=>S.zoneStep[S.area],targetLesson=()=>Math.floor(taskIndex(PayTree.goal()||current())%12/4);
 const current=()=>PayCourse.tasks[goalIndex()];
 const palLevel=(n=S.lead)=>Math.min(100,5+Math.floor((S.exp[n]||0)/60));
 const evolved=(n=S.lead)=>n===Companion.id?n+S.buddy.form:n===Forge.id?n+S.forge.form:form(n,palLevel(n));
@@ -78,20 +78,30 @@ function aim(to){
 }
 // Each branch runs from its chapter's door through its four lessons, along ground the player can walk.
 const inks=["#ff8f6b","#5cc4ff","#c9a0ff"],roads=new Map();
-function branchRoad(i,j){
+function branchRoad(i,j){ // four stretches, one up to each lesson
  const key=i*3+j;
  if(!roads.has(key)){
   const {doors,nodes}=locations[i];let from=doors[j];
-  roads.set(key,nodes.slice(j*4,j*4+4).flatMap(n=>{const way=route(i,from[0],from[1],n[0],n[1]);from=n;return way;}));
+  roads.set(key,nodes.slice(j*4,j*4+4).map(n=>{const way=[from,...route(i,from[0],from[1],n[0],n[1])];from=n;return way;}));
  }
  return roads.get(key);
 }
-function drawBranches(){
- const r=cam.t<15?4:3;
- for(let j=0;j<3;j++)for(const [a,b] of branchRoad(S.area,j)){
-  const u=a*16+8+(j-1)*3,v=b*16+8+(j-1)*3;
-  ctx.fillStyle="#13213b";ctx.fillRect(u-r,v-r,2*r,2*r);ctx.fillStyle=inks[j];ctx.fillRect(u-r+1,v-r+1,2*r-2,2*r-2);
+// Dots lead to a new lesson, a solid line to one that has been opened. A light runs from the house to the last lesson.
+function drawBranches(t){
+ const gap=cam.t<15?16:8,w=cam.t<15?6:cam.t>30?2.6:3.6;
+ ctx.save();ctx.lineCap=ctx.lineJoin="round";
+ for(let j=0;j<3;j++){
+  const all=new Path2D(),trod=new Path2D(),o=8+(j-1)*3;let length=60;
+  for(const [i,way] of branchRoad(S.area,j).entries())for(const [k,[a,b]] of way.entries()){
+   all[i||k?"lineTo":"moveTo"](a*16+o,b*16+o);length+=k&&16;
+   if(PayTree.share(taskFor(S.area,j*4+i)))trod[k?"lineTo":"moveTo"](a*16+o,b*16+o);
+  }
+  const line=(path,ink,wide,dash=[],at=0)=>{ctx.strokeStyle=ink;ctx.lineWidth=wide;ctx.setLineDash(dash);ctx.lineDashOffset=-at;ctx.stroke(path);};
+  line(all,"#13213b",w+2.4,[0,gap]);line(all,inks[j],w,[0,gap]);
+  line(trod,"#13213b",w+2.4);line(trod,inks[j],w);line(trod,"#fffb",w*.3);
+  if(!S.calm)line(all,"#fff",w*.7,[5,length],(t/11+j*140)%length);
  }
+ ctx.restore();
 }
 const nodeAt=(x,y)=>inLobby?-1:loc().nodes.findIndex(([a,b])=>Math.abs(x-a)+Math.abs(y-b)<=1);
 function overhead(tx,ty){return [Math.round(cam.x+tx*cam.t),Math.round(cam.y+ty*cam.t)];}
@@ -115,7 +125,7 @@ function draw(t){
  ctx.save();ctx.translate(cam.x,cam.y);ctx.scale(scale,scale);
  const bg=inLobby?plazaGround():makeLandscape(S.area);
  ctx.drawImage(bg,-PAD*16,-PAD*16);
- if(inLobby)plazaMotion(ctx,tempo);else{drawWeather(t,tempo,false);drawBranches();}
+ if(inLobby)plazaMotion(ctx,tempo);else{drawWeather(t,tempo,false);drawBranches(t);}
  const sprite=(im,b,c,size=1)=>ctx.drawImage(im,Math.round(16*b+8-im.width*size/2),Math.round(16*c+16-im.height*size),Math.round(im.width*size),Math.round(im.height*size));
  for(const [j,[a,b]] of scene().gifts.entries())if(!S.taken.has(S.area+"-"+j)){
   const item=art("ball");sprite(item,a,b-.04-(S.calm?0:Math.sin(t/360+j)*.065),.81);
@@ -169,10 +179,11 @@ function drawWeather(t,tick,front){
 }
 function setTags(){
  if(inLobby){$("tags").innerHTML=lobbyTags();tagsKey="";locateTags(x,y);return;}
+ const goal=step()<12&&targetLesson();
  $("tags").innerHTML=scene().doors.map((d,j)=>{
-  const on=d[2]===targetLesson()&&step()<12;
+  const on=d[2]===goal;
   const kind=d[2],eligible=typeof kind==="number"||["prof","shop","travel","heal"].includes(kind);
-  return `<button type="button" class="tag ${on?"active":""} ${eligible?"main":""}" aria-label="${titleFor(S.area,d)}" data-action="door:${j}">${on?'<b>!</b>':""}<span>${titleFor(S.area,d)}</span></button>`+(j<3?PayTree.nodes(S.area,j):"");
+  return `<button type="button" class="tag ${on?"active":""} ${eligible?"main":""}" aria-label="${j<3?"C"+(S.area*3+j+1)+" ":""}${titleFor(S.area,d)}" data-action="door:${j}">${on?'<b>!</b>':""}${j<3?`<em class="b${j}">C${S.area*3+j+1}</em>`:""}<span>${titleFor(S.area,d)}</span></button>`+(j<3?PayTree.nodes(S.area,j):"");
  }).join("")+`<div id="you" aria-hidden="true"></div>`;
  tagsKey="";locateTags(x,y);
 }
@@ -182,14 +193,19 @@ function locateTags(px,py){
   tagsKey=key;
   if(!inLobby)PayTree.place();
   const labels=$("tags").querySelectorAll(".tag");
-  scene().doors.forEach(([a,b,type,h,offset=0],j)=>{
-   const e=labels[j];if(!e)return;
-   const [left,top]=overhead(a+.5+offset,b-h+.06);e.classList.toggle("under",h<0);
-   e.style.left=left+"px";e.style.top=top+"px";
-   const near=Math.abs(a-x)+Math.abs(b-y)<4;
-   const compact=cam.t<13;
+  const compact=cam.t<13,rows=scene().doors.map(([a,b,type,h,offset=0],j)=>{
+   const e=labels[j],[left,top]=overhead(a+.5+offset,b-(compact&&!inLobby?Math.min(h,5):h)+.06),near=Math.abs(a-x)+Math.abs(b-y)<4;
+   e.classList.toggle("under",h<0);e.classList.toggle("near",near);
    e.hidden=left<16||left>width-16||top<12||top>height+10||!(e.classList.contains("active")||near||S.labels&&e.classList.contains("main")&&(!compact||typeof type==="number"||type==="shop"||type==="travel"));
-   e.classList.toggle("near",near);
+   return [e,left,top];
+  });
+  // A sign beside the app rail or the chips slides clear of them.
+  const [rail,chips]=["apps","utilities"].map(id=>$(id).getBoundingClientRect()),half=rows.map(([e])=>e.offsetWidth/2+6);
+  rows.forEach(([e,left,top],j)=>{
+   const beside=r=>top>r.top&&top-26<r.bottom;
+   if(beside(rail))left=Math.max(left,rail.right+half[j]);
+   if(chips.left>width*.7&&beside(chips))left=Math.min(left,chips.left-half[j]);
+   e.style.left=left+"px";e.style.top=top+"px";
   });
  }
  const mark=$("you");
@@ -280,6 +296,9 @@ function changeRegion(i){
  shot=null;stopWalk();closePanel();S.area=(i+6)%6;S.seen.add(S.area);[x,y]=saved?.area===S.area&&checkFloor(S.area,saved.x,saved.y)?[saved.x,saved.y]:loc().spawn;prev=[x-1,y];trail=prev;face=0;stepCount=0;syncPos();
  makeLandscape(S.area);resize();hud();savePlace();$("message").classList.remove("on");
  const legend=Residents.legend();if(legend)notify(`${species[legend]} huyền thoại đang ở ${loc().name}!`);
- if(!S.calm)$("wash").animate([{opacity:.88},{opacity:0}],{duration:380});
+ if(!S.calm){
+  $("wash").animate([{opacity:.88},{opacity:0}],{duration:380});
+  for(const e of $("tags").querySelectorAll(".node"))e.animate([{scale:0},{scale:1.25,offset:.7},{scale:1}],{duration:380,delay:200+e.dataset.at%4*90,fill:"backwards"});
+ }
  sound("menu-1");
 }

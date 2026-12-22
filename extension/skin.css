@@ -64,8 +64,8 @@ canvas{image-rendering:pixelated;display:block}
 .place small,#objective small{font-size:clamp(9px,.77vw,12px);font-weight:900;letter-spacing:.08em;color:var(--gold)}
 #objective{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 9px 12px 11px;width:clamp(220px,21vw,320px)}
 #objective>span+span{display:grid;gap:3px;flex:1}
-#objective small{color:#89501c}
-#objective b{font-size:1em;font-weight:900;letter-spacing:-.03em;line-height:1.18}
+#objective small{color:#89501c;white-space:nowrap}
+#objective b{font-size:1em;font-weight:900;letter-spacing:-.03em;line-height:1.18;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #objective svg{width:16px}
 #objective.claim{background:#ffdc79}
 .rank{display:inline-grid;place-items:center;background:#238d70;min-width:36px;height:38px;border:2px solid var(--ink);box-shadow:inset 0 0 0 2px #ffffff60,0 2px 0 #0c1022;font:17px Quest,monospace;padding:3px 3px 0 5px;text-shadow:2px 2px #1225416e}
@@ -230,6 +230,7 @@ kbd{font:900 .9em Trainer;letter-spacing:.04em;color:var(--ink);padding:1px 5px;
  .tool svg{width:15px}
  #objective{width:166px;padding:6px 7px;gap:5px;font-size:11px}
  #objective small{font-size:8px;letter-spacing:.04em}
+ #objective b{-webkit-line-clamp:1}
  #objective .rank{min-width:24px;height:26px;font-size:11px}
  #objective svg{display:none}
  #mini{width:124px}
@@ -287,7 +288,8 @@ kbd{font:900 .9em Trainer;letter-spacing:.04em;color:var(--ink);padding:1px 5px;
  #mini .mapline{height:24px}
  .tag{font-size:11px}
  .short #mini,.short #leftBottom{display:none}
- .short #pad .cross,.short #context{bottom:calc(var(--bottom) + 74px)}
+ .short #pad .cross{bottom:calc(var(--bottom) + 74px)}
+ .short :is(#context,#message){bottom:calc(var(--bottom) + 120px)}
  .short .ab{bottom:calc(var(--bottom) + 90px)}
 }
 @media(pointer:coarse) and (orientation:landscape){

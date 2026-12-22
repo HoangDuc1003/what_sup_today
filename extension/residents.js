@@ -12,8 +12,17 @@ const Residents=(()=>{
  ];
  const seats=[[6,13],[27,13],[42,12],[6,26],[26,27],[42,27]];
  let dex=[],resting=[];
+ // The middle of the tall grass, or the nearest tile that no lesson coin or its label covers.
+ function bed([a,b,w,h],nodes){
+  let best=[-99];
+  for(let u=a;u<a+w;u++)for(let v=b;v<b+h;v++){
+   const free=Math.min(3.5,...nodes.map(([x,y])=>Math.hypot(x-u,y+.8-v))),score=free-.1*distance(u,v,a+Math.floor(w/2),b+Math.floor(h/2));
+   if(score>best[0])best=[score,u,v-.08];
+  }
+  return best.slice(1);
+ }
  function pick(i){
-  const spots=[...i===-1?seats:[],...places(i).grass.map(([a,b,w,h])=>[a+Math.floor(w/2),b+Math.floor(h/2)-.08])];
+  const spots=[...i===-1?seats:[],...places(i).grass.map(patch=>bed(patch,places(i).nodes||[]))];
   dex=i===-1?seats.map((_,j)=>roam(j)):[];
   while(dex.length<spots.length+guests[i+1].length){
    const n=i===-1?1+Math.floor(151*Math.random()):roam(i,dex);
@@ -29,7 +38,8 @@ const Residents=(()=>{
   function reserve(a,b,gap=0){
    for(let x=a-gap;x<=a+gap;x++)for(let y=b-gap;y<=b+gap;y++)occupied.add(idOf(x,y));
   }
-  for(const [a,b] of [...r.doors,...r.gifts,...r.nodes||[],r.spawn])reserve(a,b);
+  for(const [a,b] of [...r.doors,...r.gifts,r.spawn])reserve(a,b);
+  for(const [a,b] of r.nodes||[])reserve(a,b,1);
   if(i===-1)for(const [a,b] of [...seats,[23,17]])reserve(a,b);
   const valid=(a,b)=>checkFloor(i,a,b)&&!occupied.has(idOf(a,b))&&!patchAt(r,a,b);
   for(const [j,[a,b,look]] of [...r.npcs,...guests[i+1]].entries()){

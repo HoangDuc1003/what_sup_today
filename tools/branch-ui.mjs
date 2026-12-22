@@ -25,56 +25,83 @@ export async function checkBranches(browser,origin,artifacts){
   const at=id=>`#window [data-id="${id}"]`;
   const tap=async selector=>{await page.locator(selector).first().click();await idle();};
   const active=()=>page.evaluate(()=>document.activeElement.dataset.id);
+  const lesson=(art?"#window .field .node":"#window .knot")+'[data-id="pay-w05-3"]';
   if(art){
    for(const key of ["stairs","toProf"])await tap(`#window [data-action="${key}"]:visible`);
    await tap('#window [data-action="lead:4"]');await page.waitForFunction(()=>inLobby&&!modal.open);
-   // Press the bank itself. The plaza stays, the house moves onto its mark and the branches open.
+   // Press the bank itself: its region opens at once.
    const [px,py]=await page.evaluate(()=>{const [a,b,,,,h]=plazaBuildings[1];return overhead(a+.5,b-h/32);});
-   await page.mouse.click(px,py);
+   await page.mouse.click(px,py);await page.waitForFunction(()=>!inLobby&&S.area===1);await idle();
+   // Twelve lessons stand on their tiles on every map, and nothing covers one.
+   assert.deepEqual(await page.evaluate(()=>{
+    const bad=[];
+    for(const r of [0,2,3,4,5,1]){
+     changeRegion(r);const coins=[...document.querySelectorAll("#tags .node")];
+     if(coins.length!==12)bad.push(r+": "+coins.length);
+     for(const e of coins){
+      const q=e.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,[a,b]=loc().nodes[e.dataset.at],[u,v]=overhead(a+.5,b+.5);
+      if(Math.hypot(x-u,y-v)>4||q.width<24||!e.contains(document.elementFromPoint(x,y)))bad.push(e.title);
+     }
+    }
+    return bad;
+   }),[],name);
+   // The coin with the gold halo is this region's first lesson in the shared list of next steps.
+   const [halo,first]=await page.evaluate(()=>[document.querySelector("#tags .node.next")?.dataset.id,nextSteps().map(n=>n.action.split(":")[1]).find(id=>PayStudy.tasks.get(id)?.site===S.area)]);
+   assert.equal(halo,first,name);
+   // The house is the root of its branch.
+   const [hx,hy]=await page.evaluate(()=>{const [a,b,,h]=loc().doors[1];return overhead(a+.5,b-h/2);});
+   await page.mouse.click(hx,hy);
   }else await page.locator('#desk [data-id="r1"]').click();
   await page.waitForFunction(()=>PayTree.opened());await idle();
   if(art){
-   const seen=await page.evaluate(()=>{
-    const spot=modal.querySelector(".spot").getBoundingClientRect(),sign=modal.querySelector(".sign").getBoundingClientRect(),[a,b,,,w,h,dx]=plazaBuildings[S.area];
-    const [left,floor]=overhead(a+.5+dx/16,b),[,roof]=overhead(a,b-h/16);
-    return {off:Math.abs(left-spot.left-spot.width/2)+Math.abs(floor-spot.bottom),roof:roof-spot.top,sign:sign.top-floor,hud:getComputedStyle($("hud")).visibility,stage:inLobby};
-   });
-   assert.ok(seen.off<4&&seen.roof>-3&&seen.sign>=0,name+" the branches grow from the pressed house "+JSON.stringify(seen));
-   assert.deepEqual([seen.hud,seen.stage],["hidden",true]);
-  }
-  assert.equal(await page.locator("#window .limbs>li").count(),3);
-  await tap(at("c5"));await tap(at("pay-w05-3"));
+   assert.equal(await page.locator(at("c5")).getAttribute("aria-expanded"),"true",name);
+   assert.equal(await page.locator("#window .slate .knot").count(),4);
+   assert.equal(await page.evaluate(()=>getComputedStyle($("hud")).visibility),"hidden");
+  }else{assert.equal(await page.locator("#window .limbs>li").count(),3);await tap(at("c5"));}
+  await tap(lesson);
+  const steps=await page.evaluate(()=>[...modal.querySelectorAll(".kid,.stem")].map(e=>e.textContent));
+  assert.equal(steps.length,6);["Đoán thử","Xem mẫu","Tự làm","Kiểm chứng","Giảng lại","Đào sâu"].forEach((step,i)=>assert.ok(steps[i].includes(step)));
+  const hard=steps.map(text=>text.split("●").length-1);assert.deepEqual(hard,[1,1,2,3,3,4],"from easy to hard");
+  if(art)assert.deepEqual(await page.evaluate(()=>{
+   const box=e=>e.getBoundingClientRect(),hit=(p,q)=>Math.min(p.right,q.right)-Math.max(p.left,q.left)>1&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>1;
+   const parts=[...modal.querySelectorAll(".kid")].map(k=>[...k.children].map(box)),edge=[...modal.querySelectorAll(".treeBar>*,.cap button,.slate,.node[aria-expanded=true]")].map(box);
+   return parts.flatMap((p,i)=>[...p.some(q=>q.left<0||q.top<0||q.right>innerWidth||q.bottom>innerHeight||edge.some(e=>hit(q,e)))?["edge "+i]:[],...parts.slice(i+1).flatMap((o,j)=>p.some(q=>o.some(r=>hit(q,r)))?[i+"-"+(i+j+1)]:[])]);
+  }),[],name+" the six steps stand clear of each other and of the bars");
   const layout=await page.evaluate(()=>({
-   wide:[...document.querySelectorAll("#desk,.inside")].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).length,
-   small:[...modal.querySelectorAll("button")].filter(e=>e.offsetHeight&&(e.offsetHeight<44||e.offsetWidth<44)&&!e.closest(".cap")).map(e=>e.dataset.id),
-   under:innerWidth<1240||innerHeight<=530?0:[...modal.querySelectorAll(".knot,.aside,li.picks,.sign")].filter(e=>{const r=e.getBoundingClientRect();return r.top<modal.querySelector(".treeBar").getBoundingClientRect().bottom-1||r.bottom>modal.querySelector(".onward").getBoundingClientRect().top+1;}).length
+   wide:[...document.querySelectorAll("#desk,.inside,.slate")].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).length,
+   small:[...modal.querySelectorAll("button")].filter(e=>e.offsetHeight&&(e.offsetHeight<44||e.offsetWidth<44)&&!e.closest(".cap,.field")).map(e=>e.dataset.id),
+   under:document.querySelector("#window.real")||innerWidth<1240||innerHeight<=530?0:[...modal.querySelectorAll(".knot,.aside,li.picks")].filter(e=>{const r=e.getBoundingClientRect();return r.top<modal.querySelector(".treeBar").getBoundingClientRect().bottom-1||r.bottom>modal.querySelector(".onward").getBoundingClientRect().top+1;}).length
   }));
   assert.deepEqual(layout,{wide:0,small:[],under:0},name);
   await page.screenshot({path:path.join(artifacts,`payai-branch-${name}.png`)});
   // Guess, run, recall. The answer stays closed until the learner has said how sure they are.
-  await tap(at("guess:0"));assert.match(await page.locator("#window .leafBody").innerText(),/Chưa đúng/);
-  await tap('#window .leafBody [data-action="leaf:try"]');await tap(at("ran:18"));
+  const share=()=>page.evaluate(()=>PayTree.share(PayStudy.tasks.get("pay-w05-3")));
+  await tap(at("l-guess"));await tap(at("guess:0"));assert.match(await page.locator("#window .leafBody").innerText(),/Chưa đúng/);
+  assert.equal(await share(),25);
+  for(const step of ["build","verify"])await tap(`#window .leafBody [data-action="leaf:${step}"]`);
+  await tap(at("ran:18"));
   assert.match(await page.locator("#window .leafBody").innerText(),/ít nhất 10 ký tự/);
-  await page.fill("#proof","UPDATE 1, rồi 0 dòng <img src=x>");await tap(at("ran:18"));
+  await page.fill("#proof","UPDATE 1, rồi 0 dòng <img src=x>");await tap(at("ran:18"));assert.equal(await share(),75);
   await tap(at("l-teach"));assert.equal(await page.isDisabled(at("reveal")),true);
   await page.fill(at("f-teach"),"Đếm lệnh được chấp nhận");await tap(at("sure:1"));
   assert.equal(await page.inputValue(at("f-teach")),"Đếm lệnh được chấp nhận");
   await tap(at("reveal"));await tap(at("recalled:1"));
-  assert.match(await page.locator(at("pay-w05-3")).innerText(),/ôn sau 1 ngày/);
+  assert.match(await page.locator(art?"#window .slate>.mark":lesson).innerText(),/ôn sau 1 ngày/);
+  assert.equal(await share(),100);
+  if(art)assert.match(await page.locator(lesson).getAttribute("class"),/gold/);
   // Escape folds one level at a time. Over the real map the last one closes the dialog.
-  for(const id of ["l-teach","pay-w05-3","c5"]){await page.keyboard.press("Escape");await idle();assert.equal(await active(),id,name);}
+  for(const id of ["l-teach","pay-w05-3",...art?[]:["c5"]]){await page.keyboard.press("Escape");await idle();assert.equal(await active(),id,name);}
   await page.keyboard.press("Escape");
   if(!art){assert.equal(await active(),"r1");await page.keyboard.press("Escape");}
   await page.waitForFunction(()=>!modal.open);
   if(art){
    await page.waitForFunction(()=>!shot);
-   assert.equal(await page.evaluate(()=>inLobby&&cam.t===defaultScale()),true,name+" the camera comes back");
-   // Travel, then a chapter house of that region.
-   await page.evaluate(()=>editState(()=>control("campus:3")));await tap('#window [data-action="region:3"]');
-   await page.waitForFunction(()=>!modal.open&&!inLobby&&S.area===3);
-   await page.evaluate(()=>editState(()=>control("door:"+loc().doors.findIndex(d=>d[2]===1))));
-   assert.equal(await page.locator(at("c11")).getAttribute("aria-expanded"),"true");
-   await tap(at("r4"));assert.equal(await page.evaluate(()=>S.area),4,name+" the map follows the branch");
+   assert.equal(await page.evaluate(()=>!inLobby&&cam.t===defaultScale()),true,name+" the camera comes back");
+   assert.equal(await page.locator('#tags .node.gold').getAttribute("data-id"),"pay-w05-3");
+   // Another region, then a lesson straight from its coin. A link to a lesson elsewhere takes the map along.
+   await page.evaluate(()=>editState(()=>control("region:3")));await tap('#tags [data-id="pay-w11-2"]');
+   assert.equal(await page.locator("#window .kid").count(),6);
+   await page.evaluate(()=>editState(()=>control("go:pay-w14-1")));assert.equal(await page.evaluate(()=>S.area),4,name+" the map follows the branch");
    await page.evaluate(()=>closePanel());
   }
   await page.reload();await page.waitForFunction(()=>gameReady);
@@ -86,7 +113,7 @@ export async function checkBranches(browser,origin,artifacts){
    await page.fill("#lookup","khong co gi khop");assert.match(await page.locator("#hits").innerText(),/Chưa thấy/);
    await page.fill("#lookup","DEADLOCK");await tap('#hits [data-action^="go:"]');assert.equal(await page.isVisible("#hits"),false);
    await tap(at("clues"));assert.equal(await page.locator("#window .paper img").count(),0);
-   const broken=await page.evaluate(()=>{const bad=[];for(const t of PayCourse.tasks)for(const leaf of ["guess","try","hint","teach","deep"]){PayTree.open(t.id,leaf);if(modal.querySelector(".leafBody").textContent.length<20||/undefined|NaN/.test(modal.querySelector(".sheet").textContent))bad.push(t.id+leaf);}return bad;});
+   const broken=await page.evaluate(()=>{const bad=[];for(const t of PayCourse.tasks)for(const leaf of ["guess","hint","build","verify","teach","deep"]){PayTree.open(t.id,leaf);if(modal.querySelector(".leafBody").textContent.length<20||/undefined|NaN/.test(modal.querySelector(".sheet").textContent))bad.push(t.id+leaf);}return bad;});
    assert.deepEqual(broken,[]);
    await page.evaluate(()=>{S.learning.records["pay-w05-3"].rep.at="2026-01-02";saveState();closePanel();desk();});
    await tap("#desk .suggest");assert.equal(await page.isVisible(at("f-teach")),true,"a due recall is the first suggestion");
@@ -94,5 +121,5 @@ export async function checkBranches(browser,origin,artifacts){
   assert.deepEqual(errors,[],name);
   await context.close();
  }}));
- console.log("PASS PayAI branches grow from the drawing and from the houses on the map, on four screens");
+ console.log("PASS PayAI branches, lessons and six steps from easy to hard on the six maps and on the drawing, on four screens");
 }

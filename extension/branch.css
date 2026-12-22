@@ -136,22 +136,36 @@
 @media(max-width:600px){#window.branch .onward h3{display:none}#window.branch .onward .btn{flex-basis:78%}#window.branch .seek{width:auto;flex:1}}
 @media(max-width:360px){:is(#desk,#window) .grove .region .q{display:none}}
 /* The six original maps. Lessons stand on the ground, the open one unfolds its steps, a card beside the map holds the words. */
-.b0{--c:#ff8f6b}
-.b1{--c:#5cc4ff}
-.b2{--c:#c9a0ff}
-:is(#tags,#window .field) .node{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:var(--n);height:var(--n);min-height:0;padding:0 calc(var(--n)*.2);border:3px solid #101c35;border-radius:99px;background:#fffbec;box-shadow:inset 0 0 0 calc(var(--n)*.09) var(--c),0 3px 0 #101a2d99;color:#162542;font-size:calc(var(--n)*.4);font-weight:900;line-height:1;text-align:center}
-:is(#tags,#window .field) .node::before{content:"";position:absolute;inset:-6px}
-:is(#tags,#window .field) .node:is(:hover,.near,[aria-expanded=true]){background:#ffda67;z-index:3}
-#window.real .field .node[aria-expanded=true]{z-index:5}
-.node i{position:absolute;top:-9px;right:-9px;display:grid;place-items:center;width:18px;height:18px;border:2px solid #101c35;border-radius:50%;background:#a6efd6;color:#0f2c2b;font:900 11px/1 Trainer,system-ui}
-.node i.due{background:#ffb3a8}
-.node span{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);padding:1px 6px 2px;border:1.5px solid #101c35;border-radius:5px;background:#19334ef0;color:#fffdf0;font-size:11.5px;font-weight:700;line-height:1.25;white-space:nowrap}
-.node span em,body:not(.named) .node:not(:hover,:focus-visible,.near,[aria-expanded=true]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-body:has(#window.real[open]) :is(#hud,#tags){visibility:hidden}
+.b0{--c:#ff8f6b;--pale:#ffdccf}
+.b1{--c:#5cc4ff;--pale:#cdebff}
+.b2{--c:#c9a0ff;--pale:#eadcff}
+.tag em:is(.b0,.b1,.b2){padding:1px 5px 2px;border-radius:4px;background:var(--c);color:#162542;font-style:normal;font-weight:900;text-shadow:none}
+/* A lesson is a coin in the colour of its branch. The ring fills with what is on record, a gold face means it was taught back. */
+:is(#tags,#window .field) .node{position:absolute;transform:translate(-50%,-50%);width:var(--n);height:var(--n);min-height:0;padding:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--pale) 0);box-shadow:0 0 0 2.5px #101c35,0 calc(var(--n)*.1 + 2.5px) 0 #101c35,0 calc(var(--n)*.22) calc(var(--n)*.3) #0a1526b3;color:#162542;text-align:center}
+.node::before{content:"";position:absolute;inset:-6px;border-radius:50%}
+.node b{position:absolute;inset:calc(var(--n)*.14);display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 50% 8%,#fff 35%,#fff0 75%),#ffeec0;box-shadow:inset 0 calc(var(--n)*-.06) 0 #0002;font:900 calc(var(--n)*.46)/1 Trainer,system-ui}
+.node.done b{background:radial-gradient(circle at 50% 5%,#fffd 12%,#fff0 62%),var(--c)}
+.node.gold b{background:linear-gradient(110deg,#fff0 42%,#fffd 50%,#fff0 58%) 100% 0/320% 100% no-repeat,radial-gradient(circle at 50% 5%,#fffd 12%,#fff0 62%),#ffc93c;animation:coinShine 5s infinite}
+:is(#tags,#window .field) .node:is(:hover,.near,:focus-visible){translate:0 -3px;z-index:3}
+:is(#tags,#window .field) .node.next{z-index:2}
+.node.next::before{box-shadow:0 0 0 3px #ffcd54,0 0 16px 5px #ffcd5499;animation:coinHalo 1.6s infinite ease-in-out}
+.node.due::before{box-shadow:0 0 0 3px #ff6b5e,0 0 16px 5px #ff6b5e99;animation:coinHalo 1.2s infinite ease-in-out}
+.node.next::after{content:"▼";position:absolute;left:50%;bottom:calc(100% + 7px);translate:-50% 0;color:#ffcd54;font-size:calc(var(--n)*.46);line-height:1;-webkit-text-stroke:5px #101c35;paint-order:stroke;animation:coinHop 1s infinite cubic-bezier(.3,0,.7,1)}
+.node i{position:absolute;top:calc(var(--n)*-.2);right:calc(var(--n)*-.22);display:grid;place-items:center;width:max(15px,calc(var(--n)*.46));aspect-ratio:1;border:2px solid #101c35;border-radius:50%;background:#a6efd6;color:#0f2c2b;font:900 max(9px,calc(var(--n)*.27))/1 Trainer,system-ui}
+.node.due i{background:#ffb3a8}
+.node span{position:absolute;left:50%;top:calc(100% + var(--n)*.1 + 2px);transform:translateX(-50%);padding:1px 6px 2px;border:1.5px solid #101c35;border-radius:5px;background:#19334ef0;color:#fffdf0;font-size:11.5px;font-weight:700;line-height:1.25;white-space:nowrap}
+.node:is(:hover,.near,:focus-visible) span{background:#ffda67;color:#101c35}
+body:not(.named) #tags .tag:not(.near,:hover,:focus-visible) em+span,.node span em,.kid span em,#window.real .node[aria-expanded=true] span,body:not(.named) .node:not(:hover,:focus-visible,.near) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#window.real .field .node[aria-expanded=true]{z-index:5;scale:1.28}
+#window.real .node[aria-expanded=true]::before{box-shadow:0 0 0 3px #fff,0 0 26px 10px var(--c)}
+@keyframes coinShine{0%,70%{background-position:100% 0,0 0,0 0}100%{background-position:0 0,0 0,0 0}}
+@keyframes coinHalo{50%{scale:1.16;opacity:.45}}
+@keyframes coinHop{50%{translate:-50% -6px}}
+body:has(#window.real[open]) :is(#hud,#tags,#message){visibility:hidden}
 #window.real{--card:min(480px,41vw);--safe:max(12px,env(safe-area-inset-right));background:none}
 #window.real::backdrop{background:none}
 #window.real .inside{position:absolute;inset:0;display:block}
-#window.real .grove{position:absolute;inset:0;background:#0a193d2b}
+#window.branch.real .grove{position:absolute;inset:0;height:auto;min-height:0;background:#0a193d2b}
 #window.real .field{position:absolute;inset:0;overflow:clip;cursor:pointer}
 #window.real .view{position:absolute;inset:calc(66px + env(safe-area-inset-top)) calc(var(--card) + var(--safe) + 8px) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));pointer-events:none}
 #window.real .cap{position:absolute;z-index:7;top:calc(18px + env(safe-area-inset-top));right:calc(var(--safe) + 8px);padding:0;border:0;background:none;box-shadow:none}
@@ -162,48 +176,70 @@ body:has(#window.real[open]) :is(#hud,#tags){visibility:hidden}
 #window.real .seek{width:min(300px,60%)}
 #window.real .field .tag{position:absolute;transform:translate(-50%,-100%);min-height:0;padding:4px 9px 5px;border:2px solid #101c35;border-radius:6px;background:#19334ee8;box-shadow:inset 0 0 0 1px #ffffff32,0 2px 0 #101a2d99;color:#fffdf0;font-size:14px;font-weight:800;line-height:1.14;animation:none}
 #window.real .field .tag:is(:hover,.active){background:#ffda67;color:#101c35;text-shadow:none}
+/* The six steps are smaller coins that fly out of the open lesson, coloured from easy to hard. */
 #window.real .fan{position:absolute;z-index:4;width:0;height:0}
-#window.real .fan svg{position:absolute;overflow:visible;width:1px;height:1px;fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 1px #101c35) drop-shadow(0 0 1.5px #101c35);pointer-events:none}
-#window.real .fan .kid{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;width:var(--w);min-height:0;padding:0;transform:translate(-50%,-21px);text-align:center;line-height:1.2}
-#window.real .fan .kid.up{flex-direction:column-reverse;transform:translate(-50%,calc(-100% + 21px))}
-#window.real .kid>b{display:grid;place-items:center;width:42px;height:42px;border:3px solid #101c35;border-radius:50%;background:#fffbec;box-shadow:inset 0 0 0 4px currentColor,0 3px 0 #101a2d99;font-weight:900;font-size:17px;line-height:1;-webkit-text-fill-color:#162542}
-#window.real .kid>span{padding:2px 8px 3px;border:2px solid #101c35;border-radius:7px;background:#19334ef5;color:#fffdf0}
+#window.real .fan.new::before{content:"";position:absolute;left:-60px;top:-60px;width:120px;height:120px;border:5px solid #fff;border-radius:50%;opacity:0;animation:coinPing .6s ease-out}
+#window.real .fan>svg{position:absolute;overflow:visible;width:1px;height:1px;fill:none;stroke-linecap:round;pointer-events:none}
+#window.real .fan g path{stroke:var(--c);stroke-width:5}
+#window.real .fan g path:first-child{stroke:#101c35;stroke-width:10}
+#window.real .fan .got path:nth-child(2){stroke:#ffcd54}
+#window.real .fan g path:nth-child(3){stroke:#fff;stroke-width:4;stroke-dasharray:.1 13;animation:rayFlow 1s infinite linear}
+#window.real .kid{position:absolute;left:var(--x);top:var(--y);display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:var(--w);min-height:0;padding:0;transform:translate(-50%,calc(var(--k)*-.5));text-align:center;line-height:1.2}
+#window.real .kid.up{flex-direction:column-reverse;gap:5px;transform:translate(-50%,calc(-100% + var(--k)*.5))}
+#window.real .kid>b{position:relative;display:grid;place-items:center;width:var(--k);height:var(--k);border-radius:50%;background:radial-gradient(circle at 50% 5%,#fffd 10%,#fff0 60%),currentColor;box-shadow:0 0 0 3px #101c35,inset 0 calc(var(--k)*-.08) 0 #0003,0 calc(var(--k)*.09 + 3px) 0 #101c35,0 14px 18px #0a1526b3;transition:translate .12s}
+#window.real .kid svg{width:54%;height:54%;stroke:#162542;stroke-width:2.3}
+#window.real .kid>b>i{position:absolute;top:-7px;right:-7px;display:grid;place-items:center;width:22px;height:22px;border:2.5px solid #101c35;border-radius:50%;background:#a6efd6;color:#0f2c2b;font:900 12px/1 Trainer,system-ui}
+#window.real .kid>span{position:relative;padding:2px 8px 3px;border:2px solid #101c35;border-radius:7px;background:#19334ef5;color:#fffdf0}
 #window.real .kid strong{display:block;font-size:14px;font-weight:800;white-space:nowrap}
+#window.real .kid:hover>b{translate:0 -4px}
 #window.real .kid:hover>span{background:#2a4469}
-#window.real .kid[aria-expanded=true]>b{background:#ffda67}
+#window.real .kid.next>b::before,#window.real .kid[aria-expanded=true]>b::before{content:"";position:absolute;inset:-8px;border-radius:50%;box-shadow:0 0 0 3px #ffcd54,0 0 16px 5px #ffcd5488}
+#window.real .kid.next>b::before{animation:coinHalo 1.6s infinite ease-in-out}
+#window.real .kid[aria-expanded=true]>b::before{box-shadow:0 0 0 4px #fff,0 0 22px 8px #fff8;animation:none}
 #window.real .kid[aria-expanded=true]>span{background:#ffda67;color:#101c35}
 #window.real .kid[aria-expanded=true] .lv{color:#101c35}
-#window.real .fan.new .kid{animation:kidOut .3s calc(var(--i)*45ms) backwards ease-out}
-#window.real .fan.new svg{animation:kidRay .3s backwards}
-#window.real .slate{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top));right:var(--safe);bottom:max(12px,env(safe-area-inset-bottom));width:var(--card);margin:0;padding:16px 18px 20px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7fa3c2 transparent}
+#window.real .fan.new .kid{animation:kidOut .44s calc(80ms + var(--i)*50ms) backwards cubic-bezier(.34,1.45,.64,1)}
+#window.real .fan.new g path:not(:nth-child(3)){stroke-dasharray:1;animation:branchDraw .3s calc(var(--i)*50ms) backwards ease-out}
+#window.real .kid.won>b{animation:kidPop .5s cubic-bezier(.34,1.56,.64,1)}
+#window.real .kid.won>b::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;box-shadow:0 -46px 0 -22px #ffe28a,33px -33px 0 -23px #fff,46px 0 0 -22px #ffe28a,33px 33px 0 -23px #fff,0 46px 0 -22px #ffe28a,-33px 33px 0 -23px #fff,-46px 0 0 -22px #ffe28a,-33px -33px 0 -23px #fff;animation:kidBurst .8s ease-out}
+@keyframes coinPing{from{opacity:.9;scale:.3}to{opacity:0;scale:2.4}}
+@keyframes kidOut{from{opacity:0;scale:.2;translate:calc(var(--x)*-1) calc(var(--y)*-1)}}
+@keyframes kidPop{from{scale:.6}}
+@keyframes kidBurst{from{opacity:1;scale:.4}70%{opacity:1}to{opacity:0;scale:1.5}}
+@keyframes rayFlow{to{stroke-dashoffset:-13.1}}
+@keyframes cardIn{from{opacity:0;translate:36px 0}}
+@keyframes leafIn{from{opacity:0;translate:0 8px}}
+#window.real .slate{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top));right:var(--safe);bottom:max(12px,env(safe-area-inset-bottom));width:var(--card);margin:0;padding:16px 18px 20px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7fa3c2 transparent;animation:cardIn .3s ease-out}
 #window.real .slate>h3{margin:0 0 4px;padding-right:52px;font-size:22px}
 #window.real .slate>.up{margin:-4px 0 10px;font-size:14px}
 #window.real .slate>.up+h3{padding-right:0}
-#window.real .slate .mark{margin:4px 0 12px}
+#window.real .slate>.mark{margin:4px 0 12px}
 #window.real .slate .ask{margin:0 0 12px;font-size:17px}
 #window.real .slate .aside{margin:0 0 12px}
 #window.real .slate h4{margin:12px 0 0;font-size:18px;font-weight:850;color:inherit}
 #window.real .slate .leaf{margin-bottom:14px}
+#window.real .slate .leaf.new{animation:leafIn .22s ease-out}
+#window.real .slate .tip{margin:10px 0 14px}
 #window.real .slate .leafBody{padding-top:10px}
 #window.real .slate .twigs{position:static;display:flex;width:auto;overflow:visible;margin:0;padding:0;gap:8px;border:0}
 #window.real .slate .onward{display:grid;gap:8px;margin-top:16px;padding:14px 0 0;border-top:1px solid #45617f;background:none;overflow:visible}
 #window.real .slate .onward h3{font-size:16px}
 #window.real .slate .onward .btn{max-width:none}
-@keyframes kidOut{from{opacity:0;translate:0 calc(var(--from,1)*46px);scale:.6}}
-#window.real .kid:not(.up){--from:-1}
-@keyframes kidRay{from{opacity:0}}
 /* Upright phones, tablets and the pane beside a chat: the map on top, the card as a sheet below. */
 @media(max-width:899px) and (orientation:portrait){
-#window.real{--sky:clamp(292px,44dvh,440px)}
-#window.real .slate{top:var(--sky);right:0;bottom:0;width:auto;border-width:3px 0 0;border-radius:16px 16px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+#window.real{--sky:clamp(326px,50dvh,470px)}
+@keyframes cardIn{from{opacity:0;translate:0 60px}}
+#window.real .slate{top:var(--sky);inset-inline:0;bottom:0;width:auto;border-width:3px 0 0;border-radius:16px 16px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
 #window.real .view{inset:calc(62px + env(safe-area-inset-top)) 4px auto;height:calc(var(--sky) - 64px - env(safe-area-inset-top))}
 #window.real .treeBar{right:66px}
 #window.real .seek{width:auto;flex:1}
 #window.real .cap{top:calc(12px + env(safe-area-inset-top));right:12px}
 #window.real .slate>h3{padding:0}
 }
-@media(max-height:530px){
+@media(max-width:480px),(max-height:530px){
 #window.real .field .tag{font-size:12px}
-#window.real .kid strong{font-size:13px}
+#window.real .field .node[aria-expanded=true]{scale:1}
+#window.real .kid strong{font-size:13px;line-height:1.15}
+#window.real .kid .lv{font-size:11px;line-height:1.1}
 }
 @media(prefers-reduced-motion:reduce){.grove *{animation:none!important;transition:none!important}}

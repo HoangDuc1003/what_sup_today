@@ -8,7 +8,13 @@ const ui={
  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
  back:'<path d="M15 4l-8 8 8 8"/>',forward:'<path d="M9 4l8 8-8 8"/>',close:'<path d="M5 5l14 14M5 19 19 5"/>',
  sound:'<path d="M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8m3-11q6 7 0 14"/>',
- mute:'<path d="M3 9h4l5-5v16l-5-5H3Zm13 1 5 5m-5 0 5-5"/>'
+ mute:'<path d="M3 9h4l5-5v16l-5-5H3Zm13 1 5 5m-5 0 5-5"/>',
+ guess:'<path d="M9 17c0-3-3-4-3-8a6 6 0 0 1 12 0c0 4-3 5-3 8ZM10 21h4"/>',
+ hint:'<path d="M12 6q-4-3-9-2v14q5-1 9 2q4-3 9-2V4q-5-1-9 2v14"/>',
+ build:'<path d="m13 9-9 9 3 3 9-9M10 5l3-2 8 8-3 3Z"/>',
+ verify:'<path d="M8 3h8M10 3v6L4 19q0 2 2 2h12q2 0 2-2L14 9V3M8 15h8"/>',
+ teach:'<path d="M3 4h18v12h-9l-5 5v-5H3ZM8 10h8"/>',
+ deep:'<path d="M7 3h10l5 6-10 12L2 9ZM2 9h20M12 21 8 9l4-6 4 6Z"/>'
 };
 const svg=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ui[k]}</svg>`;
 const button=(title,key,cls="",disabled=false)=>`<button type="button" class="${cls}" data-action="${key}" ${disabled?"disabled":""}>${title}</button>`;
@@ -48,7 +54,7 @@ function hud(){
   $("centerTop").insertAdjacentHTML("beforeend",button("⌂ Sảnh","lobby","backLobby"));
  }
  $("objective").dataset.action="explore";
- $("objective").innerHTML=`${rank(a)}<span><small>HÔM NAY MUỐN KHÁM PHÁ GÌ?</small><b>${PayStudy.name(S.learning.recent[0])||t.name}</b></span>${svg("forward")}`;
+ $("objective").innerHTML=`${rank(a)}<span><small>HÔM NAY KHÁM PHÁ GÌ?</small><b>${PayStudy.name(S.learning.recent[0])||t.name}</b></span>${svg("forward")}`;
  $("partner").innerHTML=leadInfo();
  $("hint").innerHTML=`<kbd>WASD</kbd> Đi &nbsp; <kbd>E</kbd> Tương tác &nbsp; <kbd>G</kbd> Sảnh`;
  $("dock").innerHTML=[["book","Nhiệm vụ","quests"],["ball","Đội hình","team"],["bag","Túi đồ","bag"],["fight","Đấu luyện","grass"],["ribbon","Nhận quà","rewards"]].map(([im,text,key])=>button(`${icon(im)}<span>${text}</span>${key==="rewards"&&(pending||S.gift)?`<i>${pending+Number(S.gift)}</i>`:""}`,key,"shortcut")).join("");
