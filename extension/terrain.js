@@ -9,10 +9,13 @@ const surface=(x,y)=>nativeTile("t",x*17+1,y*17+1);
 const variety=(x,y)=>Math.abs(Math.imul(314371,x*177+y*13+991))%67;
 const sourcePart=(key,x,y,w,h)=>frame(key,x,y,w,h,false);
 function defineHouses(){
- for(const r of locations)for(const [j,x,y,name] of r.facades||[]){
-  const [key,u,v,w,h,delta]=facades[name];
-  const left=x*16+8-w/2+delta;
-  r.block.push([Math.floor((left+8)/16),y-Math.ceil(h/16),Math.floor((left+w-8)/16),y-1]);
+ for(const r of locations){
+  for(const [x,y] of r.rocks||[])r.block.push([x,y,x,y]);
+  for(const [j,x,y,name] of r.facades||[]){
+   const [key,u,v,w,h,delta]=facades[name];
+   const left=x*16+8-w/2+delta;
+   r.block.push([Math.floor((left+8)/16),y-Math.ceil(h/16),Math.floor((left+w-8)/16),y-1]);
+  }
  }
 }
 function makeLandscape(i){
@@ -62,7 +65,7 @@ function makeLandscape(i){
   for(const [x,y,w,h] of [[16,22,4,6],[27,15,5,4],[9,30,9,5],[30,19,2,4],[4,15,5,3],[14,5,4,4],[39,5,4,7],[28,30,4,5]]){
    cover(blue,x,y,w,h);
    for(let j=0;j<w;j++)draw(nativeTile("ice",1088,56,16,16),x+j,y);
-   for(let j=0;j<w;j+=2)draw(nativeTile("ice",1032,248,32,16),x+j,y+h-1);
+   for(let j=0;j<w;j+=2)draw(nativeTile("ice",1032,248,j+1<w?32:16,16),x+j,y+h-1);
    draw(nativeTile("ice",1064,232,32,32),x,y+h-2);
   }
   for(const [x,y] of [[6,12],[7,13],[15,20],[38,17],[31,25],[20,26],[26,7],[12,30],[18,24],[14,6],[7,6],[33,25],[27,10],[33,14],[40,28],[20,16]])draw(icicle,x,y);
@@ -71,15 +74,16 @@ function makeLandscape(i){
   const floor=nativeTile("ember",504,360,32,16),stair=nativeTile("ember",472,56,16,32);
   full(cliff);
   for(let y=-12;y<50;y+=3)for(let x=-4;x<57;x+=9)if(variety(x,y)>38)draw(nativeTile("ember",1272,56,64,32),x,y);
-  for(const [x,y,w,h] of [[6,8,35,9],[8,16,5,4],[22,16,4,4],[33,16,5,4],[5,19,38,7],[7,25,33,8],[22,31,4,11]]){
-   cover(ledge,x-.5,y-1,w+1,h+2);cover(floor,x,y,w,h);
-  }
-  cover(floor,7,20,33,13);for(const x of [9,23,35])for(const dx of [0,1]){draw(stair,x+dx,17);draw(stair,x+dx,18);}
+  // Every ledge before every floor, or a ledge walls off the ramps and the chapter doors.
+  const slabs=[[6,8,35,9],[8,16,5,4],[22,16,4,4],[33,16,5,4],[5,19,38,7],[7,25,33,8],[22,31,4,11]];
+  for(const [x,y,w,h] of slabs)cover(ledge,x-.5,y-1,w+1,h+2);
+  for(const slab of slabs)cover(floor,...slab);
+  for(const x of [9,23,35])for(const dx of [0,1]){draw(stair,x+dx,17);draw(stair,x+dx,18);}
   for(const [a,b,c,d] of region.block.slice(0,8)){
    cover(cliff,a,b,c-a+1,d-b+1);
    for(let j=a;j<=c;j++)draw(nativeTile("ember",1256,1064,16,16),j,b);
   }
-  for(const [x,y] of [[5,12],[7,15],[15,12],[21,15],[20,13],[26,15],[28,12],[36,15],[40,15],[29,29],[11,24],[33,20],[7,27],[37,31],[19,22],[20,22],[27,24]])draw(nativeTile("ember",488,40,16,16),x,y);
+  for(const [x,y] of region.rocks)draw(nativeTile("ember",488,40,16,16),x,y);
  }
  if(!region.facades)draw(sourcePart(region.image,8,24,768,640),0,0);
  else for(const [,x,y,name] of region.facades){

@@ -72,10 +72,28 @@ function updateCamera(px,py,snap=false){
  }
  Object.assign(cam,goal);
 }
-// The branch map borrows the camera to frame the pressed building. Without a target it glides back to the player.
+// The branch map borrows the camera to frame the opened branch. Without a target it glides back to the player.
 function aim(to){
  if(to||shot)shot={from:{...cam},at:performance.now(),to};
 }
+// Each branch runs from its chapter's door through its four lessons, along ground the player can walk.
+const inks=["#ff8f6b","#5cc4ff","#c9a0ff"],roads=new Map();
+function branchRoad(i,j){
+ const key=i*3+j;
+ if(!roads.has(key)){
+  const {doors,nodes}=locations[i];let from=doors[j];
+  roads.set(key,nodes.slice(j*4,j*4+4).flatMap(n=>{const way=route(i,from[0],from[1],n[0],n[1]);from=n;return way;}));
+ }
+ return roads.get(key);
+}
+function drawBranches(){
+ const r=cam.t<15?4:3;
+ for(let j=0;j<3;j++)for(const [a,b] of branchRoad(S.area,j)){
+  const u=a*16+8+(j-1)*3,v=b*16+8+(j-1)*3;
+  ctx.fillStyle="#13213b";ctx.fillRect(u-r,v-r,2*r,2*r);ctx.fillStyle=inks[j];ctx.fillRect(u-r+1,v-r+1,2*r-2,2*r-2);
+ }
+}
+const nodeAt=(x,y)=>inLobby?-1:loc().nodes.findIndex(([a,b])=>Math.abs(x-a)+Math.abs(y-b)<=1);
 function overhead(tx,ty){return [Math.round(cam.x+tx*cam.t),Math.round(cam.y+ty*cam.t)];}
 function draw(t){
  requestAnimationFrame(draw);
@@ -97,13 +115,13 @@ function draw(t){
  ctx.save();ctx.translate(cam.x,cam.y);ctx.scale(scale,scale);
  const bg=inLobby?plazaGround():makeLandscape(S.area);
  ctx.drawImage(bg,-PAD*16,-PAD*16);
- if(inLobby)plazaMotion(ctx,tempo);else drawWeather(t,tempo,false);
+ if(inLobby)plazaMotion(ctx,tempo);else{drawWeather(t,tempo,false);drawBranches();}
  const sprite=(im,b,c,size=1)=>ctx.drawImage(im,Math.round(16*b+8-im.width*size/2),Math.round(16*c+16-im.height*size),Math.round(im.width*size),Math.round(im.height*size));
  for(const [j,[a,b]] of scene().gifts.entries())if(!S.taken.has(S.area+"-"+j)){
   const item=art("ball");sprite(item,a,b-.04-(S.calm?0:Math.sin(t/360+j)*.065),.81);
  }
  const pals=[];
- for(const [a,b,n] of Residents.still())pals.push([monster(n,false,true,(tempo+n)%2),a,b+.08,1]);
+ for(const a of Residents.still())pals.push([monster(a.n,false,true,(tempo+a.n)%2),a.x,a.y+.08,1+tierOf(a.n)/10,a]);
  Residents.draw(t,pals);
  const dx=walking?trail[0]+(prev[0]-trail[0])*p:prev[0],dy=walking?trail[1]+(prev[1]-trail[1])*p:prev[1];
  const followerDir=Object.values(vectors).find(([a,b])=>trail[0]+a===prev[0]&&trail[1]+b===prev[1])?.[2]??face;
@@ -115,7 +133,8 @@ function draw(t){
  pals.sort((a,b)=>a[2]-b[2]);
  for(const [im,a,b,s,resident] of pals){
   ctx.fillStyle="#23333842";ctx.beginPath();ctx.ellipse(a*16+8,b*16+14,8,2.7,0,0,Math.PI*2);ctx.fill();
-  sprite(im,a,b,s);if(resident)Residents.marker(ctx,resident);
+  if(resident?.guest)Residents.aura(ctx,a,b,resident.n,t);
+  sprite(im,a,b,s);if(resident)Residents.marker(ctx,resident,t);
  }
  if(road.length&&dest){
   const end=road[road.length-1];ctx.fillStyle="#fff4bc8a";ctx.fillRect(end[0]*16+1,end[1]*16+8,14,6);
@@ -153,7 +172,7 @@ function setTags(){
  $("tags").innerHTML=scene().doors.map((d,j)=>{
   const on=d[2]===targetLesson()&&step()<12;
   const kind=d[2],eligible=typeof kind==="number"||["prof","shop","travel","heal"].includes(kind);
-  return `<button type="button" class="tag ${on?"active":""} ${eligible?"main":""}" aria-label="${titleFor(S.area,d)}" data-action="door:${j}">${on?'<b>!</b>':""}<span>${titleFor(S.area,d)}</span></button>`;
+  return `<button type="button" class="tag ${on?"active":""} ${eligible?"main":""}" aria-label="${titleFor(S.area,d)}" data-action="door:${j}">${on?'<b>!</b>':""}<span>${titleFor(S.area,d)}</span></button>`+(j<3?PayTree.nodes(S.area,j):"");
  }).join("")+`<div id="you" aria-hidden="true"></div>`;
  tagsKey="";locateTags(x,y);
 }
@@ -161,7 +180,8 @@ function locateTags(px,py){
  const key=[S.area,cam.x,cam.y,cam.t.toFixed(1),x,y,S.labels,zoom,inLobby].join("|");
  if(key!==tagsKey){
   tagsKey=key;
-  const labels=$("tags").querySelectorAll("button");
+  if(!inLobby)PayTree.place();
+  const labels=$("tags").querySelectorAll(".tag");
   scene().doors.forEach(([a,b,type,h,offset=0],j)=>{
    const e=labels[j];if(!e)return;
    const [left,top]=overhead(a+.5+offset,b-h+.06);e.classList.toggle("under",h<0);
@@ -177,10 +197,10 @@ function locateTags(px,py){
   const [a,b]=overhead(px+.5,py-(cam.t<15?1.8:1.18));mark.style.transform=`translate(${a}px,${b}px)`;
  }
  const closest=scene().doors.findIndex(([a,b])=>Math.abs(x-a)+Math.abs(y-b)<=1);
- const guest=closest<0&&Residents.nearest(x,y,1.6);
- const c=closest>=0?String(closest):guest?guest.name:"";
+ const node=closest<0?nodeAt(x,y):-1,guest=closest<0&&node<0&&Residents.nearest(x,y,1.6);
+ const found=node>=0?loc().nodes[node][2]:guest&&guest.name+(guest.guest?" · "+tiers[tierOf(guest.n)]:""),c=closest>=0?String(closest):found||"";
  if(contextKey!==S.area+"/"+c){contextKey=S.area+"/"+c;
-  $("context").innerHTML=guest?`<button data-action="interact"><b>E</b> ${guest.name}</button>`:c?`<button data-action="${inLobby?"region":"door"}:${c}"><b>E</b> ${inLobby?"Vào "+plazaLabel(+c):titleFor(S.area,scene().doors[c])}</button>`:"";
+  $("context").innerHTML=found?`<button data-action="interact"><b>E</b> ${found}</button>`:c?`<button data-action="${inLobby?"region":"door"}:${c}"><b>E</b> ${inLobby?"Vào "+plazaLabel(+c):titleFor(S.area,scene().doors[c])}</button>`:"";
  }
 }
 function goStep(nx,ny,t,auto){
@@ -235,14 +255,17 @@ function interact(){
  if(modal.open||walking)return;
  const j=scene().doors.findIndex(([a,b])=>Math.abs(x-a)+Math.abs(y-b)<2);
  if(j>=0){if(inLobby)goCampus(j);else goDoor(j);return;}
+ const node=nodeAt(x,y);
+ if(node>=0){control("go:"+taskFor(S.area,node).id);return;}
  const resident=Residents.nearest(x,y,1.6);
  if(resident){Residents.greet(resident);return;}
  if(patchAt(scene(),x,y))startFight();else if(inLobby)atlas();else goDoor(targetLesson());
 }
+const houseAt=(a,b)=>scene().doors.findIndex(([x,y,k,h,ox=0])=>k==="travel"?Math.abs(a-x-1.5)<2&&Math.abs(b-y)<1.7:a>=x+ox-1.8&&a<=x+ox+2.8&&b>=y-(h<0?(k===2?8:4):h)-.1&&b<=y+.9);
 function canvasClick(e){
  const a=(e.clientX-cam.x)/cam.t,b=(e.clientY-cam.y)/cam.t;
  if(Residents.click(a,b))return;
- const d=inLobby?campusHit(a,b):scene().doors.findIndex(([x,y,k,h,ox=0])=>k==="travel"?Math.abs(a-x-1.5)<2&&Math.abs(b-y)<1.7:a>=x+ox-1.8&&a<=x+ox+2.8&&b>=y-(h<0?(k===2?8:4):h)-.1&&b<=y+.9);
+ const d=inLobby?campusHit(a,b):houseAt(a,b);
  if(d>=0){editState(()=>control((inLobby?"campus:":"door:")+d));return;}
  const j=scene().gifts.findIndex(([x,y],j)=>!S.taken.has(S.area+"-"+j)&&Math.abs(a-x-.5)<.72&&Math.abs(b-y-.5)<.85);
  if(j>=0){const [x,y]=scene().gifts[j];walkTo(x,y,()=>pickup(j));return;}
@@ -256,6 +279,7 @@ function changeRegion(i){
  if(!withArt){closePanel();S.area=(i+6)%6;S.seen.add(S.area);savePlace();desk();return;}
  shot=null;stopWalk();closePanel();S.area=(i+6)%6;S.seen.add(S.area);[x,y]=saved?.area===S.area&&checkFloor(S.area,saved.x,saved.y)?[saved.x,saved.y]:loc().spawn;prev=[x-1,y];trail=prev;face=0;stepCount=0;syncPos();
  makeLandscape(S.area);resize();hud();savePlace();$("message").classList.remove("on");
+ const legend=Residents.legend();if(legend)notify(`${species[legend]} huyền thoại đang ở ${loc().name}!`);
  if(!S.calm)$("wash").animate([{opacity:.88},{opacity:0}],{duration:380});
  sound("menu-1");
 }

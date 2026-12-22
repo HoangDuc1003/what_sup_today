@@ -72,9 +72,8 @@
 #window .grove .sheet{background:#1b2f4e;border:3px solid var(--sun);border-radius:14px;padding:16px;margin:auto 0}
 #window .grove .sheet h3{font-size:21px;line-height:1.2;margin-bottom:4px;color:inherit;font-weight:850}
 #window .grove .sheet .aside{margin-top:10px}
-#window .grove .way{margin:12px 0}
 #window .grove .last{border-top:1px solid #45617f;padding-top:14px}
-#window .grove :is(.way,.last) .btn{flex:1 1 120px;font-size:14px;text-align:center}
+#window .grove .last .btn{flex:1 1 120px;font-size:14px;text-align:center}
 #window .grove .leaf{border-top:1px solid #45617f}
 #window .grove .stem{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:6px 2px;border-radius:0}
 #window .grove .stem:hover{background:none}
@@ -82,6 +81,12 @@
 #window .grove .stem i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px}
 #window .grove .stem .got{background:var(--mint);border-color:var(--mint);color:#0f2c2b}
 #window .grove .stem[aria-expanded=true] b{color:var(--sun)}
+#window .grove .lv{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700}
+#window .grove .lv i{font-style:normal;font-size:9px;letter-spacing:1px;vertical-align:1px}
+#window .grove .d1{color:#8fe8b4}
+#window .grove .d2{color:#ffd96b}
+#window .grove .d3{color:#ffae87}
+#window .grove .d4{color:#d9bcff}
 #window .grove .stem span{line-height:1.3}
 #window .grove .leafBody{padding:2px 0 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font-size:15px;user-select:text;overflow-wrap:anywhere}
 #window .grove .leafBody ol{margin:0;padding-left:22px;display:grid;gap:6px}
@@ -97,35 +102,6 @@
 #window .grove :is(td,th){text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid #35506f;font-weight:500}
 #window .grove th{color:var(--soft)}
 #window .grove .where{display:none}
-/* With the picture pack the dialog is see-through and the branches grow from the house on the real map. */
-body:has(#window.real[open]) :is(#hud,#tags){visibility:hidden}
-#window.real{background:none;--seek:clamp(180px,14vw,300px);--chip:min(184px,calc((100vw - var(--seek) - 286px)/6 - 8px))}
-#window.real::backdrop{background:none}
-#window.real::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--sx) var(--sy),#0a193d00 140px,#0a193d85 340px);animation:branchDim .36s}
-#window.real .cap{position:absolute;z-index:5;top:max(10px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));padding:0;border:0;background:none;box-shadow:none}
-#window.real .cap h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#window.real .cap .tool{width:46px;height:46px;border:2px solid #7fa3c2;border-radius:10px;background:#1b2f4e}
-#window.real .inside{position:relative}
-#window.real .treeBar{position:absolute;inset:0 0 auto;padding:max(10px,env(safe-area-inset-top)) max(70px,calc(60px + env(safe-area-inset-right))) 0 max(16px,env(safe-area-inset-left));border:0;background:none;pointer-events:none}
-#window.real :is(.treeBar,.onward)>*{pointer-events:auto}
-#window.real .seek{width:var(--seek)}
-#window.real .onward{position:absolute;inset:auto 0 0;border:0;background:none;pointer-events:none}
-#window.real .onward h3{background:#101e35;border-radius:8px;padding:6px 10px}
-#window.real .grove.open .region{top:max(10px,env(safe-area-inset-top));left:calc(max(16px,env(safe-area-inset-left)) + var(--seek) + 10px + var(--i)*(var(--chip) + 8px));width:var(--chip);height:46px;translate:none}
-#window.real .grove.open .region>span{height:46px;padding:0 6px 0 48px;border-width:2px;border-radius:10px;font-size:clamp(13.5px,1.05vw,15px);line-height:1.15;white-space:nowrap}
-#window.real .grove.open .region small{font-size:12px}
-#window.real .grove.open .region canvas{position:absolute;z-index:1;left:6px;top:50%;translate:0 -50%;width:38px;height:36px;object-fit:contain}
-#window.real .grove.open .trunk{position:absolute;left:calc(var(--gap) - 11px);width:230px;top:70px;bottom:92px;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
-#window.real .grove.open .spot{height:clamp(140px,30vh,260px);flex:none}
-#window.real .grove.open .sign{margin-top:10px;padding:10px 12px;border:3px solid #101c35;border-radius:12px;background:#183052;box-shadow:inset 0 0 0 2px #ffffff31;pointer-events:auto}
-#window.real .grove.open .sign h3{font-size:19px;line-height:1.2;color:inherit;font-weight:850}
-#window.real .grove.open .sign p{font-size:14px;color:var(--soft);margin:4px 0 0}
-#window.real .grove.open .sign .btn{margin-top:8px}
-#window.real .grove.open .limbs{top:66px;bottom:84px}
-#window.real .grove.open .limbs.new{animation-delay:.14s;animation-fill-mode:backwards}
-#window.real .grove.open .wires{filter:drop-shadow(0 0 1px #0a1526) drop-shadow(0 0 2px #0a1526)}
-#window.real .grove.open .where{display:none}
-@keyframes branchDim{from{opacity:0}}
 @keyframes branchDraw{from{stroke-dashoffset:1}}
 @keyframes branchOut{from{opacity:0;translate:-24px 0}}
 @media(max-height:820px) and (min-width:1240px){
@@ -150,42 +126,84 @@ body:has(#window.real[open]) :is(#hud,#tags){visibility:hidden}
 #window .grove .spray{padding-left:8px}
 #window .grove .sheet{padding:12px;border-width:2px}
 #window .grove .where{display:block;font-weight:800;font-size:18px;margin:0 0 8px;color:inherit}
-#window.branch .inside{display:block;overflow-y:auto}
-#window.branch .treeBar{position:sticky;top:0}
+#window.branch:not(.real) .inside{display:block;overflow-y:auto}
+#window.branch:not(.real) .treeBar{position:sticky;top:0}
 #window.branch .grove{min-height:460px}
 #window.branch .grove:not(.open){height:max(690px,100svh - 150px)}
 #desk .grove,#window.explore .grove{height:max(690px,70svh)}
-#window.real .treeBar{position:sticky;top:0;padding-bottom:8px;background:#101e35;pointer-events:auto}
-#window.real .seek{width:auto}
-#window.real .onward{position:static;background:#101e35}
-#window.real .grove{min-height:calc(100svh - 64px)}
-#window.real .grove.open .region{top:38px;left:calc(14px + (100% - 28px)*(var(--i) + .5)/6);translate:-50% -50%;width:calc((100% - 28px)/6 - 6px);max-width:none;height:52px}
-#window.real .grove.open .region>span{height:52px;padding:0}
-#window.real .grove.open .region canvas{left:50%;translate:-50% -50%;width:44px;height:42px}
-#window.real .grove.open .trunk{position:static;width:auto;margin-bottom:12px}
-#window.real .grove.open .spot{height:140px}
-#window.real .grove.open .sign{margin-top:8px;text-align:center}
-#window.real .grove.open .limbs{padding:0}
-}
-/* Room for the map on the left and the branches on the right. */
-@media(min-width:700px) and (max-width:1239px),(min-width:600px) and (max-height:530px){
-#window.real .grove.open .sub:not(:empty){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px}
-/* Sticks where it starts, so the sign never slides over the house behind it. */
-#window.real .grove.open .trunk{position:sticky;top:calc(max(10px,env(safe-area-inset-top)) + 128px);align-self:start}
-#window.real .grove.open .spot{height:min(38svh,260px)}
-}
-@media(min-width:900px) and (max-width:1239px){
-#window.real .grove.open .region>span{padding:0 6px 0 56px;font-size:14px}
-#window.real .grove.open .region canvas{left:8px;translate:0 -50%}
-#window.real .grove.open .region :is(b,small){position:static;width:auto;height:auto;clip-path:none}
-}
-@media(max-height:530px){
-#window.real .grove.open .spot{height:34svh}
-#window.real .grove.open .sign{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
-#window.real .grove.open .sign p{display:none}
-#window.real .grove.open .sign .btn{margin:0}
 }
 @media(min-width:800px) and (max-width:1239px),(min-width:800px) and (max-height:530px){#desk .grove,#window.explore .grove,#window.branch .grove:not(.open){height:560px}}
 @media(max-width:600px){#window.branch .onward h3{display:none}#window.branch .onward .btn{flex-basis:78%}#window.branch .seek{width:auto;flex:1}}
 @media(max-width:360px){:is(#desk,#window) .grove .region .q{display:none}}
+/* The six original maps. Lessons stand on the ground, the open one unfolds its steps, a card beside the map holds the words. */
+.b0{--c:#ff8f6b}
+.b1{--c:#5cc4ff}
+.b2{--c:#c9a0ff}
+:is(#tags,#window .field) .node{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:var(--n);height:var(--n);min-height:0;padding:0 calc(var(--n)*.2);border:3px solid #101c35;border-radius:99px;background:#fffbec;box-shadow:inset 0 0 0 calc(var(--n)*.09) var(--c),0 3px 0 #101a2d99;color:#162542;font-size:calc(var(--n)*.4);font-weight:900;line-height:1;text-align:center}
+:is(#tags,#window .field) .node::before{content:"";position:absolute;inset:-6px}
+:is(#tags,#window .field) .node:is(:hover,.near,[aria-expanded=true]){background:#ffda67;z-index:3}
+#window.real .field .node[aria-expanded=true]{z-index:5}
+.node i{position:absolute;top:-9px;right:-9px;display:grid;place-items:center;width:18px;height:18px;border:2px solid #101c35;border-radius:50%;background:#a6efd6;color:#0f2c2b;font:900 11px/1 Trainer,system-ui}
+.node i.due{background:#ffb3a8}
+.node span{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);padding:1px 6px 2px;border:1.5px solid #101c35;border-radius:5px;background:#19334ef0;color:#fffdf0;font-size:11.5px;font-weight:700;line-height:1.25;white-space:nowrap}
+.node span em,body:not(.named) .node:not(:hover,:focus-visible,.near,[aria-expanded=true]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body:has(#window.real[open]) :is(#hud,#tags){visibility:hidden}
+#window.real{--card:min(480px,41vw);--safe:max(12px,env(safe-area-inset-right));background:none}
+#window.real::backdrop{background:none}
+#window.real .inside{position:absolute;inset:0;display:block}
+#window.real .grove{position:absolute;inset:0;background:#0a193d2b}
+#window.real .field{position:absolute;inset:0;overflow:clip;cursor:pointer}
+#window.real .view{position:absolute;inset:calc(66px + env(safe-area-inset-top)) calc(var(--card) + var(--safe) + 8px) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));pointer-events:none}
+#window.real .cap{position:absolute;z-index:7;top:calc(18px + env(safe-area-inset-top));right:calc(var(--safe) + 8px);padding:0;border:0;background:none;box-shadow:none}
+#window.real .cap h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#window.real .cap .tool{width:44px;height:44px;border:2px solid #7fa3c2;border-radius:10px;background:#1b2f4e}
+#window.real .treeBar{position:absolute;z-index:6;top:env(safe-area-inset-top);left:max(12px,env(safe-area-inset-left));right:calc(var(--card) + var(--safe) + 8px);padding:12px 0 0;border:0;background:none;pointer-events:none}
+#window.real .treeBar>*{pointer-events:auto}
+#window.real .seek{width:min(300px,60%)}
+#window.real .field .tag{position:absolute;transform:translate(-50%,-100%);min-height:0;padding:4px 9px 5px;border:2px solid #101c35;border-radius:6px;background:#19334ee8;box-shadow:inset 0 0 0 1px #ffffff32,0 2px 0 #101a2d99;color:#fffdf0;font-size:14px;font-weight:800;line-height:1.14;animation:none}
+#window.real .field .tag:is(:hover,.active){background:#ffda67;color:#101c35;text-shadow:none}
+#window.real .fan{position:absolute;z-index:4;width:0;height:0}
+#window.real .fan svg{position:absolute;overflow:visible;width:1px;height:1px;fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 1px #101c35) drop-shadow(0 0 1.5px #101c35);pointer-events:none}
+#window.real .fan .kid{position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;width:var(--w);min-height:0;padding:0;transform:translate(-50%,-21px);text-align:center;line-height:1.2}
+#window.real .fan .kid.up{flex-direction:column-reverse;transform:translate(-50%,calc(-100% + 21px))}
+#window.real .kid>b{display:grid;place-items:center;width:42px;height:42px;border:3px solid #101c35;border-radius:50%;background:#fffbec;box-shadow:inset 0 0 0 4px currentColor,0 3px 0 #101a2d99;font-weight:900;font-size:17px;line-height:1;-webkit-text-fill-color:#162542}
+#window.real .kid>span{padding:2px 8px 3px;border:2px solid #101c35;border-radius:7px;background:#19334ef5;color:#fffdf0}
+#window.real .kid strong{display:block;font-size:14px;font-weight:800;white-space:nowrap}
+#window.real .kid:hover>span{background:#2a4469}
+#window.real .kid[aria-expanded=true]>b{background:#ffda67}
+#window.real .kid[aria-expanded=true]>span{background:#ffda67;color:#101c35}
+#window.real .kid[aria-expanded=true] .lv{color:#101c35}
+#window.real .fan.new .kid{animation:kidOut .3s calc(var(--i)*45ms) backwards ease-out}
+#window.real .fan.new svg{animation:kidRay .3s backwards}
+#window.real .slate{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top));right:var(--safe);bottom:max(12px,env(safe-area-inset-bottom));width:var(--card);margin:0;padding:16px 18px 20px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7fa3c2 transparent}
+#window.real .slate>h3{margin:0 0 4px;padding-right:52px;font-size:22px}
+#window.real .slate>.up{margin:-4px 0 10px;font-size:14px}
+#window.real .slate>.up+h3{padding-right:0}
+#window.real .slate .mark{margin:4px 0 12px}
+#window.real .slate .ask{margin:0 0 12px;font-size:17px}
+#window.real .slate .aside{margin:0 0 12px}
+#window.real .slate h4{margin:12px 0 0;font-size:18px;font-weight:850;color:inherit}
+#window.real .slate .leaf{margin-bottom:14px}
+#window.real .slate .leafBody{padding-top:10px}
+#window.real .slate .twigs{position:static;display:flex;width:auto;overflow:visible;margin:0;padding:0;gap:8px;border:0}
+#window.real .slate .onward{display:grid;gap:8px;margin-top:16px;padding:14px 0 0;border-top:1px solid #45617f;background:none;overflow:visible}
+#window.real .slate .onward h3{font-size:16px}
+#window.real .slate .onward .btn{max-width:none}
+@keyframes kidOut{from{opacity:0;translate:0 calc(var(--from,1)*46px);scale:.6}}
+#window.real .kid:not(.up){--from:-1}
+@keyframes kidRay{from{opacity:0}}
+/* Upright phones, tablets and the pane beside a chat: the map on top, the card as a sheet below. */
+@media(max-width:899px) and (orientation:portrait){
+#window.real{--sky:clamp(292px,44dvh,440px)}
+#window.real .slate{top:var(--sky);right:0;bottom:0;width:auto;border-width:3px 0 0;border-radius:16px 16px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+#window.real .view{inset:calc(62px + env(safe-area-inset-top)) 4px auto;height:calc(var(--sky) - 64px - env(safe-area-inset-top))}
+#window.real .treeBar{right:66px}
+#window.real .seek{width:auto;flex:1}
+#window.real .cap{top:calc(12px + env(safe-area-inset-top));right:12px}
+#window.real .slate>h3{padding:0}
+}
+@media(max-height:530px){
+#window.real .field .tag{font-size:12px}
+#window.real .kid strong{font-size:13px}
+}
 @media(prefers-reduced-motion:reduce){.grove *{animation:none!important;transition:none!important}}

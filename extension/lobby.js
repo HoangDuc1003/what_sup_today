@@ -14,10 +14,10 @@ const plaza={
  name:"Sảnh trung tâm",type:"plaza",spawn:[8,17],grass:[[1,20,4,3],[43,11,3,3]],gifts:[],
  npcs:[[13,15,217],[34,18,242],[18,25,117],[33,12,192],[12,25,542],[27,23,267]],
  doors:plazaBuildings.map(([x,y,,,w,h,dx],id)=>[x,y,id,h/16+.26,dx/16]),
- open:[[2,7,45,27],[5,5,42,29],[0,15,47,19],[1,20,4,22],[21,29,25,33]],
+ open:[[2,7,45,27],[5,28,42,29],[0,15,47,19],[1,20,4,22],[21,30,25,30],[22,31,24,33]],
  block:[[22,14,24,16],[19,15,19,16],[27,15,27,16],[17,19,19,19],[27,19,29,19],
- [14,7,15,12],[30,7,31,10],[2,7,3,12],[0,15,5,15],[42,15,47,15],[12,21,14,21],[31,21,33,21],[35,11,35,11],[4,6,12,6],[34,6,42,6],[5,5,42,5],[13,6,17,6],[29,6,33,6],[6,29,10,29],[37,29,41,29],[14,22,15,27],[29,22,30,27],[5,20,10,20],[35,8,35,11],
- [1,23,4,27],[43,24,45,27],[5,28,7,29],[40,28,43,29]]
+ [14,7,15,12],[30,7,31,10],[2,7,3,12],[4,7,4,7],[13,7,18,7],[29,7,34,7],[45,7,45,7],[0,15,5,15],[42,15,47,15],[12,21,14,21],[31,21,33,21],[35,11,35,11],[5,29,10,29],[37,29,42,29],[14,22,15,27],[29,22,30,27],[5,20,10,20],
+ [1,23,3,27],[44,23,45,27]]
 };
 for(const [x,y,,,w,h,dx] of plazaBuildings){
  const left=x*16+8+dx-w/2;
@@ -49,10 +49,10 @@ function enterLobby(returnToDoor=false){
 function lobbyTags(){
  return plazaBuildings.map((d,j)=>{
   const on=j===S.area&&step()<12,done=S.zoneStep[j];
-  return `<button type="button" class="tag campus main ${on?"active":""}" data-action="campus:${j}" aria-label="Bung nhánh ${locations[j].name}, ${done} trên 12 bài" title="${locations[j].sub} · Chương ${j*3+1}–${j*3+3}"><b>${done===12?"✓":zoneNum(j)}</b><span>${d[7]}</span><em>${done}/12</em></button>`;
+  return `<button type="button" class="tag campus main ${on?"active":""}" data-action="campus:${j}" aria-label="Vào ${locations[j].name}, ${done} trên 12 bài" title="${locations[j].sub} · Chương ${j*3+1}–${j*3+3}"><b>${done===12?"✓":zoneNum(j)}</b><span>${d[7]}</span><em>${done}/12</em></button>`;
  }).join("")+`<div id="you" aria-hidden="true"></div>`;
 }
-// Pressing a building unfolds its branches. Walking through its door leads into the region.
+// A pressed building opens its region at once. The E key walks to the door first.
 function goCampus(j){
  if(!inLobby||!plaza.doors[j])return;
  const [a,b]=plaza.doors[j];

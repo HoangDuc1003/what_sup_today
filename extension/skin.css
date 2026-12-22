@@ -172,6 +172,9 @@ kbd{font:900 .9em Trainer;letter-spacing:.04em;color:var(--ink);padding:1px 5px;
 .match .bg{inset:0;width:100%;height:100%}
 .match .foe{width:26.67%;right:12%;bottom:34%}
 .match .ally{width:26.67%;left:11%;bottom:0}
+.t1 .foe{filter:drop-shadow(0 0 6px #5cc4ff)}
+.t2 .foe{filter:drop-shadow(0 0 4px #c77dff) drop-shadow(0 0 10px #c77dff)}
+.t3 .foe{filter:drop-shadow(0 0 4px #ffcf3f) drop-shadow(0 0 14px #ffcf3f)}
 .lifeBox{position:absolute;top:10%;left:4%;width:44%;background:#fffce4;padding:6px 10px;border:2px solid var(--ink);border-radius:6px;box-shadow:2px 3px #224237}
 .lifeBox.us{bottom:7%;right:4%;top:auto;left:auto}
 .lifeBox b{display:block;margin-bottom:2px;font-size:.88em}

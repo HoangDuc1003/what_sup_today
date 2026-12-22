@@ -267,7 +267,9 @@ function frame(sheet,sx,sy,w,h,key=true){
  if(key){
    const pixels=ctx.getImageData(0,0,w,h),b=pixels.data;
    let ix=0;
-   if(key==="orange"){for(let n=0;n<b.length;n+=4)if(b[n]===255&&b[n+1]===127&&b[n+2]===39){ix=n;break;}}
+   // The building sheet is backed with white, but its crops often start on a roof pixel.
+   const back=key==="orange"?[255,127,39]:sheet==="b"&&[255,255,255];
+   if(back)for(let n=0;n<b.length;n+=4)if(b[n]===back[0]&&b[n+1]===back[1]&&b[n+2]===back[2]){ix=n;break;}
    const clear=n=>b[n+3]&&b[n]===b[ix]&&b[n+1]===b[ix+1]&&b[n+2]===b[ix+2];
    // Flood only from the sheet edge to preserve the white inside the sprites.
    const stack=[];

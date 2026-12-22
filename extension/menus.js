@@ -65,7 +65,7 @@ function panel(title,body,kind=""){
  modal.querySelector(".cap button").focus({preventScroll:true});
 }
 function atlas(){
- panel("Bản đồ sáu vùng",`<div class="mapview"><canvas id="maplarge" width="192" height="144" aria-label="Các khu và đường nối"></canvas>${locations.map((r,i)=>`<button class="bigpin ${S.area===i?"here":""}" style="left:${r.node[0]/1.92}%;top:${r.node[1]/1.44}%" data-action="region:${i}"><b>${i+1}</b><span>${r.short}</span></button>`).join("")}</div><div class="reglist">${locations.map((r,i)=>button(`${rank(i)}<span><b>${r.name}</b><small>Chương ${i*3+1}–${i*3+3} · ${S.zoneStep[i]}/12 bài</small></span>${i===S.area?"●":svg("forward")}`,"region:"+i,"list "+(i===S.area?"selected":""))).join("")}</div><p class="muted">Cả 6 vùng đều mở. Chạm vào một điểm hoặc nhấn phím 1–6 để đến đó.</p>`,"atlas");
+ panel("Bản đồ sáu vùng",`<div class="mapview"><canvas id="maplarge" width="192" height="144" aria-label="Các khu và đường nối"></canvas>${locations.map((r,i)=>`<button class="bigpin ${S.area===i?"here":""}" style="left:${r.node[0]/1.92}%;top:${r.node[1]/1.44}%" data-action="region:${i}"><b>${i+1}</b><span>${r.short}</span></button>`).join("")}</div><div class="reglist">${locations.map((r,i)=>button(`${rank(i)}<span><b>${r.name}</b><small>Chương ${i*3+1}–${i*3+3} · ${S.zoneStep[i]}/12 bài · Pokémon ${r.kind}</small></span>${i===S.area?"●":svg("forward")}`,"region:"+i,"list "+(i===S.area?"selected":""))).join("")}</div><p class="muted">Cả 6 vùng đều mở. Chạm vào một điểm hoặc nhấn phím 1–6 để đến đó.</p>`,"atlas");
  mapCanvas($("maplarge"));
 }
 function settings(){
@@ -73,7 +73,7 @@ function settings(){
  panel("Điều khiển",`<p class="soft">Mỗi tab tiếp tục tiến độ học trên máy. Sao lưu trước khi xóa tiện ích hoặc đổi máy.</p>
  <div class="menu">${button(Daily.label(),"daily")}${button("Đồng bộ","sync")}${button("Xuất tiến độ","export")}${button("Nhập tiến độ","import")}${button("Phiên bản cũ","history","wide")}${button(zoom?"Toàn cảnh vùng":"Theo nhân vật","zoom")}${button("Toàn màn hình","full")}${button("Tên nhà "+(S.labels?"✓":"○"),"names")}${button("Âm thanh "+(S.sound?"✓":"○"),"audio")}${button("Giảm chuyển động "+(S.calm?"✓":"○"),"calm")}${button("Chọn Pokémon đầu","prof")}${button("Đến nhà của Hoàng","home")}${button("Ẩn nút","toggle")}</div>
  ${typeof PayWeb!=="undefined"?PayWeb.links():""}
- <h3>Chơi nhanh</h3><p>Chạm vào nhà để bung nhánh bài học, chạm vào đường để tự đi. Ở sảnh, đi vào cửa hoặc nhấn E trước cửa để vào vùng. Chạm vào người có dấu ! để nhận việc, dấu ✓ để nghe hồi âm. Chạm vào Pokémon đang đi dạo để đấu luyện. Mỗi lần vào vùng sẽ gặp những con khác nhau trong 150 loài. Dùng WASD hoặc phím mũi tên, giữ Shift để chạy. E hoặc Z để tương tác. Vào bãi cỏ để đấu. Nút A trên điện thoại tương đương phím E.</p>
+ <h3>Chơi nhanh</h3><p>Ở sảnh, chạm vào một tòa nhà để vào vùng đó. Trong vùng, mỗi nhà chương là một nhánh có bốn bài nằm dọc đường. Chạm vào số của bài để bung sáu bước từ dễ đến khó. Chạm vào đường để tự đi. Chạm vào người có dấu ! để nhận việc, dấu ✓ để nghe hồi âm. Chạm vào Pokémon đang đi dạo để đấu luyện. Mỗi vùng có một loại Pokémon riêng, mỗi lần vào lại gặp con khác. Vùng hạng càng cao càng dễ gặp con hiếm: vòng sáng xanh là Hiếm, tím là Sử thi, cột sáng vàng là Huyền thoại. Dùng WASD hoặc phím mũi tên, giữ Shift để chạy. E hoặc Z để tương tác. Vào bãi cỏ để đấu. Nút A trên điện thoại tương đương phím E.</p>
  <p>B mở bản đồ nhỏ thành bản đồ lớn. Dùng 1–6 chuyển vùng, + và − để đổi góc nhìn. H ẩn hoặc hiện nút, F bật toàn màn hình. M mở bảng này. Esc quay lại.</p>
  <details><summary>Nguồn hình ảnh và âm thanh</summary><p>PayAI dùng ảnh gốc FireRed / LeafGreen từ bộ tệp bạn cung cấp. Sprite đi bộ của DarkusShadow. Xem nguồn trong Lò giáp. Tên người trích xuất được lưu trong bảng ảnh. Hiệu ứng đòn đánh của wormintheworks. Âm thanh CC0 từ Ninja Adventure. Mỗi khu, bài tập và quy tắc thưởng được thiết kế cho PayAI.</p></details>`,"settings");
 }
@@ -195,19 +195,18 @@ let fight;
 function startFight(met){
  stepCount=0;
  if(!S.hp){heal();return;}
- const pool=loc().wild.filter(n=>!S.owned.includes(n)),max=3+Math.floor(S.area/2);
- const enemy=met||shuffle(pool.length?pool:loc().wild)[0];
+ const enemy=met||roam(S.area,S.owned)||roam(S.area),max=3+Math.floor(S.area/2)+tierOf(enemy);
  fight={...Forge.powers(evolved()),n:enemy,max,hp:max,idx:0,bank:shuffle(PayQuestions.filter(q=>q.site===S.area)),gain:0};
  sound("alert");battleMenu();
 }
 function combat(content){
  const f=fight;
  const health=(n,now,max,us)=>`<div class="lifeBox ${us?"us":""}"><b>${species[n]} · Lv. ${us?palLevel():5+S.area*4}</b><span class="line">HP ${bar(now,max,"life")} ${now}/${max}</span></div>`;
- panel(`Đấu luyện · Hạng ${loc().rank}`,`${!withArt&&S.lead>=Companion.id?`<div class="buddyBattle">${icon("mon"+evolved())}${species[evolved()]} · ${S.hp} HP</div>`:""}<div class="match">${icon(loc().bg,"bg")}${icon("mon"+f.n,"foe")}${icon("back"+evolved(),"ally")}${health(f.n,f.hp,f.max,false)}${health(evolved(),S.hp,S.max,true)}</div>${content}`,"battle");
+ panel(`Đấu luyện · Hạng ${loc().rank}`,`${!withArt&&S.lead>=Companion.id?`<div class="buddyBattle">${icon("mon"+evolved())}${species[evolved()]} · ${S.hp} HP</div>`:""}<div class="match">${icon(loc().bg,"bg")}${icon("mon"+f.n,"foe")}${icon("back"+evolved(),"ally")}${health(f.n,f.hp,f.max,false)}${health(evolved(),S.hp,S.max,true)}</div>${content}`,"battle t"+tierOf(f.n));
 }
 function battleMenu(){
  const f=fight,canCatch=f.hp===1&&!S.owned.includes(f.n);
- combat(`<h3>Gặp ${species[f.n]} hoang dã!</h3><p>${canCatch?"Đối thủ còn 1 HP. Ném bóng để thu phục.":"Trả lời đúng để tấn công. Khi đối thủ còn 1 HP, bạn có thể ném bóng."}</p><div class="menu">${button("Trả lời","strike","primary")}${button("Ném bóng × "+S.bag.ball,"catch","",!canCatch||!S.bag.ball)}${button("Hồi sức × "+S.bag.potion,"potion","",!S.bag.potion||S.hp===S.max)}${button("Rút lui","close")}</div>`);
+ combat(`<span class="kicker">${[homeOf(f.n)?.kind,tiers[tierOf(f.n)]].filter(Boolean).join(" · ")}</span><h3>Gặp ${species[f.n]} hoang dã!</h3><p>${canCatch?"Đối thủ còn 1 HP. Ném bóng để thu phục.":"Trả lời đúng để tấn công. Khi đối thủ còn 1 HP, bạn có thể ném bóng."}</p><div class="menu">${button("Trả lời","strike","primary")}${button("Ném bóng × "+S.bag.ball,"catch","",!canCatch||!S.bag.ball)}${button("Hồi sức × "+S.bag.potion,"potion","",!S.bag.potion||S.hp===S.max)}${button("Rút lui","close")}</div>`);
 }
 function strike(){
  const f=fight,q=f.bank[f.idx%f.bank.length];f.question=q;f.options=shuffle(q.options);
@@ -219,7 +218,7 @@ function hit(i){
  f.idx++;
  const effect=Forge.turn(f,ok,S);
  const end=!S.hp||!f.hp,catchable=f.hp===1&&S.hp>0&&!S.owned.includes(f.n);
- if(!f.hp){S.exp[S.lead]+=15;S.coins+=5+S.area*5;}
+ if(!f.hp){S.exp[S.lead]+=15;S.coins+=(5+S.area*5)*(1+tierOf(f.n));}
  sound(!f.hp?"power-up":!S.hp?"game-over":ok?"gold-1":"sword");hud();
  combat(`<h3>${!S.hp?"Cần hồi sức":!f.hp?"Thắng trận! +15 EXP":effect}</h3><p><b>${q.answer}.</b> ${q.why}</p>
  <div class="menu">${button(end?"Về bản đồ":"Tiếp lượt",end?"close":"combat",!catchable?"primary":"")}${!S.hp?button("Hồi sức","heal","primary"):!f.hp?button("Đấu nữa","fight"):catchable?button("Thu phục","catch","primary",!S.bag.ball):button("Rút lui","close")}</div>`);
@@ -268,7 +267,7 @@ function actions(key,value,n){
  case "stories":Residents.journal(n);return;
  case "story":Residents.story(n);return;
  case "lobby":enterLobby(!inLobby);return;
- case "campus":sound("menu-1");PayTree.open("r"+n);return;
+ case "campus":changeRegion(n);return;
  case "current":taskPanel(goalIndex());return;
  case "quests":quests();return;
  case "schedule":schedulePanel();return;
