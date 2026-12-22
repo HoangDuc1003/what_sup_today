@@ -70,7 +70,8 @@ async function check(images){
    assert.ok(await p.evaluate(()=>plaza.doors.every(([a,b])=>route(-1,x,y,a,b)?.length>0)));
    await snap("lobby");
    for(const i of [0,1,2,5,4,3]){
-    await click("campus:"+i);await see(`#land[data-zone="${i}"]`);
+    await click("campus:"+i);await see(`#window.real [data-id="r${i}"][aria-expanded="true"]`);
+    await click("region:"+i);await see(`#land[data-zone="${i}"]`);
     if(i%2===0)await click("lobby");else await p.keyboard.press("g");
     await see('#land[data-zone="lobby"]');await see("#find");
    }
@@ -103,14 +104,14 @@ async function check(images){
     if([0,2,4].includes(n))await snap("region"+n);
    }
   }else{
-   await click("region:2");await snap("ai");await click("region:0");
+   await click("branch:r2");await snap("ai");await click("branch:r0");await close();
   }
   if(images)await click("explore");
   await click("current");await click("test:0");await see(".answers");
   await click("pick:0");await click("study:0");assert.equal(await p.evaluate(()=>S.done.size),0);
   await click("chapter:0");await click("recall:1");
   for(const k of [0,1,2])await p.locator("#skill"+k).check();
-  await click("mark-recall:1");await click("source:1");await click("task:0");
+  await click("mark-recall:1");await click("source:1");await click("branch:pay-w01-1");await click("task:0");
   await p.locator(".evidence summary").click();
   await p.locator("#proof").fill("QA only · MockMvc test GET /api/status = 200");
   const tabs=ctx.pages().length,url=p.url(),book=p.locator(".study-side");
@@ -205,7 +206,7 @@ async function check(images){
   assert.match(await p.locator("#window").innerText(),/C18\.4/);
   await close();await click("quests");await click("schedule");
   await weeks.first().evaluate(el=>el.open=true);await click("recall:1");await click("source:1");
-  await see('[data-action="task:0"]');await close();
+  await see('#window [data-id="c1"][aria-expanded="true"]');await close();
   assert.deepEqual(await p.evaluate(()=>[S.area,S.xp,S.done.size,S.audit[1].mask]),[0,100,1,7]);
   await click("quests");await click("reviews");await click("review:3");
   for(const k of [0,1,2])await p.locator("#check-"+k).check();
@@ -251,7 +252,11 @@ async function check(images){
    await see(".village");assert.match(await p.locator("#window").innerText(),/Ba tiếng chuông/);
    const paused=await position();await p.waitForTimeout(350);assert.deepEqual(await position(),paused);
    await close();await p.keyboard.press("e");await see(".village");await close();
-   await meet("Charcadet");await see(".buddyPanel");
+   // Wild guests change on every visit. Pressing one starts a battle with that one.
+   const [guest,n]=await p.evaluate(()=>{const a=Residents.list().find(a=>a.guest);return [a.name,a.n];});
+   await meet(guest);await see(".match");
+   assert.equal(await p.evaluate(()=>fight.n),n);
+   await close();await click("team");await click("forge");await see(".buddyPanel");
    if(process.env.PAYAI_TEST_FORGE){
     await p.setInputFiles("#forgeFiles",[0,1,2,3,4].map(i=>path.join(process.env.PAYAI_TEST_FORGE,"forge"+i+".local.png")));
     await p.waitForFunction(()=>Forge.names.every((_,i)=>ForgeArt.has(i)));
@@ -261,7 +266,7 @@ async function check(images){
     })));
    }
    await click("armor:0");await close();await p.evaluate(()=>enterLobby());
-   await p.waitForFunction(()=>Residents.list().find(a=>a.name==="Charcadet").offset>0);
+   await p.waitForFunction(()=>Residents.list().find(a=>a.guest).offset>0);
    await snap("roaming");
    await p.evaluate(()=>{S.calm=true;});
    const still=await position();await p.waitForTimeout(450);assert.deepEqual(await position(),still);

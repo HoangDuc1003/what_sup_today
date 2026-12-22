@@ -48,23 +48,22 @@ export async function checkExplore(browser,origin,artifacts){
   await click("current");await click("undo:24");await click("done:24");
   assert.equal(await page.locator('[data-action="claim:24"]').count(),0);
   assert.deepEqual(await reward(),once);
-  await click("close");await click("region:0");await click("current");await click("done:0");await click("close");
-  await click("region:1");await click("chapter:1");await click("task:18");
+  await click("close");await click("branch:r0");await click("branch:c1");await click("branch:pay-w01-1");await click("done:0");await click("close");
+  await click("branch:r1");await click("branch:c5");await click("branch:pay-w05-3");await click("task:18");
   assert.equal(await page.locator(".principles>details").count(),12);
   await shot("hot-wallet");
   await page.locator(".evidence summary").click();await page.fill("#proof","Nội dung đang viết");
   await page.locator(".learn-preview").click();await page.locator(".study-side #pick").waitFor();
   await page.locator(".study-cap button").click();assert.equal(await page.inputValue("#proof"),"Nội dung đang viết");
   await click("done:18");await click("chapter:1");
-  assert.match(await page.locator("#window").innerText(),/Đã xong|Chờ nhận thưởng/);
-  await click("close");assert.match(await page.locator("#desk .chapters").innerText(),/1\/4/);
-  await click("graph");await page.fill("#lookup","deadlock");await click("node:deadlock");await shot("graph");
+  assert.match(await page.locator('#window [data-id="c5"]').innerText(),/1\/4/);
+  await page.fill("#lookup","deadlock");await shot("graph");await click("node:deadlock");
   await click("close");await click("saved");assert.match(await page.locator("#window").innerText(),/đối chiếu với SQL/);
   await click("close");
   if(width===1440){
    const tab=await context.newPage();await tab.goto(origin+"/");await ready(tab);
-   await click("region:3",tab);await click("current",tab);
-   await click("region:4");await click("current");
+   await click("branch:r3",tab);await click("close",tab);await click("current",tab);
+   await click("branch:r4");await click("close");await click("current");
    await Promise.all([click("done:48"),click("done:36",tab)]);
    await tab.close();await page.reload();await ready(page);
    const before=await page.evaluate(()=>backup());
@@ -92,7 +91,7 @@ export async function checkExplore(browser,origin,artifacts){
   await click("evolve:2");await click("fight");await click("strike");await click("illuminate");
   assert.equal(await page.locator(".answers button:disabled").count(),2);
   assert.equal(await page.evaluate(()=>[...modal.querySelectorAll(".answers button")][fight.options.indexOf(fight.question.answer)].disabled),false);
-  await click("close");await click("region:5");await click("current");await click("done:60");
+  await click("close");await click("branch:r5");await click("close");await click("current");await click("done:60");
   await click("companion");await click("evolve:1");await shot("companion");
   await click("fight");await click("strike");
   const wrong=()=>page.evaluate(()=>fight.options.findIndex(v=>v!==fight.question.answer));

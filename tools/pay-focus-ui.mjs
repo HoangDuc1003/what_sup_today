@@ -134,7 +134,7 @@ export async function checkPayFocus(browser,origin,artifacts){
     await page.waitForSelector('#land[data-zone="lobby"]');
     assert.equal(await page.locator(".campus:visible").count(),6);
     await capture("web-lobby");
-    await act("campus:0");
+    await act("campus:0");await page.click('#window [data-action="region:0"]');
     await page.waitForSelector('#land[data-zone="0"]');
     await act("explore");await act("current");
     await verifyBook(page.locator('#window a[href$="#pay-w01-2"]').first(),"#window");
@@ -163,9 +163,7 @@ export async function checkPayFocus(browser,origin,artifacts){
    await page.locator("figure img").evaluate(img=>img.decode());
    await page.goto(pathToFileURL(path.join(dir,"newtab.html")).href);
    await page.waitForSelector("#desk .deskGrid");
-   await page.click('[data-action="region:2"]');
-   await page.click('[data-action="chapter:0"]');
-   await page.click('[data-action="task:24"]');
+   for(const key of ["branch:r2","branch:c7","branch:pay-w07-1","task:24"])await page.locator('[data-action="'+key+'"]:visible').last().click();
    await page.locator("#proof").waitFor({state:"attached"});
    assert.equal(await page.locator("#proof").count(),1);
    await page.click('[data-action="done:24"]');

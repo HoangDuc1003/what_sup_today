@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import {checkCloud} from "./cloud-ui.mjs";
 import {checkExplore} from "./explore-ui.mjs";
+import {checkBranches} from "./branch-ui.mjs";
 import {checkPayFocus} from "./pay-focus-ui.mjs";
 import {checkDevices} from "./device-checks.mjs";
 import {checkExamUI} from "./exam-ui-checks.mjs";
@@ -112,6 +113,7 @@ try{
   }
   await checkCloud(browser,origin,artifacts);
   await checkExplore(browser,origin,artifacts);
+  await checkBranches(browser,origin,artifacts);
   await checkPayFocus(browser,origin,artifacts);
   await checkDevices(browser,origin,artifacts);
   await checkExamUI(browser,origin);
