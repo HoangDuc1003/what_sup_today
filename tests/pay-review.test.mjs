@@ -14,7 +14,7 @@ test("every three-week milestone requires independent evidence fields, not game 
   assert.ok(course.weeks[g.week-1].gate);
   assert.equal(inspect(g).label,"Chưa ghi");
   assert.equal(inspect(g,{xp:9999,done:72}).ok,false);
-  const r=valid([["1","0"],["2","0"],["1","20"],["1e-5","0"],["3","0"],["45","0"]][i]);
+  const r=valid([["1","0"],["2","0"],["1","20"],["1e-5","0"],["6","0"],["45","0"]][i]);
   assert.equal(inspect(g,r).ok,true);
   assert.equal(inspect(g,r).peer,false);
   assert.equal(inspect(g,{...r,peer:"https://user@example.org/pr/12"}).peer,false);

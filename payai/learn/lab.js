@@ -170,7 +170,7 @@ python -m pip install xgboost
 # Từ chương 9
 python -m pip install torch matplotlib
 # Từ chương 10
-python -m pip install onnx onnxruntime`);
+python -m pip install onnx onnxscript onnxruntime`);
  add("Tạo tx.csv · 20 dòng có thể kiểm tay","Lưu thành sample.py rồi chạy python sample.py trong thư mục thực hành. Tổng A là 100, B là 110. Cột ts dùng UTC. Dùng tệp mô phỏng để học trước, thay bằng dữ liệu có điều kiện sử dụng phù hợp khi làm C7.2.",`import csv
 with open("tx.csv","w",encoding="utf-8",newline="") as f:
     w=csv.writer(f)
@@ -178,17 +178,19 @@ with open("tx.csv","w",encoding="utf-8",newline="") as f:
     for i in range(20):
         ts=f"2026-01-{1+i//10:02}T09:{(i%10)*5:02}:00Z"
         w.writerow([i+1,"AB"[i%2],i+1,"VND",ts,int(i==6)])`);
- add("Bộ luyện 240 dòng · chuẩn bị X và y","Chạy một lần trong cùng notebook trước ví dụ dùng df, train, val, test hoặc X_train. Dữ liệu giả có nhãn theo quy tắc để kiểm đường ống. Không dùng số đo này để đánh giá phát hiện gian lận thật.",`import pandas as pd, numpy as np
+ add("Bộ luyện 240 dòng · chuẩn bị X và y","Chạy một lần trong cùng notebook trước ví dụ dùng df, train, val, test hoặc X_train. Đây là dữ liệu giả. Nhãn dương là lúc tiền dồn vào cùng một ví trong một giờ, có thêm nhiễu. Xếp theo số tiền chỉ bắt được vài ca, mô hình phải hơn mốc đó. Không dùng số đo này để đánh giá phát hiện gian lận thật.",`import pandas as pd, numpy as np
 i=np.arange(240)
 df=pd.DataFrame(dict(id=i,wallet=np.where(i%2==0,"A","B"),
     ts=pd.date_range("2026-01-01",periods=240,freq="15min",tz="UTC"),
-    amount=1+(i*37)%101,ccy="VND",label=((i%11)==0).astype(int)))
+    amount=1+(i*37)%101,ccy="VND"))
 def features(r):
     h=df[(df.wallet==r.wallet) & (df.ccy==r.ccy) &
          (df.ts>=r.ts-pd.Timedelta(hours=1)) & (df.ts<r.ts)]
     return [len(h),h.amount.sum(),np.log1p(r.amount)]
 cols=["count","sum","log_amount"]
 df[cols]=[features(r) for r in df.itertuples()]
+risk=df["sum"]+df.amount+np.random.default_rng(7).normal(0,25,240)
+df["label"]=(risk>=risk.quantile(0.88)).astype(int)
 train,val,test=df.iloc[:96],df.iloc[96:192],df.iloc[192:]
 X_train,X_val,X_test=[a[cols].to_numpy("float32") for a in (train,val,test)]
 y_train,y_val,y_test=[a.label.to_numpy() for a in (train,val,test)]
@@ -238,13 +240,13 @@ loader=DataLoader(TensorDataset(x,y),batch_size=16,shuffle=True)
 z=((df[cols].to_numpy("float32")[:100]-mean)/scale).astype("float32")
 net=nn.Sequential(nn.Linear(x.shape[1],8),nn.ReLU(),nn.Linear(8,1))
 # Tách riêng ví dụ hai hàng ở C9.1–2 khỏi notebook này.`);
- if(n>=9&&(n>9||t.i>=1))add("Huấn luyện đến checkpoint rồi thử lại","Chạy sau batch CPU với ba đặc trưng. Chọn epoch theo average precision (AP) trên validation, dừng sau ba lượt không tăng. Với 240 dòng mô phỏng, kết quả chỉ giúp kiểm luồng dữ liệu. Giữ nguyên test cho đến khi đã chốt mô hình.",`from copy import deepcopy
+ if(n>=9&&(n>9||t.i>=1))add("Huấn luyện đến checkpoint rồi thử lại","Chạy sau batch CPU với ba đặc trưng. Chọn epoch theo average precision (AP) trên validation, dừng sau mười lượt không tăng. Với 240 dòng mô phỏng, kết quả chỉ giúp kiểm luồng dữ liệu. Giữ nguyên test cho đến khi đã chốt mô hình.",`from copy import deepcopy
 from sklearn.metrics import average_precision_score
 xv=torch.from_numpy(((X_val-mean)/scale).astype("float32"))
 opt=torch.optim.Adam(net.parameters(),lr=0.01)
 loss_fn=nn.BCEWithLogitsLoss()
 best, stale, state = -1, 0, None
-for epoch in range(30):
+for epoch in range(60):
     net.train()
     for xb,yb in loader:
         opt.zero_grad()
@@ -260,7 +262,7 @@ for epoch in range(30):
         best,stale,state=ap,0,deepcopy(net.state_dict())
     else:
         stale+=1
-        if stale>=3: break
+        if stale>=10: break
 assert state is not None
 net.load_state_dict(state)
 net.eval()
@@ -299,7 +301,7 @@ export default function(){
 }
 // Lưu thành load.js, chạy k6 run --summary-export=run-A1.json load.js`);
  if(n===15||n===11)add("Dữ liệu phân trang có điểm bằng nhau","Chạy trong psql riêng. Khi thử truy vấn có tham số, thay run_id bằng 'R1', :s bằng 8 và :id bằng 'B'.",`CREATE TEMP TABLE daily_scores(
- run_id text,event_id text,score int,PRIMARY KEY(run_id,event_id));
+ run_id text,event_id text,score real,PRIMARY KEY(run_id,event_id));
 INSERT INTO daily_scores VALUES
  ('R1','A',9),('R1','B',8),('R1','C',8),('R1','D',7),('R1','E',6);
 SELECT * FROM daily_scores ORDER BY score DESC,event_id LIMIT 2;`);

@@ -6,7 +6,7 @@ const PayReviews=(()=>{
   ["Tính đúng của sổ cái",["Cả hai ca qua check-payai-ledger.cjs","Đã thử tải đồng thời, không âm và không ghi trùng","Bản v0.1 chạy từ README trên bản sao sạch"],"Số ca qua kiểm tra sổ cái",2,2,"Số sai lệch sau đối soát",0],
   ["Đánh giá mô hình",["Chia theo thời gian, đặc trưng không đọc tương lai","Khóa cấu hình trước khi chấm test","Có baseline, số ngày thiếu nhãn dương và ca bỏ sót"],"Số ngày test có nhãn dương",1,Infinity,"Cảnh báo nhiều nhất trong một ngày",20],
   ["Độ tin cậy khi chấm điểm",["Đối chiếu Java với Python trên cùng 100 mẫu","Tỷ lệ đúng hạn tính cả giao dịch chưa có điểm","Tắt worker, quay lui và phát lại không ghi tiền lần hai"],"Sai số điểm tuyệt đối lớn nhất",0,1e-5,"Sự kiện còn thiếu sau phát lại",0],
-  ["Thay đổi trên mã có sẵn",["Phân trang đúng khi đồng điểm và khi chèn mới","Test đỏ rồi xanh cho ticket khác chưa biết trước","Đã giải thích p99, phản hồi review và rủi ro quay lui"],"Số cặp đo A/B hợp lệ",3,Infinity,"Tổng ID mất hoặc lặp trên snapshot",0],
+  ["Thay đổi trên mã có sẵn",["Phân trang đúng khi đồng điểm và khi chèn mới","Test đỏ rồi xanh cho ticket khác chưa biết trước","Đã giải thích p99, phản hồi review và rủi ro quay lui"],"Số cặp đo A/B hợp lệ",6,Infinity,"Tổng ID mất hoặc lặp trên snapshot",0],
   ["Phục hồi và bảo vệ",["Tình huống chưa biết trước, ghi rõ gợi ý","Báo tác động, khôi phục và đối soát từ bản sạch","Đã giải đề mới, thử ca biên và trả lời phản biện"],"Số phút từ lúc bắt đầu tới khi đối soát xong",0.01,45,"Số sai lệch chưa giải quyết",0]
  ].map(([title,checks,a,min,max,b,limit],i)=>({week:3*(i+1),title,checks,metrics:[[a,min,max,i!==3&&i!==5],[b,0,limit,true]]}));
  const str=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"";

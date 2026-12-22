@@ -53,7 +53,7 @@ li{margin:10px 0}ol,ul{padding-left:22px}.warn{border-left:4px solid #dfa32f;bac
 <li><b>C6 · Sổ cái.</b> Cả hai ca rollback và mất phản hồi đều qua, không sai lệch. Chạy lại với ví bị tranh chấp. Đính kèm dữ liệu thực nghiệm đã ẩn thông tin nhạy cảm và <a href="../tools/check-payai-ledger.cjs">bộ kiểm tra</a>.</li>
 <li><b>C9 · ML.</b> Có ít nhất một ngày test có nhãn dương, không quá 20 cảnh báo/ngày. Ngưỡng này chỉ xác nhận có thể chấm. Báo thêm số ngày, AP, recall@20, baseline và một ca sai âm trước khi kết luận mô hình có ích.</li>
 <li><b>C12 · Tích hợp.</b> 100 mẫu, sai số tuyệt đối tối đa 10⁻⁵, không còn sự kiện thiếu sau phát lại. Tách ca đổi quyết định ở sát ngưỡng dù sai số nhỏ. Tám đúng hạn, một trễ và một mất cho tỷ lệ đúng hạn 80%.</li>
-<li><b>C15 · Thay đổi API.</b> Ít nhất ba cặp đo A/B hợp lệ, không mất hoặc lặp ID trên cùng ảnh chụp dữ liệu. Đọc PR sửa lỗi lạ và xem test thất bại trước khi sửa. Ba cặp đo vẫn cần kèm độ dao động.</li>
+<li><b>C15 · Thay đổi API.</b> Ít nhất sáu cặp đo A/B hợp lệ, không mất hoặc lặp ID trên cùng ảnh chụp dữ liệu. Đọc PR sửa lỗi lạ và xem test thất bại trước khi sửa. Sáu cặp đo vẫn cần kèm độ dao động.</li>
 <li><b>C18 · Phục hồi.</b> Trong 45 phút từ lúc nhận tình huống kín đến khi đối soát xong, không còn sai lệch. Ghi thời điểm báo tác động, khôi phục và xác nhận. Tự chọn sự cố thì ghi rõ đã biết trước.</li>
 </ol>
 <p><b>Bảy bài 80/20 đã có trong 108 giờ tự kiểm.</b> A–G dùng lần lượt 10, 15, 25, 15, 20, 15 và 20 phút. Tổng 120 phút nằm trong các bài về Map, DI, tranh chấp, Stream, hàng đợi, JFR và N+1. Ưu tiên giữ bằng chứng C, E và G vì cả ba có kết quả quan sát được khi đổi tải. <a href="payai-80-20.md">Xem bảng đối chiếu</a>.</p></section>
@@ -69,7 +69,7 @@ li{margin:10px 0}ol,ul{padding-left:22px}.warn{border-left:4px solid #dfa32f;bac
 const notes=[
  ["API và PostgreSQL","Từ bản sao sạch, chứng minh verify thực sự chạy test PostgreSQL bằng cách làm sai một kỳ vọng rồi sửa. Nếu chỉ có HTTP 200, còn thiếu bằng chứng lưu dữ liệu."],
  ["Phân quyền và giao dịch","Dùng hai phiên cùng trừ 80 từ số dư 100. Một lệnh được ghi sổ. Kiểm tra cả trường hợp sai quyền và lỗi giữa hai lần ghi."],
- ["Retry và outbox","Làm mất phản hồi sau commit, sau đó làm đầy hàng đợi. Ở C5.4 giữ nguyên seed, tải và pool. So ba cặp đo khóa bi quan với cột version sau khi đối soát đúng. Báo p99 cùng số lần retry và timeout. Ghi số lần chuyển tiền và ID sự kiện chờ. Đây là mốc cần chốt trước khi nối AI."],
+ ["Retry và outbox","Làm mất phản hồi sau commit, sau đó làm đầy hàng đợi. Ở C5.4 giữ nguyên seed, tải và pool. So ít nhất sáu cặp đo khóa bi quan với cột version sau khi đối soát đúng. Báo p99 cùng số lần retry và timeout. Ghi số lần chuyển tiền và ID sự kiện chờ. Đây là mốc cần chốt trước khi nối AI."],
  ["Dữ liệu và baseline","Kiểm tra số nhãn dương từng ngày trước khi huấn luyện. Chốt quy tắc chọn cảnh báo. Nếu thiếu nhãn, ghi rõ hạn chế của mẫu."],
  ["PyTorch và ONNX","Tuần chuyển đổi công nghệ dày nhất. Khóa cấu hình trên validation rồi mới chấm test. Dùng cùng mẫu trên JVM và Python để khoanh vùng sai khác."],
  ["Chấm điểm sau ghi sổ","Dừng mô hình. Chứng minh giao dịch vẫn ghi được, có bản ghi chờ và phát lại an toàn. Lưu một trace để nối tiếp sau kỳ nghỉ."],

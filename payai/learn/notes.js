@@ -504,7 +504,7 @@ const PayNotes = {
     "Giữ cũ"
    ]
   ],
-  "tip": "Ví dụ là đường thành công trên DB thử cho T7. Khóa cả lệnh bằng SELECT FOR UPDATE, kiểm PENDING, nguồn, đích và số tiền. ROLLBACK nếu bất kỳ bước nào sai. Không chạy từng UPDATE ở chế độ tự commit.",
+  "tip": "Ví dụ là đường thành công trên DB thử cho T7. Khóa cả lệnh bằng SELECT FOR UPDATE, kiểm PENDING, nguồn, đích và số tiền. ROLLBACK nếu bất kỳ bước nào sai. Không chạy từng UPDATE ở chế độ tự commit. Khi tạo lệnh ngay trong transaction này, khóa hai ví trước rồi mới INSERT transfers. Khóa ngoại bắt INSERT giữ khóa chia sẻ trên ví, nên hai lệnh cùng giữ rồi cùng đòi FOR UPDATE sẽ deadlock.",
   "quiz": "A chuyển B và B chuyển A đồng thời thì khóa ví nào trước?",
   "answer": "Cả hai khóa A rồi B. Như vậy tránh được vòng chờ do đảo thứ tự hai khóa này."
  },
@@ -586,10 +586,10 @@ const PayNotes = {
   "pic": "web K7 · 30>db Ghi T7>web K7 · 30>ok Trả lại T7",
   "steps": [
    "Thêm bảng requests và ràng buộc duy nhất. Lấy key từ header Idempotency-Key, actor từ principal.",
-   "Cùng transaction, chiếm khóa trước khi ghi tiền. Chỉ lưu kết quả khi cả lệnh thành công.",
-   "Gửi hai lần cùng khóa, lần ba cùng khóa khác amount. Kiểm ID, số dòng và việc cách ly giữa người dùng."
+   "Trong một transaction, chiếm khóa chống lặp, khóa hai ví theo thứ tự ID, kiểm tiền rồi mới tạo lệnh và ghi sổ. Tạo lệnh trước khi khóa ví có thể gây deadlock.",
+   "Gửi hai lần cùng khóa, lần ba cùng khóa khác amount. Kiểm ID, số dòng và việc cách ly giữa người dùng. Thử thêm một lệnh thiếu tiền rồi gửi lại sau khi nạp."
   ],
-  "code": "CREATE TABLE requests(\n actor text, op text, key text,\n body jsonb NOT NULL, transfer_id text NOT NULL,\n PRIMARY KEY(actor,op,key));\n-- Bên trong transaction ghi sổ\nINSERT INTO requests VALUES (?,?,?,?,?)\nON CONFLICT DO NOTHING RETURNING transfer_id;",
+  "code": "CREATE TABLE requests(\n actor text, op text, key text,\n body jsonb NOT NULL, transfer_id text NOT NULL,\n PRIMARY KEY(actor,op,key));\n-- Bên trong transaction ghi sổ\nINSERT INTO requests VALUES (?,?,?,?,?)\nON CONFLICT DO NOTHING RETURNING transfer_id;\n-- Nhận lại 1 dòng thì làm tiếp theo thứ tự\n-- 1. SELECT ... ORDER BY id FOR UPDATE hai ví\n-- 2. Thiếu tiền thì ROLLBACK, khóa chưa được lưu\n-- 3. INSERT transfers, sửa hai số dư, INSERT entries\n-- 4. COMMIT",
   "rows": [
    [
     "Người và khóa",
@@ -615,9 +615,14 @@ const PayNotes = {
     "Bình K7",
     "30",
     "Phạm vi riêng"
+   ],
+   [
+    "An K8",
+    "999",
+    "Từ chối, chưa lưu K8"
    ]
   ],
-  "tip": "Truyền body chuẩn dưới dạng jsonb, dùng CAST(? AS jsonb) khi truyền chuỗi qua JDBC. Nếu không chèn được, đọc dòng đã có bằng một câu lệnh mới và so cả ví, tiền, loại tiền. Chỉ bên chèn thành công thực hiện giao dịch.",
+  "tip": "Truyền body chuẩn dưới dạng jsonb, dùng CAST(? AS jsonb) khi truyền chuỗi qua JDBC. Nếu không chèn được, đọc dòng đã có bằng một câu lệnh mới và so cả ví, tiền, loại tiền. Chỉ bên chèn thành công thực hiện giao dịch. Theo mẫu này lệnh thiếu tiền không giữ khóa, nên gửi lại cùng khóa sau khi nạp tiền sẽ được xử lý. Muốn lần sau vẫn trả lời từ chối thì lưu cả kết quả từ chối. Chọn một cách và ghi vào hợp đồng API.",
   "quiz": "Có thể dùng mỗi số tiền làm khóa không?",
   "answer": "Không. Hai lệnh có cùng tiền vẫn có thể là hai ý định độc lập."
  },
@@ -662,16 +667,22 @@ const PayNotes = {
   "why": "Thử hai lệnh chuyển 80.000 VND khi ví chỉ có 100.000 VND. Nếu hai khóa khác nhau, một lệnh phải bị từ chối vì thiếu tiền. Nếu cùng khóa và nội dung, cả hai phản hồi cuối phải trỏ về một giao dịch. Kiểm số dư và số bút toán từ kết nối mới sau commit.",
   "pic": "#Yêu cầu=32>Thành công=10>Từ chối=22",
   "steps": [
-   "Đặt barrier trước khi mượn kết nối. Thử 2 luồng với 2 khóa, sau đó 2 luồng với 1 khóa trên DB mới. Tắt mô phỏng mất phản hồi.",
-   "Tăng lên 32 luồng như ví dụ. Đặt lại số dư về 100 và rút 10 mỗi lệnh. Chạy cả hai chiều chuyển trên bộ dữ liệu riêng.",
+   "Chạy test trên bản sai trước: đọc số dư, tự trừ rồi ghi đè, chưa khóa hàng. Test phải đỏ vì số lệnh được nhận vượt số tiền có. Lưu log đỏ.",
+   "Đổi sang bản đã khóa ví. Đặt barrier trước khi mượn kết nối. Thử 2 luồng với 2 khóa, sau đó 2 luồng với 1 khóa trên DB mới. Tắt mô phỏng mất phản hồi.",
+   "Tăng lên 32 luồng như ví dụ. Đặt lại số dư về 100.000 và rút 10.000 mỗi lệnh. Chạy cả hai chiều chuyển trên bộ dữ liệu riêng.",
    "Chờ các Future, ghi timeout, đếm ID đã commit, đối chiếu từng cặp bút toán và tổng tiền. Kiểm thêm trường hợp chạy qua hai tiến trình."
   ],
-  "code": "var gate = new CyclicBarrier(32);\n// Dùng executor có đủ 32 luồng, chưa giữ kết nối DB\nvar jobs = IntStream.range(0,32).mapToObj(i ->\n  pool.submit(() -> {\n    gate.await(10, TimeUnit.SECONDS);\n    return send(\"K\"+i, 10);\n  })).toList();",
+  "code": "var gate = new CyclicBarrier(32);\n// Dùng executor có đủ 32 luồng, chưa giữ kết nối DB\nvar jobs = IntStream.range(0,32).mapToObj(i ->\n  pool.submit(() -> {\n    gate.await(10, TimeUnit.SECONDS);\n    return send(\"K\"+i, 10_000);\n  })).toList();",
   "rows": [
    [
     "Kịch bản",
     "ID đã ghi",
     "Số dư nguồn"
+   ],
+   [
+    "32 lệnh, bản sai",
+    "Tới 32",
+    "Vẫn dương"
    ],
    [
     "2 lệnh khác khóa",
@@ -691,10 +702,10 @@ const PayNotes = {
    [
     "32 lệnh cùng khóa",
     "1",
-    "90"
+    "90.000"
    ]
   ],
-  "tip": "Chờ mọi Future với timeout, phân loại lỗi kỹ thuật riêng. Nếu lấy kết nối trước barrier và pool có ít hơn 32 kết nối, test có thể kẹt vì chính cách dựng thử nghiệm.",
+  "tip": "Chờ mọi Future với timeout, phân loại lỗi kỹ thuật riêng. Nếu lấy kết nối trước barrier và pool có ít hơn 32 kết nối, test có thể kẹt vì chính cách dựng thử nghiệm. Khi thử trên PostgreSQL 16, bản sai nhận cả 32 lệnh mà ví vẫn còn 70.000 đến 90.000, nên nhìn số dư không thấy lỗi.",
   "quiz": "32 phản hồi thành công cùng ID có nghĩa 32 giao dịch không?",
   "answer": "Không. Đếm ID duy nhất và bút toán trong DB. Một khóa lặp chỉ được tạo một cặp bút toán."
  },
@@ -703,8 +714,8 @@ const PayNotes = {
   "why": "Khóa bi quan chờ quyền sửa hàng. Khóa lạc quan kiểm tra phiên bản đã đọc khi cập nhật. Nếu có xung đột, toàn bộ giao dịch phải quay lui rồi mới thử lại. Tính cả thời gian chờ và thử lại khi đo độ trễ người gọi.",
   "pic": "lock Khóa hàng>clock So với version>chart TPS và p99>test Đối soát",
   "steps": [
-   "Chạy lại C5.3 trên cả hai bản, ít nhất 10 vòng, ghi seed, ID đơn nhất, lỗi và sai lệch. Sửa sai sổ trước khi đo tốc độ.",
-   "Đo ở DB riêng đủ tiền. Giữ nguyên số lệnh, số luồng, tỷ lệ ví nóng, pool và phần cứng. Làm nóng, đặt lại dữ liệu rồi chạy A/B, B/A, A/B.",
+   "Chạy lại C5.3 trên cả hai bản, ít nhất 10 vòng, ghi seed, ID đơn nhất, lỗi và sai lệch. Sửa sai sổ trước khi đo tốc độ. Với bản version, vài lệnh có thể hết lượt thử. Đạt khi thành công, thiếu tiền và hết lượt cộng lại đủ 32 và sổ khớp.",
+   "Đo ở DB riêng đủ tiền. Giữ nguyên số lệnh, số luồng, tỷ lệ ví nóng, pool và phần cứng. Làm nóng, đặt lại dữ liệu rồi chạy ít nhất sáu cặp, đảo thứ tự A/B và B/A.",
    "Lưu số liệu từng lượt theo ví dụ ở mục 9. So p99, TPS, số lần thử lại và lỗi. Ghi quyết định cùng giới hạn của thí nghiệm trong ADR."
   ],
   "code": "Ví dụ chính sách thử nghiệm\nTổng 3 lượt trong 2 giây, chỉ một tầng retry\nChờ ngẫu nhiên 0–100 ms rồi 0–200 ms\nTheo dõi attempts, timeout, drift và ID duy nhất",
@@ -725,12 +736,17 @@ const PayNotes = {
     "Tạm thời"
    ],
    [
+    "Hết lượt thử",
+    "Báo bận, đếm riêng",
+    "Tạm thời"
+   ],
+   [
     "Mất phản hồi",
     "Tra hoặc dùng lại khóa",
     "Chưa rõ"
    ]
   ],
-  "tip": "Đừng lấy 32 yêu cầu làm mẫu đo p99. Thu nhiều mẫu cho mỗi cấu hình. Đếm riêng timeout và giới hạn retry. Giao dịch thiếu tiền là lỗi nghiệp vụ. Mất phản hồi sau commit thì tra lại theo khóa cũ.",
+  "tip": "Đừng lấy 32 yêu cầu làm mẫu đo p99. Thu nhiều mẫu cho mỗi cấu hình. Đếm riêng timeout và giới hạn retry. Giao dịch thiếu tiền là lỗi nghiệp vụ. Mất phản hồi sau commit thì tra lại theo khóa cũ. Ba cặp cùng nghiêng một phía vẫn có 25% khả năng do may rủi, sáu cặp còn khoảng 3%.",
   "quiz": "Nếu client và service đều thử 3 lần thì tệ nhất bao nhiêu lần gọi xuống dưới?",
   "answer": "Có thể tới 9 lần. Đặt ngân sách ở một tầng và ghi rõ phạm vi."
  },
@@ -772,14 +788,15 @@ const PayNotes = {
  },
  "pay-w06-2": {
   "ask": "Vì sao worker có thể nhận sự kiện hai lần?",
-  "why": "Lấy lô nhỏ các dòng đến hạn, xử lý và chỉ đánh dấu sau thành công. Nếu dừng giữa xử lý và xác nhận thì khi chạy lại worker sẽ đọc cùng ID. Bài này dùng một worker.",
+  "why": "Nhận một lô nhỏ đến hạn: tăng attempt_count, hẹn next_at rồi commit ngay. Sau đó mới xử lý và chỉ ghi done_at khi thành công. Nếu dừng giữa chừng, tới next_at worker sẽ nhận lại cùng ID. Bài này dùng một worker.",
   "pic": "db E7 chờ>java Xử lý>bug Dừng trước ACK>db Đọc lại E7",
   "steps": [
    "Thêm các cột phục vụ retry. Tạo ba event với next_at trước, bằng và sau mốc đang xét.",
    "Chạy một worker theo lô, ghi lại ID. Dừng sau khi xử lý và trước khi ghi done_at.",
-   "Khởi động lại, kiểm cùng ID được nhận lại, attempt_count tăng đúng khi lỗi."
+   "Khởi động lại, chờ qua next_at, kiểm cùng ID được nhận lại và attempt_count là 2.",
+   "Đưa vào một sự kiện luôn làm worker dừng. Sau lần thứ năm nó phải nằm lại, các sự kiện khác vẫn chạy."
   ],
-  "code": "-- Thêm attempt_count default 0, next_at default now(),\n-- done_at nullable vào bảng outbox trước khi chạy\nSELECT event_id,payload FROM outbox\nWHERE done_at IS NULL AND next_at <= now()\nORDER BY next_at,event_id LIMIT 20;",
+  "code": "-- Thêm attempt_count default 0, next_at default now(),\n-- done_at nullable vào bảng outbox trước khi chạy\nUPDATE outbox SET attempt_count=attempt_count+1,\n next_at=now()+interval '30 seconds'\nWHERE event_id IN (SELECT event_id FROM outbox\n WHERE done_at IS NULL AND next_at <= now()\n  AND attempt_count < 5\n ORDER BY next_at,event_id LIMIT 20)\nRETURNING event_id,payload,attempt_count;\n-- COMMIT ở đây rồi mới xử lý. Xong thì ghi done_at.",
   "rows": [
    [
     "Thời điểm",
@@ -789,7 +806,7 @@ const PayNotes = {
    [
     "10:00",
     "NULL",
-    "Đọc E7"
+    "Nhận E7, lần 1"
    ],
    [
     "10:01",
@@ -799,10 +816,10 @@ const PayNotes = {
    [
     "10:02",
     "Có giờ",
-    "Phát lại và ACK"
+    "Nhận lại, lần 2, rồi ACK"
    ]
   ],
-  "tip": "Khi lỗi tăng attempt_count, đặt next_at trong tương lai. Khi thành công cập nhật done_at. Giới hạn số lần thử và ghi log ID. Đếm số lần nhận tách khỏi số kết quả.",
+  "tip": "Đừng đợi bắt được lỗi mới tăng attempt_count. Sự kiện làm sập tiến trình sẽ không bao giờ được đếm và lặp mãi. Dòng đủ năm lần là đã cách ly, sửa xong thì đặt lại attempt_count. Ghi log ID. Đếm số lần nhận tách khỏi số kết quả.",
   "quiz": "Đánh dấu xong trước khi xử lý để tránh trùng được không?",
   "answer": "Có thể mất việc nếu dừng sau khi đánh dấu. Chấp nhận phát lại và bảo vệ kết quả ở C6.3."
  },
@@ -1249,10 +1266,10 @@ const PayNotes = {
   "pic": "py Seed 7 · 8 · 9>chart AP validation>file Best weights>test Nạp CPU",
   "steps": [
    "Đặt torch.manual_seed trước mỗi lần tạo model. Tách vòng train và phần đánh giá validation.",
-   "Sau mỗi epoch đo AP trong eval, lưu bản tốt nhất và dừng sau ba lần không cải thiện.",
+   "Sau mỗi epoch đo AP trong eval, lưu bản tốt nhất và dừng sau mười lần không cải thiện.",
    "Nạp lại state trên CPU, chạy cùng batch và so torch.testing.assert_close. Báo kết quả ba seed."
   ],
-  "code": "from copy import deepcopy\nbest,stale = -1,0\n# Sau mỗi epoch, với ap đo trên validation\nif ap > best:\n    best,stale = ap,0\n    state = deepcopy(net.state_dict())\nelse:\n    stale += 1\n# Dừng khi stale >= 3\nnet.load_state_dict(state)\nnet.eval()",
+  "code": "from copy import deepcopy\nbest,stale = -1,0\n# Sau mỗi epoch, với ap đo trên validation\nif ap > best:\n    best,stale = ap,0\n    state = deepcopy(net.state_dict())\nelse:\n    stale += 1\n# Dừng khi stale >= 10\nnet.load_state_dict(state)\nnet.eval()",
   "rows": [
    [
     "Seed",
@@ -1275,7 +1292,7 @@ const PayNotes = {
     "5"
    ]
   ],
-  "tip": "Đo trong torch.inference_mode(), lưu state_dict và cấu hình. Nạp bằng map_location=\"cpu\" từ tệp do bạn tạo rồi so cùng batch. Bản sao nông có thể trôi theo lần cập nhật sau.",
+  "tip": "Đo trong torch.inference_mode(), lưu state_dict và cấu hình. Nạp bằng map_location=\"cpu\" từ tệp do bạn tạo rồi so cùng batch. Bản sao nông có thể trôi theo lần cập nhật sau. Trọng số ngẫu nhiên có khi đạt AP cao ngay epoch đầu, nên dừng quá sớm sẽ lưu một mô hình chưa học gì.",
   "quiz": "Ba AP mẫu báo cáo thế nào?",
   "answer": "Trung bình 0,31 và khoảng 0,29–0,33. Không chỉ lấy seed tốt nhất để đại diện."
  },
@@ -1360,7 +1377,7 @@ const PayNotes = {
    "Xuất model.onnx, mở bằng ONNX Runtime CPU. Kiểm tên và shape qua s.get_inputs().",
    "Chạy 100 dòng, lưu logit, điểm và max delta. Thử lại N=1 và kiểm cả mẫu gần 0,5."
   ],
-  "code": "import onnxruntime as ort\nnet.eval()\nbatch = torch.from_numpy(z[:100])\ntorch.onnx.export(net,batch,\"model.onnx\",opset_version=18,\n    input_names=[\"x\"],output_names=[\"logits\"],\n    dynamic_axes={\"x\":{0:\"N\"},\"logits\":{0:\"N\"}},dynamo=False)\ns = ort.InferenceSession(\"model.onnx\")\na = s.run(None, {\"x\":z[:100]})[0]\nwith torch.no_grad():\n    ref = net(batch).numpy()\nassert a.shape == ref.shape == (100,1)\ndelta = np.abs(ref-a)\nprint(delta.max(), np.where((ref>=0)!=(a>=0))[0])\nassert np.isfinite(delta).all() and delta.max() <= 1e-5",
+  "code": "import onnxruntime as ort\nnet.eval()\nbatch = torch.from_numpy(z[:100])\ntorch.onnx.export(net,(batch,),\"model.onnx\",dynamo=True,\n    opset_version=18,external_data=False,\n    input_names=[\"x\"],output_names=[\"logits\"],\n    dynamic_shapes=({0:\"N\"},))\ns = ort.InferenceSession(\"model.onnx\")\na = s.run(None, {\"x\":z[:100]})[0]\nwith torch.no_grad():\n    ref = net(batch).numpy()\nassert a.shape == ref.shape == (100,1)\ndelta = np.abs(ref-a)\nprint(delta.max(), np.where((ref>=0)!=(a>=0))[0])\nassert np.isfinite(delta).all() and delta.max() <= 1e-5",
   "rows": [
    [
     "Biên",
@@ -1383,7 +1400,7 @@ const PayNotes = {
     "Sigmoid một lần"
    ]
   ],
-  "tip": "Mẫu dùng exporter hỗ trợ dynamo=False. Chốt phiên bản tương thích opset 18. So np.max(np.abs(a-net(batch).detach().numpy())) trên cùng CPU. Chạy thêm batch một dòng.",
+  "tip": "Bộ xuất mới cần thêm gói onnxscript. external_data=False giữ trọng số ngay trong model.onnx. Bỏ tham số này thì PyTorch ghi thêm model.onnx.data, và Java phải có đủ hai tệp. Chốt phiên bản torch cùng opset 18. Chạy thêm batch một dòng.",
   "quiz": "Nếu áp sigmoid hai lần cho logit 0 thì sao?",
   "answer": "Lần đầu được 0,5. Lần hai khoảng 0,622. Sai cả khi bản ONNX hoàn toàn đúng."
  },
@@ -1796,13 +1813,13 @@ const PayNotes = {
  "pay-w13-2": {
   "ask": "Máy phát tải có theo kịp không?",
   "why": "constant-arrival-rate cố bắt đầu số vòng cố định theo thời gian. Mỗi vòng cần một VU rảnh. Khi không có VU, k6 ghi dropped_iterations. Đo số lượt thực chạy trước khi tin p99.",
-  "pic": "#Dự kiến=600>Đã chạy=540>Bỏ lỡ=60",
+  "pic": "#Dự kiến=600>Đã chạy=300>Bỏ lỡ=300",
   "steps": [
-   "Lưu đoạn k6 bên dưới vào load.js. Chạy warm-up riêng rồi bắt đầu đo một phút.",
-   "Chạy với hai mức VU trong cùng điều kiện. Chuyển sang endpoint giao dịch trên máy thử với khóa riêng từng ý định.",
+   "Thêm route GET /api/slow chờ 300 ms bằng Thread.sleep, chỉ bật ở profile lab. Lưu đoạn k6 bên dưới vào load.js, làm nóng riêng rồi đo một phút.",
+   "Chạy với 2 VU rồi 20 VU trong cùng điều kiện. Chuyển sang endpoint giao dịch trên máy thử với khóa riêng từng ý định.",
    "So iterations, dropped_iterations, lỗi HTTP và số commit. Giải thích vì sao hai số cuối có thể khác số vòng chạy."
   ],
-  "code": "import http from \"k6/http\";\nexport const options = {scenarios:{load:{\n  executor:\"constant-arrival-rate\",rate:10,timeUnit:\"1s\",\n  duration:\"60s\",preAllocatedVUs:2,maxVUs:2\n}}};\nexport default function(){\n  http.get(\"http://127.0.0.1:8080/api/status\");\n}",
+  "code": "import http from \"k6/http\";\nexport const options = {\n  summaryTrendStats:[\"med\",\"p(95)\",\"p(99)\"],\n  scenarios:{load:{executor:\"constant-arrival-rate\",\n    rate:10,timeUnit:\"1s\",duration:\"60s\",\n    preAllocatedVUs:2,maxVUs:2}}};\nexport default function(){\n  http.get(\"http://127.0.0.1:8080/api/slow\");\n}",
   "rows": [
    [
     "Đầu vào",
@@ -1815,17 +1832,22 @@ const PayNotes = {
     "600"
    ],
    [
-    "Đã chạy",
-    "600 − 60",
-    "540"
+    "2 VU, mỗi vòng hơn 300 ms",
+    "2 trong mỗi 4 nhịp",
+    "Khoảng 300"
    ],
    [
     "Bỏ lỡ",
-    "60 / 600",
-    "10%"
+    "600 − 300",
+    "Khoảng 300, tức 50%"
+   ],
+   [
+    "20 VU",
+    "Luôn có VU rảnh",
+    "600, không bỏ lỡ"
    ]
   ],
-  "tip": "Lưu file load.js và chạy k6 run load.js. Thử lại với 20 VU. Đây là kiểm máy phát, sau đó dùng POST thật với khóa riêng từng vòng, giữ khóa khi retry. Tách warm-up.",
+  "tip": "Chạy k6 run load.js. Khi thử bằng k6 1.8, hai lượt 2 VU và 20 VU đều báo p99 khoảng 302 ms, nên chỉ nhìn p99 thì không biết một nửa số vòng đã bị bỏ. Mặc định k6 không in p99, phải khai summaryTrendStats. Sau đó dùng POST thật với khóa riêng từng vòng, giữ khóa khi retry.",
   "quiz": "Nếu p99 giảm khi dropped_iterations tăng thì có nhanh hơn không?",
   "answer": "Chưa thể kết luận. Dịch vụ có thể chỉ nhận ít tải hơn. Xác nhận tốc độ thực và lượng commit trước khi so."
  },
@@ -1943,7 +1965,7 @@ const PayNotes = {
   "pic": "#A1=160>B1=130>A2=155>B2=132",
   "steps": [
    "Sao chép fixture, cố định mốc giờ. Tạo index ở B trên cột đúng với truy vấn đang đo.",
-   "Đo xen kẽ ba cặp A/B với cùng seed. Kiểm plan có thực sự thay đổi hay không.",
+   "Đo xen kẽ ít nhất sáu cặp A/B với cùng seed. Kiểm plan có thực sự thay đổi hay không.",
    "Lưu thời gian, CPU, RAM, lỗi và số dư. Ghi cả chi phí ghi phát sinh."
   ],
   "code": "-- Ví dụ khi bảng đã có cột thời gian created_at\nCREATE INDEX ix_src_time ON transfers(src,created_at);\nANALYZE transfers;\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT amount FROM transfers WHERE src='A'\n AND created_at >= now() - interval '1 hour';",
@@ -1967,9 +1989,24 @@ const PayNotes = {
     "3",
     "162",
     "134"
+   ],
+   [
+    "4",
+    "158",
+    "131"
+   ],
+   [
+    "5",
+    "161",
+    "129"
+   ],
+   [
+    "6",
+    "157",
+    "133"
    ]
   ],
-  "tip": "Thay now() bằng cùng mốc cố định nếu chạy lại. So ba cặp A/B, B/A, A/B. Kiểm CPU, RAM, p99, lỗi, chi phí ghi và đối soát. Biểu đồ minh họa hai cặp đầu.",
+  "tip": "Thay now() bằng cùng mốc cố định nếu chạy lại. Đảo thứ tự từng cặp A/B rồi B/A. Sáu cặp cùng nghiêng một phía thì khả năng do may rủi khoảng 3%, ba cặp thì tới 25%. Kiểm CPU, RAM, p99, lỗi, chi phí ghi và đối soát. Biểu đồ minh họa hai cặp đầu.",
   "quiz": "Vì sao thêm index vẫn có thể gây hại?",
   "answer": "Mỗi lần ghi cần duy trì cấu trúc mới. Lợi ích đọc phải đủ lớn so với chi phí ghi và dung lượng."
  },
@@ -2090,7 +2127,7 @@ const PayNotes = {
    "Đọc đến hết bằng LIMIT 2 trên bộ năm ID, thử lại với R2 được tạo trong lúc đọc.",
    "So danh sách và tập ID, thử cursor sai, trang rỗng và endpoint cũ. Ghi cách tắt route mới."
   ],
-  "code": "SELECT event_id,score FROM daily_scores\nWHERE run_id = :run AND (score < :s\n OR (score = :s AND event_id > :id))\nORDER BY score DESC, event_id ASC LIMIT 2;\n-- Tham số ví dụ R1, 8, B",
+  "code": "SELECT event_id,score FROM daily_scores\nWHERE run_id = :run AND (score < CAST(:s AS real)\n OR (score = CAST(:s AS real) AND event_id > :id))\nORDER BY score DESC, event_id ASC LIMIT 2;\n-- Tham số ví dụ R1, 8, B. Ép :s về kiểu của cột score",
   "rows": [
    [
     "Sau",
@@ -2113,7 +2150,7 @@ const PayNotes = {
     "Hết"
    ]
   ],
-  "tip": "Dùng NamedParameterJdbcTemplate cho tham số có tên. Bỏ điều kiện con trỏ ở trang đầu. Không làm tròn điểm. Giữ route cũ và thử sai run_id, rỗng, hết trang, thiếu quyền và hòa điểm.",
+  "tip": "Dùng NamedParameterJdbcTemplate cho tham số có tên. Bỏ điều kiện con trỏ ở trang đầu. Không làm tròn điểm. Cột score là real, còn Java double gửi vào thành double precision. Ở hai kiểu này 0,8 không bằng 0,8, nên thiếu CAST thì trang sau mất hoặc lặp dòng. Giữ route cũ và thử sai run_id, rỗng, hết trang, thiếu quyền và hòa điểm.",
   "quiz": "Nếu chỉ dùng score < 8 thì mất ID nào?",
   "answer": "Mất C vì C cũng có 8 điểm. Kiểm hợp các trang có đúng năm ID duy nhất."
  },

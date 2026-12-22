@@ -271,7 +271,7 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
 <a id="pay-w04-2"></a>
 
 - [ ] **07/01 · Trừ và cộng trong một transaction** · `pay-w04-2` · 19/01 cũ → tuần 2 · T5 07/01 · [Học qua hình](../payai/learn/index.html#pay-w04-2)<br>
-  Dùng @Transactional. Đặt cả hai lệnh A → B và B → A trong các transaction riêng. Dùng SELECT FOR UPDATE khóa hai ví theo cùng thứ tự ID, kiểm tra số dư rồi ghi sổ kép. So với lịch khóa ngược có thể gây deadlock.<br>
+  Dùng @Transactional. Đặt cả hai lệnh A → B và B → A trong các transaction riêng. Dùng SELECT FOR UPDATE khóa hai ví theo cùng thứ tự ID trước mọi lần ghi khác, kiểm tra số dư rồi ghi sổ kép. So với lịch khóa ngược có thể gây deadlock.<br>
   **Backend 135′ · Systems 45′** · Hai phiên cùng đọc 100 rồi trừ 80. Vì sao số dư cuối 20 vẫn chưa đủ chứng minh đúng?<br>
   **Tự kiểm** · Chuyển 30 từ A=100 sang B=20. Kiểm tra A=70, B=50, tổng 120 và lệnh thiếu tiền không có bút toán. Tự kiểm C · 25 phút trong buổi này. Dùng hai phiên PostgreSQL cùng trừ 80 từ 100. So bản ghi cố định và UPDATE có điều kiện. Chứng minh chỉ một lệnh được ghi sổ.
 <a id="pay-w04-3"></a>
@@ -298,9 +298,9 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
 <a id="pay-w05-1"></a>
 
 - [ ] **11/01 · Định nghĩa khóa chống lặp** · `pay-w05-1` · 25/01 cũ → tuần 3 · T2 11/01 · [Học qua hình](../payai/learn/index.html#pay-w05-1)<br>
-  Ràng buộc duy nhất trên người gửi, loại thao tác và Idempotency-Key. Lưu dấu vân tay nội dung chuẩn hóa và kết quả cùng transaction.<br>
+  Ràng buộc duy nhất trên người gửi, loại thao tác và Idempotency-Key. Lưu dấu vân tay nội dung chuẩn hóa và kết quả cùng transaction. Khóa hai ví trước rồi mới tạo lệnh. Ghi vào hợp đồng: lệnh thiếu tiền có giữ khóa hay không.<br>
   **Backend 135′ · Systems 45′** · Ràng buộc nào ngăn hai tiến trình cùng chấp nhận một khóa?<br>
-  **Tự kiểm** · Cùng khóa cùng lệnh trả cùng ID. Đổi số tiền trả lỗi xung đột. Hai người dùng khác nhau không nhận kết quả của nhau.
+  **Tự kiểm** · Cùng khóa cùng lệnh trả cùng ID. Đổi số tiền trả lỗi xung đột. Hai người dùng khác nhau không nhận kết quả của nhau. Gửi lại khóa của lệnh từng thiếu tiền sau khi nạp thêm, kết quả phải đúng hợp đồng.
 <a id="pay-w05-2"></a>
 
 - [ ] **11/01 · Thử mất phản hồi sau commit** · `pay-w05-2` · 26/01 cũ → tuần 3 · T2 11/01 · [Học qua hình](../payai/learn/index.html#pay-w05-2)<br>
@@ -310,15 +310,15 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
 <a id="pay-w05-3"></a>
 
 - [ ] **13/01 · Kiểm thử ví nóng** · `pay-w05-3` · 27/01 cũ → tuần 3 · T4 13/01 · [Học qua hình](../payai/learn/index.html#pay-w05-3)<br>
-  Thả đồng thời hai lệnh chuyển 80.000 VND từ ví có 100.000 VND, mỗi lệnh một khóa. Lặp trên DB mới với cùng khóa. Sau đó dùng barrier cho 32 luồng cùng rút 10 từ 100 với khóa riêng, khóa chung và chuyển ngược chiều.<br>
+  Chạy test trên bản đọc số dư rồi ghi đè trước và lưu kết quả đỏ. Với bản đã khóa ví, thả đồng thời hai lệnh chuyển 80.000 VND từ ví có 100.000 VND, mỗi lệnh một khóa. Lặp trên DB mới với cùng khóa. Sau đó dùng barrier cho 32 luồng cùng rút 10.000 từ 100.000 VND với khóa riêng, khóa chung và chuyển ngược chiều.<br>
   **Backend 90′ · Systems 90′** · Hai lệnh khác khóa tranh một ví khác thế nào với một lệnh gửi hai lần?<br>
-  **Tự kiểm** · Khác khóa phải có một thành công, một từ chối thiếu tiền. Cùng khóa trả cùng ID. Mỗi ca còn 20.000 VND, đúng một cặp bút toán. Với 32 luồng, kỳ vọng 10 lần ghi khi khác khóa, một lần khi trùng. Kiểm tổng tiền, lỗi khóa và timeout.
+  **Tự kiểm** · Bản sai phải đỏ vì nhận nhiều lệnh hơn số tiền có. Bản đã khóa thì hai lệnh khác khóa có một thành công, một từ chối thiếu tiền. Cùng khóa trả cùng ID. Mỗi ca còn 20.000 VND, đúng một cặp bút toán. Với 32 luồng, kỳ vọng 10 lần ghi khi khác khóa, một lần khi trùng. Kiểm tổng tiền, lỗi khóa và timeout.
 <a id="pay-w05-4"></a>
 
 - [ ] **13/01 · Đo hai cách khóa và chốt retry** · `pay-w05-4` · 28/01 cũ → tuần 3 · T4 13/01 · [Học qua hình](../payai/learn/index.html#pay-w05-4)<br>
   So khóa bi quan (SELECT FOR UPDATE) với khóa lạc quan (cột version). Nếu xung đột, rollback và thử lại cả transaction có giới hạn. Viết ADR phân biệt lỗi nghiệp vụ, tạm thời và mất phản hồi.<br>
   **Backend 90′ · Systems 90′** · Khóa theo thứ tự ID hay kiểm tra phiên bản có p99 thấp hơn trên cùng tải?<br>
-  **Tự kiểm** · Chạy lại C5.3 ít nhất 10 vòng. Đo riêng ba cặp A/B sau làm nóng với cùng seed, tải, pool và số dư đủ. Ghi số commit duy nhất/giây, p95, p99, retry, timeout, lỗi và sai lệch. Chỉ so tốc độ khi cả hai đối soát đúng.
+  **Tự kiểm** · Chạy lại C5.3 ít nhất 10 vòng. Mỗi vòng, số thành công, thiếu tiền và hết lượt thử cộng lại phải đủ 32 và sổ phải khớp. Chỉ đòi đúng 10 thành công khi không có lệnh hết lượt. Đo riêng ít nhất sáu cặp A/B sau làm nóng với cùng seed, tải, pool và số dư đủ. Ghi số commit duy nhất/giây, p95, p99, retry, timeout, lỗi và sai lệch. Chỉ so tốc độ khi cả hai đối soát đúng.
 
 **Tài liệu** · [Stripe • Idempotency](https://docs.stripe.com/api/idempotent_requests) · [AWS • Thử lại an toàn](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) · [PostgreSQL • Khóa và deadlock](https://www.postgresql.org/docs/current/explicit-locking.html) · [PostgreSQL • Mức cô lập giao dịch](https://www.postgresql.org/docs/current/transaction-iso.html) · [Grafana k6 • Ngưỡng kiểm thử](https://grafana.com/docs/k6/latest/using-k6/thresholds/)
 
@@ -337,9 +337,9 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
 <a id="pay-w06-2"></a>
 
 - [ ] **14/01 · Xây worker phát sự kiện** · `pay-w06-2` · 02/02 cũ → tuần 3 · T5 14/01 · [Học qua hình](../payai/learn/index.html#pay-w06-2)<br>
-  Đọc theo lô nhỏ từ PostgreSQL, đánh dấu sau khi xử lý. Lưu attempt_count và thời điểm thử lại. Tạm dùng consumer nội bộ.<br>
+  Nhận theo lô nhỏ từ PostgreSQL: tăng attempt_count, hẹn giờ thử lại và commit trước khi xử lý. Làm xong mới đánh dấu hoàn tất. Quá số lần thử thì cách ly. Tạm dùng consumer nội bộ.<br>
   **Backend 135′ · Systems 45′** · Worker dừng trước lúc xác nhận thì sự kiện nào sẽ xuất hiện lại?<br>
-  **Tự kiểm** · Dừng worker sau xử lý trước khi xác nhận. Khởi động lại và chứng minh có thể nhận trùng. Tự kiểm E · 20 phút trong buổi này. Làm đầy hàng đợi hữu hạn. Kiểm sự kiện bị từ chối vẫn chờ xử lý, sau đó thử lại và đối chiếu ID.
+  **Tự kiểm** · Dừng worker sau xử lý trước khi xác nhận. Khởi động lại và chứng minh có thể nhận trùng. Một sự kiện luôn làm worker dừng phải bị cách ly sau đúng số lần thử. Tự kiểm E · 20 phút trong buổi này. Làm đầy hàng đợi hữu hạn. Kiểm sự kiện bị từ chối vẫn chờ xử lý, sau đó thử lại và đối chiếu ID.
 <a id="pay-w06-3"></a>
 
 - [ ] **16/01 · Khử trùng và cô lập lỗi** · `pay-w06-3` · 03/02 cũ → tuần 3 · T7 16/01 · [Học qua hình](../payai/learn/index.html#pay-w06-3)<br>
@@ -579,7 +579,7 @@ Chọn **Sổ nhiệm vụ → Nghiệm thu**. Chốt một bản ghi sau mỗi 
 
 - [ ] **18/02 · Thay đổi một biến** · `pay-w14-2` · 06/04 cũ → tuần 8 · T5 18/02 · [Học qua hình](../payai/learn/index.html#pay-w14-2)<br>
   Thử index cho truy vấn cửa sổ hoặc tái sử dụng vùng đệm phù hợp với trace. Giữ nguyên tải, dữ liệu và phần cứng.<br>
-  **Tự kiểm** · Chạy A/B theo thứ tự xen kẽ, ít nhất ba cặp. Ghi tác động đến p99, CPU, RAM và số lỗi.
+  **Tự kiểm** · Chạy A/B theo thứ tự xen kẽ, ít nhất sáu cặp. Ghi tác động đến p99, CPU, RAM và số lỗi.
 <a id="pay-w14-3"></a>
 
 - [ ] **20/02 · Thử bác bỏ giả thuyết hiệu năng** · `pay-w14-3` · 07/04 cũ → tuần 8 · T7 20/02 · [Học qua hình](../payai/learn/index.html#pay-w14-3)<br>

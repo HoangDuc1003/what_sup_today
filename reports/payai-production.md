@@ -27,7 +27,7 @@ Trong tab mới mở **Sổ nhiệm vụ → Nghiệm thu**. Dùng 15 phút cu�
 | 6 | 2/2 ca và 0 sai lệch | Đối chiếu [hai kịch bản tranh một ví](payai-roadmap.md#pay-w05-3), [bảng đo hai cách khóa](payai-roadmap.md#pay-w05-4) và các bản xuất từ kết nối mới. Ghi thông lượng, p95, p99, timeout, lỗi và số lần thử lại trong phần ghi chú. Dùng khi nghiệm thu Payment Core. |
 | 9 | Có ngày test chứa mẫu dương, tối đa 20 cảnh báo/ngày | Tự tính lại recall và AP, kiểm tra độ lớn mẫu và pipeline chỉ fit trên train. Điểm cao trên mẫu nhỏ chưa chứng minh khả năng khái quát. |
 | 12 | Sai số tối đa 10⁻⁵ và 0 sự kiện thiếu sau phục hồi | So cả quyết định đổi phía ở ngưỡng và kiểm tra mẫu số khi worker ngừng. |
-| 15 | Ít nhất 3 cặp đo A/B hợp lệ và 0 ID bị mất hoặc lặp | Giữ cùng snapshot, so thứ tự, tải phát thực tế và các lượt bị loại. Đọc trao đổi PR. |
+| 15 | Ít nhất 6 cặp đo A/B hợp lệ và 0 ID bị mất hoặc lặp | Giữ cùng snapshot, so thứ tự, tải phát thực tế và các lượt bị loại. Đọc trao đổi PR. |
 | 18 | Tối đa 45 phút và 0 sai lệch còn lại | Chọn nguyên nhân kín, ghi gợi ý đã dùng. Kiểm tra trạng thái sau khôi phục và chất lượng thông báo sự cố. |
 
 **Cách đọc trạng thái.** Chưa ghi hoặc thiếu dữ liệu thì tiếp tục thu thập. Có lỗi thì sửa rồi đo lại. Đủ số liệu và checklist thì chỉ tính là tự kiểm. Link review là tham chiếu do người học nhập. Người duyệt phải trực tiếp chạy lại và xác nhận commit cùng kết quả. Mỗi mốc giữ lần lưu mới nhất, nên xuất JSON trước khi ghi đè. Không bù trừ lỗi sổ cái hay sai quyền bằng điểm thuật toán hoặc thành tích game.
@@ -48,7 +48,7 @@ Trong hai buổi đầu hãy chạy được Maven Wrapper từ bản sao sạch
 | 6 | Dùng hai DB độc lập, mỗi DB có A=100 và B=20. Chuyển 30, ngắt trước commit hoặc mất phản hồi sau commit. Dự đoán rồi gửi lại cùng khóa. | Trước retry, ca rollback còn 100/20 và ca đã commit là 70/50. Sau retry cả hai đều 70/50, hai bút toán và một sự kiện. Đưa README cho người khác chạy. |
 | 9 | So quy tắc, logistic và MLP trên validation theo thời gian. Khóa mô hình, K ≤ 20 mỗi ngày, quy tắc phá hòa và cách tính trước khi mở test. | ID tập đánh giá, phiên bản mã, AP, recall, số ngày không có ca dương, phản ví dụ và hạn chế dữ liệu tổng hợp. |
 | 12 | So Java và Python trên cùng fixture. Tắt worker, cho ghi sổ tiếp, quay về model cũ và phát lại. | Sai số lớn nhất và các ca đổi quyết định. Trong 10 lệnh đã đến hạn có 8 đúng hạn, 1 trễ và 1 thiếu thì chỉ đạt 80%. Đối soát sau phục hồi. |
-| 15 | Dùng ba cặp A/B chương 14, kiểm tra phân trang và nhận ticket mới chỉ có triệu chứng và tiêu chí chấp nhận. | Bảng tải và dao động, lệnh chạy, PR sửa nhỏ, test hồi quy và trả lời nhận xét. Ghi cả trường hợp bỏ tối ưu. |
+| 15 | Dùng sáu cặp A/B chương 14, kiểm tra phân trang và nhận ticket mới chỉ có triệu chứng và tiêu chí chấp nhận. | Bảng tải và dao động, lệnh chạy, PR sửa nhỏ, test hồi quy và trả lời nhận xét. Ghi cả trường hợp bỏ tối ưu. |
 | 18 | Người khác chọn lỗi kín và bấm giờ. Trong 45 phút phát hiện, thông báo tác động, phục hồi và đối soát. Chạy lại từ clone sạch. | Timeline, mức trợ giúp, log trước và sau, dữ liệu còn thiếu, thời gian phục hồi và test ngăn tái diễn. |
 
 Khi duyệt thủ công, chỉ ghi **đã có người khác tái lập** nếu người chạy lại có biên bản. Ca gặp gợi ý phải được ghi rõ. Nếu ghi tiền hai lần, sai quyền, rò dữ liệu tương lai hoặc chưa chứng minh được khôi phục, tạm dừng phát hành bản thực hành. Dùng buổi kế tiếp để sửa và chạy lại đúng ca lỗi. Mốc 45 phút và ngưỡng số là tiêu chí tự đặt trong lab.

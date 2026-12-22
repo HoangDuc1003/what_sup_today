@@ -4,7 +4,7 @@ const bossPrompts=[
  "Cho hai tiến trình tranh một ví, ngắt phản hồi và gửi lại. Đối chiếu số dư, bút toán và outbox từ kết nối mới.",
  "So sánh quy tắc, logistic và MLP trên AML mô phỏng. Bảo vệ lựa chọn khi chỉ được xem 20 cảnh báo mỗi ngày.",
  "Đối chiếu Python và Java trên cùng fixture, làm hỏng phiên bản mới rồi phát lại hàng chờ.",
- "Từ trace, chọn một điểm nghẽn và kiểm tra bằng ba cặp A/B cùng tải. Đọc lại hết các trang và kiểm ID.",
+ "Từ trace, chọn một điểm nghẽn và kiểm tra bằng sáu cặp A/B cùng tải. Đọc lại hết các trang và kiểm ID.",
  "Phục hồi sự cố từ bản sao sạch trong 45 phút. Bảo vệ một đánh đổi kiến trúc bằng log và số đo."
 ];
 const chapters=[
