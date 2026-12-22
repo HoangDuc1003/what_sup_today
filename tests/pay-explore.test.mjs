@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 
-const source=["payai/course","payai/library","payai/study","payai/learn/notes"].map(
+const source=["payai/course","payai/library","payai/study","payai/branches","payai/learn/notes"].map(
  f=>fs.readFileSync(new URL("../"+f+".js",import.meta.url),"utf8")).join("\n");
-const {C,L,S}=vm.runInNewContext(source+";({C:PayCourse,L:PayLibrary,S:PayStudy})");
+const {C,L,S,B}=vm.runInNewContext(source+";({C:PayCourse,L:PayLibrary,S:PayStudy,B:PayBranches})");
+const J=v=>JSON.parse(JSON.stringify(v));
 
 test("Open courses cover every main quest and the complete CS50P sequence",()=>{
  assert.equal(L.courses[0].lessons.length,10);
@@ -108,4 +109,68 @@ test("A remote adapter must surface a stale version instead of replacing another
  await adapter.push(null,snapshot);
  await assert.rejects(adapter.push(null,{version:2,newtab:{done:[]}}),/đã đổi/);
  assert.deepEqual((await adapter.pull()).backup,snapshot);
+});
+
+test("A recall returns after 1, 3, 7 and 21 days, moves up only when due and restarts after a miss",()=>{
+ let rep,day="2026-12-22";
+ const seen=[];
+ for(let i=0;i<5;i++){rep=S.grade(rep,true,day);day=S.dueOn(rep);seen.push(rep.step+"@"+day);}
+ assert.deepEqual(seen,["1@2026-12-23","2@2026-12-26","3@2027-01-02","4@2027-01-23","4@2027-02-13"]);
+ // Answering again before the day comes changes nothing. A miss always counts.
+ assert.deepEqual(J(S.grade(rep,true,"2027-01-24")),J(rep));
+ assert.deepEqual(J(S.grade(rep,false,"2027-01-24")),{step:0,at:"2027-01-24"});
+ assert.equal(S.dueOn({step:0,at:"2027-02-28"}),"2027-03-01");
+});
+test("Guesses, teaching notes and recalls survive a save. Broken ones are dropped and an older save gains nothing",()=>{
+ const at="2026-01-05",good={guess:"đoán",teach:"giảng <b>",rep:{step:2,at}};
+ assert.deepEqual(J(S.restore({records:{csv:good}}).records.csv),good);
+ for(const rep of [null,7,{},{step:5,at},{step:-1,at},{step:1.5,at},{step:"1",at},{step:1,at:"2026-02-30"},{step:1,at:"9999-01-01"},{step:1,at:20260105}])
+  assert.deepEqual(J(S.restore({records:{csv:{guess:"",teach:5,rep}}}).records.csv),{},JSON.stringify(rep));
+ const older={records:{csv:{viewed:true,note:"",draft:"x"},"pay-w01-1":{}},prefs:{device:0,intent:0,time:0,energy:0},recent:["csv","pay-w01-1"],focus:"pay-w01-1",essentials:false};
+ assert.deepEqual(J(S.restore(older)),older);
+});
+test("Two devices keep the later recall, never hide a miss and join what both wrote",()=>{
+ const side=row=>S.restore({records:{csv:row}}),both=(a,b)=>J(S.merge(side(a),side(b)).records.csv);
+ const early={step:3,at:"2026-01-05"},late={step:1,at:"2026-01-08"},miss={step:0,at:"2026-01-08"};
+ for(const [a,b,want] of [[early,late,late],[late,early,late],[late,miss,miss],[miss,late,miss],[undefined,early,early],[early,undefined,early]])
+  assert.deepEqual(both({rep:a},{rep:b}).rep,want);
+ assert.equal(both({guess:"PC"},{guess:"iPhone",teach:"chỉ iPhone"}).guess,"PC\n——\niPhone");
+ assert.equal(both({guess:"PC"},{teach:"chỉ iPhone"}).teach,"chỉ iPhone");
+ assert.equal(S.changes(S.texts({learning:side({guess:"a"})}),S.texts({learning:side({guess:"b"})}))[0].label,S.name("csv")+" · Dự đoán");
+ // A copy written by a version without these fields must be noticed before it replaces this device.
+ for(const row of [{guess:"a"},{teach:"a"},{rep:early}])assert.equal(S.stripped(side(row),side({viewed:true})),true);
+ assert.equal(S.stripped(side({guess:"a",note:"b"}),side({guess:"c"})),false);
+});
+test("Every prerequisite is an earlier lesson with a reason, so no branch can wait for itself",()=>{
+ for(const [i,t] of C.tasks.entries()){assert.equal(B.at(B.code(t)),t);assert.equal(B.index(t),i);}
+ assert.deepEqual([B.regionHook.length,B.hook.length],[6,18]);
+ for(const [n,list] of Object.entries(B.needs))for(const [code,why] of list)assert.ok(B.at(code).n<n&&why.length>10,n+" "+code);
+ for(const [id,[code,why]] of Object.entries(B.needTask))assert.ok(B.index(B.at(code))<B.index(S.tasks.get(id))&&why,id);
+ for(const code of B.setup)assert.ok(B.at(code),code);
+ for(const [id,x] of Object.entries(B.special)){
+  assert.ok(S.tasks.has(id)&&x.options[x.right]&&x.hints.length===4&&x.steps.length>2,id);
+  assert.equal(new Set(x.options).size,x.options.length);
+  for(const [title,note,url] of x.deep)assert.ok(title&&note&&/^https:\/\//.test(url));
+ }
+});
+test("The next steps are at most three, explained, ready to start and led by one due recall",()=>{
+ let seed=7;const random=()=>(seed=seed*16807%2147483647)/2147483647,day="2026-12-22";
+ const empty={learning:S.restore(),done:new Set(),proof:{}};
+ assert.deepEqual(B.next(empty,day).map(r=>r.action).join(),"go:pay-w01-1,go:pay-w07-1,go:pay-w10-1");
+ for(let round=0;round<200;round++){
+  const s={learning:S.restore(),done:new Set(),proof:{}},share=random();
+  for(const [i,t] of C.tasks.entries()){
+   if(random()<share)s.done.add(i);
+   if(random()<.1){S.visit(s.learning,t.id).rep={step:Math.floor(random()*5),at:"2026-12-"+String(1+Math.floor(random()*22)).padStart(2,"0")};if(random()<.5)s.proof[i]={reason:"x"};}
+  }
+  const rows=B.next(s,day),late=C.tasks.filter(t=>B.due(s,t,day));
+  assert.ok(rows.length<=3&&rows.every(r=>r.label&&r.why));
+  assert.equal(rows.filter(r=>r.action.startsWith("again:")).length,late.length?1:0);
+  if(late.length)assert.ok(rows[0].action.startsWith("again:"));
+  const lessons=rows.filter(r=>r.action.startsWith("go:")).map(r=>S.tasks.get(r.action.slice(3)));
+  assert.equal(new Set(lessons.map(t=>t.site)).size,lessons.length);
+  for(const t of lessons)assert.ok(!B.known(s,t)&&!B.missing(s,t.n).length,t.id);
+  if(s.done.size===72)assert.equal(lessons.length,0);
+ }
+ assert.equal(B.next({...empty,done:new Set(C.tasks.keys())},day).length,0);
 });
