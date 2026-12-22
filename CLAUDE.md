@@ -64,4 +64,6 @@ Quy tắc cho mọi agent làm việc trong repo này. Đọc hết trước khi
 - CTO thay `Math.random` bằng một hằng số khi thử, vòng rút Pokémon không trùng chạy mãi không dừng: test rút ngẫu nhiên phải dùng dãy số thay đổi.
 - CTO suýt ghi “2 VU chạy được 400 vòng” theo tính tay, k6 thật chỉ chạy 301: con số trong bài học lấy từ lượt chạy thật.
 - CTO giữ `patience` 3 epoch nên bài C9 lưu nhầm mô hình gần như chưa học: chạy vài seed và in AP từng epoch trước khi chốt số lượt chờ.
+- CTO vẽ đồng xu bài học bằng vector mịn đặt lên map pixel, người dùng phải nhắc “format các node theo pixel như asset”: thứ gì đứng trên map thì vẽ bằng pixel như map, cạnh một điểm ảnh (`--px`) là số nguyên điểm màn hình.
+- CTO gộp `::before` vào trong `:is()`, trình duyệt bỏ cả luật nên tia sáng lúc bung không hiện mà không báo lỗi: phần tử giả viết thành từng selector riêng, kiểm bằng `getComputedStyle(e,"::before").content`.
 - CTO grep cả thư mục `payai/` và bị `audio.js` (một dòng base64 dài) làm tràn kết quả: loại tệp đó khi tìm.

@@ -24,7 +24,7 @@ Bạn tự chọn nhánh muốn học, không học theo ngày. Mọi khu, nhán
 | Một nhà chương | Bốn bài của nhánh, là bốn đồng xu nằm dọc đường |
 | Một đồng xu | Sáu bước từ dễ đến khó: **Đoán thử, Xem mẫu, Tự làm, Kiểm chứng, Giảng lại, Đào sâu** |
 
-- **Đồng xu cho biết bạn đi tới đâu.** Vòng quanh đồng xu đầy thêm 25% khi ghi dự đoán, 50% khi lưu kết quả chạy, 25% khi nhớ lại được. Đánh dấu xong thì đầy ngay. Quầng vàng là bài được gợi ý. Chọn bài khác vẫn được.
+- **Đồng xu cho biết bạn đi tới đâu.** Vòng quanh đồng xu đầy thêm 25% khi ghi dự đoán, 50% khi lưu kết quả chạy, 25% khi nhớ lại được. Đánh dấu xong thì đầy ngay. Khung vàng kèm mũi tên là bài được gợi ý, khung đỏ là bài tới hạn nhớ lại, mặt vàng là bài có kết quả chạy và đã nhớ lại được. Chọn bài khác vẫn được.
 - **Ôn theo lời mời.** PayAI hẹn nhớ lại sau 1, 3, 7 rồi 21 ngày. Chưa nhớ thì hẹn lại hôm sau. Không có nhãn trễ hay nợ bài.
 - **Trên điện thoại**, vào **Xem một khóa học → Harvard CS50P → File I/O**. Mở video, ghi mốc đang xem, bật **Đã xem** và **Để về máy làm**. Thời lượng gần đúng lấy theo mốc cuối phụ đề Harvard. Trình phát ngoài tự quản lý vị trí video.
 - **Trên máy tính**, nhập JSON, mở **Để về máy làm** và chuyển từ File I/O đến C7.1. Thử đọc CSV, đối chiếu với SQL rồi tự đánh dấu thực hành. Xem khóa học không tự hoàn tất bài dự án.

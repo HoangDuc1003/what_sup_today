@@ -28,6 +28,7 @@ Bài của Ariely và Wertenbroch 2002 về hạn chót [đã bị rút năm 202
 
 - Sáu vùng → ba nhánh → bốn bài → sáu bước. Mỗi cấp mở một nhánh.
 - Nhánh nằm ngay trên sáu bản đồ gốc: nhà chương là gốc nhánh, bốn đồng xu nằm dọc đường. Chưa có bộ ảnh thì dùng cây ngang trên bản vẽ thay thế.
+- Đồng xu, sáu bước, đường nối và biển tên là hình pixel tự vẽ theo kiểu máy GBA, viết bằng chữ ngay trong `extension/branch.js`. Không hình nào lấy từ bộ ảnh. Mỗi điểm ảnh rộng đúng một số nguyên điểm màn hình nên nét không bị nhòe.
 - Sáu bước xếp từ dễ đến khó: **Đoán thử, Xem mẫu, Tự làm, Kiểm chứng, Giảng lại, Đào sâu**. Bước nào cũng bấm được ngay, đoán trước hay xem mẫu trước là tùy bạn.
 - Vòng quanh đồng xu: dự đoán 25%, kết quả chạy 50%, nhớ lại 25%. Đánh dấu xong thì đầy ngay.
 - “Đã tự kiểm” cần cả kết quả chạy và nhớ lại được. “Vững” cần nhớ lại lần nữa sau ít nhất 7 ngày.
