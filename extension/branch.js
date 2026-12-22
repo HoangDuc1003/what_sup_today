@@ -75,19 +75,23 @@ const PayTree=(()=>{
   });
   return narrow?tallSpots:wideSpots;
  }
- // Buttons shared by the desk, the journey panel and the first column of the tree.
+ // Buttons shared by the desk and the first column of the tree. With the picture pack they shrink to
+ // chips, because the houses themselves stand on the map behind.
  function regions(){
   return locations.map((l,i)=>{
    const list=tasks.filter(t=>t.site===i),late=list.filter(t=>B.due(S,t,today())).length;
-   return `<li>${act("r"+i,opened()&&V.r===i,"region",`${house(i)}<span><b>${l.name}</b><span class="q">${B.regionHook[i]}</span><small>${late?`↻ ${late} mục nên ôn`:`3 chương · ${list.filter(t=>B.known(S,t)).length}/12`}</small></span>`)}<div class="sub"></div></li>`;
+   const count=list.filter(t=>B.known(S,t)).length+"/12";
+   return `<li style="--i:${i}">${act("r"+i,opened()&&V.r===i,"region",withArt?
+    `${icon("campus"+i)}<span><b>${l.short}</b><small>${late?`↻ ${late} nên ôn`:count}</small></span>`:
+    `${house(i)}<span><b>${l.name}</b><span class="q">${B.regionHook[i]}</span><small>${late?`↻ ${late} mục nên ôn`:"3 chương · "+count}</small></span>`)}<div class="sub"></div></li>`;
   }).join("");
  }
  const map=()=>`<section class="grove" aria-label="Bản đồ sáu vùng"><canvas class="ground" aria-hidden="true"></canvas><ul class="tree">${regions()}</ul></section>`;
  function paint(root){
   for(const grove of root.querySelectorAll(".grove")){
-   if(!grove.clientWidth)continue;
+   if(!grove.clientWidth||!grove.querySelector(".ground"))continue;
    const spots=ground(grove);
-   grove.querySelectorAll(".region").forEach((b,i)=>{b.style.setProperty("--i",i);b.style.setProperty("--x",spots[i][0]+"%");b.style.setProperty("--y",spots[i][1]+"%");});
+   grove.querySelectorAll(".region").forEach((b,i)=>{b.style.setProperty("--x",spots[i][0]+"%");b.style.setProperty("--y",spots[i][1]+"%");});
   }
  }
 
@@ -100,12 +104,35 @@ const PayTree=(()=>{
   g.style.setProperty("--step",step(g)+"px");
   g.querySelectorAll(".tree>li").forEach((li,i)=>{
    li.firstElementChild.setAttribute("aria-expanded",V.r===i);
-   li.lastElementChild.innerHTML=V.r===i?limbs(i,level):"";
+   li.lastElementChild.innerHTML=V.r===i?(withArt?trunk(i):"")+limbs(i,level):"";
   });
   for(const [c,y] of scrolls){const e=part("."+c);if(e)e.scrollTop=y;}
   part(".onward").innerHTML=`<h3>Đi tiếp</h3>`+nextSteps().map((r,i)=>button(`<small>${r.why}</small>${esc(r.label)}`,"suggest:"+i,"btn"+(i?"":" main"))).join("");
   if(focus)part(`[data-id="${CSS.escape(focus)}"]`)?.focus({preventScroll:true});
+  if(withArt)look();
   wire();
+ }
+ // The house the branches grow from: the region's on the plaza, the chapter's inside a region, else the player's spot.
+ function stem(){
+  if(inLobby){const [a,b,,,w,h,dx]=plazaBuildings[V.r];return [a+.5+dx/16,b,w/16,h/16];}
+  if(!V.c)return [x+.5,y+1,3,2.4];
+  const [a,b,k,h,dx=0]=loc().doors[(V.c-1)%3];
+  return [a+.5+dx,b,6.6,h>0?h:k===2?8:4];
+ }
+ function trunk(r){
+  const door=!inLobby&&V.c;
+  return `<div class="trunk"><div class="spot"></div><div class="sign"><h3>${door?locations[r].weeks[(V.c-1)%3]:locations[r].name}</h3><p>${door?locations[r].name+" · Chương "+V.c:B.regionHook[r]}</p>${inLobby?key("Vào vùng ›","region:"+r):""}</div></div>`;
+ }
+ // Stands that house on the .spot box, as large as the box allows.
+ function look(){
+  const inside=part(".inside"),top=inside.scrollTop;inside.scrollTop=0; // the map is aimed for the page before it scrolls
+  const box=part(".spot").getBoundingClientRect(),o=part(".grove").getBoundingClientRect(),[a,b,w,h]=stem(),fit=defaultScale();
+  inside.scrollTop=top;
+  const t=Math.max(fit,Math.min(box.width/w,box.height/h,Math.max(36,fit*1.5)));
+  const mid=box.left+box.width/2,floor=box.bottom,to={x:Math.round(mid-a*t),y:Math.round(floor-b*t),t};
+  V.from={r:mid+w*t/2-o.left-6,y:floor-h*t/2-o.top};
+  modal.style.setProperty("--sx",mid+"px");modal.style.setProperty("--sy",floor-h*t/2+"px");
+  if(V.view!==to.x+","+to.y+","+t){V.view=to.x+","+to.y+","+t;aim(to);}
  }
  function limbs(r,level){
   return `<h3 class="where">${locations[r].name}</h3><ul class="limbs ${level===1?"new":""}">${weeks.filter(w=>w.site===r).map(w=>
@@ -115,7 +142,7 @@ const PayTree=(()=>{
   const lack=B.missing(S,w.n);
   return `<ul class="twigs ${level===2?"new":""}">${lack.length?`<li class="aside">Nên biết trước ${lack.map(([c,why])=>`<b>${c}</b> (${why})`).join(", ")}. Bạn vẫn vào học được.<div class="picks">${lack.map(([c])=>key("Xem "+c,"go:"+B.at(c).id)).join("")}</div></li>`:""}
   ${w.rows.map(t=>`<li>${act(t.id,V.t===t.id,"knot",`<b>${esc(t.name)}</b><small>${B.code(t)}</small>${mark(lessonState(t))}`)}${V.t===t.id?spray(t,level):""}</li>`).join("")}
-  <li class="picks">${w.gate?key("Nghiệm thu C"+w.n,"review:"+w.n):""}${key("Tự kiểm chương","recall:"+w.n)}${withArt&&w.site===S.area?key("Đi tới cửa","door:"+(w.n-1)%3):""}</li></ul>`;
+  <li class="picks">${w.gate?key("Nghiệm thu C"+w.n,"review:"+w.n):""}${key("Tự kiểm chương","recall:"+w.n)}</li></ul>`;
  }
  const sampled=t=>V.sample[t.id]??B.setup.has(B.code(t));
  const bars=t=>V.hint[t.id]??(sampled(t)?3:-1);
@@ -176,7 +203,7 @@ const PayTree=(()=>{
   const still=e=>{const b=e.getBoundingClientRect(),n=e.closest(".new"),dx=n?parseFloat(getComputedStyle(n).translate)||0:0;return {l:b.left-o.left-dx,r:b.right-o.left-dx,y:b.top-o.top+b.height/2};};
   const join=(a,b,lit)=>{const m=(a.r+b.l)/2;return `<path pathLength="1" class="${lit?"on":""}" d="M${a.r} ${a.y}C${m} ${a.y} ${m} ${b.y} ${b.l} ${b.y}"/>`;};
   const knots=s=>[...modal.querySelectorAll(s+">li>.knot")],ch=knots(".limbs"),ts=knots(".twigs"),sheet=part(".sheet");
-  const gap=Math.min(56,Math.max(20,innerWidth*.036)),from={r:gap+208,y:o.height/2+(V.r-2.5)*step(g)};
+  const gap=Math.min(56,Math.max(20,innerWidth*.036)),from=withArt?V.from:{r:gap+208,y:o.height/2+(V.r-2.5)*step(g)};
   let out=ch.map(e=>join(from,still(e),on(e))).join("");
   const c=ch.find(on),t=ts.find(on);
   if(c)out+=ts.map(e=>join(still(c),still(e),on(e))).join("");
@@ -194,16 +221,19 @@ const PayTree=(()=>{
  }
  function ensure(){
   if(opened())return;
-  panel("Bản đồ nhánh",`<div class="treeBar"><div class="seek" role="search"><input id="lookup" type="search" placeholder="Tìm: deadlock, rò rỉ…" aria-label="Tìm nhánh hoặc kiến thức" autocomplete="off"><div id="hits" hidden></div></div>${key("Sổ manh mối","clues")}</div>
-  <div class="grove"><canvas class="ground" aria-hidden="true"></canvas><svg class="wires" aria-hidden="true" focusable="false"></svg><nav aria-label="Các nhánh"><ul class="tree">${regions()}</ul></nav></div><section class="onward" aria-label="Gợi ý đi tiếp"></section>`,"branch");
+  V.view="";
+  panel("Bản đồ nhánh",`<div class="treeBar"><div class="seek" role="search"><input id="lookup" type="search" placeholder="Tìm: deadlock…" aria-label="Tìm nhánh hoặc kiến thức" autocomplete="off"><div id="hits" hidden></div></div>${key("Sổ manh mối","clues")}</div>
+  <div class="grove">${withArt?"":'<canvas class="ground" aria-hidden="true"></canvas>'}<svg class="wires" aria-hidden="true" focusable="false"></svg><nav aria-label="Các nhánh"><ul class="tree">${regions()}</ul></nav></div><section class="onward" aria-label="Gợi ý đi tiếp"></section>`,withArt?"branch real":"branch");
   $("lookup").oninput=find;
   paint(modal);
  }
+ // The plaza shows all six regions. Anywhere else the map has to follow the branch.
+ function reach(site){
+  if(S.area===site)return;
+  if(withArt&&!inLobby){changeRegion(site);return;}
+  S.area=site;S.seen.add(site);savePlace();hud();
+ }
  function openLesson(t,leaf){
-  if(inLobby||S.area!==t.site){
-   if(withArt)changeRegion(t.site);
-   else{S.area=t.site;S.seen.add(t.site);savePlace();}
-  }
   PayStudy.visit(S.learning,t.id);hud();
   Object.assign(V,{r:t.site,c:t.n,t:t.id,leaf:leaf||(sampled(t)?"hint":"guess"),show:false,sure:undefined,warn:false});
  }
@@ -213,20 +243,22 @@ const PayTree=(()=>{
   if(id[0]==="r"){Object.assign(V,{r:+id[1],c:0,t:"",leaf:""});level=1;}
   else if(id[0]==="c"){const n=+id.slice(1);Object.assign(V,{r:weeks[n-1].site,c:n,t:"",leaf:""});level=2;}
   else if(byId.has(id)){openLesson(byId.get(id),leaf);level=3;}
+  if(withArt&&V.r<0){if(!inLobby)enterLobby();closePanel();notify("Bấm một tòa nhà để bung nhánh.");return;}
+  if(V.r>=0)reach(V.r);
   ensure();draw(level);if(id)show(id);
  }
  function close(id){
   if(id[0]==="r")V.r=-1;
   if(id[0]!=="p")V.c=0;
-  V.t=V.leaf="";draw();show(id);
+  V.t=V.leaf="";
+  if(withArt&&V.r<0)closePanel();else{draw();show(id);}
  }
  const isOpen=id=>(id==="r"+V.r||id==="c"+V.c||id===V.t);
  function command(name,value){
   const t=byId.get(V.t);
   switch(name){
   case "branch":
-   if(opened()){if(isOpen(value))close(value);else open(value);}
-   else{if(inLobby||S.area!==+value[1])changeRegion(+value[1]);open(value);}
+   if(opened()&&isOpen(value))close(value);else open(value);
    return true;
   case "go":open(value);$("hits").hidden=true;return true;
   case "again":open(value,"teach");return true;
@@ -276,7 +308,15 @@ const PayTree=(()=>{
   else return;
   e.preventDefault();if(to)show(to.dataset.id);
  });
- modal.addEventListener("click",e=>{if(opened()&&!e.target.closest(".seek"))$("hits").hidden=true;});
+ modal.addEventListener("click",e=>{
+  if(!opened())return;
+  if(!e.target.closest(".seek"))$("hits").hidden=true;
+  // Another building can be pressed straight on the map between the cards.
+  if(!withArt||!inLobby||e.target.closest("button,input,textarea,.knot,.sheet,.sign,.aside,.treeBar,.onward"))return;
+  const j=campusHit((e.clientX-cam.x)/cam.t,(e.clientY-cam.y)/cam.t);
+  if(j>=0&&j!==V.r)editState(()=>open("r"+j));
+ });
+ modal.addEventListener("close",()=>{if(withArt&&!opened()){V.view="";aim(null);}});
 
  /* Search and the notebook */
  const plain=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");

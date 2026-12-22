@@ -7,7 +7,7 @@ function control(action){
  case "close":closePanel();return;
  case "prev":changeRegion(S.area-1);return;
  case "next":changeRegion(S.area+1);return;
- case "region":changeRegion(n);PayTree.open("r"+S.area);return;
+ case "region":changeRegion(n);if(!withArt)PayTree.open("r"+S.area);return;
  case "zoom":setZoom(zoom?0:1);closePanel();return;
  case "full":
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});

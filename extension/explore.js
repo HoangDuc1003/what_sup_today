@@ -142,8 +142,8 @@ function homeStudy(){
  const saved=Object.values(state.records).filter(r=>r.later).length;
  const path=studyFocus().next;
  return `<section class="journey">
- <div class="deskTitle">${button(`${icon("mini"+(S.lead>=Companion.id?evolved():Companion.id))}<span>${S.lead>=Companion.id?species[evolved()]+" · Lv. "+palLevel():"Bạn đồng hành"}<small>${S.lead>=Companion.id?"Đổi dạng":"Gặp Đốm"}</small></span>`,S.lead===Forge.id?"forge":"companion","summon")}<small>${S.done.size} / 72 NHIỆM VỤ &nbsp; · &nbsp; ${S.xp} XP</small><h1>Bấm một tòa nhà để bung nhánh</h1></div>
- ${PayTree.map()}
+ <div class="deskTitle">${button(`${icon("mini"+(S.lead>=Companion.id?evolved():Companion.id))}<span>${S.lead>=Companion.id?species[evolved()]+" · Lv. "+palLevel():"Bạn đồng hành"}<small>${S.lead>=Companion.id?"Đổi dạng":"Gặp Đốm"}</small></span>`,S.lead===Forge.id?"forge":"companion","summon")}<small>${S.done.size} / 72 NHIỆM VỤ &nbsp; · &nbsp; ${S.xp} XP</small><h1>${withArt?"Hôm nay muốn khám phá gì?":"Bấm một tòa nhà để bung nhánh"}</h1></div>
+ ${withArt?"":PayTree.map()+(typeof PayWeb==="undefined"?"":"<p>Đây là bản vẽ thay thế. Bấm <b>Bật bản đồ</b> ở đầu trang để dùng bản đồ gốc trên máy bạn.</p>")}
  <div class="suggestions">${suggestions.map((r,i)=>button(`<small>${r.why}</small>${r.label} ›`,"suggest:"+i,"suggest")).join("")}</div>
  <div class="deskGrid"><div class="journey-main"><b>${loc().name} · C${t.n}.${t.i+1} ${S.done.has(goalIndex())?"✓":""}</b>
  <h2>${t.name}</h2><p>${escapeText(PayNotes[t.id].ask)}</p>

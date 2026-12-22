@@ -4,23 +4,31 @@ const Residents=(()=>{
  const tales=i=>VillageTales[i+1][3];
  const code=(i,j)=>10*(i+1)+j;
  const places=i=>i===-1?plaza:locations[i];
- // The plaza hosts the whole group. Each region also has a local encounter.
+ // Wild Pokémon, drawn again from the 150 on every visit. The plaza also has six that stay by the doors.
  const guests=[
-  [[11,17,0],[17,14,1],[30,17,2],[17,27,3],[35,27,4]],
-  [[26,19,0]],[[25,22,1]],[[25,19,2]],[[27,21,3]],[[21,21,4],[27,21,1]],[[25,17,2],[21,18,0]]
+  [[11,17],[17,14],[30,17],[17,27],[35,27]],
+  [[26,19]],[[25,22]],[[25,19]],[[27,21]],[[21,21],[27,21]],[[25,17],[21,18]]
  ];
+ const seats=[[6,13],[27,13],[42,12],[6,26],[26,27],[42,27]];
+ let dex=[];
+ function pick(n){
+  const set=new Set();
+  while(set.size<n)set.add(1+Math.floor(150*Math.random()));
+  return [...set];
+ }
  const distance=(x,y,u,v)=>Math.abs(x-u)+Math.abs(y-v);
  const directions=Object.values(vectors);
  function patrols(i){
   const r=places(i),occupied=new Set(),actors=[];
+  dex=pick(12);
   function reserve(a,b,gap=0){
    for(let x=a-gap;x<=a+gap;x++)for(let y=b-gap;y<=b+gap;y++)occupied.add(idOf(x,y));
   }
   for(const [a,b] of [...r.doors,...r.gifts,r.spawn])reserve(a,b);
-  if(i===-1)for(const [a,b] of [[6,13],[27,13],[42,12],[6,26],[26,27],[42,27],[23,17]])reserve(a,b);
+  if(i===-1)for(const [a,b] of [...seats,[23,17]])reserve(a,b);
   const valid=(a,b)=>checkFloor(i,a,b)&&!occupied.has(idOf(a,b))&&!patchAt(r,a,b);
-  for(const [j,[a,b,n]] of [...r.npcs,...guests[i+1]].entries()){
-   const guest=j>=r.npcs.length;
+  for(const [j,[a,b,look]] of [...r.npcs,...guests[i+1]].entries()){
+   const guest=j>=r.npcs.length,n=guest?dex[j-r.npcs.length]:look;
    let best=null;
    for(let u=a-3;u<=a+3;u++)for(let v=b-3;v<=b+3;v++){
     if(!valid(u,v))continue;
@@ -35,7 +43,7 @@ const Residents=(()=>{
    if(!best)continue;
    const {u,v,dx,dy,len}=best;
    for(let s=0;s<=len;s++)reserve(u+s*dx,v+s*dy);
-   actors.push({i,j,guest,n,name:guest?Forge.names[n]:tales(i)[j][0],u,v,dx,dy,len,x:u,y:v,offset:0,sign:1,dir:0,phase:0,wait:250+j*190});
+   actors.push({i,j,guest,n,name:guest?PayWorld.species[n]:tales(i)[j][0],u,v,dx,dy,len,x:u,y:v,offset:0,sign:1,dir:0,phase:0,wait:250+j*190});
   }
   return actors;
  }
@@ -43,6 +51,12 @@ const Residents=(()=>{
  function list(){
   if(zone()!==currentZone){currentZone=zone();cast=patrols(currentZone);last=0;}
   return cast;
+ }
+ // Those that stay put: by the plaza doors, and one from the region's own pool in the tall grass.
+ function still(){
+  list();
+  const [a,b,w,h]=places(currentZone).grass[0],pool=loc().wild;
+  return [[a+Math.floor(w/2),b+Math.floor(h/2)-.08,pool[dex[11]%pool.length]],...currentZone===-1?seats.map(([x,y],j)=>[x,y,dex[5+j]]):[]];
  }
  function advance(a,dt){
   if(a.wait>0){a.wait-=dt;return;}
@@ -62,7 +76,7 @@ const Residents=(()=>{
    const phase=pause?0:a.phase;
    // Rows with only four frames support turns but have no walking frames.
    const column=phase%2&&a.n!==367?4+dir*2+(phase>>1):dir;
-   const image=a.guest?monster(Forge.id+a.n,false,true,phase,dir):frame("npc",9+17*column,a.n,16,24,"orange");
+   const image=a.guest?monster(a.n,false,true,S.calm?0:(Math.floor(t/220)+a.n)%2):frame("npc",9+17*column,a.n,16,24,"orange");
    pals.push([image,a.x,a.y,a.guest?1:1.13,a]);
   }
  }
@@ -84,7 +98,7 @@ const Residents=(()=>{
   }
   return best;
  }
- function greet(a){if(a.guest)Forge.show(a.n);else story(code(a.i,a.j));}
+ function greet(a){if(a.guest)startFight(a.n);else story(code(a.i,a.j));}
  function click(u,v){
   const a=nearest(u-.5,v+.05,cam.t<13?1.38:1.02);
   if(!a)return false;
@@ -118,5 +132,5 @@ const Residents=(()=>{
    return j<0?"":button("Thư hồi âm · "+tales(i)[j][0],"story:"+code(i,j),"list");
   }).join("");
  }
- return {list,patrols,advance,draw,marker,click,nearest,greet,story,journal,postcard};
+ return {list,patrols,still,advance,draw,marker,click,nearest,greet,story,journal,postcard};
 })();

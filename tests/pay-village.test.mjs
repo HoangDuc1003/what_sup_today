@@ -4,12 +4,12 @@ import fs from "node:fs";
 import vm from "node:vm";
 
 function world(){
- const env={PayWorld:{},PayAudio:{},PayMedia:{},sound(){}};
- const source=["payai/course","payai/library","payai/study","extension/regions","extension/terrain","extension/lobby","extension/companions","extension/forge","extension/stories","extension/residents"].map(file=>fs.readFileSync(new URL("../"+file+".js",import.meta.url),"utf8")).join("\n");
+ const env={PayAudio:{},PayMedia:{},sound(){}};
+ const source=["payai/course","payai/world","payai/library","payai/study","extension/regions","extension/terrain","extension/lobby","extension/companions","extension/forge","extension/stories","extension/residents"].map(file=>fs.readFileSync(new URL("../"+file+".js",import.meta.url),"utf8")).join("\n");
  return vm.runInNewContext(source+`
  defineHouses();
  const S={lead:Forge.id,forge:Forge.restore(),done:new Set()};
- ;({S,Forge,Companion,Residents,places:[plaza,...locations],VillageTales,PayCourse,PayLibrary,checkFloor,patchAt,route,titleFor})`,env);
+ ;({S,Forge,Companion,Residents,PayWorld,places:[plaza,...locations],VillageTales,PayCourse,PayLibrary,checkFloor,patchAt,route,titleFor})`,env);
 }
 test("Each resident has a reachable patrol separate from gifts, doors, tall grass and other patrols",()=>{
  const {Residents,places,VillageTales,PayCourse,checkFloor,patchAt,route,titleFor}=world();
@@ -45,6 +45,17 @@ test("Each resident has a reachable patrol separate from gifts, doors, tall gras
    assert.equal(steps.size,4,a.name);
   }
  }
+});
+test("Wild guests are drawn from the 150 species, all different, and change on the next visit",()=>{
+ const {Residents,PayWorld,places}=world();
+ const guests=zone=>Residents.patrols(zone).filter(a=>a.guest);
+ for(let zone=-1;zone<places.length-1;zone++)for(let visit=0;visit<20;visit++){
+  const met=guests(zone);
+  assert.equal(new Set(met.map(a=>a.n)).size,met.length);
+  for(const {n,name} of met)assert.ok(Number.isInteger(n)&&n>=1&&n<=150&&name===PayWorld.species[n]&&name);
+ }
+ const visits=new Set(Array.from({length:8},()=>guests(-1).map(a=>a.n).join()));
+ assert.ok(visits.size>6);
 });
 test("Charcadet progress is independent of Đốm, deduplicated and validated on restore",()=>{
  const {Forge,Companion,S,PayCourse,PayLibrary}=world();

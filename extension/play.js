@@ -5,6 +5,7 @@ const monster=(n,...args)=>n>=Companion.id?Companion.sprite(n,...args):PayWorld.
 const icon=(name,cls="")=>!withArt&&!/^(mini|mon|back)1000[1-8]$/.test(name)?"":`<canvas class="pixel ${cls}" aria-hidden="true" data-img="${name}"></canvas>`;
 const glyphs={coin:[558,160],shard:[133,135],stone:[158,135],ice:[108,135],gold:[483,185],ribbon:[83,362],mail:[33,244],berries:[8,278],bag2:[8,337],compass:[8,362],glasses:[533,185],case:[108,337],candy:[8,101]};
 function graphic(key){
+ if(key.startsWith("campus"))return frame("b",...plazaBuildings[+key.slice(6)].slice(2,6));
  if(key.startsWith("villager"))return frame("npc",9,+key.slice(8),16,24,"orange");
  if(key.startsWith("mon"))return monster(+key.slice(3));
  if(key.startsWith("back"))return monster(+key.slice(4),true);
@@ -30,7 +31,7 @@ const current=()=>PayCourse.tasks[goalIndex()];
 const palLevel=(n=S.lead)=>Math.min(100,5+Math.floor((S.exp[n]||0)/60));
 const evolved=(n=S.lead)=>n===Companion.id?n+S.buddy.form:n===Forge.id?n+S.forge.form:form(n,palLevel(n));
 const sound=n=>{if(!S.sound)return;const a=new Audio(SFX[n]);a.volume=.23;a.play().catch(()=>{});};
-let flash,cam={x:0,y:0,t:20},height=0,width=0,zoom=0,desired=1,held="",stepCount=0,fast=false,autoRun=false,walking=null,road=[],dest=null,x=24,y=17,face=0,trail=[23,17],prev=[23,17],direction=0,lastFrame=0,tagsKey="",contextKey="",tipTimer=0;
+let flash,cam={x:0,y:0,t:20},lens=20,shot=null,height=0,width=0,zoom=0,desired=1,held="",stepCount=0,fast=false,autoRun=false,walking=null,road=[],dest=null,x=24,y=17,face=0,trail=[23,17],prev=[23,17],direction=0,lastFrame=0,tagsKey="",contextKey="",tipTimer=0;
 function notify(message,ms=2200){
  $("message").textContent=message;$("message").classList.add("on");
  clearTimeout(flash);flash=setTimeout(()=>$("message").classList.remove("on"),ms);
@@ -44,7 +45,7 @@ function resize(){
  if(!width||!height)return;
  document.body.classList.toggle("short",short());
  if(zoom===0)desired=defaultScale();else desired=focusScale();
- cam.t=desired;tagsKey="";updateCamera(x,y,true);
+ lens=desired;tagsKey="";updateCamera(x,y,true);
 }
 const narrow=()=>width/height<.95;
 // Safari's toolbars leave an iPhone about 660px. The minimap and partner card make room, B and the dock still open them.
@@ -57,18 +58,29 @@ function setZoom(value){
 }
 function updateCamera(px,py,snap=false){
  const r=snap||S.calm?1:.24;
- cam.t=Math.abs(cam.t-desired)<.05?desired:cam.t+(desired-cam.t)*r;
- const t=cam.t;
+ lens=Math.abs(lens-desired)<.05?desired:lens+(desired-lens)*r;
+ const t=lens;
  const fit=defaultScale(),f=Math.min(1,Math.max(0,(t/fit-1)/.67));
  const center=inLobby?lobbyCenter():19.4;
  const tx=width/2-t*(24+f*(px+.5-24)),ty=height/2-t*(center+f*(py+.5-center))-lift();
- cam.x=Math.round(tx);cam.y=Math.round(ty+(inLobby&&!zoom?portraitOffset():0));
+ let goal={x:Math.round(tx),y:Math.round(ty+(inLobby&&!zoom?portraitOffset():0)),t};
+ if(shot){
+  goal=shot.to||goal;
+  const {from}=shot,p=!from||snap||S.calm?1:Math.min(1,(performance.now()-shot.at)/360),k=p*p*(3-2*p);
+  if(p<1)goal={x:from.x+(goal.x-from.x)*k,y:from.y+(goal.y-from.y)*k,t:from.t+(goal.t-from.t)*k};
+  else shot=shot.to&&{to:shot.to};
+ }
+ Object.assign(cam,goal);
+}
+// The branch map borrows the camera to frame the pressed building. Without a target it glides back to the player.
+function aim(to){
+ if(to||shot)shot={from:{...cam},at:performance.now(),to};
 }
 function overhead(tx,ty){return [Math.round(cam.x+tx*cam.t),Math.round(cam.y+ty*cam.t)];}
 function draw(t){
  requestAnimationFrame(draw);
  if(!width||!height||document.hidden||document.visibilityState!=="visible")return;
- if(modal.open&&lastFrame||!walking&&!held&&!road.length&&cam.t===desired&&t-lastFrame<75)return;
+ if(!shot?.from&&(modal.open&&lastFrame||!walking&&!held&&!road.length&&lens===desired&&t-lastFrame<75))return;
  lastFrame=t;
  if(!modal.open){
   if(walking&&t>=walking.at+walking.ms){walking=null;land();}
@@ -91,12 +103,8 @@ function draw(t){
   const item=art("ball");sprite(item,a,b-.04-(S.calm?0:Math.sin(t/360+j)*.065),.81);
  }
  const pals=[];
- if(inLobby)for(const [a,b,n] of [[6,13,1],[27,13,52],[42,12,7],[6,26,137],[26,27,77],[42,27,133]]){
-  pals.push([monster(n,false,true,(tempo+n)%2),a,b+.08,1]);
- }
+ for(const [a,b,n] of Residents.still())pals.push([monster(n,false,true,(tempo+n)%2),a,b+.08,1]);
  Residents.draw(t,pals);
- const [gx,gy,gw,gh]=scene().grass[0];
- pals.push([monster(loc().wild[1],false,true,tempo%2),gx+Math.floor(gw/2),gy+Math.floor(gh/2),1]);
  const dx=walking?trail[0]+(prev[0]-trail[0])*p:prev[0],dy=walking?trail[1]+(prev[1]-trail[1])*p:prev[1];
  const followerDir=Object.values(vectors).find(([a,b])=>trail[0]+a===prev[0]&&trail[1]+b===prev[1])?.[2]??face;
  const stride=walking&&!S.calm?Math.min(3,Math.floor(p*4)):0;
@@ -172,7 +180,7 @@ function locateTags(px,py){
  const guest=closest<0&&Residents.nearest(x,y,1.6);
  const c=closest>=0?String(closest):guest?guest.name:"";
  if(contextKey!==S.area+"/"+c){contextKey=S.area+"/"+c;
-  $("context").innerHTML=guest?`<button data-action="interact"><b>E</b> ${guest.name}</button>`:c?`<button data-action="${inLobby?"campus":"door"}:${c}"><b>E</b> ${inLobby?"Vào "+plazaLabel(+c):titleFor(S.area,scene().doors[c])}</button>`:"";
+  $("context").innerHTML=guest?`<button data-action="interact"><b>E</b> ${guest.name}</button>`:c?`<button data-action="${inLobby?"region":"door"}:${c}"><b>E</b> ${inLobby?"Vào "+plazaLabel(+c):titleFor(S.area,scene().doors[c])}</button>`:"";
  }
 }
 function goStep(nx,ny,t,auto){
@@ -215,7 +223,8 @@ function pickup(j){
 }
 function goDoor(j){
  if(inLobby)changeRegion(S.area);
- if(!withArt){visit(j);return;}
+ // A chapter unfolds at once. Shops and the other houses are still walked to.
+ if(!withArt||typeof loc().doors[j][2]==="number"){visit(j);return;}
  closePanel();const [a,b]=scene().doors[j];walkTo(a,b,()=>visit(j));
 }
 function toGrass(){
@@ -234,7 +243,7 @@ function canvasClick(e){
  const a=(e.clientX-cam.x)/cam.t,b=(e.clientY-cam.y)/cam.t;
  if(Residents.click(a,b))return;
  const d=inLobby?campusHit(a,b):scene().doors.findIndex(([x,y,k,h,ox=0])=>k==="travel"?Math.abs(a-x-1.5)<2&&Math.abs(b-y)<1.7:a>=x+ox-1.8&&a<=x+ox+2.8&&b>=y-(h<0?(k===2?8:4):h)-.1&&b<=y+.9);
- if(d>=0){if(inLobby)goCampus(d);else goDoor(d);return;}
+ if(d>=0){editState(()=>control((inLobby?"campus:":"door:")+d));return;}
  const j=scene().gifts.findIndex(([x,y],j)=>!S.taken.has(S.area+"-"+j)&&Math.abs(a-x-.5)<.72&&Math.abs(b-y-.5)<.85);
  if(j>=0){const [x,y]=scene().gifts[j];walkTo(x,y,()=>pickup(j));return;}
  const tx=Math.floor(a),ty=Math.floor(b);
@@ -245,7 +254,7 @@ function changeRegion(i){
  const saved=inLobby?readPlace():null;
  if(inLobby){inLobby=false;contextKey="";zoom=0;}
  if(!withArt){closePanel();S.area=(i+6)%6;S.seen.add(S.area);savePlace();desk();return;}
- stopWalk();closePanel();S.area=(i+6)%6;S.seen.add(S.area);[x,y]=saved?.area===S.area&&checkFloor(S.area,saved.x,saved.y)?[saved.x,saved.y]:loc().spawn;prev=[x-1,y];trail=prev;face=0;stepCount=0;syncPos();
+ shot=null;stopWalk();closePanel();S.area=(i+6)%6;S.seen.add(S.area);[x,y]=saved?.area===S.area&&checkFloor(S.area,saved.x,saved.y)?[saved.x,saved.y]:loc().spawn;prev=[x-1,y];trail=prev;face=0;stepCount=0;syncPos();
  makeLandscape(S.area);resize();hud();savePlace();$("message").classList.remove("on");
  if(!S.calm)$("wash").animate([{opacity:.88},{opacity:0}],{duration:380});
  sound("menu-1");

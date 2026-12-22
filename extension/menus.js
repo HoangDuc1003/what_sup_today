@@ -73,7 +73,7 @@ function settings(){
  panel("Điều khiển",`<p class="soft">Mỗi tab tiếp tục tiến độ học trên máy. Sao lưu trước khi xóa tiện ích hoặc đổi máy.</p>
  <div class="menu">${button(Daily.label(),"daily")}${button("Đồng bộ","sync")}${button("Xuất tiến độ","export")}${button("Nhập tiến độ","import")}${button("Phiên bản cũ","history","wide")}${button(zoom?"Toàn cảnh vùng":"Theo nhân vật","zoom")}${button("Toàn màn hình","full")}${button("Tên nhà "+(S.labels?"✓":"○"),"names")}${button("Âm thanh "+(S.sound?"✓":"○"),"audio")}${button("Giảm chuyển động "+(S.calm?"✓":"○"),"calm")}${button("Chọn Pokémon đầu","prof")}${button("Đến nhà của Hoàng","home")}${button("Ẩn nút","toggle")}</div>
  ${typeof PayWeb!=="undefined"?PayWeb.links():""}
- <h3>Chơi nhanh</h3><p>Chạm vào nhà hoặc đường đi để tự di chuyển. Chạm vào người có dấu ! để nhận việc, dấu ✓ để nghe hồi âm hoặc Pokémon để xem Lò giáp. Dùng WASD hoặc phím mũi tên, giữ Shift để chạy. E hoặc Z để tương tác. Vào bãi cỏ để đấu. Nút A trên điện thoại tương đương phím E.</p>
+ <h3>Chơi nhanh</h3><p>Chạm vào nhà để bung nhánh bài học, chạm vào đường để tự đi. Ở sảnh, đi vào cửa hoặc nhấn E trước cửa để vào vùng. Chạm vào người có dấu ! để nhận việc, dấu ✓ để nghe hồi âm. Chạm vào Pokémon đang đi dạo để đấu luyện. Mỗi lần vào vùng sẽ gặp những con khác nhau trong 150 loài. Dùng WASD hoặc phím mũi tên, giữ Shift để chạy. E hoặc Z để tương tác. Vào bãi cỏ để đấu. Nút A trên điện thoại tương đương phím E.</p>
  <p>B mở bản đồ nhỏ thành bản đồ lớn. Dùng 1–6 chuyển vùng, + và − để đổi góc nhìn. H ẩn hoặc hiện nút, F bật toàn màn hình. M mở bảng này. Esc quay lại.</p>
  <details><summary>Nguồn hình ảnh và âm thanh</summary><p>PayAI dùng ảnh gốc FireRed / LeafGreen từ bộ tệp bạn cung cấp. Sprite đi bộ của DarkusShadow. Xem nguồn trong Lò giáp. Tên người trích xuất được lưu trong bảng ảnh. Hiệu ứng đòn đánh của wormintheworks. Âm thanh CC0 từ Ninja Adventure. Mỗi khu, bài tập và quy tắc thưởng được thiết kế cho PayAI.</p></details>`,"settings");
 }
@@ -192,11 +192,11 @@ function profile(){
 const shuffle=values=>{const a=[...values];for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[k],a[j]]=[a[j],a[k]];}return a;};
 function answers(options,key){return `<div class="answers">${options.map((v,i)=>button(`<b>${i+1}</b> ${v}`,key+":"+i)).join("")}</div>`;}
 let fight;
-function startFight(){
+function startFight(met){
  stepCount=0;
  if(!S.hp){heal();return;}
  const pool=loc().wild.filter(n=>!S.owned.includes(n)),max=3+Math.floor(S.area/2);
- const enemy=shuffle(pool.length?pool:loc().wild)[0];
+ const enemy=met||shuffle(pool.length?pool:loc().wild)[0];
  fight={...Forge.powers(evolved()),n:enemy,max,hp:max,idx:0,bank:shuffle(PayQuestions.filter(q=>q.site===S.area)),gain:0};
  sound("alert");battleMenu();
 }
@@ -268,7 +268,7 @@ function actions(key,value,n){
  case "stories":Residents.journal(n);return;
  case "story":Residents.story(n);return;
  case "lobby":enterLobby(!inLobby);return;
- case "campus":goCampus(n);return;
+ case "campus":sound("menu-1");PayTree.open("r"+n);return;
  case "current":taskPanel(goalIndex());return;
  case "quests":quests();return;
  case "schedule":schedulePanel();return;

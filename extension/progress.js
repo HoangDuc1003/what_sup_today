@@ -29,9 +29,10 @@ function readPlace(){
  }catch{}
  return {area:0};
 }
+// From the plaza only the chosen region is kept, and only when it changed, so the spot inside a region survives.
 function savePlace(){
- if(inLobby||document.hidden)return;
- try{localStorage.setItem(PLACE_KEY,JSON.stringify(withArt?{area:S.area,x,y}:{area:S.area}));}catch{}
+ if(document.hidden||inLobby&&readPlace().area===S.area)return;
+ try{localStorage.setItem(PLACE_KEY,JSON.stringify(withArt&&!inLobby?{area:S.area,x,y}:{area:S.area}));}catch{}
 }
 function packed(s=S){
  const {area,...rest}=s;
