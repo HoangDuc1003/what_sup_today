@@ -12,7 +12,7 @@ const withPack=read("payai/web.js")+`\nPayWeb.loadMap=async()=>{Object.assign(Pa
 export async function checkBranches(browser,origin,artifacts){
  await Promise.all([false,true].map(async art=>{for(const [width,height] of [[1440,900],[1024,768],[390,664],[750,342]]){
   const phone=width===390||height===342,name=`${art?"map":"drawing"}-${width}x${height}`;
-  const context=await browser.newContext({viewport:{width,height},isMobile:phone,hasTouch:phone,reducedMotion:"reduce"});
+  const context=await browser.newContext({viewport:{width,height},isMobile:phone,hasTouch:phone,deviceScaleFactor:phone?3:1,reducedMotion:"reduce"});
   const page=await context.newPage(),errors=[];
   page.setDefaultTimeout(5000);page.on("pageerror",e=>errors.push(e.message));
   await page.route("**/*",route=>{
@@ -36,7 +36,8 @@ export async function checkBranches(browser,origin,artifacts){
    assert.deepEqual(await page.evaluate(()=>{
     const bad=[];
     for(const r of [0,2,3,4,5,1]){
-     changeRegion(r);const coins=[...document.querySelectorAll("#tags .node")];
+     changeRegion(r);const coins=[...document.querySelectorAll("#tags .node")],dots=parseFloat(document.body.style.getPropertyValue("--px"))*devicePixelRatio;
+     if(Math.abs(dots-Math.round(dots))>.01)bad.push(r+": "+dots+" screen dots to a sprite pixel");
      if(coins.length!==12)bad.push(r+": "+coins.length);
      for(const e of coins){
       const q=e.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,[a,b]=loc().nodes[e.dataset.at],[u,v]=overhead(a+.5,b+.5);
@@ -45,9 +46,9 @@ export async function checkBranches(browser,origin,artifacts){
     }
     return bad;
    }),[],name);
-   // The coin with the gold halo is this region's first lesson in the shared list of next steps.
-   const [halo,first]=await page.evaluate(()=>[document.querySelector("#tags .node.next")?.dataset.id,nextSteps().map(n=>n.action.split(":")[1]).find(id=>PayStudy.tasks.get(id)?.site===S.area)]);
-   assert.equal(halo,first,name);
+   // The coin in yellow corners is this region's first lesson in the shared list of next steps.
+   const [marked,first]=await page.evaluate(()=>[document.querySelector("#tags .node.next")?.dataset.id,nextSteps().map(n=>n.action.split(":")[1]).find(id=>PayStudy.tasks.get(id)?.site===S.area)]);
+   assert.equal(marked,first,name);
    // The house is the root of its branch.
    const [hx,hy]=await page.evaluate(()=>{const [a,b,,h]=loc().doors[1];return overhead(a+.5,b-h/2);});
    await page.mouse.click(hx,hy);
@@ -59,10 +60,11 @@ export async function checkBranches(browser,origin,artifacts){
    assert.equal(await page.evaluate(()=>getComputedStyle($("hud")).visibility),"hidden");
   }else{assert.equal(await page.locator("#window .limbs>li").count(),3);await tap(at("c5"));}
   await tap(lesson);
-  const steps=await page.evaluate(()=>[...modal.querySelectorAll(".kid,.stem")].map(e=>e.textContent));
-  assert.equal(steps.length,6);["Đoán thử","Xem mẫu","Tự làm","Kiểm chứng","Giảng lại","Đào sâu"].forEach((step,i)=>assert.ok(steps[i].includes(step)));
-  const hard=steps.map(text=>text.split("●").length-1);assert.deepEqual(hard,[1,1,2,3,3,4],"from easy to hard");
-  assert.deepEqual(await page.evaluate(()=>[...modal.querySelectorAll(".lv i")].filter(e=>{const dots=e.getBoundingClientRect(),name=e.closest(".lv").parentElement.getBoundingClientRect();return dots.height>20||dots.top<name.top-1||dots.bottom>name.bottom+1;}).map(e=>e.parentElement.textContent)),[],name+" the dots stand beside their step");
+  const steps=await page.evaluate(()=>[...modal.querySelectorAll(".kid,.stem")].map(e=>[e.textContent,e.querySelectorAll(".lv .on").length]));
+  assert.equal(steps.length,6);["Đoán thử","Xem mẫu","Tự làm","Kiểm chứng","Giảng lại","Đào sâu"].forEach((step,i)=>assert.ok(steps[i][0].includes(`${i+1}. ${step}`)));
+  assert.deepEqual(steps.map(([,lit])=>lit),[1,1,2,3,3,4],"from easy to hard");
+  assert.equal(await page.locator("#window .disc .icon").count(),6);assert.equal(await page.locator('.px [fill="undefined"]').count(),0,"every letter of a sprite has a colour");
+  assert.deepEqual(await page.evaluate(()=>[...modal.querySelectorAll(".lv svg")].filter(e=>{const dots=e.getBoundingClientRect(),name=e.closest(".lv").parentElement.getBoundingClientRect();return dots.height>20||dots.top<name.top-1||dots.bottom>name.bottom+1;}).map(e=>e.parentElement.textContent)),[],name+" the dots stand beside their step");
   if(art)assert.deepEqual(await page.evaluate(()=>{
    const box=e=>e.getBoundingClientRect(),hit=(p,q)=>Math.min(p.right,q.right)-Math.max(p.left,q.left)>1&&Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top)>1;
    const parts=[...modal.querySelectorAll(".kid")].map(k=>[...k.children].map(box)),edge=[...modal.querySelectorAll(".treeBar>*,.cap button,.slate,.node[aria-expanded=true]")].map(box);

@@ -6,7 +6,7 @@ const PayTree=(()=>{
  const B=PayBranches,{tasks,weeks}=PayCourse,byId=PayStudy.tasks;
  const V={r:-1,c:0,t:"",leaf:"",hint:{},deep:{}};
  const leaves=[["guess","Đoán thử","Ghi dự đoán trước khi xem gì",1],["hint","Xem mẫu","Mở từng gợi ý hoặc cả bài mẫu",1],["build","Tự làm","Dựng trên máy của bạn",2],["verify","Kiểm chứng","Thử làm hỏng, lưu kết quả chạy",3],["teach","Giảng lại","Tự trả lời rồi mới xem đáp án",3],["deep","Đào sâu","Rẽ sang kiến thức liên quan",4]];
- const level=n=>`<span class="lv d${n}"><i aria-hidden="true">${"●".repeat(n)+"○".repeat(4-n)}</i> ${["Dễ","Vừa","Khó","Nâng cao"][n-1]}</span>`;
+ const level=n=>`<span class="lv d${n}"><svg viewBox="0 0 15 3" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${[0,1,2,3].map(i=>`<path class="${i<n?"on":""}" d="M${4*i} 0h3v3h-3z"/>`).join("")}</svg> ${["Dễ","Vừa","Khó","Nâng cao"][n-1]}</span>`;
  const opened=()=>modal.open&&modal.classList.contains("branch");
  const small=matchMedia("(max-width:1239px),(max-height:530px)");
  const esc=escapeText,part=s=>modal.querySelector(s);
@@ -34,6 +34,43 @@ const PayTree=(()=>{
   if(S.done.has(i))return ["✓ Đã xong"];
   return S.learning.records[t.id]?["◆ Đang khám phá"]:["◇ Chưa mở","pre"];
  }
+
+ /* Lessons and steps are pixel sprites, lit from the top left like those of the maps.
+    A letter is a colour, a dot stays empty, equal letters side by side become one rectangle. */
+ const tint={K:"#182038",W:"#f8f8f8",Y:"#f8d848",y:"#fff0a0",O:"#d89020",G:"#b8c4d0",g:"#788ca0",B:"#4080d0",b:"#285098",P:"#f07090",p:"#ffc0d0",R:"#e84838",r:"#a02030",M:"#90f0c8",m:"#48b890",L:"#e8fcff",U:"#70d0f8",u:"#3080c8",T:"#b87840",t:"#805028",Z:"#0a152659",
+  1:"var(--l)",2:"var(--c)",3:"var(--d)",4:"var(--el)",5:"var(--e)",6:"var(--ed)",7:"var(--fl)",8:"var(--f)",9:"var(--fd)"};
+ function pixels(rows,cls){
+  const runs={};
+  rows.forEach((row,y)=>{for(const {0:run,index:x} of row.matchAll(/([^.])\1*/g))runs[run[0]]=(runs[run[0]]||"")+`M${x} ${y}h${run.length}v1h-${run.length}z`;});
+  return `<svg class="px ${cls}" style="--w:${rows[0].length};--h:${rows.length}" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${Object.entries(runs).map(([c,d])=>`<path fill="${tint[c]}" d="${d}"/>`).join("")}</svg>`;
+ }
+ // A coin with its thickness and shadow. The first p percent of its rim are lit, clockwise from the top.
+ function coin(n,rim,p=100){
+  const c=(n-1)/2,r=n/2+.1,face=r-1-rim;
+  return pixels(Array.from({length:n+4},(_,y)=>Array.from({length:n},(_,x)=>{
+   const u=x-c,v=y-c,d=Math.hypot(u,v),low=Math.hypot(u,v-2),slant=(u+v)/n;
+   if(d<=face)return d>face-1.6&&Math.abs(slant)>.2?slant<0?"7":"9":"8";
+   if(d<=r-1)return ((Math.atan2(u,-v)/Math.PI*50+100)%100<p?"213":"546")[slant<-.38?1:slant>.38?2:0];
+   if(v>0&&low<=r-1)return "3";
+   return Math.min(d,low,Math.hypot(u,v-1))<=r?"K":Math.hypot(u*1.1,(v-c+1)*2.6)<=c+1?"Z":".";
+  }).join("")),"coin");
+ }
+ const sprites={
+  guess:"....KKKK.... ..KKyyYYKK.. .KyWWYYYYOK. .KyWYYYYYOK. KyWYYYYYYYOK KyYYYYYYYYOK KYYYYYYYYOOK .KYYYYYYOOK. ..KOYYYOOK.. ...KGGGgK... ...KWGGgK... ....KKKK....",
+  hint:"............ .KKKK..KKKK. KWWWWKKWWWWK KWggWGGWggWK KWWWWGGWWWWK KWggWGGWggWK KWWWWGGWWWWK KWggWGGWggWK KWWWWGGWWWWK KBBBBGGBBBBK .KKKKbbKKKK. .....KK.....",
+  build:".KKKKKKKK... KGWWWGGGgKK. KGGGGGGGggGK KgGGGGGggggK .KKKKTTKKKK. ....KTtK.... ....KTtK.... ....KTtK.... ....KTtK.... ....KTtK.... ....KttK.... ....KKKK....",
+  verify:"...KKKKKK... ...KWWGGK... ....KWGK.... ....KWGK.... ....KWGK.... ...KWWWGK... ...KWWWGK... ..KPpPPPrK.. ..KpPPPPrK.. .KpPPpPPPrK. .KPPPPPPrrK. .KKKKKKKKKK.",
+  teach:"............ .KKKKKKKKKK. KWWWWWWWWWWK KWWWWWWWWWGK KWggWggWggGK KWggWggWggGK KWWWWWWWWWGK KWGGGGGGGGGK .KKKWWKKKKK. ...KWWK..... ...KWK...... ...KK.......",
+  deep:"............ ..KKKKKKKK.. .KLWLUUUUuK. KLWLLUUUUuuK KLLLLUUUuuuK KUUUUUUuuuuK .KULUUUuuuK. ..KULUUuuK.. ...KUUUuK... ....KUuK.... .....KK..... ............",
+  "✓":"..KKKKK.. .KMMMMMK. KMMMMMKMK KMMMMKKMK KMKMKKMMK KMKKKMMMK KmMKMMMmK .KmmmmmK. ..KKKKK..",
+  "★":".....K..... ....KyK.... ....KyK.... KKKKyYYKKKK KyyyYYYYYOK .KyYYYYYOK. ..KYYYYOK.. ..KYYYYOK.. .KYYOKYYOK. .KYOK.KYOK. .KKK...KKK.",
+  "↻":"...KKKKK... ..KRRRRRK.. .KRRWWWRRK. KRRWRRRWWWK KRWRRRRWWWK KRWRRRWWWWK KRWRRRRRRrK KRRWRRRWRrK .KRRWWWRrK. ..KrrrrrK.. ...KKKKK...",
+  down:"KKKKKKKKKKKKK KyyyYYYYYYYOK .KyYYYYYYYOK. ..KYYYYYYOK.. ...KYYYYOK... ....KYYOK.... .....KOK..... ......K......",
+  shine:"..W.. ..W.. WWWWW ..W.. ..W.."};
+ const sprite=(name,cls)=>pixels(sprites[name].split(" "),cls);
+ // Four corners around the lesson or step that asks for attention, in two frames.
+ const corners=n=>`<svg class="px aim" style="--w:${n};--h:${n}" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${[2,3].map(o=>`<g>${[0,90,180,270].map(a=>`<path transform="rotate(${a} ${n/2} ${n/2})" d="M-${o} -${o}h6v2h-4v4h-2z"/>`).join("")}</g>`).join("")}</svg>`;
+ const disc=(s,lv,done,on)=>`<b class="disc d${lv}">${coin(22,2)}${sprite(s,"icon")}${on?corners(22):""}${done?sprite("✓","badge"):""}</b>`;
 
  /* Buildings: original pixel art on a 32 × 28 grid */
  const art=[
@@ -120,19 +157,29 @@ const PayTree=(()=>{
  // What is on record, in percent: a guess, a run and its check, then teaching it back.
  const share=t=>{const R=S.learning.records[t.id];return B.known(S,t)?100:(R?.guess?25:0)+(S.proof[taskIndex(t)]?50:0)+(R?.rep?.step>0?25:0)||(R?8:0);};
  function nodes(r,j,depth){ // depth is given in the dialog only, where the open lesson unfolds
-  const next=goal();
-  return locations[r].nodes.slice(j*4,j*4+4).map(([,,name],i)=>{
+  const next=goal(),all=locations[r].nodes;
+  return all.slice(j*4,j*4+4).map(([x,y,name],i)=>{
    const at=j*4+i,t=tasks[r*12+at],open=depth!==undefined&&V.t===t.id,[state,late]=lessonState(t),known=B.known(S,t);
-   return `<button type="button" class="node b${j} ${B.proven(S,t)?"gold":known?"done":""} ${late==="due"?"due":""} ${t===next&&!open?"next":""}" style="--p:${share(t)}" data-at="${at}" data-id="${t.id}" data-action="branch:${t.id}" title="${B.code(t)} · ${esc(t.name)}" aria-expanded="${open}"><b>${i+1}</b>${known||late==="due"?`<i aria-hidden="true">${state[0]}</i>`:""}<span>${name}<em>, ${B.code(t)}, ${state.slice(2)}${t===next?", bài gợi ý":""}</em></span></button>${open?fan(t,j,depth):""}`;
+   const gold=B.proven(S,t),due=late==="due",first=t===next&&!open;
+   // The arrow needs free ground: it must not cover the lesson above.
+   const arrow=first&&!all.some(([a,b])=>b<y&&y-b<5&&Math.abs(a-x)<3);
+   return `<button type="button" class="node b${j} ${gold?"gold":known?"done":""} ${due?"due":""} ${first?"next":""}" data-at="${at}" data-id="${t.id}" data-action="branch:${t.id}" title="${B.code(t)} · ${esc(t.name)}" aria-expanded="${open}">${coin(20,3,share(t))}<b>${i+1}</b>${gold?sprite("shine","shine"):""}${open||due||first?corners(20):""}${known||due?sprite(state[0],"badge"):""}${arrow?sprite("down","down"):""}<span>${name}<em>, ${B.code(t)}, ${state.slice(2)}${t===next?", bài gợi ý":""}</em></span></button>${open?fan(t,j,depth):""}`;
   }).join("");
  }
+ // Square beads lead from the lesson to a step. Once the step is done they close up into a golden line.
+ function ray(x,y,state){
+  const n=Math.round(Math.hypot(x,y)/(state==="got"?1.4:6)),box=(x,y,w,h)=>`M${x} ${y}h${w}v${h}h-${w}z`;
+  const beads=Array.from({length:n},(_,i)=>{const s=(i+1)/(n+1);return [Math.round(x*s*(.6+.4*s))-1,Math.round(y*s*(2-s))-1];}),fill=list=>list.map(([x,y])=>box(x,y,2,2)).join("");
+  return `<g class="${state}"><path d="${beads.map(([x,y])=>box(x-1,y,4,2)+box(x,y-1,2,4)).join("")}"/><path d="${fill(beads)}"/>${state==="next"?[0,1,2].map(j=>`<path style="--j:${j}" d="${fill(beads.filter((_,i)=>i%3===j))}"/>`).join(""):""}</g>`;
+ }
  function fan(t,j,depth){
-  const v=part(".view").getBoundingClientRect(),got=gained(t),k=v.height<330?44:54,dx=Math.min(168,(v.width-8)/3),dy=Math.min(124,v.height/2-k/2-50);
+  const v=part(".view").getBoundingClientRect(),got=gained(t),px=v.height<480?2:3,k=22*px,dx=Math.min(168,(v.width-8)/3),dy=Math.min(124,v.height/2-k/2-50);
   const next=leaves.findIndex(([s])=>!got[s]),had=V.had?.[0]===t.id?V.had[1]:got;
   V.had=[t.id,got];V.fan=[dx+62,dy+k/2+50];
-  const at=leaves.map((l,i)=>[Math.round((i%3-1)*dx),Math.round((i<3?-dy:dy)*(i%3===1?1:.8))]),state=i=>got[leaves[i][0]]?"got":i===next?"next":"";
-  return `<div class="fan b${j} ${depth===3?"new":""}" data-at="${taskIndex(t)%12}" role="group" aria-label="Sáu bước từ dễ đến khó" style="--k:${k}px;--w:${Math.floor(dx-4)}px"><svg aria-hidden="true" focusable="false">${at.map(([x,y],i)=>{const d=`d="M0 0Q${Math.round(x*.3)} ${y} ${x} ${y}"`;return `<g class="${state(i)}" style="--i:${i}"><path pathLength="1" ${d}/><path pathLength="1" ${d}/>${i===next?`<path ${d}/>`:""}</g>`;}).join("")}</svg>${leaves.map(([s,name,,lv],i)=>
-   `<button type="button" class="kid ${i<3?"up":""} ${state(i)} ${got[s]&&!had[s]?"won":""}" style="--x:${at[i][0]}px;--y:${at[i][1]}px;--i:${i}" data-action="leaf:${s}" data-id="l-${s}" aria-expanded="${V.leaf===s}"><b class="d${lv}">${svg(s)}${got[s]?'<i aria-hidden="true">✓</i>':""}</b><span><strong>${i+1}. ${name}</strong>${level(lv)}${got[s]?"<em>, đã làm</em>":""}</span></button>`).join("")}</div>`;
+  // Places in sprite pixels, so a step never sits between two of them.
+  const at=leaves.map((l,i)=>[Math.round((i%3-1)*dx/px),Math.round((i<3?-dy:dy)*(i%3===1?1:.8)/px)]),state=i=>got[leaves[i][0]]?"got":i===next?"next":"";
+  return `<div class="fan b${j} ${depth===3?"new":""}" data-at="${taskIndex(t)%12}" role="group" aria-label="Sáu bước từ dễ đến khó" style="--px:${px}px;--room:${Math.floor(dx-4)}px"><svg class="rays" viewBox="0 0 1 1" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${at.map((p,i)=>ray(...p,state(i))).join("")}</svg>${leaves.map(([s,name,,lv],i)=>
+   `<button type="button" class="kid ${i<3?"up":""} ${state(i)} ${got[s]&&!had[s]?"won":""}" style="--x:${at[i][0]*px}px;--y:${at[i][1]*px}px;--i:${i}" data-action="leaf:${s}" data-id="l-${s}" aria-expanded="${V.leaf===s}">${disc(s,lv,got[s],i===next||V.leaf===s)}<span><strong>${i+1}. ${name}</strong>${level(lv)}${got[s]?"<em>, đã làm</em>":""}</span></button>`).join("")}</div>`;
  }
  function chart(depth){
   const t=byId.get(V.t),card=part(".slate"),top=card.scrollTop;
@@ -179,8 +226,12 @@ const PayTree=(()=>{
    const [a,b,,h,dx=0]=l.doors[e.dataset.door],at=put(e,overhead(a+.5+dx,b-h+.06));
    e.hidden=off(...at,92)||under(at[0],at[1]-34);
   }
+  // A sprite pixel is as large as a map pixel, about two on the whole map, and a whole number of screen dots.
+  const dots=devicePixelRatio,size=Math.max(1.4,Math.min(cam.t*.09,Math.max(2,cam.t/16))),px=Math.max(1.3,Math.round(size*dots)/dots);
+  document.body.style.setProperty("--px",px+"px");
   document.body.classList.toggle("named",cam.t>=17);
-  document.body.style.setProperty("--n",Math.round(Math.max(cam.t<9?24:26,Math.min(46,cam.t*1.62)))+"px");
+  // No room for a lesson's name between two coins three tiles apart: it waits for the pointer or the player.
+  document.body.classList.toggle("tight",cam.t*3<px*23+17);
  }
 
  function limbs(r,depth){
@@ -208,7 +259,7 @@ const PayTree=(()=>{
   return `<div class="spray ${depth===3?"new":""}"><div class="sheet"><h3>${esc(t.name)}</h3><small>${locations[t.site].name} › C${t.n} › ${B.code(t)}</small>
   ${before(t)}
   ${leaves.map(([k,name,sub,lv],j)=>{const open=V.leaf===k;
-   return `<section class="leaf"><button type="button" class="stem" data-action="leaf:${k}" data-id="l-${k}" aria-expanded="${open}"><i class="${got[k]?"got":""}">${got[k]?"✓":j+1}</i><span><b>${name}</b> ${level(lv)}<small>${sub}</small></span></button>${open?`<div class="leafBody">${body[k](t,R,i)}</div>`:""}</section>`;}).join("")}
+   return `<section class="leaf"><button type="button" class="stem" data-action="leaf:${k}" data-id="l-${k}" aria-expanded="${open}">${disc(k,lv,got[k],open)}<span><b>${j+1}. ${name}</b> ${level(lv)}${got[k]?"<em>, đã làm</em>":""}<small>${sub}</small></span></button>${open?`<div class="leafBody">${body[k](t,R,i)}</div>`:""}</section>`;}).join("")}
   ${finish(t,i)}</div></div>`;
  }
  const table=rows=>`<div class="scroll" tabindex="0" role="group" aria-label="Bảng mẫu"><table><tr>${rows[0].map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${rows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
@@ -252,19 +303,21 @@ const PayTree=(()=>{
    return rows.map(([a,b,u,n])=>`<div class="slab"><b>${esc(a)}</b><p>${esc(b)}</p><p>${linkOut("Tài liệu gốc",u)}</p>${n?`<div class="picks">${key("Mở bài học","node:"+n.id)}${n.tasks.filter(o=>o.n!==t.n).slice(0,2).map(o=>key(`Cũng dùng ở ${B.code(o)} · ${esc(o.name)}`,"go:"+o.id)).join("")}</div>`:""}</div>`).join("")+"<p><small>Không tính vào điều kiện hoàn thành.</small></p>";
   }
  };
- // Connector curves of the four-column layout.
+ // Connector pipes of the four-column layout.
  function wire(){
   const svg=part(".wires");svg.innerHTML="";
   if(V.r<0||small.matches)return;
   const g=part(".grove"),o=g.getBoundingClientRect(),on=e=>e.getAttribute("aria-expanded")==="true";
   // A column may still be gliding in. Draw to the place where it stops.
   const still=e=>{const b=e.getBoundingClientRect(),n=e.closest(".new"),dx=n?parseFloat(getComputedStyle(n).translate)||0:0;return {l:b.left-o.left-dx,r:b.right-o.left-dx,y:b.top-o.top+b.height/2};};
-  const join=(a,b,lit)=>{const m=(a.r+b.l)/2;return `<path pathLength="1" class="${lit?"on":""}" d="M${a.r} ${a.y}C${m} ${a.y} ${m} ${b.y} ${b.l} ${b.y}"/>`;};
+  const join=(a,b,lit)=>{const m=Math.round((a.r+b.l)/2);return `<path pathLength="1" class="${lit?"on":""}" d="M${a.r} ${a.y}H${m}V${b.y}H${b.l}"/>`;};
   const knots=s=>[...modal.querySelectorAll(s+">li>.knot")],ch=knots(".limbs"),ts=knots(".twigs"),sheet=part(".sheet");
   const gap=Math.min(56,Math.max(20,innerWidth*.036)),from={r:gap+208,y:o.height/2+(V.r-2.5)*step(g)};
-  let out=ch.map(e=>join(from,still(e),on(e))).join("");
+  // Pipes of one column share their first stretch, so the lit one is drawn last.
+  const pipes=(a,list)=>[...list].sort((p,q)=>on(p)-on(q)).map(e=>join(a,still(e),on(e))).join("");
+  let out=pipes(from,ch);
   const c=ch.find(on),t=ts.find(on);
-  if(c)out+=ts.map(e=>join(still(c),still(e),on(e))).join("");
+  if(c)out+=pipes(still(c),ts);
   if(t&&sheet){const b=still(sheet);b.y=Math.max(40,Math.min(o.height-40,still(t).y));out+=join(still(t),b,true);}
   svg.innerHTML=out;
  }

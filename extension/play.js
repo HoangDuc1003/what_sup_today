@@ -77,7 +77,7 @@ function aim(to){
  if(to||shot)shot={from:{...cam},at:performance.now(),to};
 }
 // Each branch runs from its chapter's door through its four lessons, along ground the player can walk.
-const inks=["#ff8f6b","#5cc4ff","#c9a0ff"],roads=new Map();
+const roads=new Map(),inks=[["#ffa880","#f87850","#b04428"],["#88d4ff","#48a8f8","#2060b0"],["#d0a8ff","#a880f8","#6038b0"]]; // light, body, shade: --l, --c, --d in branch.css
 function branchRoad(i,j){ // four stretches, one up to each lesson
  const key=i*3+j;
  if(!roads.has(key)){
@@ -86,22 +86,37 @@ function branchRoad(i,j){ // four stretches, one up to each lesson
  }
  return roads.get(key);
 }
-// Dots lead to a new lesson, a solid line to one that has been opened. A light runs from the house to the last lesson.
-function drawBranches(t){
- const gap=cam.t<15?16:8,w=cam.t<15?6:cam.t>30?2.6:3.6;
- ctx.save();ctx.lineCap=ctx.lineJoin="round";
- for(let j=0;j<3;j++){
-  const all=new Path2D(),trod=new Path2D(),o=8+(j-1)*3;let length=60;
-  for(const [i,way] of branchRoad(S.area,j).entries())for(const [k,[a,b]] of way.entries()){
-   all[i||k?"lineTo":"moveTo"](a*16+o,b*16+o);length+=k&&16;
-   if(PayTree.share(taskFor(S.area,j*4+i)))trod[k?"lineTo":"moveTo"](a*16+o,b*16+o);
+// Stones lead to a lesson still ahead, a paved line to one that has been opened. They are drawn once, at map
+// size, so their pixels are the map's own. A phone shrinks the map, there they are twice as thick.
+let paths={};
+function branchPaths(){
+ const q=cam.t<15?2:1,seen=Array.from({length:12},(_,k)=>PayTree.share(taskFor(S.area,k))>0),key=[S.area,q,...seen].join();
+ if(paths.key===key)return paths;
+ const art=getCanvas(768,640),g=art.getContext("2d"),lines=[];
+ for(const [j,[light,body,shade]] of inks.entries()){
+  const o=8+(j-1)*3,ways=branchRoad(S.area,j).map(way=>way.map(([a,b])=>[a*16+o,b*16+o])),box=(ink,x,y,w,h)=>{g.fillStyle=ink;g.fillRect(x,y,w*q,h*q);};
+  for(const [ink,near,far] of [["#182038",3,3],[shade,2,2],[light,2,1],[body,1,1]])for(const [i,way] of ways.entries())if(seen[j*4+i])
+   for(let k=1;k<way.length;k++){const [[x,y],[u,v]]=[way[k-1],way[k]];box(ink,Math.min(x,u)-near*q,Math.min(y,v)-near*q,Math.abs(x-u)/q+near+far,Math.abs(y-v)/q+near+far);}
+  const line=ways.flatMap((way,i)=>way.slice(1).flatMap(([x,y],k)=>[...q>1?[]:[[(x+way[k][0])/2,(y+way[k][1])/2]],[x,y]].map(([x,y])=>[x,y,seen[j*4+i]])));
+  for(const [x,y,done] of line)if(!done){
+   box("#182038",x-3*q,y-2*q,6,4);box("#182038",x-2*q,y-3*q,4,6);box(body,x-2*q,y-2*q,4,4);
+   box(light,x-2*q,y-2*q,3,1);box(light,x-2*q,y-2*q,1,3);box(shade,x-q,y+q,3,1);box(shade,x+q,y-q,1,3);
   }
-  const line=(path,ink,wide,dash=[],at=0)=>{ctx.strokeStyle=ink;ctx.lineWidth=wide;ctx.setLineDash(dash);ctx.lineDashOffset=-at;ctx.stroke(path);};
-  line(all,"#13213b",w+2.4,[0,gap]);line(all,inks[j],w,[0,gap]);
-  line(trod,"#13213b",w+2.4);line(trod,inks[j],w);line(trod,"#fffb",w*.3);
-  if(!S.calm)line(all,"#fff",w*.7,[5,length],(t/11+j*140)%length);
+  lines.push(line);
  }
- ctx.restore();
+ return paths={key,art,lines,q};
+}
+// A light hops from the house to the last lesson.
+function drawBranches(t){
+ const {art,lines,q}=branchPaths();
+ ctx.drawImage(art,0,0);
+ if(S.calm)return;
+ ctx.fillStyle="#fff";
+ for(const [j,line] of lines.entries()){
+  const at=Math.floor(t/(q*70)+j*14)%(line.length+16);
+  for(const k of [0,1,2])if(line[at-k]){ctx.globalAlpha=1-.3*k;ctx.fillRect(line[at-k][0]-2*q,line[at-k][1]-2*q,4*q,4*q);}
+ }
+ ctx.globalAlpha=1;
 }
 const nodeAt=(x,y)=>inLobby?-1:loc().nodes.findIndex(([a,b])=>Math.abs(x-a)+Math.abs(y-b)<=1);
 function overhead(tx,ty){return [Math.round(cam.x+tx*cam.t),Math.round(cam.y+ty*cam.t)];}
@@ -298,7 +313,7 @@ function changeRegion(i){
  const legend=Residents.legend();if(legend)notify(`${species[legend]} huyền thoại đang ở ${loc().name}!`);
  if(!S.calm){
   $("wash").animate([{opacity:.88},{opacity:0}],{duration:380});
-  for(const e of $("tags").querySelectorAll(".node"))e.animate([{scale:0},{scale:1.25,offset:.7},{scale:1}],{duration:380,delay:200+e.dataset.at%4*90,fill:"backwards"});
+  for(const e of $("tags").querySelectorAll(".node"))e.animate([{scale:0},{scale:1.25,offset:.7},{scale:1}],{duration:380,delay:200+e.dataset.at%4*90,easing:"steps(7)",fill:"backwards"});
  }
  sound("menu-1");
 }

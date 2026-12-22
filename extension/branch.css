@@ -11,10 +11,10 @@
 :is(#desk,#window) .grove .region{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;width:236px;padding:0;text-align:center;transition:left .5s,top .5s,width .5s;z-index:2}
 :is(#desk,#window) .grove .region:is(:hover,:active){translate:-50% -50%;background:none;color:inherit}
 :is(#desk,#window) .grove .region svg{display:block;width:168px;height:auto;margin:0 auto -8px;filter:drop-shadow(0 5px 0 #0003)}
-:is(#desk,#window) .grove .region>span{display:block;background:#101e35;border:3px solid #fff;border-radius:12px;padding:8px 12px 9px;line-height:1.32;box-shadow:0 4px 0 #0a152699}
+:is(#desk,#window) .grove .region>span{display:block;--bg:#101e35;--edge:#fff;padding:8px 12px 9px;line-height:1.32}
 :is(#desk,#window) .grove .region b{display:block;font-weight:800;color:inherit}
 :is(#desk,#window) .grove .region .q{display:block;font-size:14px;color:var(--soft);margin:2px 0}
-:is(#desk,#window) .grove .region:hover>span{border-color:var(--sun)}
+:is(#desk,#window) .grove .region:hover>span{--edge:var(--sun)}
 :is(#desk,#window) .grove .region:hover svg{translate:0 -4px}
 #desk .grove,#window.explore .grove{height:clamp(560px,64vh,660px);border-radius:14px;border:3px solid #0a1526;margin:0 0 16px}
 #window.branch{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;background:#101e35;color:#f6fbff}
@@ -40,11 +40,11 @@
 #window.branch .onward .btn.main small{color:#3c3414}
 #window.branch :focus-visible,#desk .region:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px #000}
 #window .grove.open .ground{transform:scale(1.22);filter:brightness(.3) saturate(.75)}
-#window .grove .wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--line);stroke-width:3}
-#window .grove .wires .on{stroke:var(--sun);stroke-width:4}
+#window .grove .wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--line);stroke-width:4;shape-rendering:crispEdges}
+#window .grove .wires .on{stroke:var(--sun)}
 #window .grove .wires path{stroke-dasharray:1;animation:branchDraw .3s ease-in-out}
 #window .grove .btn{border-radius:10px;border:2px solid var(--line);background:#1b2f4e;padding:8px 14px;font-weight:700;line-height:1.3;font-size:15px}
-#window .grove :is(.btn,.knot):hover{background:#2a4469}
+#window .grove :is(.btn,.knot):hover{--bg:#2a4469;background:#2a4469}
 #window .grove .btn:disabled{background:#1b2f4e}
 #window .grove .btn.main{background:var(--sun);border-color:var(--sun);color:#182338;padding:8px 14px}
 #window .grove .btn[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#0f2c2b}
@@ -53,18 +53,18 @@
 #window .grove .mark.pre{color:var(--soft)}
 #window .grove.open .region{left:calc(var(--gap) + 104px);top:calc(50% + (var(--i) - 2.5)*var(--step));width:208px;text-align:left}
 #window .grove.open .region svg{position:absolute;width:52px;left:8px;top:50%;translate:0 -50%;margin:0;z-index:1;filter:none}
-#window .grove.open .region>span{padding:0 10px 0 68px;height:calc(var(--step) - 14px);display:flex;flex-direction:column;justify-content:center;border-color:var(--line);background:#1b2f4e}
+#window .grove.open .region>span{padding:0 10px 0 68px;height:calc(var(--step) - 14px);display:flex;flex-direction:column;justify-content:center;--edge:var(--line);--bg:#1b2f4e}
 #window .grove.open .region .q{display:none}
-#window .grove.open .region[aria-expanded=true]>span{background:var(--sun);color:#182338;border-color:var(--sun)}
+#window .grove.open .region[aria-expanded=true]>span{--bg:var(--sun);--edge:var(--sun);color:#182338}
 #window .grove.open .region[aria-expanded=true] small{color:#3c3414}
 #window .grove :is(.limbs,.twigs,.spray){position:absolute;top:0;bottom:0;display:flex;flex-direction:column;justify-content:safe center;gap:16px;padding:14px 4px}
 #window .grove .limbs{left:calc(var(--gap)*2 + 208px);width:264px}
 #window .grove .twigs{left:calc(var(--gap) + 264px);width:296px;gap:12px}
 #window .grove .spray{left:calc(var(--gap) + 296px);width:calc(100vw - var(--gap)*4.6 - 768px);justify-content:flex-start;overflow-y:auto;scrollbar-width:thin}
 #window .grove .new{animation:branchOut .28s ease-in-out}
-#window .grove .knot{display:block;width:100%;background:#1b2f4e;border:3px solid var(--line);border-radius:12px;padding:10px 14px;min-height:56px;line-height:1.36}
+#window .grove .knot{display:block;width:100%;--bg:#1b2f4e;--edge:var(--line);padding:10px 14px;min-height:56px;line-height:1.36}
 #window .grove .knot b{display:block;font-weight:750}
-#window .grove .knot[aria-expanded=true]{border-color:var(--sun);background:#2b3f5c}
+#window .grove .knot[aria-expanded=true]{--edge:var(--sun);--bg:#2b3f5c}
 #window .grove .aside{background:#0a1526;border:2px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
 #window .grove .aside .picks{margin-top:8px}
 #window .grove .picks{display:flex;gap:8px;flex-wrap:wrap}
@@ -78,15 +78,15 @@
 #window .grove .stem{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:6px 2px;border-radius:0}
 #window .grove .stem:hover{background:none}
 #window .grove .stem:hover b{text-decoration:underline}
-#window .grove .stem>i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px}
-#window .grove .stem .got{background:var(--mint);border-color:var(--mint);color:#0f2c2b}
+#window .grove .stem>.disc{flex:none;margin:2px 4px 6px}
 #window .grove .stem[aria-expanded=true] b{color:var(--sun)}
 #window .grove .lv{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700}
-#window .grove .lv i{font-style:normal;font-size:9px;letter-spacing:1px;vertical-align:1px}
-#window .grove .d1{color:#8fe8b4}
-#window .grove .d2{color:#ffd96b}
-#window .grove .d3{color:#ffae87}
-#window .grove .d4{color:#d9bcff}
+#window .grove .lv svg{width:30px;height:6px;margin-right:2px;fill:currentColor}
+#window .grove .lv path:not(.on){opacity:.32}
+#window .grove .d1{color:#8fe8b4;--c:#70d890;--l:#c8ffd0;--d:#389860}
+#window .grove .d2{color:#ffd96b;--c:#f8d048;--l:#fff4a8;--d:#b88820}
+#window .grove .d3{color:#ffae87;--c:#f89868;--l:#ffd8b8;--d:#b85838}
+#window .grove .d4{color:#d9bcff;--c:#c098f8;--l:#f0e0ff;--d:#7850b8}
 #window .grove .stem span{line-height:1.3}
 #window .grove .leafBody{padding:2px 0 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font-size:15px;user-select:text;overflow-wrap:anywhere}
 #window .grove .leafBody ol{margin:0;padding-left:22px;display:grid;gap:6px}
@@ -135,32 +135,53 @@
 @media(min-width:800px) and (max-width:1239px),(min-width:800px) and (max-height:530px){#desk .grove,#window.explore .grove,#window.branch .grove:not(.open){height:560px}}
 @media(max-width:600px){#window.branch .onward h3{display:none}#window.branch .onward .btn{flex-basis:78%}#window.branch .seek{width:auto;flex:1}}
 @media(max-width:360px){:is(#desk,#window) .grove .region .q{display:none}}
-/* The six original maps. Lessons stand on the ground, the open one unfolds its steps, a card beside the map holds the words. */
-.b0{--c:#ff8f6b;--pale:#ffdccf}
-.b1{--c:#5cc4ff;--pale:#cdebff}
-.b2{--c:#c9a0ff;--pale:#eadcff}
-.tag em:is(.b0,.b1,.b2){padding:1px 5px 2px;border-radius:4px;background:var(--c);color:#162542;font-style:normal;font-weight:900;text-shadow:none}
-/* A lesson is a coin in the colour of its branch. The ring fills with what is on record, a gold face means it was taught back. */
-:is(#tags,#window .field) .node{position:absolute;transform:translate(-50%,-50%);width:var(--n);height:var(--n);min-height:0;padding:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--pale) 0);box-shadow:0 0 0 2.5px #101c35,0 calc(var(--n)*.1 + 2.5px) 0 #101c35,0 calc(var(--n)*.22) calc(var(--n)*.3) #0a1526b3;color:#162542;text-align:center}
-.node::before{content:"";position:absolute;inset:-6px;border-radius:50%}
-.node b{position:absolute;inset:calc(var(--n)*.14);display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 50% 8%,#fff 35%,#fff0 75%),#ffeec0;box-shadow:inset 0 calc(var(--n)*-.06) 0 #0002;font:900 calc(var(--n)*.46)/1 Trainer,system-ui}
-.node.done b{background:radial-gradient(circle at 50% 5%,#fffd 12%,#fff0 62%),var(--c)}
-.node.gold b{background:linear-gradient(110deg,#fff0 42%,#fffd 50%,#fff0 58%) 100% 0/320% 100% no-repeat,radial-gradient(circle at 50% 5%,#fffd 12%,#fff0 62%),#ffc93c;animation:coinShine 5s infinite}
-:is(#tags,#window .field) .node:is(:hover,.near,:focus-visible){translate:0 -3px;z-index:3}
-:is(#tags,#window .field) .node.next{z-index:2}
-.node.next::before{box-shadow:0 0 0 3px #ffcd54,0 0 16px 5px #ffcd5499;animation:coinHalo 1.6s infinite ease-in-out}
-.node.due::before{box-shadow:0 0 0 3px #ff6b5e,0 0 16px 5px #ff6b5e99;animation:coinHalo 1.2s infinite ease-in-out}
-.node.next::after{content:"▼";position:absolute;left:50%;bottom:calc(100% + 7px);translate:-50% 0;color:#ffcd54;font-size:calc(var(--n)*.46);line-height:1;-webkit-text-stroke:5px #101c35;paint-order:stroke;animation:coinHop 1s infinite cubic-bezier(.3,0,.7,1)}
-.node i{position:absolute;top:calc(var(--n)*-.2);right:calc(var(--n)*-.22);display:grid;place-items:center;width:max(15px,calc(var(--n)*.46));aspect-ratio:1;border:2px solid #101c35;border-radius:50%;background:#a6efd6;color:#0f2c2b;font:900 max(9px,calc(var(--n)*.27))/1 Trainer,system-ui}
-.node.due i{background:#ffb3a8}
-.node span{position:absolute;left:50%;top:calc(100% + var(--n)*.1 + 2px);transform:translateX(-50%);padding:1px 6px 2px;border:1.5px solid #101c35;border-radius:5px;background:#19334ef0;color:#fffdf0;font-size:11.5px;font-weight:700;line-height:1.25;white-space:nowrap}
-.node:is(:hover,.near,:focus-visible) span{background:#ffda67;color:#101c35}
-body:not(.named) #tags .tag:not(.near,:hover,:focus-visible) em+span,.node span em,.kid span em,#window.real .node[aria-expanded=true] span,body:not(.named) .node:not(:hover,:focus-visible,.near) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#window.real .field .node[aria-expanded=true]{z-index:5;scale:1.28}
-#window.real .node[aria-expanded=true]::before{box-shadow:0 0 0 3px #fff,0 0 26px 10px var(--c)}
-@keyframes coinShine{0%,70%{background-position:100% 0,0 0,0 0}100%{background-position:0 0,0 0,0 0}}
-@keyframes coinHalo{50%{scale:1.16;opacity:.45}}
-@keyframes coinHop{50%{translate:-50% -6px}}
+/* The six original maps. Lessons stand on the ground, the open one unfolds its steps, a card beside the map holds the words.
+   --px is one sprite pixel. --c, --l and --d are a colour, its light and its shade, --e* the same for a rim that is not lit yet. */
+body{--px:2px}
+.b0{--c:#f87850;--l:#ffa880;--d:#b04428;--e:#c09080;--el:#d8b0a0;--ed:#987060}
+.b1{--c:#48a8f8;--l:#88d4ff;--d:#2060b0;--e:#88a4c0;--el:#a8c0d8;--ed:#6880a0}
+.b2{--c:#a880f8;--l:#d0a8ff;--d:#6038b0;--e:#a090c0;--el:#c0b0d8;--ed:#7c6ca0}
+.px{display:block;width:calc(var(--w)*var(--px));height:calc(var(--h)*var(--px))}
+/* Signs and labels share one frame with stepped corners, light above and shade below. */
+:is(#tags,#window .field) :is(.tag,.node span),#window.real .kid>span,#window .grove .knot,:is(#desk,#window) .grove .region>span{border:0;border-radius:0;background:var(--bg);box-shadow:0 calc(var(--px)*-1) var(--edge,#182038),0 var(--px) var(--edge,#182038),calc(var(--px)*-1) 0 var(--edge,#182038),var(--px) 0 var(--edge,#182038),inset 0 var(--px) #ffffff30,inset 0 calc(var(--px)*-1) #0a152670}
+:is(#tags,#window .field) :is(.tag,.node span),#window.real .kid>span{--bg:#203858;color:#fffdf0;text-shadow:1px 1px #0c1830}
+:is(#tags,#window .field) :is(.tag:is(.active,.near,:hover,:focus-visible),.node:is(.near,:hover,:focus-visible) span),#window.real .kid[aria-expanded=true]>span{--bg:#ffd858;color:#182038;text-shadow:none}
+/* The sign's pointer: three rows of sprite pixels. */
+:is(#tags,#window .field) .tag::after{left:calc(50% - var(--px)/2);top:100%;bottom:auto;width:var(--px);height:var(--px);border:0;transform:none;background:var(--bg);box-shadow:calc(var(--px)*-1) 0 var(--bg),var(--px) 0 var(--bg),calc(var(--px)*-2) 0 #182038,calc(var(--px)*2) 0 #182038,0 var(--px) var(--bg),calc(var(--px)*-1) var(--px) #182038,var(--px) var(--px) #182038,0 calc(var(--px)*2) #182038}
+:is(#tags,#window .field) .tag.under::after{top:calc(var(--px)*-1);transform:scaleY(-1)}
+.tag b{border-radius:0}
+.tag em:is(.b0,.b1,.b2){padding:1px 5px 2px;background:var(--c);color:#162542;font-style:normal;font-weight:900;text-shadow:none}
+/* A lesson is a coin in the colour of its branch. The rim fills with what is on record, a gold face means it was taught back. */
+.node{--fl:#fffff0;--f:#fff0c8;--fd:#e8d090}
+.node.done{--fl:var(--l);--f:var(--c);--fd:var(--d)}
+.node.gold{--fl:#fff8b0;--f:#f8d048;--fd:#c89020}
+:is(#tags,#window .field) .node{position:absolute;transform:translate(-50%,-50%);width:calc(20*var(--px));height:calc(20*var(--px));min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#182038;text-align:center}
+.node::before{content:"";position:absolute;inset:-6px}
+.node .px,.disc .px{position:absolute;left:0;top:0}
+.node b{position:absolute;left:var(--px);right:0;top:calc(6*var(--px));font:400 calc(8*var(--px))/1 Quest,monospace}
+.node.done:not(.gold) b{color:#fff;text-shadow:var(--px) 0 #182038,calc(var(--px)*-1) 0 #182038,0 var(--px) #182038,0 calc(var(--px)*-1) #182038}
+.node .badge,.disc .badge{left:auto;right:calc(-4*var(--px));top:calc(-4*var(--px))}
+.node .down{left:calc(3.5*var(--px));top:calc(-14*var(--px));animation:coinHop .8s infinite steps(4)}
+.node .shine{left:calc(3*var(--px));top:calc(3*var(--px));opacity:0;animation:coinShine 3.2s infinite steps(1)}
+.disc{--fl:var(--l);--f:var(--c);--fd:var(--c);display:block;position:relative;width:calc(22*var(--px));height:calc(22*var(--px))}
+.disc .icon{left:calc(5*var(--px));top:calc(5*var(--px))}
+.aim{overflow:visible;fill:#ffd848;stroke:#182038;stroke-width:2;paint-order:stroke}
+.aim g{animation:aimA .9s infinite steps(1)}
+.aim g+g{opacity:0;animation-name:aimB}
+.node.due .aim{fill:#ff6b5e}
+[aria-expanded=true] .aim{fill:#fff}
+:focus-visible>.aim,:focus-visible>.disc>.aim{display:none}
+:is(#tags,#window .field) .node:is(:hover,.near,:focus-visible){translate:0 calc(var(--px)*-1);z-index:3}
+:is(#tags,#window .field) .node:active{translate:0 var(--px)}
+:is(#tags,#window .field) .node:is(.next,.due){z-index:2}
+.node span{position:absolute;left:50%;top:calc(100% + 4*var(--px));transform:translateX(-50%);padding:0 5px 1px;font-size:11.5px;font-weight:700;line-height:1.3;white-space:nowrap}
+body.tight .down{display:none}
+body:not(.named) #tags .tag:not(.near,:hover,:focus-visible) em+span,.node span em,.kid span em,.stem span em,#window.real .node[aria-expanded=true] span,body.tight .node:not(:hover,:focus-visible,.near) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#window.real .field .node[aria-expanded=true]{z-index:5}
+@keyframes coinHop{50%{translate:0 calc(var(--px)*3)}}
+@keyframes coinShine{70%{opacity:1}74%{opacity:0}78%{opacity:1}84%{opacity:0}}
+@keyframes aimA{50%,100%{opacity:0}}
+@keyframes aimB{50%,100%{opacity:1}}
 body:has(#window.real[open]) :is(#hud,#tags,#message){visibility:hidden}
 #window.real{--card:min(480px,41vw);--safe:max(12px,env(safe-area-inset-right));background:none}
 #window.real::backdrop{background:none}
@@ -174,39 +195,33 @@ body:has(#window.real[open]) :is(#hud,#tags,#message){visibility:hidden}
 #window.real .treeBar{position:absolute;z-index:6;top:env(safe-area-inset-top);left:max(12px,env(safe-area-inset-left));right:calc(var(--card) + var(--safe) + 8px);padding:12px 0 0;border:0;background:none;pointer-events:none}
 #window.real .treeBar>*{pointer-events:auto}
 #window.real .seek{width:min(300px,60%)}
-#window.real .field .tag{position:absolute;transform:translate(-50%,-100%);min-height:0;padding:4px 9px 5px;border:2px solid #101c35;border-radius:6px;background:#19334ee8;box-shadow:inset 0 0 0 1px #ffffff32,0 2px 0 #101a2d99;color:#fffdf0;font-size:14px;font-weight:800;line-height:1.14;animation:none}
-#window.real .field .tag:is(:hover,.active){background:#ffda67;color:#101c35;text-shadow:none}
-/* The six steps are smaller coins that fly out of the open lesson, coloured from easy to hard. */
+#window.real .field .tag{min-height:0;font-size:14px;animation:none}
+/* The six steps are coins with a picture that hop out of the open lesson, coloured from easy to hard. */
 #window.real .fan{position:absolute;z-index:4;width:0;height:0}
-#window.real .fan.new::before{content:"";position:absolute;left:-60px;top:-60px;width:120px;height:120px;border:5px solid #fff;border-radius:50%;opacity:0;animation:coinPing .6s ease-out}
-#window.real .fan>svg{position:absolute;overflow:visible;width:1px;height:1px;fill:none;stroke-linecap:round;pointer-events:none}
-#window.real .fan g path{stroke:var(--c);stroke-width:5}
-#window.real .fan g path:first-child{stroke:#101c35;stroke-width:10}
-#window.real .fan .got path:nth-child(2){stroke:#ffcd54}
-#window.real .fan g path:nth-child(3){stroke:#fff;stroke-width:4;stroke-dasharray:.1 13;animation:rayFlow 1s infinite linear}
-#window.real .kid{position:absolute;left:var(--x);top:var(--y);display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:var(--w);min-height:0;padding:0;transform:translate(-50%,calc(var(--k)*-.5));text-align:center;line-height:1.2}
-#window.real .kid.up{flex-direction:column-reverse;gap:5px;transform:translate(-50%,calc(-100% + var(--k)*.5))}
-#window.real .kid>b{position:relative;display:grid;place-items:center;width:var(--k);height:var(--k);border-radius:50%;background:radial-gradient(circle at 50% 5%,#fffd 10%,#fff0 60%),currentColor;box-shadow:0 0 0 3px #101c35,inset 0 calc(var(--k)*-.08) 0 #0003,0 calc(var(--k)*.09 + 3px) 0 #101c35,0 14px 18px #0a1526b3;transition:translate .12s}
-#window.real .kid svg{width:54%;height:54%;stroke:#162542;stroke-width:2.3}
-#window.real .kid>b>i{position:absolute;top:-7px;right:-7px;display:grid;place-items:center;width:22px;height:22px;border:2.5px solid #101c35;border-radius:50%;background:#a6efd6;color:#0f2c2b;font:900 12px/1 Trainer,system-ui}
-#window.real .kid>span{position:relative;padding:2px 8px 3px;border:2px solid #101c35;border-radius:7px;background:#19334ef5;color:#fffdf0}
+#window.real .rays{position:absolute;width:var(--px);height:var(--px);overflow:visible;pointer-events:none}
+#window.real .rays path{fill:#f8f8f8}
+#window.real .rays path:first-child{fill:#182038}
+#window.real .rays .got path{fill:#f8d048}
+#window.real .rays .got path:first-child{fill:#806018}
+#window.real .rays path:nth-child(n+3){fill:#f8b820;opacity:0;animation:rayChase .75s calc(var(--j)*.25s) infinite steps(1)}
+#window.real .kid{position:absolute;left:var(--x);top:var(--y);display:flex;flex-direction:column;align-items:center;gap:calc(5*var(--px));width:max-content;max-width:var(--room);min-height:0;padding:0;border-radius:0;transform-origin:0 0;transform:translate(-50%,calc(-11*var(--px)));text-align:center;line-height:1.2}
+#window.real .kid.up{flex-direction:column-reverse;transform:translate(-50%,calc(-100% + 11*var(--px)))}
+#window.real .kid.up .badge{top:auto;bottom:calc(-5*var(--px))}
+#window.real .kid>span{position:relative;padding:1px 7px 3px}
 #window.real .kid strong{display:block;font-size:14px;font-weight:800;white-space:nowrap}
-#window.real .kid:hover>b{translate:0 -4px}
-#window.real .kid:hover>span{background:#2a4469}
-#window.real .kid.next>b::before,#window.real .kid[aria-expanded=true]>b::before{content:"";position:absolute;inset:-8px;border-radius:50%;box-shadow:0 0 0 3px #ffcd54,0 0 16px 5px #ffcd5488}
-#window.real .kid.next>b::before{animation:coinHalo 1.6s infinite ease-in-out}
-#window.real .kid[aria-expanded=true]>b::before{box-shadow:0 0 0 4px #fff,0 0 22px 8px #fff8;animation:none}
-#window.real .kid[aria-expanded=true]>span{background:#ffda67;color:#101c35}
-#window.real .kid[aria-expanded=true] .lv{color:#101c35}
-#window.real .fan.new .kid{animation:kidOut .44s calc(80ms + var(--i)*50ms) backwards cubic-bezier(.34,1.45,.64,1)}
-#window.real .fan.new g path:not(:nth-child(3)){stroke-dasharray:1;animation:branchDraw .3s calc(var(--i)*50ms) backwards ease-out}
-#window.real .kid.won>b{animation:kidPop .5s cubic-bezier(.34,1.56,.64,1)}
-#window.real .kid.won>b::after{content:"";position:absolute;inset:0;border-radius:50%;opacity:0;box-shadow:0 -46px 0 -22px #ffe28a,33px -33px 0 -23px #fff,46px 0 0 -22px #ffe28a,33px 33px 0 -23px #fff,0 46px 0 -22px #ffe28a,-33px 33px 0 -23px #fff,-46px 0 0 -22px #ffe28a,-33px -33px 0 -23px #fff;animation:kidBurst .8s ease-out}
-@keyframes coinPing{from{opacity:.9;scale:.3}to{opacity:0;scale:2.4}}
-@keyframes kidOut{from{opacity:0;scale:.2;translate:calc(var(--x)*-1) calc(var(--y)*-1)}}
-@keyframes kidPop{from{scale:.6}}
-@keyframes kidBurst{from{opacity:1;scale:.4}70%{opacity:1}to{opacity:0;scale:1.5}}
-@keyframes rayFlow{to{stroke-dashoffset:-13.1}}
+#window.real .kid:hover>b{translate:0 calc(var(--px)*-1)}
+#window.real .kid:active>b{translate:0 var(--px)}
+#window.real .kid:hover>span{--bg:#35568a}
+#window.real .kid[aria-expanded=true] .lv{color:#182038}
+#window.real .fan.new .rays{animation:rayGrow .35s steps(8)}
+#window.real .fan.new .kid{animation:kidOut .32s calc(100ms + var(--i)*45ms) backwards steps(6)}
+#window.real .kid.won>b{animation:kidPop .4s steps(5)}
+#window.real .fan.new::before,#window.real .kid.won>b::after{content:"";position:absolute;left:calc(50% - var(--px));top:calc(50% - var(--px));width:calc(2*var(--px));height:calc(2*var(--px));opacity:0;animation:sparks .5s steps(7)}
+@keyframes rayChase{0%{opacity:1}34%,100%{opacity:0}}
+@keyframes rayGrow{from{clip-path:circle(30px)}to{clip-path:circle(260px)}}
+@keyframes kidOut{from{scale:.3;translate:calc(var(--x)*-1) calc(var(--y)*-1)}}
+@keyframes kidPop{from{scale:.6}60%{scale:1.2}}
+@keyframes sparks{from{opacity:1;box-shadow:0 0 #fff,0 0 #ffd848,0 0 #fff,0 0 #ffd848,0 0 #fff,0 0 #ffd848,0 0 #fff,0 0 #ffd848}to{opacity:1;box-shadow:0 -72px #fff,51px -51px #ffd848,72px 0 #fff,51px 51px #ffd848,0 72px #fff,-51px 51px #ffd848,-72px 0 #fff,-51px -51px #ffd848}}
 @keyframes cardIn{from{opacity:0;translate:36px 0}}
 @keyframes leafIn{from{opacity:0;translate:0 8px}}
 #window.real .slate{position:absolute;z-index:5;top:calc(12px + env(safe-area-inset-top));right:var(--safe);bottom:max(12px,env(safe-area-inset-bottom));width:var(--card);margin:0;padding:16px 18px 20px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7fa3c2 transparent;animation:cardIn .3s ease-out}
@@ -238,7 +253,6 @@ body:has(#window.real[open]) :is(#hud,#tags,#message){visibility:hidden}
 }
 @media(max-width:480px),(max-height:530px){
 #window.real .field .tag{font-size:12px}
-#window.real .field .node[aria-expanded=true]{scale:1}
 #window.real .kid strong{font-size:13px;line-height:1.15}
 #window.real .kid .lv{font-size:11px;line-height:1.1}
 }
