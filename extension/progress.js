@@ -149,7 +149,7 @@ addEventListener("storage",e=>{
    }
   }
  }
- hud();notify("Đã đồng bộ tiến độ từ tab khác.");
+ hud();PayTree.refresh();notify("Đã đồng bộ tiến độ từ tab khác.");
 });
 function proofBox(i){
  const p=S.proof[i];

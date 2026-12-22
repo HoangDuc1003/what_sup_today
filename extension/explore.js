@@ -111,20 +111,13 @@ function nodePanel(id){
  <div class="menu">${button(r.complete?"Hoàn tác":"Đã xong","finish-node:"+id)}${next?button("Bài tiếp theo · "+next.title,"node:"+next.id,"primary"):button("Thư viện","library","primary")}</div>
  ${Companion.badge()}${studyTools(id)}
  <h3>Dùng trong dự án</h3>${n.tasks.map(taskButton).join("")}
- <details open><summary>Kiến thức lân cận</summary><div class="filters">${n.links.map(nodeButton).join("")}${button("Bản đồ kiến thức","graph")}</div></details>`,"study");
+ <details open><summary>Kiến thức lân cận</summary><div class="filters">${n.links.map(nodeButton).join("")}${button("Bản đồ nhánh","graph")}</div></details>`,"study");
 }
-function graph(){
- const nodes=[...PayLibrary.nodes.values()];
- panel("Bản đồ kiến thức",`<input type="search" id="lookup" placeholder="Tìm chủ đề hoặc tên nhiệm vụ…" aria-label="Tìm kiến thức"><p>◆ Đã khám phá · ◇ Chưa khám phá</p><div id="neighborhood"></div>`,"study");
- const render=()=>{
-  const q=$("lookup").value.trim().toLowerCase();
-  const groups=locations.map((l,i)=>{
-   const visible=nodes.filter(n=>n.tasks.some(t=>t.site===i)&&[n.title,n.note,...n.tasks.map(t=>t.name)].join(" ").toLowerCase().includes(q));
-   return visible.length?`<details ${q||i===S.area?"open":""}><summary>${l.name} · ${visible.length}</summary><div class="filters">${visible.map(n=>nodeButton(n.id)).join("")}</div></details>`:"";
-  });
-  $("neighborhood").innerHTML=groups.join("")||"Chưa tìm thấy chủ đề.";
- };
- $("lookup").oninput=render;render();
+// Due recalls and chapters whose ground is ready. Choosing a device, time or mood narrows it to what fits.
+function nextSteps(){
+ const s=S.learning,rows=PayBranches.next(S,today());
+ if(!Object.values(s.prefs).some(Boolean))return rows;
+ return [...rows.filter(r=>r.action.startsWith("again:")),...PayStudy.suggest(s,S.done,current(),matchMedia("(max-width:760px)").matches)].slice(0,3);
 }
 function savedPanel(){
  const {records,recent}=S.learning;
@@ -144,36 +137,32 @@ function studyStats(){
  <h3>Những điều bạn có thể chưa biết</h3><div class="filters">${gaps.map(nodeButton).join("")}${button("Để về máy làm · "+Object.values(records).filter(r=>r.later).length,"saved")}</div>`;
 }
 function homeStudy(){
- const t=current(),state=S.learning,last=state.recent[0],suggestions=PayStudy.suggest(state,S.done,t,matchMedia("(max-width:760px)").matches);
+ const t=current(),state=S.learning,last=state.recent[0],suggestions=nextSteps();
  const prefs=Object.entries(PayStudy.options).map(([k,values],i)=>`<label>${["Thiết bị","Hoạt động","Thời gian","Năng lượng"][i]}<select data-pref="${k}">${values.map((v,j)=>`<option value="${j}" ${state.prefs[k]===j?"selected":""}>${v}</option>`).join("")}</select></label>`).join("");
  const saved=Object.values(state.records).filter(r=>r.later).length;
  const path=studyFocus().next;
  return `<section class="journey">
- <div class="deskTitle">${button(`${icon("mini"+(S.lead>=Companion.id?evolved():Companion.id))}<span>${S.lead>=Companion.id?species[evolved()]+" · Lv. "+palLevel():"Bạn đồng hành"}<small>${S.lead>=Companion.id?"Đổi dạng":"Gặp Đốm"}</small></span>`,S.lead===Forge.id?"forge":"companion","summon")}<small>${S.done.size} / 72 NHIỆM VỤ &nbsp; · &nbsp; ${S.xp} XP</small><h1>Hôm nay muốn khám phá gì?</h1></div>
+ <div class="deskTitle">${button(`${icon("mini"+(S.lead>=Companion.id?evolved():Companion.id))}<span>${S.lead>=Companion.id?species[evolved()]+" · Lv. "+palLevel():"Bạn đồng hành"}<small>${S.lead>=Companion.id?"Đổi dạng":"Gặp Đốm"}</small></span>`,S.lead===Forge.id?"forge":"companion","summon")}<small>${S.done.size} / 72 NHIỆM VỤ &nbsp; · &nbsp; ${S.xp} XP</small><h1>Bấm một tòa nhà để bung nhánh</h1></div>
+ ${PayTree.map()}
+ <div class="suggestions">${suggestions.map((r,i)=>button(`<small>${r.why}</small>${r.label} ›`,"suggest:"+i,"suggest")).join("")}</div>
  <div class="deskGrid"><div class="journey-main"><b>${loc().name} · C${t.n}.${t.i+1} ${S.done.has(goalIndex())?"✓":""}</b>
  <h2>${t.name}</h2><p>${escapeText(PayNotes[t.id].ask)}</p>
  <img class="desk-figure" src="learn/art/${t.id}.svg" alt="Minh họa · ${t.name}">
- <div class="choices">${button("Xây dựng PayAI","current","go")}${button("Đào sâu vấn đề","deep")}</div></div>
+ <div class="choices">${button("Mở nhánh này","go:"+t.id,"go")}${button("Xem đầy đủ","current")}${button("Đào sâu vấn đề","deep")}</div></div>
  <div class="journey-side">${button(`<small>Tiếp tục hành trình</small>${last?PayStudy.name(last):t.name} ›`,"resume:"+(last||t.id),"resume")}
- <div class="paths">${[["Khám phá kiến thức","graph"],["Xem một khóa học","library"],["Thử thách Boss","reviews"],["Ôn tập","fight"],["Khám phá bất ngờ","surprise"],["Để về máy làm · "+saved,"saved"]].map(([v,k])=>button(v,k)).join("")}</div>
+ <div class="paths">${[["Bản đồ nhánh","graph"],["Sổ manh mối","clues"],["Xem một khóa học","library"],["Thử thách Boss","reviews"],["Ôn tập","fight"],["Khám phá bất ngờ","surprise"],["Để về máy làm · "+saved,"saved"]].map(([v,k])=>button(v,k)).join("")}</div>
  <details><summary>Chọn thiết bị, thời gian và năng lượng</summary><div class="prefs">${prefs}</div></details></div></div>
- <div class="suggestions">${suggestions.map(r=>button(`<small>${r.why}</small>${r.label} ›`,"suggest:"+suggestions.indexOf(r),"suggest")).join("")}</div>
- <div class="choices regions">${locations.map((r,i)=>button(`${r.name} <small>${S.zoneStep[i]}/12</small>`,"region:"+i,i===S.area?"chosen":"")).join("")}</div>
- <div class="chapters">${loc().weeks.map((_,i)=>{
-  const n=S.area*3+i;
-  return button(`<small>Chương ${n+1} · ${countDone(n*4,4)}/4</small>${PayCourse.weeks[n].title}`,"chapter:"+i);
- }).join("")}</div>
- <div class="choices minor">${button("Chuyện trong vùng","stories")}${button("Charcadet","forge")}${button("Sổ nhiệm vụ","quests")}${button("Thành tích","profile")}${button("Quà tặng · "+(S.claim.size+Number(S.gift)),"rewards")}${button("Lịch 10 tuần","schedule")}${withArt?button("Sao lưu","data"):""}${path?button("Lộ trình gợi ý · C"+path.n+"."+(path.i+1),"study:"+taskIndex(path)):""}</div></section>`;
+ <div class="choices minor">${button("Chuyện trong vùng","stories")}${button("Charcadet","forge")}${button("Sổ nhiệm vụ","quests")}${button("Thành tích","profile")}${button("Quà tặng · "+(S.claim.size+Number(S.gift)),"rewards")}${button("Lịch tham khảo","schedule")}${withArt?button("Sao lưu","data"):""}${path?button("Lộ trình gợi ý · C"+path.n+"."+(path.i+1),"study:"+taskIndex(path)):""}</div></section>`;
 }
 function studyCommand(key,value){
  const s=S.learning,c=PayLibrary.courses.find(c=>c.id===value);
  switch(key){
  case "suggest":{
-  const item=PayStudy.suggest(s,S.done,current(),matchMedia("(max-width:760px)").matches)[+value];
+  const item=nextSteps()[+value];
   if(item)control(item.action);
   break;
  }
- case "explore":panel("PayAI",homeStudy(),"explore");break;
+ case "explore":panel("PayAI",homeStudy(),"explore");PayTree.paint(modal);break;
  case "resume":
   if(PayStudy.tasks.has(value))actions("study",null,taskIndex(PayStudy.tasks.get(value)));
   else nodePanel(value);
@@ -191,7 +180,7 @@ function studyCommand(key,value){
  case "library":library();break;
  case "mode":s.essentials=!s.essentials;saveState();coursePanel(c);break;
  case "course":coursePanel(c);break;
- case "graph":graph();break;
+ case "graph":PayTree.open();break;
  case "saved":savedPanel();break;
  case "node":nodePanel(value);break;
  case "finish-node":
@@ -226,9 +215,9 @@ document.addEventListener("change",e=>{
  });
 });
 document.addEventListener("input",e=>{
- const {note,proof}=e.target.dataset;
+ const {note,proof,field:written="note"}=e.target.dataset;
  if(!note&&proof===undefined)return;
- const id=note||PayCourse.tasks[+proof].id,value=e.target.value,field=note?"note":"draft";
+ const id=note||PayCourse.tasks[+proof].id,value=e.target.value,field=note?written:"draft";
  const box=e.target,previous=box.dataset.previous??box.defaultValue;
  box.dataset.previous=value;
  editState(()=>{

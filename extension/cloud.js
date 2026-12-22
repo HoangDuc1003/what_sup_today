@@ -15,6 +15,8 @@ const PayCloud=(()=>{
   catch{localStorage.setItem(baseKey(),JSON.stringify({...base,texts:undefined}));}
  }
  const opened=()=>modal.open&&modal.classList.contains("cloud");
+ // The branch map can take a newer copy in place, unless a text is being written there.
+ const reading=()=>modal.open&&!opened()&&!(PayTree.opened()&&!PayTree.writing());
  const status=v=>{message=v;if(opened())$("syncStatus").textContent=v;};
  function setBusy(value){
   busy=value;
@@ -170,7 +172,7 @@ const PayCloud=(()=>{
     row=base.revision&&(mode==="leave"?{revision:base.revision}:await provider.head());check();
     action=direction(base,hash,row);
     if(mode==="leave"&&action!=="push")return;
-    waiting=action==="pull"&&modal.open&&!opened();
+    waiting=action==="pull"&&reading();
     if(waiting){status("Sẽ nhận tiến độ mới khi bạn đóng bài.");return;}
     if(action==="pull"||action==="compare"){
      row=await api.pull();check();
@@ -194,16 +196,18 @@ const PayCloud=(()=>{
     const kept=(action==="push"||keepVersion("Máy này"+why,raw))&&(action==="pull"||keepVersion("Supabase"+why,JSON.stringify(packed(next))));
     if(!mayReplace(kept)){status("Chưa thay đổi. Hãy xuất JSON trước.");return;}
    }
+   // A device still on an older version drops these fields when it saves. Keep the fuller copy here.
+   if(action==="pull"&&!explicit&&PayStudy.stripped(S.learning,next.learning))keepVersion("Máy này trước khi nhận bản thiếu ghi chép nhánh",raw);
    let synced=raw,version=row?.revision||0;
    if(action==="merge"||action==="pull"){
     await editState(()=>{
      check();
-     if(revision!==raw||modal.open&&!opened())throw Error("conflict");
+     if(revision!==raw||reading())throw Error("conflict");
      const area=S.area;
      if(action==="merge")mergeStudyState(next,base.texts);else S=next;
      S.area=area;advanceProgress();
      if(saveState()===false){restoreState();throw Error("conflict");}
-     synced=revision;document.body.classList.toggle("calm",S.calm);hud();
+     synced=revision;document.body.classList.toggle("calm",S.calm);hud();PayTree.refresh();
     });
    }
    // The choice is settled from here. A failed upload is retried without asking again.

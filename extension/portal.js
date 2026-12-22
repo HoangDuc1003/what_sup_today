@@ -131,5 +131,5 @@ function desk(){
  document.body.classList.add("simple");
  const el=$("desk");el.hidden=false;saveState();
  el.innerHTML=`<div class="deskHead"><strong>Pay<span>AI</span></strong>${button(Daily.label(),"daily")}${button("Đồng bộ","sync")}${typeof PayWeb!=="undefined"?PayWeb.links():""}${button("Sao lưu","data")}</div>${homeStudy()}`;
- paintImages(el);
+ paintImages(el);PayTree.paint(el);
 }

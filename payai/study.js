@@ -9,13 +9,29 @@ const PayStudy=(()=>{
   time:["Không giới hạn","5 phút","15 phút","30 phút","60 phút","2 giờ"],
   energy:["Bình thường","Muốn học nhẹ","Đang tập trung","Muốn thử thách bản thân"]
  };
+ // Everything the learner types about a lesson, in the order it is compared and merged.
+ const written={note:"Ghi chú",draft:"Nháp minh chứng",guess:"Dự đoán",teach:"Giảng lại"};
+ // Days until the next recall. Step 0 is a miss, step 4 repeats.
+ const waits=[1,1,3,7,21];
+ const dueOn=({step,at})=>new Date(Date.parse(at)+waits[step]*864e5).toISOString().slice(0,10);
+ // Only a recall that has fallen due moves up, so answering again right after the answer earns nothing.
+ function grade(rep,ok,day){
+  if(!ok)return {step:0,at:day};
+  if(!rep)return {step:1,at:day};
+  return dueOn(rep)<=day?{step:Math.min(rep.step+1,4),at:day}:rep;
+ }
+ function validRep(r){
+  const time=/^\d{4}-\d\d-\d\d$/.test(r?.at)?Date.parse(r.at):NaN;
+  return Number.isInteger(r?.step)&&r.step>=0&&r.step<waits.length&&time<=Date.now()+864e5&&new Date(time).toISOString().startsWith(r.at);
+ }
  function restore(raw={}){
   const records={},prefs={};
   for(const [id,r] of Object.entries(raw?.records||{})){
    if(!valid(id)||!r||typeof r!=="object")continue;
    const row=records[id]={};
    for(const k of flags)if(r[k]===true)row[k]=true;
-   for(const k of ["note","draft"])if(typeof r[k]==="string")row[k]=r[k].slice(0,4000);
+   for(const k of Object.keys(written))if(typeof r[k]==="string"&&(r[k]||k==="note"||k==="draft"))row[k]=r[k].slice(0,4000);
+   if(validRep(r.rep))row.rep={step:r.rep.step,at:r.rep.at};
   }
   for(const [k,values] of Object.entries(options)){
    const i=raw?.prefs?.[k];
@@ -33,7 +49,7 @@ const PayStudy=(()=>{
  function texts({learning,proof={},reviews={}}){
   const out={};
   for(const [id,row] of Object.entries(learning.records))
-   for(const key of ["note","draft"])if(row[key])out[key+":"+id]=row[key];
+   for(const key of Object.keys(written))if(row[key])out[key+":"+id]=row[key];
   for(const [i,p] of Object.entries(proof))out["proof:"+i]=p.reason;
   for(const [n,r] of Object.entries(reviews))out["review:"+n]=
    [r.commit,r.cmd,r.notes,r.peer,r.values.join(" · "),r.checks.map(v=>v?"✓":"–").join(" "),r.blocked?"Còn lỗi chặn phát hành":""].filter(Boolean).join("\n");
@@ -60,7 +76,7 @@ const PayStudy=(()=>{
     kind,id,mine:a,theirs:b,strict,text,long:text.length>4000,
     keep:strict||text&&text===a?"mine":text&&text===b?"theirs":side,
     label:kind==="review"?"Nghiệm thu chương "+id:
-     (t?"C"+t.n+"."+(t.i+1)+" · "+t.name:name(id))+" · "+{note:"Ghi chú",draft:"Nháp minh chứng",proof:"Minh chứng"}[kind]
+     (t?"C"+t.n+"."+(t.i+1)+" · "+t.name:name(id))+" · "+(written[kind]||"Minh chứng")
    };
   });
  }
@@ -77,7 +93,9 @@ const PayStudy=(()=>{
   for(const [id,row] of Object.entries(remote.records)){
    const keep=result.records[id]??={};
    for(const key of flags)if(row[key])keep[key]=true;
-   for(const key of ["note","draft"]){
+   // The later recall wins. On the same day the lower step does, so a miss is never hidden.
+   if(row.rep&&(!keep.rep||row.rep.at>keep.rep.at||row.rep.at===keep.rep.at&&row.rep.step<keep.rep.step))keep.rep={...row.rep};
+   for(const key of Object.keys(written)){
     const side=resolve(keep[key],row[key],old?.[key+":"+id]);
     if(side==="mine")continue;
     const text=side==="both"?join(keep[key],row[key]):row[key];
@@ -134,5 +152,7 @@ const PayStudy=(()=>{
    }
   };
  }
- return {tasks,options,restore,merge,texts,resolve,join,changes,difference,visit,name,gaps,suggest,transfer};
+ // True when a copy saved by an older version lacks what this device has recorded on the branch map.
+ const stripped=(mine,theirs)=>Object.entries(mine.records).some(([id,r])=>["guess","teach","rep"].some(k=>r[k]&&!theirs.records[id]?.[k]));
+ return {tasks,options,dueOn,grade,stripped,restore,merge,texts,resolve,join,changes,difference,visit,name,gaps,suggest,transfer};
 })();

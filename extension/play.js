@@ -187,7 +187,7 @@ function manual(k,t){
  if(checkFloor(inLobby?-1:S.area,x+dx,y+dy))goStep(x+dx,y+dy,t,false);
  else if(k==="u"){
   const d=scene().doors.findIndex(([a,b])=>x===a&&y===b);
-  if(d>=0){held="";if(inLobby)changeRegion(d);else visit(d);}
+  if(d>=0){held="";if(inLobby)control("region:"+d);else visit(d);}
  }
 }
 function walkTo(a,b,action=null,near=false){

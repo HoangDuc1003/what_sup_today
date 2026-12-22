@@ -2,12 +2,12 @@
 function control(action){
  const [key,value]=action.split(":"),n=Number(value);
  const isSettings=modal.classList.contains("settings")&&modal.open;
- if(PayCloud.command(key)||portalCommand(key,value)||studyCommand(key,value)||Companion.command(key,n))return;
+ if(PayCloud.command(key)||portalCommand(key,value)||studyCommand(key,value)||PayTree.command(key,value)||Companion.command(key,n))return;
  switch(key){
  case "close":closePanel();return;
  case "prev":changeRegion(S.area-1);return;
  case "next":changeRegion(S.area+1);return;
- case "region":changeRegion(n);return;
+ case "region":changeRegion(n);PayTree.open("r"+S.area);return;
  case "zoom":setZoom(zoom?0:1);closePanel();return;
  case "full":
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
@@ -65,9 +65,9 @@ function run(){
   if(modal.open){
    if(k==="b"&&modal.classList.contains("atlas")){e.preventDefault();closePanel();}
    else if(k==="x"){e.preventDefault();closePanel();}
-   else if(/^[1-6]$/.test(k)&&modal.classList.contains("atlas")){e.preventDefault();changeRegion(+k-1);}
+   else if(/^[1-6]$/.test(k)&&modal.classList.contains("atlas")){e.preventDefault();control("region:"+(k-1));}
    else if(/^[1-4]$/.test(k)&&modal.querySelector(".answers")&&!e.repeat)modal.querySelectorAll(".answers button")[+k-1]?.click();
-   else if(k==="z"&&!e.repeat&&!modal.classList.contains("study")){e.preventDefault();(modal.querySelector(".primary:enabled")||modal.querySelector(".inside button:enabled"))?.click();}
+   else if(k==="z"&&!e.repeat&&!modal.matches(".study,.branch")){e.preventDefault();(modal.querySelector(".primary:enabled")||modal.querySelector(".inside button:enabled"))?.click();}
    return;
   }
   if(k==="shift"||k==="x"){fast=true;return;}
@@ -75,7 +75,7 @@ function run(){
   if(e.repeat)return;
   const cmd={l:"library",g:"lobby",e:"interact",z:"interact",b:"atlas",f:"full",h:"toggle",m:"settings",q:"quests",i:"bag",r:"rewards","[":"prev","]":"next"}[k];
   if(cmd&& (withArt||!["interact","toggle"].includes(cmd))){e.preventDefault();control(cmd);}
-  else if(/^[1-6]$/.test(k)){e.preventDefault();changeRegion(+k-1);}
+  else if(/^[1-6]$/.test(k)){e.preventDefault();control("region:"+(k-1));}
   else if(["+","=","-"].includes(k)){e.preventDefault();setZoom(k==="-"?0:1);}
   else if(k==="escape"){if($("stage").classList.contains("bare"))control("toggle");else stopWalk();}
  });

@@ -91,7 +91,7 @@ function goalIndex(){
  return local?taskIndex(local):first;
 }
 function schedulePanel(){
- panel("Lịch 10 tuần · 270 giờ",`<p>28/12/2026 – 07/03/2027 · Mỗi ngày dự án có hai buổi 3 giờ vào T2, T4, T5, T7. T3 và T6 chỉ ôn nhẹ. Ngày và thứ tự chỉ để tham khảo.</p>
+ panel("Lịch tham khảo · 10 tuần, 270 giờ",`<p>28/12/2026 – 07/03/2027 · Mỗi ngày dự án có hai buổi 3 giờ vào T2, T4, T5, T7. T3 và T6 chỉ ôn nhẹ. Ngày và thứ tự chỉ để tham khảo.</p>
  ${PayWorld.lightLinks(today(),studyFocus().next,"./learn")}
  ${PayWorld.scheduleHTML(today(),t=>S.done.has(taskIndex(t)),
    (t,ok)=>button(`${ok?"✓ ":""}C${t.n}.${t.i+1} · ${t.name}`,"study:"+taskIndex(t),"list"),
@@ -102,15 +102,9 @@ function quests(){
  panel(`Sổ nhiệm vụ · ${stageName()}`,`<div class="card">${rank(S.area)}<div><b>${loc().sub}</b><small>${step()}/12 bài · Hạng ${loc().rank}</small></div></div>${loc().weeks.map((title,w)=>{
   const index=S.area*3+w,week=PayCourse.weeks[index],done=countDone(index*4,4);
   return button(`${icon(done===4?"badge"+S.area:"book")}<span><small>Chương ${index+1} · ${done}/4 bài</small><b>${title}</b><small>${week.title}</small></span>${svg("forward")}`,"chapter:"+w,"list "+(targetLesson()===w?"selected":""));
- }).join("")}<div class="menu">${button("Chuyện trong vùng","stories")}${button("Khám phá","explore")}${button("Thư viện","library")}${button("Lịch 10 tuần","schedule")}${button("Nghiệm thu","reviews")}${button("Bản đồ","atlas")}${button("Đến nhiệm vụ","current","primary")}</div>`);
+ }).join("")}<div class="menu">${button("Chuyện trong vùng","stories")}${button("Khám phá","explore")}${button("Thư viện","library")}${button("Lịch tham khảo","schedule")}${button("Nghiệm thu","reviews")}${button("Bản đồ","atlas")}${button("Đến nhiệm vụ","current","primary")}</div>`);
 }
-function chapter(w){
- const start=S.area*12+w*4,week=PayCourse.weeks[S.area*3+w];
- panel(loc().weeks[w],`<div class="kicker">Chương ${week.n} · Hạng ${loc().rank}</div><h3>${week.title}</h3><p>${week.out}</p>${week.gate?`<div class="paper"><b>Nghiệm thu chương ${week.n}</b><p>${week.gate}</p>${button("Ghi minh chứng chương "+week.n,"review:"+week.n)}</div>`:""}${week.rows.map((t,j)=>{
-  const index=start+j;
-  return button(`<i class="num">${zoneNum(j)}</i><span><b>${t.name}</b><small>${PayCourse.schedule.byId[t.id].date} · ${S.done.has(index)?S.claim.has(index)?"Chờ nhận thưởng":"Đã xong":index===goalIndex()?"Nhiệm vụ hiện tại":"Mở tự do"} · 100 XP</small></span>${svg("forward")}`,"task:"+index,"list "+(index===goalIndex()&&!S.done.has(index)?"selected":""));
- }).join("")}<div class="menu">${button("Tự kiểm · 45 phút","recall:"+week.n)}${button("Sổ nhiệm vụ","quests")}${button("Đi tới cửa","door:"+w,"primary")}</div>`);
-}
+const chapter=w=>PayTree.open("c"+(S.area*3+w+1));
 function taskPanel(index){
  const t=PayCourse.tasks[index],week=Math.floor(index%12/4),ok=S.done.has(index);
  PayStudy.visit(S.learning,t.id);hud();
@@ -125,7 +119,7 @@ function taskPanel(index){
  ${studyTools(t.id)}
  ${proofBox(index)}
  ${S.paid.has(index)?"<small>Đã nhận thưởng một lần</small>":rewardText(rewardsFor(index))}
- <div class="menu">${button("Bốn bài trong chương","chapter:"+week)}${button("Thư viện","library")}${button("Khám phá","explore")}</div>`,"task study");
+ <div class="menu">${button("Bản đồ nhánh","chapter:"+week)}${button("Thư viện","library")}${button("Khám phá","explore")}</div>`,"task study");
 }
 let quiz=null;
 function ask(index){
@@ -190,7 +184,7 @@ function team(prof=false){
 }
 function profile(){
  panel("Hồ sơ của Hoàng",`<div class="card">${icon("trainer","portrait")}<div><h3>Hoàng · Lv. ${1+Math.floor(S.xp/400)}</h3><p>${S.xp} XP · ${S.done.size} / 72 bài</p>${bar(S.done.size,72)}<p>${S.seen.size}/6 vùng đã đi qua · ${S.owned.length} Pokémon</p></div></div>
- <div class="menu">${button(Daily.label(),"daily","primary")}${button("Đồng bộ","sync")}</div>${studyStats()}<p>10 tuần, mỗi vùng ba chương, mỗi chương bốn bài. Hạng tăng từ E đến S. Các trận đấu về sau đòi hỏi nhiều câu đúng hơn.</p>
+ <div class="menu">${button(Daily.label(),"daily","primary")}${button("Đồng bộ","sync")}</div>${studyStats()}<p>Mỗi vùng ba chương, mỗi chương bốn bài, học theo thứ tự bạn chọn. Hạng tăng từ E đến S. Các trận đấu về sau đòi hỏi nhiều câu đúng hơn.</p>
  ${locations.map((r,i)=>button(`${rank(i)}<span>${r.name}<small>${r.sub}</small></span>${S.zoneStep[i]}/12`,"region:"+i,"list")).join("")}`);
 }
 
@@ -255,7 +249,7 @@ function homeRoom(hall=false){
 }
 function visit(j){
  const d=loc().doors[j],kind=d[2];face=1;sound("menu-1");
- if(typeof kind==="number"){if(kind===targetLesson()&&step()<12)taskPanel(goalIndex());else chapter(kind);return;}
+ if(typeof kind==="number"){chapter(kind);return;}
  if(kind==="travel")atlas();
  else if(kind==="home")homeRoom();
  else if(kind==="arena")startFight();
@@ -306,7 +300,9 @@ function actions(key,value,n){
  case "evidence":if(readEvidence(n))taskPanel(n);else $("proof").focus();return;
  case "done":case "undo":
   if(key==="done"&&!S.done.has(n))Companion.record(PayCourse.tasks[n].id);
-  completeTask(n,key==="done");taskPanel(n);return;
+  completeTask(n,key==="done");
+  if(PayTree.opened()){hud();PayTree.draw();}else taskPanel(n);
+  return;
  case "pick":pick(n);return;
  case "claim":claim(n);return;
  case "rewards":rewards();return;

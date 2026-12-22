@@ -55,7 +55,7 @@ function lobbyTags(){
 function goCampus(j){
  if(!inLobby||!plaza.doors[j])return;
  const [a,b]=plaza.doors[j];
- closePanel();walkTo(a,b,()=>changeRegion(j));
+ closePanel();walkTo(a,b,()=>control("region:"+j));
 }
 function campusHit(a,b){
  return plazaBuildings.findIndex(([x,y,,,w,h,dx])=>Math.abs(a-x-.5-dx/16)<=w/32&&b>=y-h/16&&b<y+.95);
