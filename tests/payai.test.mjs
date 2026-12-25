@@ -4,7 +4,7 @@ import fs from "node:fs";
 import vm from "node:vm";
 
 const read=p=>fs.readFileSync(new URL("../"+p,import.meta.url),"utf8").replaceAll("\r\n","\n");
-const load=(...files)=>vm.runInNewContext(files.map(f=>read("payai/"+f+".js")).join("\n")+";({C:PayCourse,N:PayNotes,S:PayStudy,labFor,P:typeof PayPlan==='undefined'?[]:PayPlan})");
+const load=(...files)=>vm.runInNewContext(files.map(f=>read("payai/"+f+".js")).join("\n")+";({C:PayCourse,N:PayNotes,S:PayStudy,labFor})");
 const {C,N,S,labFor}=load("course","learn/notes","learn/lab","study");
 const {tasks,weeks,sites,refs,schedule}=C,days=schedule.calendar.flatMap(w=>w.days);
 
@@ -50,26 +50,6 @@ test("The twelve model lessons follow the first 72, so no saved position moves",
   assert.doesNotMatch(JSON.stringify(a),/HF_TOKEN|NGC_API_KEY|password: [^$]/i);
   for(const k of all.weeks[t.n-1].refs)assert.match(all.refs[k][1],/^https:\/\//,k);
  }
-});
-test("The plan runs forward in time, never on 1 January or Tet, and holds each lesson once",()=>{
- const {P,S}=load("course","learn/notes","learn/lab","model","plan","study");
- assert.equal(new Set(P.map(r=>r[0])).size,P.length);
- assert.deepEqual([P.filter(r=>r[0][0]==="C").length,P.filter(r=>r[0][0]==="G").length],[29,12]);
- let last="";
- for(const [code,day,what,why,done] of P){
-  assert.ok(S.at(code),code);
-  assert.ok(new Date(day).toISOString().startsWith(day)&&day>=last,code);last=day;
-  assert.ok(day!=="2027-01-01"&&!(day>="2027-02-04"&&day<="2027-02-10"),code);
-  // Two short sentences lead a lesson. Longer text belongs under a fold.
-  for(const s of [what,why,done])assert.ok(s.endsWith(".")&&s.length<=110,code+" "+s.length);
- }
- // On each track, lessons of a chapter keep their order. Python comes before the first Python test.
- for(const track of "CG"){
-  const codes=P.map(r=>r[0]).filter(c=>c[0]===track);
-  for(const c of codes)for(const d of codes)if(c.split(".")[0]===d.split(".")[0]&&c<d)assert.ok(codes.indexOf(c)<codes.indexOf(d),c+" "+d);
- }
- const place=c=>P.findIndex(r=>r[0]===c);
- assert.ok(place("C7.1")<place("G2.1")&&place("G1.3")<P.findIndex(r=>r[1]>"2027-01-22"));
 });
 test("The first ten-week calendar still holds 270 hours in the original order",()=>{
  assert.equal(days.length,70);assert.equal(days.at(-1).iso,"2027-03-07");

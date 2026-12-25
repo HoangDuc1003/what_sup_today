@@ -16,7 +16,7 @@ function browser({save,planner,clock=Date.parse("2026-12-25T10:00:00+07:00"),quo
  if(planner)disk.set("hoang-backend-tracker-v2",JSON.stringify(planner));
  class Clock extends Date{constructor(...a){super(...(a.length?a:[env.clock]));}static now(){return env.clock;}}
  const quiet={addEventListener(){}};
- const app=vm.runInNewContext(["course","learn/notes","model","study","store","sync"].map(read).join("\n")+";({Store,PaySync,PayStudy})",
+ const app=vm.runInNewContext(["course","learn/notes","model","study","plan","todo","store","sync"].map(read).join("\n")+";({Store,PaySync,PayStudy})",
   {localStorage,Date:Clock,URL,navigator:{},document:quiet,addEventListener(){},setInterval(){}});
  app.Store.start({tell:m=>env.messages.push(m),changed(){}});
  return Object.assign(env,app,{disk,saved:()=>JSON.parse(disk.get("payai-newtab-v1"))});
@@ -110,6 +110,15 @@ test("Merging two copies keeps every lesson, text and day, and leaves the old ga
  assert.deepEqual(J(b.Store.state),old);
  next.learning.records.csv.note="x".repeat(4000);
  assert.throws(()=>b.Store.merged(next),/csv, ghi chú.*4\.000/);
+});
+test("The daily list travels with the save: the newer tick wins and two notes are joined",()=>{
+ const todo={"2026-12-28-EN":{t:2,ok:"2026-12-28",note:"phát âm"},xa:{t:1,name:"Mua sạc",day:"2026-12-28"}},b=browser({save:{...old,todo:{...todo,"tên lạ":{t:1},xb:{}}}});
+ assert.deepEqual(J(b.Store.state.todo),todo);
+ const next=b.Store.checked({...J(old),todo:{"2026-12-28-EN":{t:1,note:"ngữ điệu"},xa:{t:5,name:"Mua sạc",day:"2026-12-28",ok:"2026-12-29"},xc:{t:1,name:"Nộp bài",day:"2026-12-30"}}});
+ assert.deepEqual(J(b.Store.merged(next).todo),{"2026-12-28-EN":{t:2,ok:"2026-12-28",note:"phát âm\n——\nngữ điệu"},xa:{t:5,name:"Mua sạc",day:"2026-12-28",ok:"2026-12-29"},xc:{t:1,name:"Nộp bài",day:"2026-12-30"}});
+ assert.equal(S.label("todo:2026-12-28-EN"),"Nói tiếng Anh 28/12, ghi chú");assert.equal(S.label("todo:xa",todo),"Mua sạc, ghi chú");
+ // Version 1 drops the list, so its copy must be noticed.
+ assert.equal(S.stripped(b.Store.state,b.Store.checked(J(old))),true);assert.equal("todo" in browser({save:old}).Store.state,false);
 });
 test("A three-way merge takes the edited side, joins two edits once and never erases a text",()=>{
  assert.equal(S.resolve("cũ","mới","cũ"),"theirs");assert.equal(S.resolve("mới","cũ","cũ"),"mine");

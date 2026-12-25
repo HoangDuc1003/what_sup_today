@@ -3,15 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101a2e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#17132e" media="(prefers-color-scheme: dark)">
 <title>PayAI</title>
 <link rel="icon" type="image/png" href="brand/google-32.png">
 <link rel="manifest" href="../manifest.json">
 <link rel="stylesheet" href="app.css">
 </head><body>
 <header>
- <a class="brand" href="#">PayAI</a>
- <nav aria-label="Trang"><a id="progress" href="#cac-bai">Các bài</a><a href="#du-lieu">Dữ liệu</a></nav>
+ <nav aria-label="Trang"><a href="#" data-page="day">Hôm nay</a><a href="#tuan" data-page="week">Cả tuần</a><a href="#du-lieu" data-page="data">Dữ liệu</a></nav>
 </header>
 <p id="notice" role="status"></p>
 <main id="main"></main>
@@ -23,8 +22,9 @@
 <script src="learn/notes.js"></script>
 <script src="learn/lab.js"></script>
 <script src="model.js"></script>
-<script src="plan.js"></script>
 <script src="study.js"></script>
+<script src="plan.js"></script>
+<script src="todo.js"></script>
 <script src="store.js"></script>
 <script src="vendor/auth.js"></script>
 <script src="sync.js"></script>

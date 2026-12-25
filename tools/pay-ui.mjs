@@ -1,4 +1,4 @@
-// PayAI in a real browser: an old save, one lesson from start to recall, copies, and sync between two devices.
+// PayAI in a real browser: a day from morning to midnight, an old save, copies, and sync between two devices.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -24,58 +24,76 @@ async function open(browser,origin,{width=1366,height=768,save,hash="",errors,ti
 }
 
 export async function checkPay(browser,origin,artifacts){
- const errors=[],shot=(p,name)=>p.screenshot({path:path.join(artifacts,"pay-"+name+".png")});
- // The first step is on the first screen, even under a recall. Nothing is wider than the window.
- for(const [width,height] of [[1366,768],[1025,769],[390,664],[375,812],[664,390],[320,568]]){
-  const p=await open(browser,origin,{width,height,save:old,errors});
-  const {wide,tick,small}=await p.evaluate(()=>({wide:document.documentElement.scrollWidth-innerWidth,tick:document.querySelector("[data-tick]").getBoundingClientRect().top,
-   small:[...document.querySelectorAll("main button,main summary,header a")].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<43.5&&!e.closest(".code")).length}));
-  assert.ok(wide<=0,width+" overflows by "+wide);assert.equal(small,0,width+" has small targets");
-  if(height>width&&width>=375||width>1000)assert.ok(tick<height-20,width+"x"+height+" first step at "+tick);
-  await shot(p,"home-"+width);await p.context().close();
+ const errors=[],shot=(p,name,fullPage=false)=>p.screenshot({path:path.join(artifacts,"pay-"+name+".png"),fullPage});
+ // The first timed task is on the first screen. Nothing is wider than the window, nothing is too small to tap.
+ for(const [width,height] of [[1366,768],[1025,769],[390,664],[375,812],[664,390],[320,568]])for(const [name,hash] of [["day",""],["week","#tuan"],["one","#C1.4"]]){
+  const p=await open(browser,origin,{width,height,save:old,hash,errors});
+  const {wide,first,small}=await p.evaluate(()=>({wide:document.documentElement.scrollWidth-innerWidth,first:document.querySelector(".tasks li:has(time) [data-check]")?.getBoundingClientRect().bottom,
+   small:[...document.querySelectorAll("main button,main summary,main input:not([type=checkbox]),main select,header a,.strip a,.timetable div>a,.tasks li")].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<43.5&&!e.closest(".code")).map(e=>e.outerHTML.slice(0,80))}));
+  assert.ok(wide<=0,`${name} ${width} overflows by ${wide}`);assert.deepEqual(small,[],name+" "+width);
+  if(name==="day"&&(height>width&&width>=375||width>1000))assert.ok(first<height,width+"x"+height+" first task at "+first);
+  await shot(p,name+"-"+width);await p.context().close();
  }
- // Every lesson draws, on a phone, with all its folds open.
+ // Every lesson, every other task and every day draws on a phone, with all folds open.
  {
   const p=await open(browser,origin,{width:375,height:812,errors});
-  const bad=await p.evaluate(async()=>{
-   const out=[];
-   for(const t of PayCourse.tasks){
-    history.replaceState(null,"","#"+PayStudy.code(t));App.render(true);
+  const bad=await p.evaluate(()=>{
+   const out=[],visit=(hash,want)=>{
+    history.replaceState(null,"","#"+hash);App.render(true);
     for(const d of document.querySelectorAll("main details")){d.removeAttribute("name");d.open=true;}
-    const text=document.querySelector("main").innerText,wide=document.documentElement.scrollWidth-innerWidth;
-    if(wide>0||/undefined|NaN|\[object|`/.test(text.replace(/^[\s\S]*?Phải thấy/,"").slice(0,2000))||!text.includes(t.name))out.push(PayStudy.code(t)+" "+wide);
-   }
+    const text=document.querySelector("main").innerText,wide=document.documentElement.scrollWidth-innerWidth,rows=document.querySelector(".detail").innerText.replace(/^[\s\S]*?Lệnh chạy/,"");
+    if(wide>0||/undefined|NaN|\[object/.test(text)&&!/ArrayBlockingQueue/.test(text)||want&&!text.includes(want))out.push(hash+" "+wide);
+   };
+   for(const t of PayCourse.tasks)visit(PayStudy.code(t),t.name);
+   for(const b of [...PayTodo.fixed,...PayTodo.units.C,...PayTodo.units.G].filter(b=>!b.lesson))visit(b.id,b.title);
+   for(let d=PayTodo.start;d<=PayTodo.end;d=PayTodo.add(d,1))visit(d);
+   for(let d=PayTodo.start;d<=PayTodo.end;d=PayTodo.add(d,7)){history.replaceState(null,"","#tuan-"+d);App.render(true);if(document.documentElement.scrollWidth>innerWidth||/undefined|NaN/.test(document.querySelector("main").innerText))out.push("tuan "+d);}
    return out;
   });
   assert.deepEqual(bad,[]);await p.context().close();
  }
- // One lesson: tick, write, finish, undo, finish, and be asked again the next day. The old game stays untouched.
- const p=await open(browser,origin,{save:old,errors});
- assert.match(await p.title(),/^G1\.1 /);
+ // One morning: the block of this hour is open, the question that is due comes first, the old game stays untouched.
+ const p=await open(browser,origin,{save:old,errors}),box=key=>p.locator(`[data-check="${key}"]`),order=()=>p.locator(".tasks li a b").allInnerTexts();
+ assert.equal(await p.title(),"Thiết lập kiểm tra cho mỗi PR, tới 10:45");
  assert.equal(await p.evaluate(()=>document.activeElement===document.body),true,"a new tab leaves the address bar focused");
- assert.match(await p.locator(".recall").innerText(),/Nhớ lại C1\.1/);
- await p.click("#answer summary");await act(p,"right:pay-w01-1");
+ assert.equal(await p.locator(".tasks .now em").innerText(),"còn 1 giờ 45");assert.match(await p.locator("#title").innerText(),/Thiết lập kiểm tra/);
+ await p.click(".tasks a[href='#nho-C1.1']");await p.waitForSelector("#answer");await p.click("#answer summary");await act(p,"right:pay-w01-1");
  assert.match(await p.locator("#notice").innerText(),/ngày 31\/12/);
- await p.click("#answer summary");await act(p,"wrong:pay-w01-2");
- assert.equal(await p.locator(".recall").count(),0);
- await p.goto(origin+page0+"#C1.4");await p.reload();
- for(const box of await p.locator("[data-tick]").all())await box.check();
- assert.equal(await p.evaluate(()=>document.body.classList.contains("even")),false);
+ await p.click(".tasks a[href='#nho-C1.2']");await p.waitForSelector("#answer");await p.click("#answer summary");await act(p,"wrong:pay-w01-2");
+ assert.equal(await p.locator(".ask").count(),0);
+ // A lesson: tick its steps, write a result, finish it from the list, take it back, finish it again.
+ for(const step of await p.locator("[data-tick]").all())await step.check();
  await p.fill("#proof","CI #1 đỏ, CI #2 xanh <img src=x>");await idle(p);
- assert.equal(await p.evaluate(()=>document.body.classList.contains("even")),true);await shot(p,"even");
  await p.reload();assert.equal(await p.locator("[data-tick]:checked").count(),3);assert.equal(await p.inputValue("#proof"),"CI #1 đỏ, CI #2 xanh <img src=x>");
- await act(p,"done:3");assert.match(await p.locator("#notice").innerText(),/Đã xong C1\.4/);assert.equal(new URL(p.url()).hash,"");
- await p.locator("#notice button").click();await p.waitForFunction(()=>location.hash==="#C1.4");await idle(p);
+ await box("C1.4-1").check();await idle(p);await p.waitForSelector(".tasks .k-C.done");
+ assert.match(await p.locator("#notice").innerText(),/Xong C1\.4/);assert.match(await p.locator("#title").innerText(),/Luyện C\+\+/);assert.match(await p.locator(".sum").first().innerText(),/còn 1 giờ 30/);await shot(p,"ticked");
+ await box("C1.4-1").uncheck();await idle(p);
  let s=await saved(p);assert.ok(!s.done.includes(3)&&s.proof[3].reason.includes("CI #2"));
- await act(p,"done:3");s=await saved(p);
+ await p.goto(origin+page0+"#C1.4");await act(p,"finish:3");await p.waitForFunction(()=>!location.hash);s=await saved(p);
  assert.deepEqual([s.done,s.completedAt[3],s.learning.records["pay-w01-4"].rep,s.learning.records["pay-w01-4"].draft],[[0,1,2,3],"2026-12-28",{step:1,at:"2026-12-28"},undefined]);
  assert.deepEqual([s.xp,s.lead,s.owned,s.forge,s.learning.records.csv],[old.xp,old.lead,old.owned,old.forge,old.learning.records.csv]);
- await p.context().clock.setFixedTime(new Date("2026-12-29T07:00:00+07:00"));await p.reload();
- assert.ok((await p.evaluate(()=>PayCourse.tasks.filter(t=>Store.state.learning.records[t.id]?.rep&&PayStudy.dueOn(Store.state.learning.records[t.id].rep)<=Store.day()).map(PayStudy.code))).includes("C1.4"));
- // The list and the data page. Text typed by the learner is never read as HTML.
- await p.click("#progress");await p.waitForSelector(".list a");assert.equal(await p.locator("main .list a").count(),84);assert.equal(await p.locator("main a.now").count(),1);await shot(p,"list");
+ // Own tasks: added with and without an hour, renamed, moved to another day, dropped and brought back.
+ await p.fill("#newName","Họp nhóm <b>");await p.fill("#newAt","20:00");await p.selectOption("#newMin","45");await p.press("#newName","Enter");await p.waitForFunction(()=>document.querySelectorAll(".tasks li").length===4);
+ await p.fill("#newName","Mua sạc");await p.press("#newName","Enter");await p.waitForFunction(()=>document.querySelectorAll(".tasks li").length===5);
+ assert.deepEqual(await order(),["Mua sạc","Thiết lập kiểm tra cho mỗi PR","Luyện C++","Nói tiếng Anh","Họp nhóm <b>"]);
+ await p.click(".tasks li:last-child a");await p.click("#gio summary");await p.fill("#setName","Họp nhóm CSD");await p.fill("#setAt","18:00");await idle(p);await p.waitForFunction(()=>document.querySelector(".tasks").innerText.includes("18:45"));
+ assert.deepEqual((await order()).slice(-2),["Họp nhóm CSD","Nói tiếng Anh"]);await shot(p,"edit");
+ await p.goto(origin+page0+"#2026-12-28-EN");await p.click("#gio summary");await p.fill("#memo","phát âm");await act(p,"drop:2026-12-28-EN");await p.waitForFunction(()=>document.querySelectorAll(".tasks li").length===4);
+ await p.locator("#notice button").click();await p.waitForFunction(()=>location.hash==="#2026-12-28-EN");await idle(p);assert.equal(await p.inputValue("#memo"),"phát âm");
+ // The hour goes by: what is left can start again from now. After midnight the page turns to the new day by itself.
+ const clock=async time=>{await p.context().clock.setFixedTime(new Date(time));await p.evaluate(()=>{document.activeElement.blur();document.dispatchEvent(new Event("visibilitychange"));});};
+ await p.goto(origin+page0+"#");await clock("2026-12-28T18:50:00+07:00");await p.waitForSelector(".over");assert.match(await p.locator(".over").innerText(),/^2 việc đã qua giờ/);await shot(p,"late");
+ await act(p,"reflow");await p.waitForFunction(()=>!document.querySelector(".over"));
+ assert.deepEqual(await p.locator(".tasks li:not(.done) time").allInnerTexts(),["18:50","19:50","20:35"]);
+ await clock("2026-12-29T00:01:00+07:00");await p.waitForFunction(()=>document.querySelector("#day").innerText==="Thứ Ba 29/12");
+ assert.deepEqual((await order()).slice(0,4),["Gửi thầy bốn câu hỏi","Họp nhóm CSD","Mua sạc","Nhớ lại C1.2"]);assert.match(await p.locator(".tasks").innerText(),/từ 28\/12/);
+ // The week: seven days, a block opens its task, the lessons without an hour are still there.
+ await p.click("header a[href='#tuan']");await p.waitForSelector(".timetable");assert.equal(await p.locator(".timetable section").count(),7);await shot(p,"week");
+ await p.click("#rest summary");assert.equal(await p.locator("#rest a").count(),43);
+ await p.click(".timetable a[href='#C2.1']");await p.waitForFunction(()=>document.querySelector("#title").innerText==="Khởi động PostgreSQL");assert.equal(await p.locator("#day").innerText(),"Thứ Năm 31/12");
+ // The data page. Text typed by the learner is never read as HTML.
  await p.click("header a[href='#du-lieu']");await p.click("#notes summary");
- assert.match(await p.locator("#notes").innerText(),/C1\.4 .*kết quả\n+CI #1[\s\S]*csv, ghi chú\n+DictReader <b>/);assert.equal(await p.locator("main img").count(),0);await shot(p,"data");
+ assert.match(await p.locator("#notes").innerText(),/C1\.4 .*kết quả\n+CI #1[\s\S]*csv, ghi chú\n+DictReader <b>[\s\S]*Nói tiếng Anh 28\/12, ghi chú\n+phát âm/);assert.equal(await p.locator("main img").count(),0);await shot(p,"data");
  // Two tabs. The one in the background follows, the one being typed in keeps its text.
  const q=await p.context().newPage();q.on("pageerror",e=>errors.push(e.message));await q.goto(origin+page0+"#G1.1");
  await p.goto(origin+page0+"#G1.1");await q.locator("[data-tick]").first().check();await idle(q);
@@ -84,14 +102,21 @@ export async function checkPay(browser,origin,artifacts){
  await p.goto(origin+page0+"#du-lieu");
  const [file]=await Promise.all([p.waitForEvent("download"),p.click('[data-do="export"]')]),backup=path.join(artifacts,"pay-backup.json");
  await file.saveAs(backup);assert.equal(JSON.parse(fs.readFileSync(backup,"utf8")).newtab.xp,300);
- await p.evaluate(()=>Store.edit(s=>{s.done.push(20);s.learning.records.csv.note="sửa sau";}));
- await p.setInputFiles("#file",backup);await p.waitForSelector(".offer");await p.click("#rows summary");await shot(p,"offer");
- await act(p,"take:replace");s=await saved(p);assert.deepEqual([s.done,s.learning.records.csv.note],[[0,1,2,3],"DictReader <b>"]);
+ await p.evaluate(()=>Store.edit(s=>{s.done.push(20);s.learning.records.csv.note="sửa sau";s.todo["2026-12-28-EN"]={t:Date.now()+1,note:"ngữ điệu"};}));
+ await p.setInputFiles("#file",backup);await p.waitForSelector(".offer");await p.click("#rows summary");assert.match(await p.locator("#rows").innerText(),/Nói tiếng Anh 28\/12, ghi chú/);await shot(p,"offer");
+ await act(p,"take:replace");s=await saved(p);assert.deepEqual([s.done,s.learning.records.csv.note,s.todo["2026-12-28-EN"].note],[[0,1,2,3],"DictReader <b>","phát âm"]);
  await p.click("#old summary");await p.locator('[data-do^="version:"]').first().click();await act(p,"take:merge");
- s=await saved(p);assert.deepEqual([s.done.sort((a,b)=>a-b),s.learning.records.csv.note],[[0,1,2,3,20],"DictReader <b>\n——\nsửa sau"]);
+ s=await saved(p);assert.deepEqual([s.done.sort((a,b)=>a-b),s.learning.records.csv.note,s.todo["2026-12-28-EN"].note],[[0,1,2,3,20],"DictReader <b>\n——\nsửa sau","phát âm\n——\nngữ điệu"]);
  await p.setInputFiles("#file",{name:"sai.json",mimeType:"application/json",buffer:Buffer.from("{}")});
  await p.waitForFunction(()=>document.querySelector("#notice").innerText.includes("Không đọc được"));assert.deepEqual(await saved(p),s);
  await p.context().close();
+ // On a phone a task opens on its own page and comes back to the list when it is done.
+ {
+  const m=await open(browser,origin,{width:390,height:664,errors});
+  await m.click(".tasks a[href='#C1.1']");await m.waitForSelector(".opened");assert.equal(await m.locator(".tasks").isVisible(),false);
+  await act(m,"finish:0");await m.waitForSelector(".tasks .k-C.done");assert.equal(await m.locator(".detail").isVisible(),false);
+  await m.click(".tasks .k-OA a");await m.waitForSelector(".opened");await m.click(".back");await m.waitForSelector(".tasks",{state:"visible"});await m.context().close();
+ }
  // A save that cannot be read is shown as such and left alone. An older planner on this browser is picked up.
  const broken=await open(browser,origin,{save:"{",errors});
  assert.match(await broken.locator("#notice").innerText(),/không đọc được bản lưu/);await broken.locator("[data-tick]").first().check();await idle(broken);
@@ -99,7 +124,7 @@ export async function checkPay(browser,origin,artifacts){
  await broken.goto(origin+page0+"#du-lieu");await broken.setInputFiles("#file",backup);await broken.waitForSelector(".offer");await act(broken,"take:replace");
  assert.deepEqual((await saved(broken)).done,[0,1,2,3]);await broken.context().close();
  assert.deepEqual(errors,[]);
- console.log("PASS PayAI screens, one lesson with recall, older saves, two tabs, backup and copies");
+ console.log("PASS PayAI day, week and tasks at six sizes, own tasks, moved hours, midnight, older saves, two tabs, backup and copies");
  await checkSync(browser,origin,artifacts);
 }
 
@@ -158,6 +183,9 @@ async function checkSync(browser,origin,artifacts){
   await finish(b,16);await finish(a,4);await now(a);await now(b,differ);await act(b,"sync-merge");await status(b,"Đã đồng bộ");
   assert.deepEqual(row.backup.newtab.done.sort((x,y)=>x-y),[0,4,16]);
   await now(a);assert.equal((await saved(a)).done.length,3);
+  // A tick on the daily list travels like a lesson.
+  await b.evaluate(()=>Store.edit(s=>{(s.todo??={})["2026-12-28-EN"]={t:Date.now(),ok:"2026-12-28"};}));await now(b);await now(a);
+  assert.equal((await saved(a)).todo["2026-12-28-EN"].ok,"2026-12-28");
   // An idle check and a one-sided edit read the revision only. A lost reply is not a conflict.
   const read=downloads,written=writes;
   await now(a);assert.deepEqual([downloads,writes],[read,written]);

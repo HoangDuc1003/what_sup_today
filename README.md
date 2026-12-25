@@ -2,21 +2,21 @@
 
 [![Tests](https://github.com/HoangDuc1003/what_sup_today/actions/workflows/tests.yml/badge.svg)](https://github.com/HoangDuc1003/what_sup_today/actions/workflows/tests.yml)
 
-Mở tab mới là thấy đúng bài đang học. Làm từng bước, ghi kết quả thật, rồi sang bài sau.
+Todo app cho lịch học của mình, từ 25/12/2026 đến ngày vào OJT. Mở tab mới là thấy việc của hôm nay, việc nào từ mấy giờ đến mấy giờ.
 
-[Mở trên web](https://what-sup-today.vercel.app/) · [Cài làm tab mới](#install) · [Nội dung 72 bài](reports/payai-roadmap.md)
+[Mở trên web](https://what-sup-today.vercel.app/) · [Cài làm tab mới](#install) · [Nội dung 72 bài backend](reports/payai-roadmap.md)
 
-## Một bài trông thế nào
+## Dùng thế nào
 
-| Bên trái: Làm | Bên phải: Phải thấy |
-|---|---|
-| Các bước, làm xong bước nào tích bước đó | Khi nào được tính là xong, kèm bảng kết quả mong đợi |
-| Đề bài, lệnh chạy, gợi ý và mã mẫu, mở khi cần | Ô ghi kết quả bạn thấy |
-
-- Tích đủ bước và ghi kết quả thì thanh ngang đầy cả hai bên.
-- Bài đã xong được hỏi lại sau 1, 3, 7 và 21 ngày, mỗi lần một câu ở đầu trang.
-- **Các bài** là lịch từ 28/12/2026 đến 9/5/2027: 29 bài backend (C) và 12 bài đưa mô hình AI ra chạy trên GPU (G). Những bài chưa xếp ngày nằm cuối trang.
+- **Hôm nay** là danh sách việc theo giờ. Khối càng cao thì việc càng dài. Khối của giờ này có vạch đỏ và số phút còn lại. Tích xong thì khối mất màu.
+- Bấm vào một việc để xem các bước, kết quả phải thấy, lệnh chạy và ô ghi kết quả.
+- **Cả tuần** là thời khóa biểu bảy ngày: sáng, chiều, tối.
+- **Thêm việc** của riêng bạn, có giờ hoặc không. Việc nào cũng đổi được giờ.
+- Lỡ giờ thì bấm **Xếp lại từ bây giờ**. Bài chưa xong tự sang buổi kế, không có danh sách nợ.
+- Bài đã xong được hỏi lại một câu sau 1, 3, 7 và 21 ngày.
 - **Dữ liệu** là nơi sao lưu, xem bản cũ và đồng bộ hai máy.
+
+Mỗi tuần nhiều nhất 27 giờ: 29 bài backend (C), 12 bài đưa mô hình AI ra chạy trên GPU (G), luyện C++, tiếng Anh, hồ sơ OJT và giờ dự phòng.
 
 <a id="install"></a>
 
@@ -39,7 +39,7 @@ node tools/build-extension.cjs
 
 - Tiến độ nằm trong trình duyệt. PayAI tự giữ tối đa 10 bản cũ trên máy.
 - Dùng hai máy thì [đồng bộ bằng dự án Supabase của riêng bạn](docs/payai-supabase.md), hoặc **Xuất tệp** ở máy này rồi **Nhập tệp** ở máy kia.
-- Cập nhật mọi máy cùng lúc. Bản 1.x không biết các bài G và ô tích từng bước, nên máy cũ lưu là mất các phần này.
+- Cập nhật mọi máy cùng lúc. Bản 1.x không biết danh sách việc và các bài G, nên máy cũ lưu là mất các phần này.
 - Bản 2.0 đọc được bản lưu và tệp JSON của bản 1.x. Dữ liệu trò chơi cũ không hiện nữa nhưng vẫn nằm nguyên trong bản lưu.
 - Tệp xuất ra có ghi chép cá nhân. Đừng đưa lên nơi công khai.
 
@@ -48,11 +48,14 @@ node tools/build-extension.cjs
 | Tệp | Việc |
 |---|---|
 | `payai/play.html`, `app.js`, `app.css` | Màn hình |
-| `payai/plan.js` | Lịch: ngày nào học bài nào |
+| `payai/plan.js` | Lịch: giờ của từng ngày, thứ tự bài, nội dung từng việc |
+| `payai/todo.js` | Luật của danh sách: việc nào vào giờ nào, chưa xong thì đi đâu |
 | `payai/course.js`, `learn/`, `model.js` | Nội dung 72 bài C và 12 bài G |
 | `payai/store.js`, `study.js`, `sync.js` | Bản lưu, so và gộp, đồng bộ |
 | `tools/build-extension.cjs` | Đóng gói tab mới |
 | `tools/check-payai-ledger.cjs` | [Đối soát sổ cái ở chương 6](reports/payai-ledger.md) |
+
+Đổi giờ học của cả lịch thì sửa `payai/plan.js`, mỗi ngày là một dòng như `13:45 C 180, 19:15 OA 90`. Thứ Ba và thứ Sáu đang tính là ngày ở trường từ 4/1, vì chưa có lịch kỳ 5.
 
 Các tệp `hr-*`, `skill-*`, `learning-resources.js` và `device-sync.js` là lịch học cũ. Chúng không lên web, chỉ còn để kiểm thử việc đọc tiến độ cũ.
 

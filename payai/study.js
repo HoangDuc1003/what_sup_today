@@ -31,17 +31,19 @@ const PayStudy=(()=>{
   return {...raw,records};
  }
  // Every text the learner typed, keyed so that two copies compare field by field.
- function texts({learning,proof={},reviews={}}){
+ function texts({learning,proof={},reviews={},todo={}}){
   const out={};
   for(const [id,row] of Object.entries(learning.records))
    for(const key of Object.keys(written))if(row[key])out[key+":"+id]=row[key];
   for(const [i,p] of Object.entries(proof))out["proof:"+i]=p.reason;
+  for(const [id,r] of Object.entries(todo))if(r.note&&!r.gone)out["todo:"+id]=r.note;
   for(const [n,r] of Object.entries(reviews))out["review:"+n]=
    [r?.commit,r?.cmd,r?.notes,r?.peer,(r?.values||[]).join(" · "),(r?.checks||[]).map(v=>v?"✓":"–").join(" "),r?.blocked?"Còn lỗi chặn phát hành":""].filter(Boolean).join("\n");
   return out;
  }
- function label(key){
+ function label(key,todo){
   const [kind,id]=key.split(":"),t=kind==="proof"?PayCourse.tasks[id]:tasks.get(id);
+  if(kind==="todo")return PayTodo.label(id,todo)+", ghi chú";
   return kind==="review"?"Nghiệm thu chương "+id:(t?code(t)+" "+t.name:id)+", "+(written[kind]||"kết quả");
  }
  // old is the text both devices last shared, undefined when unknown. Merging never erases a text.
@@ -91,8 +93,8 @@ const PayStudy=(()=>{
   }
   return result;
  }
- // True when a copy lacks something recorded here that version 1 drops: lessons after the first 72, steps, recalls.
- const stripped=(mine,theirs)=>mine.done.some(i=>i>71&&!theirs.done.includes(i))||
+ // True when a copy lacks something recorded here that version 1 drops: the daily list, lessons after the first 72, steps, recalls.
+ const stripped=(mine,theirs)=>Object.keys(mine.todo||{}).some(id=>!theirs.todo?.[id])||mine.done.some(i=>i>71&&!theirs.done.includes(i))||
   Object.entries(mine.learning.records).some(([id,r])=>["guess","teach","rep","steps"].some(k=>r[k]&&!theirs.learning.records[id]?.[k]));
  return {tasks,index,code,at,dueOn,grade,stripped,restore,merge,texts,label,resolve,join,changes,difference};
 })();

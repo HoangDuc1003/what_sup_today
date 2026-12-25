@@ -16,7 +16,7 @@ const Store=(()=>{
   for(const [i,d] of Object.entries(o.completedAt||{}))if(task(i)&&isDay(d))completedAt[i]=d;
   return {...o,done:[...new Set(o.done.filter(i=>typeof i==="number"&&task(i)))],proof,completedAt,
    days:[...new Set((Array.isArray(o.days)?o.days:[]).filter(d=>isDay(d)&&d<=day()))].sort(),
-   reviews:o.reviews&&typeof o.reviews==="object"?o.reviews:{},learning:PayStudy.restore(o.learning)};
+   reviews:o.reviews&&typeof o.reviews==="object"?o.reviews:{},learning:PayStudy.restore(o.learning),...(o.todo&&{todo:PayTodo.restore(o.todo)})};
  }
  // The planner before PayAI only knew which lessons were finished.
  function fromPlanner(data){
@@ -94,10 +94,11 @@ const Store=(()=>{
   if(long)throw Error(long.label+" cộng lại vượt 4.000 ký tự. Rút gọn một bản rồi gộp lại.");
   const out={...next,...mine,done:[...new Set([...mine.done,...next.done])],days:[...new Set([...mine.days,...next.days])].sort(),
    completedAt:{...next.completedAt,...mine.completedAt},proof:{...mine.proof},reviews:{...mine.reviews},
-   learning:PayStudy.merge(mine.learning,next.learning,old)};
+   learning:PayStudy.merge(mine.learning,next.learning,old),...((mine.todo||next.todo)&&{todo:PayTodo.merge(mine.todo,next.todo)})};
   for(const {kind,id,keep,text} of rows)if(keep!=="mine"){
    if(kind==="proof")out.proof[id]=keep==="both"?{...mine.proof[id],reason:text}:next.proof[id];
    if(kind==="review")out.reviews[id]=next.reviews[id];
+   if(kind==="todo")out.todo[id].note=keep==="both"?text:next.todo[id].note;
   }
   return out;
  }

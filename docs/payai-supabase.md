@@ -12,7 +12,7 @@ Dùng dự án Supabase riêng. Vùng West EU hiện tại dùng được. Cấu
 6. Trong **Connect** lấy Project URL dạng `https://…supabase.co`. Trong **Settings → API Keys** lấy khóa **Publishable** hiện có dạng `sb_publishable_…`. Nhập trực tiếp trong PayAI. Không nhập secret, service role, mật khẩu database hoặc mật khẩu đăng nhập Dashboard. Không lưu bất kỳ thông tin đăng nhập nào vào Git.
 7. Cập nhật cả hai nơi trước khi ghép máy.
    - Web: gộp vào `main`, chờ Vercel triển khai, rồi mở https://what-sup-today.vercel.app/payai/sync.js. Thấy mã nguồn là bản 2.0. Thấy 404 là bản cũ.
-   - Tiện ích: chạy `node tools/build-extension.cjs` theo [README](../README.md#install) rồi nhấn **Reload** ở `chrome://extensions`. Thẻ tiện ích phải ghi 2.0.0. Bản cũ hơn không biết các bài G và ô tích từng bước, nên đồng bộ từ đó sẽ bỏ mất các phần này. Giữ nguyên đường dẫn thư mục, vì đổi đường dẫn là Chrome coi như tiện ích khác và tiến độ cũ không theo sang.
+   - Tiện ích: chạy `node tools/build-extension.cjs` theo [README](../README.md#install) rồi nhấn **Reload** ở `chrome://extensions`. Thẻ tiện ích phải ghi 2.0.0. Bản cũ hơn không biết danh sách việc và các bài G, nên đồng bộ từ đó sẽ bỏ mất các phần này. Giữ nguyên đường dẫn thư mục, vì đổi đường dẫn là Chrome coi như tiện ích khác và tiến độ cũ không theo sang.
    - iPhone cần iOS 16 trở lên.
 8. Trên máy giữ tiến độ chính, mở **Dữ liệu**. Nhập URL, publishable key, email và mật khẩu ứng dụng. Khi bảng trống, chọn **Bắt đầu từ máy này**. Trên điện thoại đăng nhập cùng tài khoản. Chọn **Dùng bản Supabase** nếu điện thoại chưa có gì cần giữ, hoặc **Gộp cả hai**.
 
@@ -45,14 +45,14 @@ Hai loại quyền dễ nhầm:
 
 Cả hai bảng có khóa chính `user_id` tham chiếu Auth. Xóa người dùng Auth cũng xóa dữ liệu gắn với người đó. Vai trò `authenticated` có USAGE trên schema public, SELECT và INSERT trên hai bảng và UPDATE theo cột. RLS so khớp `auth.uid()` với chủ sở hữu trong cả USING và WITH CHECK. Không cấp DELETE hoặc TRUNCATE. Quản trị viên dự án vẫn có thể truy cập. Không nhập thông tin tài chính thật hay khóa vào ghi chú, minh chứng.
 
-Đồng bộ bao gồm bài đã xong, ô tích từng bước, kết quả, ghi chú và lịch nhớ lại. Dữ liệu trò chơi của bản 1.x vẫn nằm nguyên trong bản lưu. Phiên đăng nhập do Supabase Auth quản lý tại trình duyệt và không nằm trong bản lưu. Không dùng chung hồ sơ trình duyệt giữa nhiều người vì đăng xuất giữ tiến độ cục bộ.
+Đồng bộ bao gồm việc đã tích, việc tự thêm, giờ đã đổi, bài đã xong, kết quả, ghi chú và lịch nhớ lại. Dữ liệu trò chơi của bản 1.x vẫn nằm nguyên trong bản lưu. Phiên đăng nhập do Supabase Auth quản lý tại trình duyệt và không nằm trong bản lưu. Không dùng chung hồ sơ trình duyệt giữa nhiều người vì đăng xuất giữ tiến độ cục bộ.
 
 ## Đồng bộ hoạt động thế nào
 
 - **Hỏi số phiên bản trước.** Tự đồng bộ chạy khi mở, khi có thay đổi, khi có mạng lại và khoảng 90 giây một lần lúc tab đang hiện. Mỗi lần chỉ hỏi `revision`. Bản lưu chỉ được tải về khi số trên Supabase mới hơn hoặc máy này chưa đồng bộ lần nào. Đang gõ thì PayAI chờ bạn rời ô rồi mới nhận.
 - **Gõ chữ không gửi liên tục.** Khi con trỏ đang ở ô kết quả hoặc ghi chú, PayAI gửi nhiều nhất hai lần mỗi phút, và gửi ngay khi bạn rời ô hoặc rời trang.
 - **Hai máy cùng sửa thì hỏi.** Trang Dữ liệu liệt kê từng kết quả và ghi chú khác nhau, đặt hai bản cạnh nhau, tô vàng chỗ khác và ghi trước kết quả nếu gộp. Chỉ một máy sửa thì lấy máy đó. Cả hai cùng sửa một ghi chú thì giữ cả hai đoạn. Ghép quá 4.000 ký tự thì PayAI dừng và nêu tên bài cần rút gọn.
-- **Gộp không xóa.** Gộp hợp bài đã xong, ô tích, kết quả, ghi chú và ngày học của hai bên. Muốn truyền thao tác bỏ đánh dấu, chọn **Dùng bản máy này** hoặc **Dùng bản Supabase**.
+- **Gộp không xóa.** Gộp hợp bài đã xong, kết quả và ghi chú của hai bên. Dấu tích, giờ và việc tự thêm lấy theo lần sửa mới hơn. Muốn truyền thao tác bỏ đánh dấu, chọn **Dùng bản máy này** hoặc **Dùng bản Supabase**.
 - **Bản cũ.** Mỗi máy tự giữ tối đa 10 bản, tổng không quá 1 triệu ký tự: một bản trước thay đổi đầu tiên mỗi ngày và bản bị thay khi gộp, nhập hoặc chọn một phía. Mở ở **Dữ liệu → Sao lưu**. PayAI cũng giữ một bản trước khi nhận bản thiếu mục từ một máy chưa cập nhật. Khôi phục ở một máy được gửi sang máy kia như một lần sửa. Các bản này không lên Supabase, nên vẫn cần xuất tệp định kỳ.
 - **Mất mạng.** Máy giữ tiến độ cục bộ và gửi khi có mạng. Ghi lên Supabase chỉ thành công khi số phiên bản còn khớp.
 - **Không xóa dòng bằng tay** trong hai bảng. Nếu đã xóa, mở máy có bản đầy đủ nhất trước và chọn **Bắt đầu từ máy này**.

@@ -4,11 +4,14 @@ Quy tắc cho mọi agent làm việc trong repo này. Đọc hết trước khi
 
 ## PayAI (app đang chạy, thư mục `payai/`)
 
-- App tĩnh, không build, không gói phụ thuộc. `play.html` nạp theo thứ tự: nội dung (`course.js`, `learn/notes.js`, `learn/lab.js`, `model.js`, `plan.js`), luật so và gộp (`study.js`), bản lưu (`store.js`), đồng bộ (`sync.js`), màn hình (`app.js`).
+- Todo app tĩnh, không build, không gói phụ thuộc. `play.html` nạp theo thứ tự: nội dung (`course.js`, `learn/notes.js`, `learn/lab.js`, `model.js`), luật so và gộp (`study.js`), lịch (`plan.js`), luật của danh sách (`todo.js`), bản lưu (`store.js`), đồng bộ (`sync.js`), màn hình (`app.js`).
 - Vị trí của bài trong `PayCourse.tasks` là khóa của bản lưu. Bài mới chỉ thêm vào cuối, như `model.js` làm. Không đổi id bài, không đổi các khóa `payai-newtab-v1`, `payai-history-v1`, `payai-cloud-v1`, `payai-auth-v1-*`, `payai-base-v1-*`.
 - Mọi lần ghi đi qua `Store.edit`. Trường mà bản 2.0 không dùng (trò chơi của bản 1.x) phải giữ nguyên trong bản lưu.
-- Đổi lịch học chỉ sửa `plan.js`: mỗi dòng có ngày, một câu làm gì, một câu để làm gì, một câu khi nào xong, tối đa 110 ký tự.
-- Một bài là một chữ T: bên trái **Làm**, bên phải **Phải thấy**. Thêm khối trên đầu trang thì `tools/pay-ui.mjs` phải vẫn thấy ô tích đầu tiên trong màn hình đầu ở mọi cỡ.
+- Đổi lịch chỉ sửa `plan.js`. Một ngày là `giờ loại phút, …`. Số dòng ở `oa`, `cv`, `kt` của mỗi tuần phải bằng số khối loại đó, `PayQueue` phải vừa khít số khối C và G. `tests/pay-todo.test.mjs` giữ các điều này cùng số giờ mỗi tuần.
+- Id của một khối là ngày và loại (`2026-12-28-OA`), là khóa của dấu tích đã lưu: đổi giờ thì được, đổi ngày hay loại của khối đã qua thì không.
+- Bài C và G là hàng đợi: bài chưa xong tự sang khối kế cùng loại. Khối luyện tập qua ngày là qua. Việc một lần và việc tự thêm nằm chờ ở hôm nay. Không làm danh sách "nợ".
+- Mọi thay đổi trong `state.todo` ghi kèm `t` (giờ sửa), vì hai máy gộp theo bản mới hơn.
+- Thêm khối trên đầu trang Hôm nay thì `tools/pay-ui.mjs` phải vẫn thấy việc có giờ đầu tiên trong màn hình đầu ở mọi cỡ.
 - Chữ người học gõ luôn qua `esc()` trước khi vào `innerHTML`.
 - `extension-dist/` và khóa `key` trong `extension/oauth.local.json` quyết định ID tiện ích, tức là tiến độ đã lưu trong Chrome. Không đổi hai đường dẫn này.
 
@@ -26,6 +29,8 @@ Quy tắc cho mọi agent làm việc trong repo này. Đọc hết trước khi
 
 ## Lỗi agent đã gặp (mỗi lỗi 1 dòng, để không lặp lại)
 
+- CTO viết lại PayAI theo từng bài học trong khi người học muốn một todo app có giờ cụ thể: được yêu cầu "đập đi xây lại" thì hỏi mình màn hình đầu tiên phải trả lời câu gì ("hôm nay làm gì, lúc mấy giờ") rồi mới vẽ.
+- CTO đặt id việc tự thêm bằng `Date.now()`, hai việc thêm khi đồng hồ kiểm thử đứng yên đè lên nhau: id luôn có thêm phần ngẫu nhiên.
 - Agent test so `assert.deepEqual` mảng lấy từ vm với mảng thường nên đỏ vì khác realm (prototype): bọc `J(...)` (JSON.parse(JSON.stringify)) trước khi so.
 - Agent UI thêm nút vào thanh trên cùng (sticky) làm header cao thêm 27px ở 375×812: đo chiều cao header và vị trí checkbox task đầu trước/sau khi thêm bất cứ thứ gì vào `.topbar`.
 - Bản dashboard 5/12 (commit 0551b70) gỡ chỗ gọi `reviewHTML`/`retroHTML` và ẩn `.legacy-workspace`, làm mất ôn ngắt quãng, retro, Ngày tối thiểu, hẹn giờ và thẻ Cách học mà README vẫn mô tả: khi đổi giao diện, grep mọi hàm `render*`/`*HTML` và kiểm tra tính năng còn đường vào.
