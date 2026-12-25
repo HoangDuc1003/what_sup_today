@@ -1,10 +1,7 @@
 // Optional browser verification; no runtime dependency is added to the static app.
 // Install Playwright separately, then: node tools/check-roadmap-ui.mjs
 import assert from "node:assert/strict";
-import {checkCloud} from "./cloud-ui.mjs";
-import {checkExplore} from "./explore-ui.mjs";
-import {checkBranches} from "./branch-ui.mjs";
-import {checkPayFocus} from "./pay-focus-ui.mjs";
+import {checkPay} from "./pay-ui.mjs";
 import {checkDevices} from "./device-checks.mjs";
 import {checkExamUI} from "./exam-ui-checks.mjs";
 import {checkV4UI} from "./v4-ui-checks.mjs";
@@ -45,6 +42,7 @@ catch(error){await new Promise(resolve=>server.close(resolve));throw error;}
 const failures=[];
 const key="hoang-backend-tracker-v2";
 try{
+  await checkPay(browser,origin,artifacts);
   for(const viewport of [{width:1280,height:900},{width:1025,height:769},{width:375,height:812}]){
     const context=await browser.newContext({viewport,timezoneId:"Asia/Ho_Chi_Minh",reducedMotion:"reduce"});
     // Isolated context and local server; never read or write the learner's browser.
@@ -111,10 +109,6 @@ try{
     console.log("PASS",viewport.width+"x"+viewport.height,"roadmap, recall, timer gating, reload, read-only progress",JSON.stringify(geometry));
     await context.close();
   }
-  await checkCloud(browser,origin,artifacts);
-  await checkExplore(browser,origin,artifacts);
-  await checkBranches(browser,origin,artifacts);
-  await checkPayFocus(browser,origin,artifacts);
   await checkDevices(browser,origin,artifacts);
   await checkExamUI(browser,origin);
   await checkV4UI(browser,origin);

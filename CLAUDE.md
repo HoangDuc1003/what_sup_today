@@ -1,8 +1,18 @@
-# CLAUDE.md – Hôm nay làm gì (planner lộ trình backend)
+# CLAUDE.md – PayAI và lịch học cũ
 
 Quy tắc cho mọi agent làm việc trong repo này. Đọc hết trước khi sửa.
 
-## Bất biến của dự án
+## PayAI (app đang chạy, thư mục `payai/`)
+
+- App tĩnh, không build, không gói phụ thuộc. `play.html` nạp theo thứ tự: nội dung (`course.js`, `learn/notes.js`, `learn/lab.js`, `model.js`, `plan.js`), luật so và gộp (`study.js`), bản lưu (`store.js`), đồng bộ (`sync.js`), màn hình (`app.js`).
+- Vị trí của bài trong `PayCourse.tasks` là khóa của bản lưu. Bài mới chỉ thêm vào cuối, như `model.js` làm. Không đổi id bài, không đổi các khóa `payai-newtab-v1`, `payai-history-v1`, `payai-cloud-v1`, `payai-auth-v1-*`, `payai-base-v1-*`.
+- Mọi lần ghi đi qua `Store.edit`. Trường mà bản 2.0 không dùng (trò chơi của bản 1.x) phải giữ nguyên trong bản lưu.
+- Đổi lịch học chỉ sửa `plan.js`: mỗi dòng có ngày, một câu làm gì, một câu để làm gì, một câu khi nào xong, tối đa 110 ký tự.
+- Một bài là một chữ T: bên trái **Làm**, bên phải **Phải thấy**. Thêm khối trên đầu trang thì `tools/pay-ui.mjs` phải vẫn thấy ô tích đầu tiên trong màn hình đầu ở mọi cỡ.
+- Chữ người học gõ luôn qua `esc()` trước khi vào `innerHTML`.
+- `extension-dist/` và khóa `key` trong `extension/oauth.local.json` quyết định ID tiện ích, tức là tiến độ đã lưu trong Chrome. Không đổi hai đường dẫn này.
+
+## Bất biến của lịch cũ (`tests/fixtures/classic.html`, `hr-*`, `skill-*`, không còn đưa lên web)
 
 - App tĩnh: `index.html` (HTML + CSS + JS một file), `learning-resources.js`, `skill-data.js`. Không build, không thêm dependency, không đặt API key hay service-role key trong trình duyệt.
 - Tiến độ lưu theo **id task cố định** trong `localStorage` khoá `hoang-backend-tracker-v2`. Không đổi, xoá hay tái dùng id; sửa nội dung task thì giữ nguyên id.
@@ -50,20 +60,11 @@ Quy tắc cho mọi agent làm việc trong repo này. Đọc hết trước khi
 - CTO chạy script vá 4 file ghi từng file một: lỗi ở file thứ 3 để `index.html` sửa dở, rồi `git checkout -- index.html` làm nó thành CRLF và script từ chối chạy lại: script vá nhiều file phải tính xong mọi nội dung trong bộ nhớ, kiểm hết, rồi mới ghi một lượt ở cuối.
 - CTO đếm CRLF bằng `grep -c $'\r' file` trong Bash, ra đúng số dòng cả với file chỉ có LF (thử file 3 dòng LF ra 3): đếm bằng node `(s.match(/\r\n/g)||[]).length` (ghi script bằng Write nếu có dấu gạch ngược).
 - CTO thêm 8 đề mock 60' vào hàng đợi drill trong khi ô drill ngày không lên lớp chỉ 45' (11:00–11:45), phát hiện muộn khi xem lịch: thêm mục có thời lượng thì đối chiếu với độ dài khối giờ nhận nó, và test bằng bất biến (mọi mock nằm trong khối ≥ 60') chứ không gắn mock với một ngày cụ thể, vì thêm ô drill là hàng đợi dịch và test gắn ngày đỏ.
-- CTO thêm lối tắt bỏ qua lượt ghi khi nội dung trùng bản đã đồng bộ, nên lúc bảng trên Supabase trống, nút “Bắt đầu đồng bộ từ máy này” báo xong mà không gửi gì: thêm lối tắt bỏ qua ghi thì thử cả ca máy chủ trống (`row=null` trong `tools/cloud-ui.mjs`).
+- CTO thêm lối tắt bỏ qua lượt ghi khi nội dung trùng bản đã đồng bộ, nên lúc bảng trên Supabase trống, nút “Bắt đầu đồng bộ từ máy này” báo xong mà không gửi gì: thêm lối tắt bỏ qua ghi thì thử cả ca máy chủ trống (`row=null` trong `tools/pay-ui.mjs`).
 - CTO lọc danh sách “Phiên bản cũ” theo trường `learning` mới có, nên bản lưu trước khi nâng cấp biến mất khỏi danh sách: mã đọc lại dữ liệu đã lưu phải thử với bản lưu do phiên bản đang chạy trên web tạo ra.
 - Các agent trước chỉ thử iPhone ở 390×844, trong khi thanh công cụ Safari chỉ chừa lại khoảng 390×664 nên 9 NPC bị nút che: thử di động bằng `devices["iPhone 14"]` của Playwright, cả dọc lẫn ngang.
-- CTO bấm nút ngay sau phím Escape nên WebKit báo TimeoutError vì hộp thoại chưa đóng xong: chờ `!modal.open` rồi mới thao tác tiếp.
-- WebKit của Playwright trên Windows mất mọi mục Cache API sau khi tải lại trang, kể cả mục 10 byte: không dùng bản này để kết luận Safari có giữ bản đồ hay không, phải thử trên iPhone thật.
-- CTO làm demo nhánh bài học trên bản vẽ mới, người dùng hỏi ngay “map thật đâu rồi”: đổi giao diện PayAI thì dựng thẳng lên sáu map gốc, bản vẽ chỉ để dự phòng khi chưa có bộ ảnh.
-- CTO kiểm kỹ chế độ có bộ ảnh mà quên chế độ không ảnh, nên `.stem i` (số thứ tự) vẽ vòng tròn lên cả chấm độ khó `.lv i`: chọn phần tử con bằng `>`, sửa `branch.css` xong thì chụp cả hai chế độ `withArt`.
-- CTO để khung nhánh `overflow:hidden`, `scrollIntoView` vẫn cuộn khung đó làm lệch nhánh với bản đồ: dùng `overflow:clip`.
 - CTO dựa vào `document.activeElement` sau cú bấm, Safari không đặt focus vào nút khi bấm: đặt focus lại bằng `data-id`.
-- CTO tin `open`/`block` trong `extension/regions.js` vì test đường đi xanh, trong khi nhân vật đi xuyên cây, hàng rào và biển: test chỉ biết các ô có nối nhau, nên sửa xong phải vẽ vùng đi được đè lên ảnh map rồi nhìn từng map.
-- CTO đặt lề cố định cho biển tên tránh nút, biển lại đè chỗ khác: đo `#apps` và `#utilities` lúc chạy, rồi đếm chồng lấn trên cả sáu map ở từng cỡ màn hình.
-- CTO thay `Math.random` bằng một hằng số khi thử, vòng rút Pokémon không trùng chạy mãi không dừng: test rút ngẫu nhiên phải dùng dãy số thay đổi.
 - CTO suýt ghi “2 VU chạy được 400 vòng” theo tính tay, k6 thật chỉ chạy 301: con số trong bài học lấy từ lượt chạy thật.
 - CTO giữ `patience` 3 epoch nên bài C9 lưu nhầm mô hình gần như chưa học: chạy vài seed và in AP từng epoch trước khi chốt số lượt chờ.
-- CTO vẽ đồng xu bài học bằng vector mịn đặt lên map pixel, người dùng phải nhắc “format các node theo pixel như asset”: thứ gì đứng trên map thì vẽ bằng pixel như map, cạnh một điểm ảnh (`--px`) là số nguyên điểm màn hình.
 - CTO gộp `::before` vào trong `:is()`, trình duyệt bỏ cả luật nên tia sáng lúc bung không hiện mà không báo lỗi: phần tử giả viết thành từng selector riêng, kiểm bằng `getComputedStyle(e,"::before").content`.
-- CTO grep cả thư mục `payai/` và bị `audio.js` (một dòng base64 dài) làm tràn kết quả: loại tệp đó khi tìm.
+- CTO grep cả thư mục `payai/` và bị một tệp có dòng rất dài làm tràn kết quả (nay là `vendor/auth.js`): loại tệp đó khi tìm.

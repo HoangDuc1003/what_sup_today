@@ -1,6 +1,6 @@
 # PayAI · Tự kiểm 80/20 cho junior Java backend
 
-**Đã tích hợp A–G.** Mở mục 9 trong bài học tương ứng để chạy ví dụ. Lịch vẫn có 72 bài, 270 giờ và sáu mốc. [Lịch hiện hành](../reports/payai-roadmap.md) · [Đối chiếu mã gốc](minipay-payai.md).
+**Đã tích hợp A–G.** Mở **Lệnh chạy** trong bài tương ứng để chạy ví dụ. [Nội dung từng bài](../reports/payai-roadmap.md) · [Đối chiếu mã gốc](minipay-payai.md).
 
 ## Bảy phần tự kiểm
 

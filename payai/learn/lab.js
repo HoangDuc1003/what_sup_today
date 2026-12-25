@@ -1,5 +1,5 @@
 "use strict";
-// These are reader examples. They never run on the game page or touch learner state.
+// Examples to read and copy. PayAI never runs them.
 function labFor(t){
  const n=t.n,units=[];
  const add=(title,note,code)=>units.push({title,note,code});
@@ -159,7 +159,7 @@ static double tps(long uniquePosted, long elapsedNanos) {
  if(n===6&&t.i===3){
    const start={A:100,B:20,transferId:null,entries:[],outbox:[]},end={A:70,B:50,transferId:"T7",entries:[{wallet:"A",delta:-30,transferId:"T7"},{wallet:"B",delta:30,transferId:"T7"}],outbox:[{eventId:"E7",type:"TransferPosted",transferId:"T7"}]};
    const scenario=beforeRetry=>({firstKey:"K7",retryKey:"K7",returnedId:"T7",beforeRetry,afterRetry:end});
-   add("week6.json · ví dụ hợp đồng","Dữ liệu mô phỏng để hiểu cấu trúc. Phải xuất trạng thái do test thật quan sát được vào file nộp. Trình kiểm tra nằm trong thư mục tools của repo học, không chạy trên trang game.",JSON.stringify({rollback:scenario(start),lostReply:scenario(end)},null,2));
+   add("week6.json · ví dụ hợp đồng","Dữ liệu mô phỏng để hiểu cấu trúc. Phải xuất trạng thái do test thật quan sát được vào file nộp. Trình kiểm tra nằm trong thư mục tools của repo học.",JSON.stringify({rollback:scenario(start),lostReply:scenario(end)},null,2));
  }
  if(n>=7&&n<=12){
  add("Python · chuẩn bị trên Windows","Dùng Python 3 trong thư mục lab, các lệnh cài gói chỉ để bạn tham khảo khi máy chưa có thư viện. Chọn đúng nhóm theo chương. Sau khi chạy, lưu phiên bản bằng python -m pip freeze. Bản CSV nhỏ và bộ lớn đều là dữ liệu mô phỏng.",String.raw`python -m venv .venv

@@ -19,9 +19,9 @@ Các nguồn trên đến từ những tổ chức khác nhau. Mỗi nơi có ph
 
 ### Cách ra quyết định sau mỗi chặng
 
-Trong tab mới mở **Sổ nhiệm vụ → Nghiệm thu**. Dùng 15 phút cuối phiên review ở chương 3, 6, 9, 12, 15 và 18. Nhập commit dự án thực hành, lệnh chạy, số đo và giới hạn. Dán link tới nhận xét độc lập nếu có. Ứng dụng cho lưu dở, tính lại từ số đã nhập và tách riêng trường hợp có lỗi chặn. Bản báo cáo .txt và bản sao JSON có thể chứa liên kết riêng tư, nên kiểm tra trước khi chia sẻ.
+Dùng 15 phút cuối phiên review ở chương 3, 6, 9, 12, 15 và 18. Ghi commit dự án thực hành, lệnh chạy, số đo và giới hạn vào ô **Kết quả bạn thấy** của bài đó. Dán link tới nhận xét độc lập nếu có. Tệp xuất ra có thể chứa liên kết riêng tư, nên kiểm tra trước khi chia sẻ.
 
-| Mốc | Phép kiểm số trong tab mới | Phần người duyệt cần làm |
+| Mốc | Phép kiểm số | Phần người duyệt cần làm |
 |---|---|---|
 | 3 | Có test tích hợp thực thi và 0 trường hợp sai quyền được phép | Kiểm tra ma trận đủ người dùng, đọc và ghi. Làm đỏ một test để xác nhận CI thực sự phát hiện lỗi. |
 | 6 | 2/2 ca và 0 sai lệch | Đối chiếu [hai kịch bản tranh một ví](payai-roadmap.md#pay-w05-3), [bảng đo hai cách khóa](payai-roadmap.md#pay-w05-4) và các bản xuất từ kết nối mới. Ghi thông lượng, p95, p99, timeout, lỗi và số lần thử lại trong phần ghi chú. Dùng khi nghiệm thu Payment Core. |
@@ -69,7 +69,7 @@ Khi duyệt thủ công, chỉ ghi **đã có người khác tái lập** nếu 
 
 ## Tự kiểm
 
-Ở mỗi chương, dùng **Tự kiểm** để ghi dự đoán, ca biên và khả năng giải thích kết quả. Ghi nhận này tách biệt với sáu Boss và điểm game. Có thể bắt đầu từ bất kỳ chương nào.
+Trước khi chạy, viết ra dự đoán và một ca biên. Sau khi chạy, giải thích chỗ lệch. Có thể bắt đầu từ bất kỳ chương nào.
 
 ## CV sau khi thực hành
 

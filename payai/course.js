@@ -76,29 +76,7 @@ const checks={
   "goal": "Đếm câu SQL cho một trang 2 và 20 cảnh báo. Loại truy vấn theo từng dòng, kiểm lại thứ tự ID và quyền đọc."
  }
 };
-// Phase boundaries are chapter numbers, never dates or XP. Task IDs and array
-// indices also identify existing web and extension saves, respectively.
-const phases=[
- {id:"core",title:"Payment Core",first:1,last:6,
-  goal:"Xây API chuyển tiền bằng Spring Boot và PostgreSQL. Mỗi bài kiểm chứng một câu hỏi về hệ thống.",
-  finish:"Kiểm tra chuyển tiền đồng thời, gửi lại, rollback và đối soát. So sánh thông lượng và p99 của hai cách khóa ở C5.4 rồi chốt v0.1 tại C6.4."},
- {id:"ml",title:"Phát hiện giao dịch đáng ngờ",first:7,last:8,
-  goal:"Học Python khi cần đọc dữ liệu. Dùng CS50 AI để xây mô hình đối chứng trên dữ liệu mô phỏng.",
-  finish:"Chia dữ liệu theo thời gian, kiểm rò rỉ và so các mô hình trên validation với cùng ngân sách cảnh báo. Giữ kín tập test."},
- {id:"systems",title:"Deep Learning và AI Systems",first:9,last:18,
-  goal:"Học lan truyền ngược, thử MLP rồi đưa mô hình vào Java. Đo riêng thời gian chuyển tiền và thời gian chấm điểm.",
-  finish:"Tái lập kết quả từ bản sạch, kiểm sai số, độ trễ và phục hồi. Chỉ thử GPU khi phép đo cho thấy cần thiết."}
-];
-const timeSplit=t=>t.core?
- `Backend ${t.core.backend}′ · Systems ${t.core.systems}′`:"Thực hành 90′ · Kiểm chứng 90′";
-const phaseFor=n=>phases.find(p=>n>=p.first&&n<=p.last);
-function focus(done){
- const next=tasks.find(t=>!done(t));
- if(!next)return {next:null,phase:null};
- const phase=phaseFor(next.n);
- const group=tasks.filter(t=>phaseFor(t.n)===phase);
- return {next,phase,total:group.length,completed:group.filter(done).length};
-}
+// Task IDs and array indices identify lessons in existing saves. Never reorder or reuse them.
 // One question per lab. The second 90-minute block includes the existing checks.
 // Each core chapter allocates 450 minutes to implementation and 270 to systems.
 const coreQuestions=[
@@ -134,7 +112,7 @@ function week(title,out,refsForWeek,topic,...rows){
   const w={n,site,title,out,topic,refs:refsForWeek.split(" "),rows:[]};
   rows.forEach(([name,build,verify],i)=>{
     const t={id:`pay-w${String(n).padStart(2,"0")}-${i+1}`,n,i,site,name,build,verify};
-    if(phaseFor(n).id==="core"){
+    if(n<=6){
       const systems=i<2?45:90;
       t.core={backend:180-systems,systems,question:coreQuestions[n-1][i]};
     }
@@ -239,43 +217,8 @@ week("Bảo vệ dự án","Bản v1.0 và biên bản tự đánh giá","review
 ["Bảo vệ phiên bản v1.0","Nhờ người khác chọn lỗi trên bản clone sạch, dùng 45 phút để phát hiện, báo tác động, phục hồi và đối soát. Tận dụng kịch bản chương 16 nhưng đổi nguyên nhân. Dành thời gian còn lại cho demo và phản biện.","Xuất sáu mốc minh chứng, nêu phần chưa tái lập và mức gợi ý. Chỉ gắn tag khi đạt điều kiện. Nếu còn lỗi chặn, lưu kế hoạch sửa và ngày thử lại. XP không xác nhận thứ hạng."]);
 weeks.forEach(w=>{w.gate=w.n%3===0?sites[w.site].exam:"";});
 
-function coach(epochs,k){
- let seed=718;
- const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
- const last=[],data=[];
- const sigmoid=z=>1/(1+Math.exp(-z));
- for(let time=0;time<8*240;time++){
-   const account=Math.floor(rand()*8),amount=rand()*2-1;
-   const history=(last[account]||[]).filter(t=>time-t<=10);
-   const recent=history.length;
-   const y=+(rand()<sigmoid(-4.4+1.8*amount+1.05*recent));
-   data.push({x:[1,amount,(recent-1)/2],y,time});
-   last[account]=[...history,time];
- }
- const train=data.slice(0,1440),val=data.slice(1440),weights=[0,0,0],losses=[];
- const predict=({x})=>sigmoid(weights.reduce((v,w,j)=>v+w*x[j],0));
- for(let i=0;i<=epochs;i++){
-   let loss=0;
-   const grad=[0,0,0];
-   for(const r of train){
-     const p=predict(r);
-     loss-=Math.log(r.y?p:1-p);
-     for(let j=0;j<3;j++)grad[j]+=(p-r.y)*r.x[j];
-   }
-   losses.push(loss/train.length);
-   if(i<epochs)for(let j=0;j<3;j++)weights[j]-=.8*grad[j]/train.length;
- }
- const count=rows=>rows.reduce((sum,r)=>sum+r.y,0);
- function hits(score){
-   let result=0;
-   for(const day of [val.slice(0,240),val.slice(240)])result+=count(day.sort((a,b)=>score(b)-score(a)||a.time-b.time).slice(0,k));
-   return result;
- }
- return {epochs,k,weights,losses,hits:hits(predict),rule:hits(r=>r.x[1]),positives:count(val)};
-}
-
-
-// The original week number remains the chapter key for saves, quizzes and reviews.
+// The first ten-week calendar, kept for reports/payai-roadmap.md. The app follows plan.js.
+// The original week number remains the chapter key for saves.
 // Each chapter spans two project days plus one light day. School days
 // never take project work, even when the rolling schedule runs past week 10.
 const start="2026-12-28",dayMs=86400000;
@@ -313,15 +256,6 @@ const calendar=Array.from({length:10},(_,i)=>{
  const rows=days.slice(i*7,i*7+7);
  return {n:i+1,days:rows,hours:rows.reduce((a,d)=>a+d.minutes,0)/60};
 });
-// On a school day a learner behind schedule should review the chapter
-// they are working on instead of a later, unfamiliar topic.
-function lightDay(iso,next){
- const day=days.find(d=>d.iso===iso);
- if(!day||day.jobs.length||!day.extras.length)return null;
- const chapter=day.extras.find(e=>e.minutes===30).n;
- if(!next||chapter<=next.n)return day;
- return days.find(d=>!d.jobs.length&&d.extras.some(e=>e.minutes===30&&e.n===next.n));
-}
-const schedule={start,end:days.at(-1).iso,calendar,byId,capacity,lightDay};
-return {weeks,tasks,sites,refs,coach,schedule,phases,phaseFor,focus,timeSplit};
+const schedule={start,end:days.at(-1).iso,calendar,byId};
+return {weeks,tasks,sites,refs,schedule};
 })();

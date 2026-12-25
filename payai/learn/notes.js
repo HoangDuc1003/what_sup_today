@@ -333,7 +333,7 @@ const PayNotes = {
   "why": "Resource Server kiểm chữ ký bằng khóa tin cậy và xác nhận các claim. iss chỉ bên phát hành, aud chỉ dịch vụ nhận, exp giới hạn thời gian. Thiết lập riêng issuer thử nghiệm.",
   "pic": "file JWT>lock Chữ ký>test iss · aud · exp>user Principal",
   "steps": [
-   "Thêm spring-boot-starter-oauth2-resource-server. Dùng khóa tạm trong test ở mục 9. Khi có issuer thử, cấu hình issuer và audience payai như ví dụ.",
+   "Thêm spring-boot-starter-oauth2-resource-server. Dùng khóa tạm trong test ở phần Lệnh chạy. Khi có issuer thử, cấu hình issuer và audience payai như ví dụ.",
    "Dùng issuer thử cấp các token đã ký cùng khóa cho đúng aud, sai aud và hết hạn. Dùng endpoint chỉ cho người đã xác thực.",
    "Gửi Bearer token ở HTTP header, xác nhận 401 cho hai trường hợp sai. Không in token vào log hay minh chứng."
   ],
@@ -716,7 +716,7 @@ const PayNotes = {
   "steps": [
    "Chạy lại C5.3 trên cả hai bản, ít nhất 10 vòng, ghi seed, ID đơn nhất, lỗi và sai lệch. Sửa sai sổ trước khi đo tốc độ. Với bản version, vài lệnh có thể hết lượt thử. Đạt khi thành công, thiếu tiền và hết lượt cộng lại đủ 32 và sổ khớp.",
    "Đo ở DB riêng đủ tiền. Giữ nguyên số lệnh, số luồng, tỷ lệ ví nóng, pool và phần cứng. Làm nóng, đặt lại dữ liệu rồi chạy ít nhất sáu cặp, đảo thứ tự A/B và B/A.",
-   "Lưu số liệu từng lượt theo ví dụ ở mục 9. So p99, TPS, số lần thử lại và lỗi. Ghi quyết định cùng giới hạn của thí nghiệm trong ADR."
+   "Lưu số liệu từng lượt theo mẫu ở phần Lệnh chạy. So p99, TPS, số lần thử lại và lỗi. Ghi quyết định cùng giới hạn của thí nghiệm trong ADR."
   ],
   "code": "Ví dụ chính sách thử nghiệm\nTổng 3 lượt trong 2 giây, chỉ một tầng retry\nChờ ngẫu nhiên 0–100 ms rồi 0–200 ms\nTheo dõi attempts, timeout, drift và ID duy nhất",
   "rows": [
@@ -1122,7 +1122,7 @@ const PayNotes = {
   "pic": "file X train>py StandardScaler>chart Logistic>test So trên val",
   "steps": [
    "Tách nhãn khỏi đặc trưng. Dùng các mốc thời gian đã chốt ở C7, chỉ fit trên train.",
-   "Thử class_weight=None và balanced. Giữ xác suất lớp 1 chưa làm tròn. Dùng thêm XGBoost ở mục 9 làm đối chứng.",
+   "Thử class_weight=None và balanced. Giữ xác suất lớp 1 chưa làm tròn. Dùng thêm XGBoost ở phần Lệnh chạy làm đối chứng.",
    "Trên validation, lưu AP, PR-AUC hình thang, precision, recall và recall@20. Ghi cả ma trận nhầm lẫn ở ngưỡng đã chọn."
   ],
   "code": "from sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nm = make_pipeline(StandardScaler(),\n    LogisticRegression(class_weight=\"balanced\",random_state=7))\nm.fit(X_train,y_train)\np = m.predict_proba(X_val)[:,1]",
@@ -2663,8 +2663,8 @@ const PayNotes = {
     "Người duyệt"
    ]
   ],
-  "tip": "Xuất báo cáo sáu mốc trong Sổ nhiệm vụ. Đối chiếu với repo, test và nhận xét thật. Chỉ gắn tag khi tất cả điều kiện bắt buộc đạt. Nếu chưa đạt, ghi ca lỗi và lịch thử lại.",
-  "quiz": "Có thể dùng điểm XP để kết luận sẵn sàng production không?",
-  "answer": "Không. XP ghi hoạt động học. Bằng chứng kỹ thuật là khả năng tái hiện, giải thích và phục hồi khi điều kiện thay đổi."
+  "tip": "Gom sáu mốc từ phần Ghi chép ở trang Dữ liệu. Đối chiếu với repo, test và nhận xét thật. Chỉ gắn tag khi tất cả điều kiện bắt buộc đạt. Nếu chưa đạt, ghi ca lỗi và lịch thử lại.",
+  "quiz": "Xong đủ 72 bài có nghĩa là sẵn sàng làm production không?",
+  "answer": "Chưa. Số bài chỉ ghi lại việc đã học. Bằng chứng kỹ thuật là khả năng tái hiện, giải thích và phục hồi khi điều kiện thay đổi."
  }
 };

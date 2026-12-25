@@ -2,257 +2,133 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-const context=vm.createContext({});
-const read=p=>fs.readFileSync(new URL("../"+p,import.meta.url),"utf8");
-for(const file of ["course","questions","world"])vm.runInContext(read("payai/"+file+".js"),context);
-const {tasks,weeks,sites,refs,schedule,focus,phaseFor}=vm.runInContext("PayCourse",context);
-const W=vm.runInContext("PayWorld",context),Q=vm.runInContext("PayQuestions",context);
-const legacy=read("tests/fixtures/classic.html");
+
+const read=p=>fs.readFileSync(new URL("../"+p,import.meta.url),"utf8").replaceAll("\r\n","\n");
+const load=(...files)=>vm.runInNewContext(files.map(f=>read("payai/"+f+".js")).join("\n")+";({C:PayCourse,N:PayNotes,S:PayStudy,labFor,P:typeof PayPlan==='undefined'?[]:PayPlan})");
+const {C,N,S,labFor}=load("course","learn/notes","learn/lab","study");
+const {tasks,weeks,sites,refs,schedule}=C,days=schedule.calendar.flatMap(w=>w.days);
+
 test("PayAI covers 18 chapters and links to existing IDs, with 72 unique proof requirements",()=>{
+ const legacy=read("tests/fixtures/classic.html");
  assert.equal(weeks.length,18);
- assert.equal(tasks.length,72);
  assert.equal(new Set(tasks.map(t=>t.id)).size,72);
  for(const w of weeks){
-   assert.equal(w.rows.length,4);
-   assert.equal(w.drills,undefined);
-   assert.equal(w.english,undefined);
-   assert(w.out&&w.topic&&w.refs.length>=2);
-   for(const r of w.refs)assert.match(refs[r][1],/^https:\/\//);
-   for(const t of w.rows)assert(t.verify.length>30&&t.build.length>30&&/^pay-w\d\d-[1-4]$/.test(t.id));
+  assert.equal(w.rows.length,4);
+  assert.ok(w.out&&w.topic&&w.refs.length>=2);
+  for(const r of w.refs)assert.match(refs[r][1],/^https:\/\//);
+  for(const t of w.rows)assert.ok(t.verify.length>30&&t.build.length>30);
  }
- for(const s of sites){
-   assert.equal(tasks.filter(t=>t.site===s.i).length,12);
-   for(const id of s.legacy)assert(legacy.includes('"'+id+'"'),id);
+ for(const [i,t] of tasks.entries()){
+  // A save knows a lesson by its position, its ID or its code.
+  assert.equal(t.id,"pay-w"+String(t.n).padStart(2,"0")+"-"+(t.i+1));
+  assert.equal(S.index(t),i);assert.equal(S.at(S.code(t)),t);assert.equal(S.tasks.get(t.id),t);
+ }
+ for(const s of sites)for(const id of s.legacy)assert.ok(legacy.includes('"'+id+'"'),id);
+});
+test("Every lesson has steps, expected results, a question to recall and commands to run",()=>{
+ assert.equal(Object.keys(N).length,72);
+ for(const t of tasks){
+  const a=N[t.id];
+  for(const k of ["ask","why","tip","quiz","answer","pic","code"])assert.ok(a[k].trim(),t.id+" "+k);
+  assert.ok(a.steps.length>=3&&a.steps.length<9&&a.rows.length>=3&&a.rows.every(r=>r.length===a.rows[0].length),t.id);
+  const lab=labFor(t);
+  assert.ok(lab.length&&lab.every(l=>l.title&&l.note&&l.code),t.id);
  }
 });
-test("PayAI schedules up to two tasks per study day and leaves Tet and days off free",()=>{
- const holidays={};
- for(let d=4;d<=10;d++)holidays["2027-02-"+String(d).padStart(2,0)]=1;
- const dates=Object.values(W.plan("2026-12-20",{},{},{},holidays));
- assert.equal(dates[0],"2026-12-28");assert.equal(dates.at(-1),"2027-03-06");
- assert.equal(new Set(dates).size,36);
- for(const d of dates)assert(!holidays[d]&&d!=="2027-01-01"&&dates.filter(x=>x===d).length<=2);
- const first=tasks[0].id;
- const updated=W.plan("2027-01-04",{[first]:1},{[first]:"2027-01-04"},{"2027-01-05":1},holidays);
- assert.equal(updated[first],"2027-01-04");assert.equal(updated[tasks[1].id],"2027-01-04");
- assert.equal(updated[tasks[2].id],"2027-01-06");
-});
-test("ten calendar weeks retain the full 270 hours and the original task and review order",()=>{
- const days=schedule.calendar.flatMap(w=>w.days),base=W.plan(schedule.start,{},{},{},{});
- assert.equal(days.length,70);
- assert.equal(days.at(-1).iso,"2027-03-07");
- assert.deepEqual(Array.from(schedule.calendar,w=>w.hours),[30,30,30,30,30,15,15,30,30,30]);
- assert.deepEqual(days.flatMap(d=>d.jobs),tasks);
- const extras=days.flatMap(d=>d.extras.map(e=>({...e,iso:d.iso})));
- const tests=extras.filter(e=>e.kind==="audit"),drills=extras.filter(e=>e.kind==="fault");
- assert.equal(extras.length,90);
- assert.equal(tests.length,18);assert.equal(drills.length,18);
- for(const [i,w] of weeks.entries()){
-   const labs=extras.filter(e=>e.minutes===30&&e.n===w.n);
-   assert.equal(labs.length,3);
-   assert.equal(new Set(labs.map(e=>e.iso)).size,3);
-   assert.equal(new Set(labs.map(e=>e.label)).size,3);
-   assert.equal(tests[i].n,w.n);assert.equal(drills[i].n,w.n);
-   assert.equal(tests[i].row,2);assert.equal(drills[i].row,1);
-   for(const [j,t] of w.rows.entries())assert.equal(t.id,"pay-w"+String(i+1).padStart(2,"0")+"-"+(j+1));
+test("The twelve model lessons follow the first 72, so no saved position moves",()=>{
+ const {C:all,N:notes,S:study}=load("course","learn/notes","learn/lab","model","study");
+ assert.equal(all.tasks.slice(0,72).map(t=>t.id).join(),tasks.map(t=>t.id).join());
+ assert.equal(all.tasks.slice(72).map(study.code).join(),"G1.1,G1.2,G1.3,G1.4,G2.1,G2.2,G2.3,G2.4,G3.1,G3.2,G3.3,G3.4");
+ for(const [i,t] of all.tasks.entries()){assert.equal(study.index(t),i);assert.equal(study.at(study.code(t)),t);}
+ for(const t of all.tasks.slice(72)){
+  const a=notes[t.id];
+  for(const k of ["why","tip","quiz","answer","pic","code"])assert.ok(a[k].trim(),t.id+" "+k);
+  assert.ok(t.build&&t.verify&&a.steps.length>=3&&a.steps.length<9&&a.rows.length>=3&&a.rows.every(r=>r.length===a.rows[0].length),t.id);
+  assert.ok(a.lab.length&&a.lab.every(l=>l.title&&l.note&&l.code),t.id);
+  // Backticks come in pairs, and no lesson asks for a token or a password.
+  for(const s of [t.build,t.verify,a.why,a.tip,a.quiz,a.answer,...a.steps,...a.rows.flat()])assert.equal(s.split("`").length%2,1,t.id+" "+s);
+  assert.doesNotMatch(JSON.stringify(a),/HF_TOKEN|NGC_API_KEY|password: [^$]/i);
+  for(const k of all.weeks[t.n-1].refs)assert.match(all.refs[k][1],/^https:\/\//,k);
  }
- for(const [i,d] of days.entries()){
-   assert.equal(Date.parse(d.iso),Date.parse(schedule.start)+i*86400000);
-   assert.equal(d.week,1+Math.floor(i/7));
-   assert.equal(d.minutes,180*d.jobs.length+d.extras.reduce((n,e)=>n+(e.minutes===30?30:45),0));
-   assert(d.minutes<=435);
-   if(d.jobs.length){
-     assert.ok(["T2","T4","T5","T7"].includes(d.weekday));
-     assert.equal(d.jobs.length,2);
-   }else if(d.minutes){
-     assert.equal(d.minutes,75);
-     assert.ok(["T3","T6"].includes(d.weekday)||d.iso==="2027-01-03");
-     assert.equal(d.extras.filter(e=>e.minutes===30).length,1);
-     assert.equal(d.extras.length,2);
-   }
-   if(d.iso==="2027-01-01"||d.iso>="2027-02-04"&&d.iso<="2027-02-10")assert.equal(d.minutes,0);
-   for(const t of d.jobs){
-     assert.equal(base[t.id],d.iso);assert.equal(schedule.byId[t.id],d);
-   }
+});
+test("The plan runs forward in time, never on 1 January or Tet, and holds each lesson once",()=>{
+ const {P,S}=load("course","learn/notes","learn/lab","model","plan","study");
+ assert.equal(new Set(P.map(r=>r[0])).size,P.length);
+ assert.deepEqual([P.filter(r=>r[0][0]==="C").length,P.filter(r=>r[0][0]==="G").length],[29,12]);
+ let last="";
+ for(const [code,day,what,why,done] of P){
+  assert.ok(S.at(code),code);
+  assert.ok(new Date(day).toISOString().startsWith(day)&&day>=last,code);last=day;
+  assert.ok(day!=="2027-01-01"&&!(day>="2027-02-04"&&day<="2027-02-10"),code);
+  // Two short sentences lead a lesson. Longer text belongs under a fold.
+  for(const s of [what,why,done])assert.ok(s.endsWith(".")&&s.length<=110,code+" "+s.length);
  }
- assert.deepEqual(Array.from(weeks.filter(w=>w.gate),w=>schedule.byId[w.rows[3].id].week),[2,3,5,7,9,10]);
+ // On each track, lessons of a chapter keep their order. Python comes before the first Python test.
+ for(const track of "CG"){
+  const codes=P.map(r=>r[0]).filter(c=>c[0]===track);
+  for(const c of codes)for(const d of codes)if(c.split(".")[0]===d.split(".")[0]&&c<d)assert.ok(codes.indexOf(c)<codes.indexOf(d),c+" "+d);
+ }
+ const place=c=>P.findIndex(r=>r[0]===c);
+ assert.ok(place("C7.1")<place("G2.1")&&place("G1.3")<P.findIndex(r=>r[1]>"2027-01-22"));
 });
-test("rolling schedule preserves past dates and fills only unused sessions on a double day",()=>{
- const [a,b,c,d]=tasks.map(t=>t.id);
- const done=Object.freeze({[a]:1,[b]:1}),at=Object.freeze({[a]:"2026-10-20",[b]:"2026-12-28"});
- const dates=W.plan("2026-12-28",done,at,{"2026-12-30":1},{});
- assert.equal(dates[a],at[a]);assert.equal(dates[b],at[b]);
- assert.equal(dates[c],"2026-12-28");assert.equal(dates[d],"2026-12-31");
- assert.equal(Object.keys(dates).length,72);
+test("The first ten-week calendar still holds 270 hours in the original order",()=>{
+ assert.equal(days.length,70);assert.equal(days.at(-1).iso,"2027-03-07");
+ assert.equal(schedule.calendar.map(w=>w.hours).join(),"30,30,30,30,30,15,15,30,30,30");
+ assert.equal(days.flatMap(d=>d.jobs).map(t=>t.id).join(),tasks.map(t=>t.id).join());
+ assert.equal(days.flatMap(d=>d.extras).length,90);
+ for(const d of days){
+  assert.ok(d.minutes<=435);
+  if(d.iso==="2027-01-01"||d.iso>="2027-02-04"&&d.iso<="2027-02-10")assert.equal(d.minutes,0);
+ }
 });
-test("core budget is 50/30/20 every week and all 24 labs precede ML",()=>{
+test("The six core chapters split 450 minutes of building and 270 of systems work",()=>{
  const questions=new Set();
- for(const w of schedule.calendar.slice(0,3)){
-   const hours={backend:0,systems:0,lab:0};
-   for(const d of w.days){
-     for(const t of d.jobs){
-       const {backend,systems,question}=t.core;
-       assert.equal(phaseFor(t.n).id,"core");
-       assert.equal(backend+systems,180);
-       assert.ok(question.endsWith("?"));
-       questions.add(question);
-       hours.backend+=backend/60;hours.systems+=systems/60;
-       assert.doesNotMatch([t.name,t.verify,t.build,...weeks[t.n-1].refs].join(" "),/CS50|Python|torch|xgb|karpathy|cs336/i);
-     }
-     for(const e of d.extras)hours.lab+=e.minutes/60;
-   }
-   assert.deepEqual(hours,{backend:15,systems:9,lab:6});
+ for(const w of weeks.slice(0,6)){
+  assert.equal(w.rows.reduce((n,t)=>n+t.core.backend,0),450);
+  assert.equal(w.rows.reduce((n,t)=>n+t.core.systems,0),270);
+  for(const t of w.rows){
+   assert.ok(t.core.question.endsWith("?"));questions.add(t.core.question);
+   assert.doesNotMatch([t.name,t.verify,t.build,...w.refs].join(" "),/CS50|Python|torch|xgb|karpathy|cs336/i);
+  }
  }
  assert.equal(questions.size,24);
- for(const [i,r] of [[7,"cs50p"],[8,"cs50ai"],[9,"karpathy"],[14,"cs336"]])
-   assert.ok(weeks[i-1].refs.includes(r));
- assert.match(tasks[18].build,/80\.000 VND/);
- assert.match(tasks[19].verify,/p99/);
- assert.match(tasks[23].verify,/C5\.4/);
+ assert.match(tasks[18].build,/80\.000 VND/);assert.match(tasks[19].verify,/p99/);assert.match(tasks[23].verify,/C5\.4/);
 });
-test("progress, not the calendar, determines the phase even with non-contiguous saves",()=>{
- const done=new Set(tasks.slice(0,32).map(t=>t.id));
- const has=t=>done.has(t.id);
- assert.equal(focus(has).phase.id,"systems");
- done.delete(tasks[31].id);
- assert.equal(focus(has).phase.id,"ml");
- done.delete(tasks[19].id);
- const {phase,next,completed,total}=focus(has);
- assert.equal(phase.id,"core");assert.equal(next.id,"pay-w05-4");
- assert.equal(completed,23);assert.equal(total,24);
- const html=W.scheduleHTML("2027-01-26",has,()=>"");
- assert.match(html,/Payment Core · 23\/24/);
- assert.match(html,/<details class="week" data-week="3" open><summary>Tuần 3/);
- const light=schedule.lightDay("2027-01-26",next);
- assert.equal(light.extras.find(e=>e.minutes===30).n,5);
- assert.match(W.lightLinks("2027-01-26",next),/read-5/);
- assert.equal(schedule.lightDay("2027-02-05",next),null);
- assert.equal(schedule.lightDay("2027-01-25",next),null);
- assert.equal(focus(()=>true).next,null);
- assert.equal(focus(()=>true).phase,null);
-});
-test("delayed projects only roll into non-school days even beyond the ten-week plan",()=>{
- const dates=W.plan("2027-03-09",{},{},{"2027-03-10":1},{});
- assert.equal(dates[tasks[0].id],"2027-03-11");
- for(const date of Object.values(dates))assert.ok([1,3,4,6].includes(new Date(date).getUTCDay()));
-});
-test("daily guide, original content, links and MiniPay crosswalk agree with the course",()=>{
+test("The roadmap report, its links and the MiniPay crosswalk agree with the course",()=>{
  const guide=read("reports/payai-roadmap.md"),audit=read("docs/minipay-payai.md");
  const lines=guide.split("\n").filter(s=>/^\| (?:T[2-7]|CN) \d\d\//.test(s));
  assert.equal(lines.length,70);
- for(const [i,d] of schedule.calendar.flatMap(w=>w.days).entries()){
-   const row=lines[i];
-   assert(row.startsWith("| "+d.weekday+" "+d.date+" |"));
-   for(const t of d.jobs)assert(row.includes(t.name+"](#"+t.id+")"));
-   for(const e of d.extras)assert(row.includes(e.label+" · C"+e.n+"](#c"+e.n+")"));
+ for(const [i,d] of days.entries()){
+  assert.ok(lines[i].startsWith("| "+d.weekday+" "+d.date+" |"));
+  for(const t of d.jobs)assert.ok(lines[i].includes(t.name+"](#"+t.id+")"));
+  for(const e of d.extras)assert.ok(lines[i].includes(e.label+" · C"+e.n+"](#c"+e.n+")"));
  }
- for(const w of weeks){
-   for(const text of [w.out,...w.refs.map(k=>refs[k][1])])assert(guide.includes(text),text);
- }
+ for(const w of weeks)for(const text of [w.out,...w.refs.map(k=>refs[k][1])])assert.ok(guide.includes(text),text);
  for(const t of tasks){
-   assert.equal(guide.split('<a id="'+t.id+'">').length,2);
-   assert(guide.includes("**"+schedule.byId[t.id].date+" · "+t.name+"**"));
+  assert.equal(guide.split('<a id="'+t.id+'">').length,2);
+  assert.ok(guide.includes("**"+schedule.byId[t.id].date+" · "+t.name+"**")&&guide.includes(t.verify),t.id);
+  assert.ok(guide.includes("(https://what-sup-today.vercel.app/payai/play.html#"+t.id+")"),t.id);
  }
- for(const [,id] of (guide+"\n"+audit+"\n"+read("reports/payai-ledger.md")).matchAll(/\]\((?:\.\.\/reports\/)?(?:payai-roadmap\.md)?#([\w-]+)\)/g)){
-   assert(guide.includes('<a id="'+id+'">'),id);
- }
+ for(const [,id] of (guide+"\n"+audit+"\n"+read("reports/payai-ledger.md")).matchAll(/\]\((?:\.\.\/reports\/)?(?:payai-roadmap\.md)?#([\w-]+)\)/g))
+  assert.ok(guide.includes('<a id="'+id+'">'),id);
  assert.equal((audit.match(/^## Nhóm /gm)||[]).length,15);
  assert.equal((audit.match(/^\| (?:\d+|B) · Anh /gm)||[]).length,44);
  assert.equal((audit.match(/^\| (?:\d+|B) · Mock /gm)||[]).length,9);
 });
-test("PayAI map finds a safe walk to each school, respects walls and rivers",()=>{
- for(const [x,y] of [[20,56],[24,44],[50,36],...W.houses.map(h=>[h[4],h[5]+1])]){
-   for(const [,,,,tx,ty] of W.houses){
-     let prev=[x,y];
-     const steps=W.route(x,y,tx,ty+1);
-     assert(steps,[x,y,tx,ty+1].join(","));
-     for(const [a,b] of steps){
-       assert(W.can(a,b));assert.equal(Math.abs(prev[0]-a)+Math.abs(prev[1]-b),1);
-       if(!W.grass(...prev))assert(!W.grass(a,b));
-       prev=[a,b];
-     }
-     assert.equal(prev[0],tx);assert.equal(prev[1],ty+1);
-     assert(!W.can(tx,ty));
-   }
- }
- assert(!W.can(36,30));assert(W.can(36,27));assert(W.grass(19,56));assert(!W.can(-1,1));
- assert.equal(W.width,108);assert.equal(W.height,76);
- assert.notEqual(W.camera(16,59)[0],W.camera(17,59)[0]);
- assert.equal(W.camera(0,0)[0],0);
- assert.equal(W.camera(108,76)[1],76*16-160);
+test("The 80/20 review accounts for each of the 80 unassigned legacy IDs once",()=>{
+ const rows=f=>read("docs/"+f+".md").split("\n").filter(l=>l.startsWith("| `"));
+ const keys=items=>items.map(l=>l.split("|")[1].trim()).sort();
+ const prev=rows("minipay-payai").filter(l=>l.includes("| — |")),review=rows("payai-80-20");
+ assert.equal(new Set(keys(prev)).size,80);assert.deepEqual(keys(prev),keys(review));
+ assert.equal(review.filter(l=>/^[A-G]$/.test(l.split("|")[3].trim())).length,10);
 });
-test("All open tiles, pickups, signs, people and regional encounters are reachable from home",()=>{
- const [,,,,x,y]=W.houses[6],todo=[[x,y+1]],offsets=[[1,0],[0,1],[-1,0],[0,-1]];
- const key=(x,y)=>x+","+y,visited=new Set([key(x,y+1)]);
- const grassAreas=new Set();
- for(const [x,y] of todo){
-   if(W.grass(x,y))grassAreas.add(W.area(x,y));
-   for(const [dx,dy] of offsets){
-     const a=x+dx,b=y+dy,id=key(a,b);
-     if(W.can(a,b)&&!visited.has(id)){visited.add(id);todo.push([a,b]);}
-   }
+test("Seven approved checks fit inside existing sessions and have worked examples",()=>{
+ const checked=tasks.filter(t=>t.check),report=read("docs/payai-80-20.md");
+ assert.equal(checked.map(t=>t.check.key).join(""),"ABCDEFG");
+ assert.equal(checked.reduce((sum,t)=>sum+t.check.minutes,0),120);
+ for(const t of checked){
+  const {key,minutes,goal}=t.check,lab=labFor(t)[0];
+  assert.ok(report.includes("| "+schedule.byId[t.id].week+" · ["+S.code(t)+"](../reports/payai-roadmap.md#"+t.id+") | "+minutes+" | "+key+" ·"));
+  assert.ok(t.verify.includes(goal)&&lab.title.startsWith("Tự kiểm "+key+" · "+minutes+" phút")&&lab.code.length>120);
  }
- for(let y=0;y<W.height;y++)for(let x=0;x<W.width;x++)assert.equal(W.can(x,y),visited.has(key(x,y)),key(x,y));
- for(const [x,y] of W.pickups)assert(visited.has(key(x,y)));
- for(const [x,y] of [...W.people,...W.signposts])assert(offsets.some(([dx,dy])=>visited.has(key(x+dx,y+dy))),key(x,y));
- const interactives=[...W.people,...W.signposts,...W.pickups];
- assert.equal(new Set(interactives.map(([x,y])=>key(x,y))).size,interactives.length);
- for(const s of sites)assert(grassAreas.has(s.i));
-});
-test("PayAI battle pool covers every week with 54 distinct prompts and 4 choices",()=>{
- assert.equal(new Set(Q.map(q=>q.q)).size,54);
- assert.equal(new Set(Q.map(q=>q.id)).size,54);
- for(const w of weeks)assert.equal(Q.filter(q=>q.week===w.n&&q.site===w.site).length,3);
- for(const q of Q){
-   assert.equal(new Set(q.options).size,4);assert(q.options.includes(q.answer));assert(q.why&&q.q);
- }
- assert(W.wild.flat().every(n=>W.species[n]));
-});
-
-test("Each classroom door connects to its mentor, and grass encounters can be deferred",()=>{
- assert.equal(W.rooms.length,6);
- for(const [,,,,,top,door,mx,my,,rows] of W.rooms){
-   const stack=[[door,rows.length-1]],reachable=new Set();
-   while(stack.length){
-     const [x,y]=stack.pop(),id=x+32*y;
-     if(rows[y]?.[x]!=="."||reachable.has(id))continue;
-     reachable.add(id);
-     stack.push([x-1,y],[x+1,y],[x,y-1],[x,y+1]);
-   }
-   assert(reachable.has(mx+32*(my-top)));
- }
- assert.equal(W.encounter(.5,1),false);
- assert.equal(W.encounter(.1,1),true);
- assert.equal(W.encounter(.99,6),true);
-});
-
-test("Browser logistic training lowers loss and compares equal daily alert budgets",()=>{
- const result=vm.runInContext("PayCourse.coach(80,20)",context);
- assert(result.losses[80]<result.losses[0]);
- assert(result.hits<=40&&result.hits>0&&result.hits<=result.positives);
- assert(result.rule<=40&&result.rule<=result.positives);
- const other=vm.runInContext("PayCourse.coach(80,5)",context);
- assert.deepEqual(other.weights,result.weights);
- assert(other.hits<=10&&other.hits<=result.hits);
-});
-
-test("Starter and wild forms have a valid sprite at all evolution thresholds",()=>{
- for(const [n,a,b,last] of [[1,2,3,32],[4,5,6,36],[7,8,9,36]]){
-   assert.equal(W.form(n,15),n);assert.equal(W.form(n,16),a);assert.equal(W.form(n,last-1),a);assert.equal(W.form(n,last),b);
- }
- for(const [n,line] of Object.entries(W.lineages))for(const [min,id] of line){
-   assert(W.species[id]);assert(W.species[n]);assert.equal(W.form(+n,min),id);
- }
-});
-
-test("The complete 151-species roster can be found or evolved, respecting badge unlocks",()=>{
- assert.equal(Object.keys(W.species).length,151);
- assert.equal(new Set(Object.values(W.species)).size,151);
- for(let i=1;i<=151;i++){
-   const region=W.sourceRegion(i);
-   assert.ok(region>=0&&region<6,W.species[i]);
-   assert.ok(W.accessible(region,6).some(n=>n===i||W.lineages[n]?.some(([,e])=>e===i)),W.species[i]);
- }
- assert(!W.accessible(5,5).includes(151));assert(W.accessible(5,6).includes(151));
- for(let i=0;i<6;i++)assert.ok(W.accessible(i,0).length);
 });

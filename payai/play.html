@@ -1,75 +1,32 @@
 <!doctype html>
 <html lang="vi"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#21335b">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101a2e" media="(prefers-color-scheme: dark)">
+<title>PayAI</title>
 <link rel="icon" type="image/png" href="brand/google-32.png">
-<title>PayAI • Hôm nay học gì?</title>
 <link rel="manifest" href="../manifest.json">
-<link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="../extension/skin.css">
-<link rel="stylesheet" href="../extension/portal.css">
-<link rel="stylesheet" href="../extension/explore.css">
-<link rel="stylesheet" href="../extension/branch.css">
-<link rel="stylesheet" href="learn/card.css"></head>
-<body>
-<main id="stage" aria-label="PayAI • Khám phá sáu vùng">
- <canvas id="land" tabindex="0" aria-label="Bản đồ. Dùng phím mũi tên hoặc WASD để di chuyển. Bấm vào số trên đường để mở bài học."></canvas>
- <div id="tags"></div><div id="wash"></div>
- <div id="desk" hidden></div>
- <div id="hud">
-   <section id="start" aria-label="Tiện ích tab mới">
-      <nav id="apps" aria-label="Ứng dụng của tôi"></nav>
-      <div id="utilities">
-       <button data-action="mail" aria-label="Hộp thư Gmail" title="Thư"><i class="mailmark">M</i><span>Thư</span><b id="mailCount"></b></button>
-       <button data-action="events" aria-label="Lịch thi và sự kiện" title="Sự kiện"><i>◷</i><span>Sự kiện</span><b id="eventCount"></b></button>
-       <button id="find" data-action="search" title="Tìm trên Google (/)" aria-label="Tìm trên Google"><img src="brand/google-32.png" width="18" height="18" alt=""><span>Google</span></button>
-      </div>
-   </section>
-   <div id="leftTop"><button id="hero" class="shell" data-action="profile" aria-label="Hồ sơ của Hoàng"></button><div id="funds"></div></div>
-   <div id="centerTop"></div>
-   <div id="rightTop"><button class="shell" id="objective" data-action="current"></button><div id="tools"></div></div>
-   <div id="leftBottom"><button class="shell" id="partner" data-action="team"></button><div class="hint" id="hint"></div></div>
-   <nav id="dock" aria-label="Lối tắt trong game"></nav>
-   <section id="mini" class="shell" aria-label="Bản đồ nhỏ">
-     <button id="miniopen" data-action="atlas" aria-label="Phóng to bản đồ sáu vùng"><canvas id="minimap" width="192" height="144"></canvas></button>
-     <div id="pins"></div><button class="mapline" data-action="atlas"></button>
-   </section>
-   <div id="pad"></div>
-   <div id="context"></div><output id="message" role="status"></output>
- </div>
- <button id="show" aria-label="Hiện nút điều khiển" data-action="toggle" hidden></button>
- <div id="loading"><strong>Pay<span>AI</span></strong><p>Đang mở bản đồ…</p></div>
-</main>
-<input type="file" id="restore" hidden accept=".json,application/json">
-<dialog id="window" aria-labelledby="title"></dialog>
-<script src="web.js"></script>
-<script src="audio.js"></script>
+<link rel="stylesheet" href="app.css">
+</head><body>
+<header>
+ <a class="brand" href="#">PayAI</a>
+ <nav aria-label="Trang"><a id="progress" href="#cac-bai">Các bài</a><a href="#du-lieu">Dữ liệu</a></nav>
+</header>
+<p id="notice" role="status"></p>
+<main id="main"></main>
+<footer aria-label="Mở nhanh">
+ <a href="https://chatgpt.com/">ChatGPT</a><a href="https://gemini.google.com/">Gemini</a><a href="https://codeforces.com/">Codeforces</a><a href="https://leetcode.com/">LeetCode</a><a href="https://translate.google.com/">Dịch</a><a href="https://www.youtube.com/">YouTube</a><a href="https://www.facebook.com/">Facebook</a>
+</footer>
+<input type="file" id="file" accept=".json,application/json" hidden>
 <script src="course.js"></script>
-<script src="questions.js"></script>
-<script src="world.js"></script>
-<script src="../extension/events.js"></script>
-<script src="../extension/regions.js"></script>
-<script src="../extension/terrain.js"></script>
-<script src="../extension/lobby.js"></script>
-<script src="library.js"></script>
 <script src="learn/notes.js"></script>
+<script src="learn/lab.js"></script>
+<script src="model.js"></script>
+<script src="plan.js"></script>
 <script src="study.js"></script>
-<script src="branches.js"></script>
-<script src="../extension/companions.js"></script>
-<script src="../extension/forge-art.js"></script>
-<script src="../extension/forge.js"></script>
-<script src="../extension/stories.js"></script>
-<script src="../extension/residents.js"></script>
-<script src="../extension/play.js"></script>
-<script src="../extension/menus.js"></script>
-<script src="../extension/reviews.js"></script>
-<script src="../extension/daily.js"></script>
-<script src="../extension/progress.js"></script>
-<script src="../extension/portal.js"></script>
-<script src="handbook.js"></script>
-<script src="../extension/explore.js"></script>
-<script src="../extension/branch.js"></script>
+<script src="store.js"></script>
 <script src="vendor/auth.js"></script>
-<script src="../extension/cloud.js"></script>
-<script src="../extension/boot.js"></script>
+<script src="sync.js"></script>
+<script src="app.js"></script>
 </body></html>

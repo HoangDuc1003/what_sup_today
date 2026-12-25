@@ -1,11 +1,11 @@
 {
-  "name": "PayAI · Hôm nay học gì?",
-  "short_name": "Hôm nay làm gì",
+  "name": "PayAI",
+  "short_name": "PayAI",
   "start_url": "./payai/play.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#EDF0F5",
-  "theme_color": "#1F3A5F",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
   "icons": [
     {
       "src": "payai/brand/google-32.png",
