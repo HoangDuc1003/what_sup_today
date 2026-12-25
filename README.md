@@ -10,7 +10,7 @@ Todo app cho lịch học của mình, từ 25/12/2026 đến ngày vào OJT. M�
 
 - **Hôm nay** là danh sách việc theo giờ. Khối càng cao thì việc càng dài. Khối của giờ này có vạch đỏ và số phút còn lại. Tích xong thì khối mất màu.
 - Bấm vào một việc để xem các bước, kết quả phải thấy, lệnh chạy và ô ghi kết quả.
-- **Cả tuần** là thời khóa biểu bảy ngày: sáng, chiều, tối.
+- **Cả tuần** là thời khóa biểu bảy ngày: sáng, chiều, tối. Giờ học ở trường hiện sẵn, không việc nào xếp vào đó.
 - **Thêm việc** của riêng bạn, có giờ hoặc không. Việc nào cũng đổi được giờ.
 - Lỡ giờ thì bấm **Xếp lại từ bây giờ**. Bài chưa xong tự sang buổi kế, không có danh sách nợ.
 - Bài đã xong được hỏi lại một câu sau 1, 3, 7 và 21 ngày.
@@ -55,7 +55,7 @@ node tools/build-extension.cjs
 | `tools/build-extension.cjs` | Đóng gói tab mới |
 | `tools/check-payai-ledger.cjs` | [Đối soát sổ cái ở chương 6](reports/payai-ledger.md) |
 
-Đổi giờ học của cả lịch thì sửa `payai/plan.js`, mỗi ngày là một dòng như `13:45 C 180, 19:15 OA 90`. Thứ Ba và thứ Sáu đang tính là ngày ở trường từ 4/1, vì chưa có lịch kỳ 5.
+Đổi giờ học của cả lịch thì sửa `payai/plan.js`, mỗi ngày là một dòng như `13:45 C 180, 19:15 OA 90`. Giờ học ở trường nằm ở `PaySchool` trong tệp này: thứ Ba và thứ Sáu, 7:00–17:00, từ 4/1 đến 18/4.
 
 Các tệp `hr-*`, `skill-*`, `learning-resources.js` và `device-sync.js` là lịch học cũ. Chúng không lên web, chỉ còn để kiểm thử việc đọc tiến độ cũ.
 

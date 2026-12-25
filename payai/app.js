@@ -57,6 +57,7 @@ const App=(()=>{
     <a href="${href(x)}" ${x===view.x?'aria-current="true"':""}><b>${esc(x.title)}</b>${line&&!x.ok&&timed?`<span>${mark(line)}</span>`:""}</a>
     ${timed?`<small>${hours(x.min)}${x.of>1?`<br>buổi ${x.part}/${x.of}`:""}<br class="cut"><em></em></small>`:x.ok?"":`<small>${x.from?"từ "+short(x.from):x.recall?x.more?x.more+1+" câu":"2 phút":""}</small>`}</div></li>`;
  }
+ const klass=x=>`<li class="school" style="--m:30"><span class="hour"><time>${clock(x.at)}</time><small>${clock(x.at+x.min)}</small></span><p class="block"><b>Học ở trường</b></p></li>`;
  function strip(){
   const from=PayTodo.monday(view.day),arrow=(n,sign,text)=>`<a class="arrow" href="#${add(view.day,n)}" aria-label="${text}">${sign}</a>`;
   return `<nav class="strip" aria-label="Ngày trong tuần">${arrow(-7,"‹","Tuần trước")}${tags.map((_,i)=>{
@@ -66,12 +67,13 @@ const App=(()=>{
  }
  function list(){
   const {day,today,plan}=view,all=PayTodo.sum(view.list),did=PayTodo.sum(view.list.filter(x=>x.ok)),note=PayTodo.notice(day);
+  const taken=PayTodo.school(day),after=x=>x.at>=taken?.at;
   const over=day===today?PayTodo.passed(view.list,PayTodo.now()).length:0,late=[["C","backend"],["G","mô hình"]].filter(([k])=>plan.late[k]).map(([k,name])=>`${plan.late[k]} buổi ${name}`);
   return `${strip()}<h1 id="day" tabindex="-1">${long(day)}</h1>
   <p class="sum">${note?`<b>${note}.</b> `:""}${all?`${hours(all)}${did?did===all?", xong hết":", còn "+hours(all-did):""}`:view.list.length?"":note?"":"Không có việc nào."}</p>
   ${late.length&&day===today?`<p class="sum">Chậm ${late.join(", ")}, tự dời sang buổi kế.</p>`:""}
   ${over?`<p class="over">${over} việc đã qua giờ. ${button("Xếp lại từ bây giờ","reflow")}</p>`:""}
-  <ol class="tasks">${view.list.map(row).join("")}</ol>
+  <ol class="tasks">${view.list.filter(x=>!after(x)).map(row).join("")}${taken?klass(taken):""}${view.list.filter(after).map(row).join("")}</ol>
   ${day<today?"":`<form id="add" autocomplete="off"><input id="newName" maxlength="200" placeholder="Thêm việc" aria-label="Việc mới" enterkeyhint="done"><div class="more"><input type="time" id="newAt" aria-label="Giờ bắt đầu">${length("newMin",30)}<button type="submit">Thêm</button></div></form>`}`;
  }
 
@@ -127,12 +129,13 @@ const App=(()=>{
   const from=view.day,days=tags.map((_,i)=>add(from,i)),lists=days.map(d=>view.plan.days.get(d)||[]),all=lists.flat();
   const did=PayTodo.sum(all.filter(x=>x.ok)),total=PayTodo.sum(all),scheduled=new Set(PayTodo.units.C.concat(PayTodo.units.G).map(u=>u.lesson)),rest=PayCourse.tasks.filter(t=>!scheduled.has(t));
   const cell=x=>`<a class="k-${x.kind} ${x.ok?"done":""}" href="${href(x)}" style="--m:${x.at===undefined?30:x.min}">${x.at===undefined?"":`<time>${span(x)}</time>`}<b>${x.lesson?code(x.lesson)+" ":""}${esc(x.title)}</b>${x.kind==="OA"?`<span>${esc(x.line)}</span>`:""}</a>`;
+  const taken=days.map(PayTodo.school);
   document.title="Tuần "+short(from);
   return `<div class="bar"><h1 id="title" tabindex="-1">${short(from)} – ${short(add(from,6))}</h1><p class="sum">${hours(total)}${did?", xong "+hours(did):""}</p>
    <nav aria-label="Đổi tuần"><a href="#tuan-${add(from,-7)}">Tuần trước</a>${from===PayTodo.monday(view.today)?"":'<a href="#tuan">Tuần này</a>'}<a href="#tuan-${add(from,7)}">Tuần sau</a></nav></div>
   <ul class="legend">${Object.keys(kinds).map(k=>[k,PayTodo.sum(all.filter(x=>x.kind===k))]).filter(([,n])=>n).map(([k,n])=>`<li class="k-${k}">${kinds[k]} ${hours(n)}</li>`).join("")}</ul>
-  <div class="timetable">${parts.slice(1).map(([name],i)=>`<span class="part" style="grid-row:${i+3}">${name}</span>`).join("")}${days.map((d,i)=>`<section class="${d===view.today?"today":""} ${lists[i].length?"":"free"}" style="grid-column:${i+2}">
-   <h2><a href="${d===view.today?"#":"#"+d}">${tags[(i+1)%7]} <b>${short(d)}</b></a>${PayTodo.notice(d)?`<small>${PayTodo.notice(d)}</small>`:""}</h2>${parts.map(([,test])=>`<div>${lists[i].filter(test).map(cell).join("")}</div>`).join("")}</section>`).join("")}</div>
+  <div class="timetable">${parts.slice(1).map(([name],i)=>`<span class="part" style="grid-row:${i+3}">${name}</span>`).join("")}${days.map((d,i)=>`<section class="${d===view.today?"today":""} ${taken[i]?"school":""}" style="grid-column:${i+2}">
+   <h2><a href="${d===view.today?"#":"#"+d}">${tags[(i+1)%7]} <b>${short(d)}</b></a>${PayTodo.notice(d)?`<small>${PayTodo.notice(d)}</small>`:""}</h2>${parts.map(([name,test])=>`<div>${taken[i]&&name==="Sáng"?`<p><time>${span(taken[i])}</time>Học ở trường</p>`:""}${lists[i].filter(test).map(cell).join("")}</div>`).join("")}</section>`).join("")}</div>
   ${view.plan.left.length&&add(from,6)>=PayTodo.end?`<p class="sum">Đang chậm nên ${view.plan.left.length} buổi chưa có chỗ: ${view.plan.left.map(u=>esc(u.lesson?code(u.lesson):u.title)).join(", ")}.</p>`:""}
   ${fold("rest",rest.length+" bài chưa xếp lịch",`<ul class="plain">${rest.map(t=>`<li><a href="#${code(t)}"><b>${code(t)}</b> ${esc(t.name)}</a>${isDone(t)?" <small>đã xong</small>":""}</li>`).join("")}</ul>`)}`;
  }
@@ -246,7 +249,7 @@ const App=(()=>{
   case "drop":if(await put(s=>change(s,v,e=>{e.gone=1;})))go(home(view),`Đã bỏ một việc. ${button("Hoàn tác","keep:"+v)}`);return;
   case "keep":if(await put(s=>change(s,v,e=>{delete e.gone;})))go("#"+v);return;
   case "reflow":{
-   const moves=PayTodo.reflow(view.list,PayTodo.now());
+   const moves=PayTodo.reflow(view.list,PayTodo.now(),PayTodo.school(today));
    if(!moves.length)return say("Tối nay không đủ giờ cho việc còn lại. Bài học tự sang buổi kế.");
    if(await put(s=>{for(const [slot,at] of moves)change(s,slot,e=>{e.at=at;});})){said="Đã xếp lại giờ hôm nay.";render();}
    return;

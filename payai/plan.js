@@ -1,7 +1,9 @@
 "use strict";
 // Hoàng's hours from 25/12/2026 to OJT, 27 a week at most. Every day is written as "start kind minutes".
 // C backend lesson, G model lesson, OA timed C++, EN English, CV applications, KT tests and spare time.
-// Tuesday and Friday are taken as school days from 4/1. When FPTU publishes the timetable, change the lines below.
+// At school: class on Tuesday and Friday of semester 5, from seven to five. No block may touch these hours,
+// so those two days hold an evening only. A day with a notice (Tết, the conference, the exams) has no class.
+const PaySchool={from:"2027-01-04",to:"2027-04-18",days:[2,5],at:"07:00",end:"17:00"};
 const c2="13:45 C 180, 19:15 OA 90, 20:45 EN 30",cg="13:45 C 180, 19:15 G 90, 20:45 EN 30",
  school="19:15 EN 30, 19:45 CV 30",late="19:15 EN 30, 19:45 CV 60",talk="19:15 EN 30",
  sat="08:00 OA 120, 10:15 G 90, 13:45 C 180, 19:15 EN 30",sat2="08:00 OA 120, 10:15 G 90, 13:45 C 120, 19:15 EN 30",
@@ -18,7 +20,7 @@ const PayWeeks=[
   oa:["Mảng và đề thử","Contains Duplicate, Product of Array Except Self","!Làm Đề A trong file hôm 22/12: 2 giờ, không AI, !Đã làm Đề A rồi thì làm Đề B 1 giờ và luyện thêm 1 giờ","!Chữa từng câu sai của đề vừa làm, !Viết lại một câu từ trang trắng"],
   cv:["Sửa CV | Bỏ số 0,977 khỏi CV | Chỉ giữ dòng bạn kể lại được trong 2 phút"],
   kt:["Cài máy cho PayAI | Cài JDK 21 | Tạo repo PayAI, clone về máy | Chạy docker run hello-world"]},
- {from:"2026-12-28",days:["07:45 C 180, 11:00 OA 60, 19:15 EN 30","07:45 G 120, 19:15 EN 30","07:45 C 180, 11:00 OA 60, 19:15 EN 30","07:45 C 180, 11:00 EN 30","","08:00 OA 120, 13:45 C 180, 19:15 EN 30","08:00 C 120, 10:15 CV 60, 13:45 KT 120, 19:15 EN 30"],
+ {from:"2026-12-28",days:["07:45 C 180, 11:00 OA 60, 19:15 EN 30","19:15 EN 30","07:45 C 180, 11:00 OA 60, 19:15 EN 30","07:45 C 180, 11:00 EN 30, 13:45 G 120","","08:00 OA 120, 13:45 C 180, 19:15 EN 30","08:00 C 120, 10:15 CV 60, 13:45 KT 120, 19:15 EN 30"],
   oa:["Hash map, hai con trỏ","Two Sum, Group Anagrams","Two Sum II - Input Array Is Sorted, 3Sum","Longest Consecutive Sequence, Container With Most Water, Longest Substring Without Repeating Characters"],
   cv:["Chốt nơi nộp | Quyết định có nộp NVIDIA JR2031426 không | Hỏi MoMo có học song song được không | Xem thư GeoComply, họ hẹn trả lời tới 2/1"],kt:[spare]},
  {from:"2027-01-04",days:[c2,school,cg,c2,school,sat,"08:00 KT 120, 19:30 KT 60"],

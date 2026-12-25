@@ -7,7 +7,7 @@ Quy tắc cho mọi agent làm việc trong repo này. Đọc hết trước khi
 - Todo app tĩnh, không build, không gói phụ thuộc. `play.html` nạp theo thứ tự: nội dung (`course.js`, `learn/notes.js`, `learn/lab.js`, `model.js`), luật so và gộp (`study.js`), lịch (`plan.js`), luật của danh sách (`todo.js`), bản lưu (`store.js`), đồng bộ (`sync.js`), màn hình (`app.js`).
 - Vị trí của bài trong `PayCourse.tasks` là khóa của bản lưu. Bài mới chỉ thêm vào cuối, như `model.js` làm. Không đổi id bài, không đổi các khóa `payai-newtab-v1`, `payai-history-v1`, `payai-cloud-v1`, `payai-auth-v1-*`, `payai-base-v1-*`.
 - Mọi lần ghi đi qua `Store.edit`. Trường mà bản 2.0 không dùng (trò chơi của bản 1.x) phải giữ nguyên trong bản lưu.
-- Đổi lịch chỉ sửa `plan.js`. Một ngày là `giờ loại phút, …`. Số dòng ở `oa`, `cv`, `kt` của mỗi tuần phải bằng số khối loại đó, `PayQueue` phải vừa khít số khối C và G. `tests/pay-todo.test.mjs` giữ các điều này cùng số giờ mỗi tuần.
+- Đổi lịch chỉ sửa `plan.js`. Một ngày là `giờ loại phút, …`. Số dòng ở `oa`, `cv`, `kt` của mỗi tuần phải bằng số khối loại đó, `PayQueue` phải vừa khít số khối C và G. Không khối nào chạm vào giờ học ở trường (`PaySchool`). `tests/pay-todo.test.mjs` giữ các điều này cùng số giờ mỗi tuần.
 - Id của một khối là ngày và loại (`2026-12-28-OA`), là khóa của dấu tích đã lưu: đổi giờ thì được, đổi ngày hay loại của khối đã qua thì không.
 - Bài C và G là hàng đợi: bài chưa xong tự sang khối kế cùng loại. Khối luyện tập qua ngày là qua. Việc một lần và việc tự thêm nằm chờ ở hôm nay. Không làm danh sách "nợ".
 - Mọi thay đổi trong `state.todo` ghi kèm `t` (giờ sửa), vì hai máy gộp theo bản mới hơn.

@@ -3,7 +3,7 @@ Tiếp tục dự án HoangDuc1003/what_sup_today. Chỉ tập trung PayAI. Đ�
 Tình trạng ngày 25/12/2026, hãy kiểm tra lại trước khi tiếp tục:
 
 - PayAI 2.0 là một todo app, viết lại từ đầu theo yêu cầu của tôi: danh sách việc theo giờ của từng ngày, thời khóa biểu cả tuần, việc tự thêm. Bản đồ, trò chơi, điểm danh, thư, sự kiện và thư viện đã bỏ. Bản 1.6.0 còn nguyên ở commit 23b0f4e của main.
-- Lịch từ 25/12/2026 đến 9/5/2027 nằm trong payai/plan.js, nhiều nhất 27 giờ mỗi tuần. Thứ Ba và thứ Sáu đang tính là ngày ở trường, phải sửa khi có lịch kỳ 5.
+- Lịch từ 25/12/2026 đến 9/5/2027 nằm trong payai/plan.js, nhiều nhất 27 giờ mỗi tuần. Kỳ 5 tôi học ở trường thứ Ba và thứ Sáu, 7:00–17:00 (PaySchool): không xếp việc nào vào giờ đó. Ngày bắt đầu 4/1 và tuần thi 19/4 còn là dự kiến.
 - Giữ lại: 72 bài cùng mã bài, bản lưu, tệp sao lưu, bản cũ và đồng bộ Supabase. Thêm 12 bài G về đưa mô hình AI ra chạy trên GPU.
 - Đã kiểm bằng trình duyệt giả lập: sáu cỡ màn hình, mọi ngày và mọi việc trong lịch, đổi giờ, qua nửa đêm, nâng cấp từ bản lưu 1.6.0, hai tab, sao lưu, hai máy đồng bộ với API giả, và tab mới của Chrome với hồ sơ tạm.
 - Ba tệp Python trong các bài G đã chạy với llama-server b12004 và b13710 trên CPU, dùng một mô hình có trọng số ngẫu nhiên. Vì vậy mới biết API, stream và số đo chạy được, chưa biết mô hình thật trả lời ra sao.

@@ -32,6 +32,16 @@ test("Blocks of a day never overlap, start after six and end before half past ni
  }
  assert.equal(new Set([...T.fixed,...T.blocks.C,...T.blocks.G].map(b=>b.id)).size,T.fixed.length+T.blocks.C.length+T.blocks.G.length);
 });
+test("Tuesday and Friday belong to school from seven to five, and nothing is placed there",()=>{
+ assert.deepEqual(J([T.school("2027-01-05"),T.school("2027-04-16")]),[{at:420,min:600},{at:420,min:600}]);
+ // Before the semester, on another day, at Tết, at the conference, in the exam week.
+ for(const day of ["2026-12-29","2027-01-06","2027-02-05","2027-03-05","2027-04-20"])assert.equal(T.school(day),undefined,day);
+ for(const b of [...T.blocks.C,...T.blocks.G,...T.fixed])if(b.at!==undefined&&[2,5].includes(new Date(b.day).getUTCDay()))assert.ok(b.at>=1020,b.id);
+ // A task that is moved never lands in class. One put there on purpose stays.
+ const list=[{slot:"a",at:350,min:40},{slot:"b",at:600,min:30},{slot:"c",at:1155,min:30}];
+ assert.deepEqual(J(T.reflow(list,395,T.school("2027-01-05"))),[["a",1020],["b",1060]]);
+ assert.deepEqual(J(T.reflow(list.slice(1),420,T.school("2027-01-05"))),[]);
+});
 test("The queue fills its blocks exactly, holds each lesson once and keeps chapters in order",()=>{
  for(const k of ["C","G"])assert.equal(T.units[k].length,T.blocks[k].length,k);
  const names=(Q.C+" "+Q.G).split(" ").map(s=>s.split("*")[0]);
@@ -62,7 +72,7 @@ test("An unfinished lesson moves to the next block of its kind, and the day afte
  assert.deepEqual(codes(on(fresh,"2026-12-28","2026-12-30")),["C1.2-1"]);
  // 28/12 went by without C1.1: it waits for 30/12, everything behind it moves by one block.
  const a=T.agenda(fresh,"2026-12-29");
- assert.deepEqual([codes(a.days.get("2026-12-28")||[]),codes(a.days.get("2026-12-30")),codes(a.days.get("2026-12-31"))],[[],["C1.1-1"],["C1.2-1"]]);
+ assert.deepEqual([codes(a.days.get("2026-12-28")||[]),codes(a.days.get("2026-12-30")),codes(a.days.get("2026-12-31"))],[[],["C1.1-1"],["C1.2-1","gpu-1"]]);
  assert.deepEqual([J(a.late),J(a.left.map(u=>u.id))],[{C:1,G:1},["video-2","G3.4-5"]]);
  // Done today: the block of today keeps it, the next block takes the next lesson. A second one today is listed without an hour.
  const s=state({done:[at("C1.1"),at("C1.2")],completedAt:{[at("C1.1")]:"2026-12-28",[at("C1.2")]:"2026-12-28"}});

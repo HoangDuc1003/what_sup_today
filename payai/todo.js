@@ -44,6 +44,11 @@ const PayTodo=(()=>{
  });
  const start=PayWeeks[0].from,end=add(PayWeeks.at(-1).from,6);
  const notice=day=>PayNotice.filter(([a,b])=>day>=a&&day<=b).map(n=>n[2]).join(", ");
+ // The class of a day, if there is one. It is time that is taken, not a task: nothing to tick and no hours to count.
+ function school(day){
+  const {from,to,days,at,end}=PaySchool;
+  if(day>=from&&day<=to&&days.includes(new Date(day).getUTCDay())&&!notice(day))return {at:minutes(at),min:minutes(end)-minutes(at)};
+ }
 
  // What the learner changed. Every entry carries the time of its last change, so the newer one wins between devices.
  function restore(raw){
@@ -125,17 +130,19 @@ const PayTodo=(()=>{
  const left=list=>list.filter(x=>x.at!==undefined&&!x.ok);
  const current=(list,time)=>left(list).find(x=>x.at<=time&&time<x.at+x.min);
  const passed=(list,time)=>left(list).filter(x=>x.at+x.min<=time);
- // From now on, in the same order. A task moves only if it would start before the one ahead of it has ended.
- function reflow(list,time){
+ // From now on, in the same order. A task moves only if it would start before the one ahead of it has ended,
+ // and never into class.
+ function reflow(list,time,taken){
   let at=Math.ceil(time/5)*5;
   const out=[];
   for(const x of left(list)){
-   const from=Math.max(at,x.at);
+   let from=Math.max(at,x.at);
+   if(taken&&from!==x.at&&from+x.min>taken.at&&from<taken.at+taken.min)from=taken.at+taken.min;
    if(from+x.min>23*60+30)break;
    if(from!==x.at)out.push([x.slot,from]);
    at=from+x.min;
   }
   return out;
  }
- return {isDay,add,monday,minutes,clock,now,start,end,units,blocks,fixed,notice,restore,merge,label,agenda,recalls,sum,current,passed,reflow};
+ return {isDay,add,monday,minutes,clock,now,start,end,units,blocks,fixed,notice,school,restore,merge,label,agenda,recalls,sum,current,passed,reflow};
 })();

@@ -91,6 +91,15 @@ export async function checkPay(browser,origin,artifacts){
  await p.click("header a[href='#tuan']");await p.waitForSelector(".timetable");assert.equal(await p.locator(".timetable section").count(),7);await shot(p,"week");
  await p.click("#rest summary");assert.equal(await p.locator("#rest a").count(),43);
  await p.click(".timetable a[href='#C2.1']");await p.waitForFunction(()=>document.querySelector("#title").innerText==="Khởi động PostgreSQL");assert.equal(await p.locator("#day").innerText(),"Thứ Năm 31/12");
+ // A school day: class fills it in the timetable and in the list, and every task comes after five.
+ {
+  const m=await open(browser,origin,{errors,hash:"#tuan-2027-01-04",time:"2027-01-05T15:00:00+07:00"});
+  assert.deepEqual((await m.locator(".timetable .school p").allInnerTexts()).map(t=>t.replace(/\s+/g," ")),Array(2).fill("07:00 – 17:00 Học ở trường"));
+  assert.ok(await m.evaluate(()=>[...document.querySelectorAll(".timetable .school a time")].every(t=>t.innerText>="17:00")));await shot(m,"school-week");
+  await m.click("header a[href='#']");await m.waitForSelector(".tasks");await shot(m,"school-day");
+  assert.match(await m.locator(".tasks").innerText(),/07:00\s+17:00\s+Học ở trường\s+19:15/);assert.equal(await m.locator(".school input").count(),0);assert.equal(await m.title(),"19:15 Nói tiếng Anh");
+  await m.context().close();
+ }
  // The data page. Text typed by the learner is never read as HTML.
  await p.click("header a[href='#du-lieu']");await p.click("#notes summary");
  assert.match(await p.locator("#notes").innerText(),/C1\.4 .*kết quả\n+CI #1[\s\S]*csv, ghi chú\n+DictReader <b>[\s\S]*Nói tiếng Anh 28\/12, ghi chú\n+phát âm/);assert.equal(await p.locator("main img").count(),0);await shot(p,"data");
